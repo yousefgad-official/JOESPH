@@ -210,12 +210,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('إنشاء').first);
     await tester.pumpAndSettle();
+    // The create tab's own field, found by its label, not just the first field
+    // on the page: the scan tab has one too.
     await tester.enterText(
-      find.byType(TextField).first,
+      find.widgetWithText(TextField, 'النص أو الرابط').first,
       'https://github.com/yousefgad-official/JOESPH',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حفظ في السجل').first);
+    // The soft keyboard shrinks the viewport, which pushes the save row out of
+    // the built part of the list on a slow emulator. Close it and make sure the
+    // button is on screen before tapping.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    final saveQr = find.widgetWithText(FilledButton, 'حفظ في السجل');
+    await tester.ensureVisible(saveQr.first);
+    await tester.pumpAndSettle();
+    await tester.tap(saveQr.first);
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-16-qr');
@@ -226,8 +236,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('المساعد الذكي').first);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'ما هي مهامي اليوم؟');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'اكتب رسالتك').first,
+      'ما هي مهامي اليوم؟',
+    );
     await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
     await tester.tap(find.text('إرسال').first);
     await tester.pumpAndSettle();
     await _settle(tester);
