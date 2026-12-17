@@ -189,6 +189,7 @@ class _LockScreenState extends State<LockScreen> {
                                       ? const SizedBox.shrink()
                                       : key == '<'
                                       ? IconButton(
+                                          tooltip: strings.t(L.delete),
                                           onPressed: _backspace,
                                           icon: const Icon(
                                             Icons.backspace_outlined,

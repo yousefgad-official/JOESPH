@@ -339,7 +339,7 @@ class _QrPageState extends ConsumerState<QrPage>
           ),
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          tooltip: strings.t(L.copy),
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: scan.payload));
             if (!mounted) return;
@@ -348,7 +348,7 @@ class _QrPageState extends ConsumerState<QrPage>
           icon: const Icon(Icons.copy_all_outlined, size: 16),
         ),
         IconButton(
-          visualDensity: VisualDensity.compact,
+          tooltip: strings.t(L.delete),
           onPressed: () => ref.read(qrRepositoryProvider).remove(scan.id),
           icon: const Icon(Icons.close, size: 16),
         ),

@@ -283,6 +283,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                   ),
                                 ),
                                 IconButton(
+                                  tooltip: context.strings.t(L.favorites),
                                   onPressed: () => ref
                                       .read(documentRepositoryProvider)
                                       .toggleFavourite(item.id),

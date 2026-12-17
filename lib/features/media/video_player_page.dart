@@ -334,6 +334,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                   icon: const Icon(Icons.replay_10, color: Colors.white),
                 ),
                 IconButton(
+                  tooltip: _playing ? strings.t(L.pause) : strings.t(L.play),
                   onPressed: _opened ? _togglePlay : null,
                   icon: Icon(
                     _playing ? Icons.pause_circle : Icons.play_circle,
@@ -414,6 +415,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                 left: 8,
                 child: SafeArea(
                   child: IconButton(
+                    tooltip: context.strings.t(L.videoFullscreen),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(
                       Icons.fullscreen_exit,

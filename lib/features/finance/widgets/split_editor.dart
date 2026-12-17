@@ -201,6 +201,7 @@ class _SplitDialogState extends State<_SplitDialog> {
                         ),
                       ),
                       IconButton(
+                        tooltip: context.strings.t(L.delete),
                         onPressed: () => _removeRow(i),
                         icon: const Icon(Icons.close, size: 18),
                       ),

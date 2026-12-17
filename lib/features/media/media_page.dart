@@ -416,6 +416,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
                 ),
               ),
               IconButton(
+                tooltip: context.strings.t(L.favorites),
                 onPressed: () => ref
                     .read(mediaRepositoryProvider)
                     .toggleFavourite(item.id),

@@ -183,6 +183,7 @@ class DebtsTab extends ConsumerWidget {
                 ),
               ),
               IconButton(
+                tooltip: strings.t(L.delete),
                 onPressed: () => ref
                     .read(financeExtrasRepositoryProvider)
                     .deleteDebt(debt.id),
@@ -391,6 +392,7 @@ class GoalsTab extends ConsumerWidget {
                     child: Text(strings.t(L.addToGoal)),
                   ),
                   IconButton(
+                    tooltip: strings.t(L.delete),
                     onPressed: () => ref
                         .read(financeExtrasRepositoryProvider)
                         .deleteGoal(goal.id),
@@ -665,6 +667,7 @@ class RecurringTab extends ConsumerWidget {
                                 .setRecurringActive(rule.id, value),
                           ),
                           IconButton(
+                            tooltip: strings.t(L.delete),
                             onPressed: () => ref
                                 .read(financeExtrasRepositoryProvider)
                                 .deleteRecurring(rule.id),

@@ -67,6 +67,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
               suffixIcon: query.search.isEmpty
                   ? null
                   : IconButton(
+                      tooltip: context.strings.t('close'),
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () {
                         _searchController.clear();

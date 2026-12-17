@@ -457,4 +457,5 @@ class L {
   static const videoFullscreen = 'videoFullscreen';
   static const fontSize = 'fontSize';
   static const fontSizeSample = 'fontSizeSample';
+  static const copy = 'copy';
 }
