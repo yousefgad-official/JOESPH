@@ -185,7 +185,7 @@ void main() {
 
     await tester.tap(find.text('المزيد').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('مكتبة الوسائط').first);
+    await tester.tap(find.text('مركز الوسائط').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('نغمة تجريبية.wav').first);
     await tester.pump(const Duration(seconds: 3));

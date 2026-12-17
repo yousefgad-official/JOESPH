@@ -173,7 +173,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         : items;
 
     return PageScaffold(
-      title: strings.t(L.mediaLibrary),
+      title: strings.t(L.media),
       actions: [
         FilledButton.icon(
           onPressed: _addFiles,
