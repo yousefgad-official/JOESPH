@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/models/account.dart';
+import '../../domain/models/document_item.dart';
 import '../../domain/models/media_item.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/task_item.dart';
@@ -256,6 +257,23 @@ class MediaItems extends Table {
   IntColumn get playedCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get addedAt => dateTime()();
   DateTimeColumn get lastPlayedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A document the user added from their device. Like media, only the path is
+/// stored; the file stays where the user keeps it.
+@DataClassName('DocumentRow')
+class Documents extends Table {
+  TextColumn get id => text()();
+  TextColumn get path => text()();
+  TextColumn get title => text().withLength(min: 1, max: 200)();
+  TextColumn get kind => textEnum<DocumentKind>()();
+  IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
+  BoolColumn get favourite => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get addedAt => dateTime()();
+  DateTimeColumn get openedAt => dateTime().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

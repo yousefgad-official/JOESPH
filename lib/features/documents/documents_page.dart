@@ -1,0 +1,322 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../app/providers.dart';
+import '../../core/format/money.dart';
+import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
+import '../../core/pdf/branded_pdf.dart';
+import '../../core/theme/tokens.dart';
+import '../../domain/models/document_item.dart';
+import '../common/page_scaffold.dart';
+import '../common/section_card.dart';
+import '../common/toast.dart';
+
+/// The document library: the user's own files, plus PDFs JOESPH creates with the
+/// brand footer. Files are never copied into the app or uploaded.
+class DocumentsPage extends ConsumerStatefulWidget {
+  const DocumentsPage({super.key});
+
+  @override
+  ConsumerState<DocumentsPage> createState() => _DocumentsPageState();
+}
+
+class _DocumentsPageState extends ConsumerState<DocumentsPage> {
+  final TextEditingController _search = TextEditingController();
+  bool _favouritesOnly = false;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addDocuments() async {
+    final files = await FilePicker.pickFiles(
+      dialogTitle: context.strings.t(L.addDocuments),
+      type: FileType.custom,
+      allowedExtensions: const [
+        'pdf', 'doc', 'docx', 'rtf', 'odt', 'txt', 'md', 'csv',
+        'png', 'jpg', 'jpeg', 'webp',
+      ],
+    );
+    if (files.isEmpty) return;
+    final repository = ref.read(documentRepositoryProvider);
+    for (final file in files) {
+      final path = file.path;
+      if (path == null) continue;
+      await repository.add(
+        path: path,
+        title: file.name,
+        sizeBytes: file.lengthSync() ?? 0,
+      );
+    }
+    if (!mounted) return;
+    showToast(context, context.strings.t(L.addDocuments));
+  }
+
+  /// Writes a branded PDF of this month's money summary into the app's own
+  /// documents folder and adds it to the library.
+  Future<void> _exportSummary() async {
+    final strings = context.strings;
+    final balances = ref.read(accountBalancesProvider).value ?? const [];
+    final transactions = ref.read(monthTransactionsProvider).value ?? const [];
+    final currency = ref.read(currencyProvider);
+
+    var income = 0;
+    var expense = 0;
+    for (final txn in transactions) {
+      if (txn.type.name == 'income') income += txn.amountMinor;
+      if (txn.type.name == 'expense') expense += txn.amountMinor;
+    }
+
+    final lines = <String>[
+      '${strings.t(L.finance)}: ${transactions.length}',
+      '${strings.t(L.monthIncome)}: ${Money(income, currency).format()}',
+      '${strings.t(L.monthExpense)}: ${Money(expense, currency).format()}',
+      '${strings.t(L.netBalance)}: ${Money(income - expense, currency).format()}',
+      for (final balance in balances)
+        '${balance.account.name}: '
+            '${Money(balance.balanceMinor, currency).format()}',
+    ];
+
+    final bytes = await BrandedPdf.build(
+      title: strings.t(L.monthlySummary),
+      lines: lines,
+    );
+    final directory = await getApplicationDocumentsDirectory();
+    final file = File(
+      '${directory.path}/joesph-summary-'
+      '${DateTime.now().millisecondsSinceEpoch}.pdf',
+    );
+    await file.writeAsBytes(bytes);
+    await ref
+        .read(documentRepositoryProvider)
+        .add(
+          path: file.path,
+          title: file.uri.pathSegments.last,
+          sizeBytes: bytes.length,
+        );
+    if (!mounted) return;
+    showToast(context, strings.t(L.exportPdfDone));
+  }
+
+  Future<void> _open(DocumentItem item) async {
+    await ref.read(documentRepositoryProvider).markOpened(item.id);
+    final result = await OpenFilex.open(item.path);
+    if (!mounted) return;
+    if (result.type != ResultType.done) {
+      showToast(context, context.strings.t(L.pdfViewerNote));
+    }
+  }
+
+  String _size(int bytes) {
+    if (bytes <= 0) return '';
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  IconData _icon(DocumentKind kind) => switch (kind) {
+    DocumentKind.pdf => Icons.picture_as_pdf_outlined,
+    DocumentKind.word => Icons.description_outlined,
+    DocumentKind.text => Icons.article_outlined,
+    DocumentKind.image => Icons.image_outlined,
+    DocumentKind.other => Icons.insert_drive_file_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final all = ref.watch(documentsProvider).value ?? const <DocumentItem>[];
+    final query = _query.trim().toLowerCase();
+    final visible = all.where((item) {
+      if (_favouritesOnly && !item.favourite) return false;
+      if (query.isEmpty) return true;
+      return item.title.toLowerCase().contains(query);
+    }).toList();
+
+    return PageScaffold(
+      title: strings.t(L.documents),
+      actions: [
+        OutlinedButton.icon(
+          onPressed: _exportSummary,
+          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          label: Text(strings.t(L.exportPdf)),
+        ),
+        const SizedBox(width: Space.s),
+        FilledButton.icon(
+          onPressed: _addDocuments,
+          icon: const Icon(Icons.note_add_outlined, size: 18),
+          label: Text(strings.t(L.addDocuments)),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _search,
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: strings.t(L.searchDocuments),
+              prefixIcon: const Icon(Icons.search, size: 20),
+            ),
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: Space.m),
+          Wrap(
+            spacing: Space.s,
+            children: [
+              ChoiceChip(
+                label: Text(strings.t(L.allGroups)),
+                selected: !_favouritesOnly,
+                onSelected: (_) => setState(() => _favouritesOnly = false),
+              ),
+              ChoiceChip(
+                label: Text(strings.t(L.favouritesOnly)),
+                selected: _favouritesOnly,
+                onSelected: (_) => setState(() => _favouritesOnly = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          Expanded(
+            child: visible.isEmpty
+                ? Center(
+                    child: SectionCard(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.folder_open_outlined,
+                            size: 42,
+                            color: theme.colorScheme.secondary,
+                          ),
+                          const SizedBox(height: Space.m),
+                          Text(
+                            strings.t(L.emptyDocuments),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: Space.s),
+                          Text(
+                            strings.t(L.emptyDocumentsHint),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              height: 1.6,
+                            ),
+                          ),
+                          const SizedBox(height: Space.m),
+                          Text(
+                            strings.t(L.documentsLocalNote),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.paddingOf(context).bottom + 96,
+                    ),
+                    itemCount: visible.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: Space.s),
+                    itemBuilder: (context, index) {
+                      final item = visible[index];
+                      return Material(
+                        color: theme.colorScheme.surfaceContainerLow,
+                        borderRadius: Radii.cardBorder,
+                        child: InkWell(
+                          borderRadius: Radii.cardBorder,
+                          onTap: () => _open(item),
+                          child: Padding(
+                            padding: const EdgeInsets.all(Space.m),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  _icon(item.kind),
+                                  color: theme.colorScheme.secondary,
+                                ),
+                                const SizedBox(width: Space.m),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        [
+                                          if (_size(item.sizeBytes).isNotEmpty)
+                                            _size(item.sizeBytes),
+                                          item.kind.name.toUpperCase(),
+                                        ].join(' · '),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              fontSize: 11,
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () => ref
+                                      .read(documentRepositoryProvider)
+                                      .toggleFavourite(item.id),
+                                  icon: Icon(
+                                    item.favourite
+                                        ? Icons.star
+                                        : Icons.star_outline,
+                                    size: 20,
+                                    color: item.favourite
+                                        ? theme.colorScheme.secondary
+                                        : theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: strings.t(L.openDocument),
+                                  onPressed: () => _open(item),
+                                  icon: const Icon(Icons.open_in_new, size: 18),
+                                ),
+                                IconButton(
+                                  tooltip: strings.t(L.removeItem),
+                                  onPressed: () => ref
+                                      .read(documentRepositoryProvider)
+                                      .remove(item.id),
+                                  icon: const Icon(Icons.close, size: 18),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}

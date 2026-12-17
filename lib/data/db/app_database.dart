@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 // The generated part file refers to the enums used by the columns, so the
 // library that owns it has to import them.
 import '../../domain/models/account.dart';
+import '../../domain/models/document_item.dart';
 import '../../domain/models/media_item.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/models/category.dart';
@@ -31,6 +32,7 @@ part 'app_database.g.dart';
     TasbeehStates,
     TasbeehSessions,
     MediaItems,
+    Documents,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -40,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +52,9 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
+      if (from < 5) {
+        await m.createTable(documents);
+      }
       if (from < 4) {
         await m.createTable(mediaItems);
       }

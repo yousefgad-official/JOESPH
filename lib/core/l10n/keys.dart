@@ -272,4 +272,17 @@ class L {
   static const minutesShort = 'minutesShort';
   static const videoNote = 'videoNote';
   static const resumeAt = 'resumeAt';
+
+  static const addDocuments = 'addDocuments';
+  static const emptyDocuments = 'emptyDocuments';
+  static const emptyDocumentsHint = 'emptyDocumentsHint';
+  static const openDocument = 'openDocument';
+  static const exportPdf = 'exportPdf';
+  static const exportPdfDone = 'exportPdfDone';
+  static const documentsLocalNote = 'documentsLocalNote';
+  static const searchDocuments = 'searchDocuments';
+  static const pdfViewerNote = 'pdfViewerNote';
+
+  static const monthlySummary = 'monthlySummary';
+  static const netBalance = 'netBalance';
 }
