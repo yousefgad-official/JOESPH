@@ -1,0 +1,108 @@
+JOESPH — PERSONAL LIFE MANAGEMENT
+BRAND IDENTITY KIT
+Version 1.0 | 17 December 2026
+
+1. BRAND NAME
+JOESPH
+PERSONAL LIFE MANAGEMENT
+
+Recommended supporting line:
+Organize • Plan • Achieve
+
+Developer credit inside the application:
+Programmed by Eng. Youssef Gad
+برمجة المهندس يوسف جاد
+
+2. BRAND POSITIONING
+JOESPH is an all-in-one personal life management ecosystem combining personal finance,
+budgeting, productivity, notes, tasks, calendar, reminders, medication schedules,
+Islamic adhkar, habits, media playback, QR utilities, scanning, PDF and file management.
+
+Brand personality:
+- Premium, calm, reliable, organized, intelligent, private.
+- Clear and functional rather than decorative.
+- Friendly enough for daily personal use, professional enough for financial data.
+
+3. COLOR PALETTE
+Royal Navy       #101C2B  Primary brand background
+Premium Gold     #D9A441  Primary accent / highlights
+Deep Blue        #263B59  Secondary surfaces
+Pure White       #FFFFFF  Light surfaces / reversed logo
+Light Gray       #F3F5F8  Light application background
+Success Green    #23865A  Positive financial states only
+Warning Amber    #C88724  Warnings
+Danger Red       #C44747  Errors / destructive states
+
+Usage:
+- Use navy for the core brand and primary navigation.
+- Use gold as a controlled accent, not as a large-area body-text color.
+- Ensure accessible contrast for text and controls.
+- In light mode, use white/light gray surfaces with navy text and gold accents.
+- In dark mode, use navy/deep blue surfaces with white text and gold accents.
+
+4. TYPOGRAPHY
+Suggested Arabic:
+- Cairo (UI headings and body)
+- IBM Plex Sans Arabic (alternative for dense interfaces)
+
+Suggested Latin:
+- Inter (UI)
+- Manrope (brand/marketing headings)
+
+Use licensed or open-source font files and include their license notices.
+Do not embed fonts without checking redistribution rights.
+
+5. LOGO SYSTEM
+Primary lockup:
+[JOESPH symbol] + JOESPH wordmark + PERSONAL LIFE MANAGEMENT
+
+Secondary lockup:
+JOESPH wordmark only.
+
+App icon:
+A distinctive stylized J symbol inside a rounded-square container.
+The icon must remain legible at  Android launcher sizes and Windows taskbar sizes.
+
+Logo clear space:
+Keep at least the width of the symbol's central stroke around the logo.
+Never stretch, skew, add unapproved shadows, or change brand colors.
+
+6. ICONOGRAPHY
+Use one consistent outline icon family (Lucide or equivalent).
+Default stroke weight: 1.8–2 px.
+Use gold only for active/featured actions; use neutral white/navy for ordinary icons.
+Avoid mixing filled, outline, and 3D icon styles.
+
+7. UI DESIGN TOKENS
+Corner radius: 10–16 px for cards; 18–24 px for major panels.
+Spacing scale: 4, 8, 12, 16, 24, 32.
+Motion: subtle 150–220 ms transitions.
+Avoid excessive gradients, glow, glass effects, and ornamental gold borders.
+Prioritize readable Arabic RTL layouts and responsive behavior.
+
+8. PRODUCT UI MODES
+Android: bottom navigation for primary destinations; adaptive layouts for tablets.
+Windows: collapsible sidebar, command/search bar, keyboard shortcuts, resizable panels.
+Both: light/dark themes, accessible font scaling, localization, RTL/LTR support.
+
+9. BRAND VOICE
+Clear, reassuring, concise, practical.
+Use direct Arabic labels and avoid complicated financial jargon where possible.
+Do not use shame-based language in budget or habit feedback.
+
+10. REQUIRED BRAND ASSETS
+- Primary logo SVG and PNG
+- Reversed logo SVG and PNG
+- App icon SVG and PNG (1024x1024)
+- Monochrome logo
+- Color palette file
+- Typography and usage guide
+- Splash screen layout guidance
+- Social preview / product cover
+- Original editable vector source
+
+11. NOTE ABOUT THE INCLUDED LOGO
+The included SVG is a clean, editable starter mark based on a stylized J, upward progress bars,
+and an open-book motif. It is a proposed production mark for the JOESPH identity system.
+Before trademark registration or commercial launch, conduct a professional trademark and
+similarity clearance search in relevant markets.

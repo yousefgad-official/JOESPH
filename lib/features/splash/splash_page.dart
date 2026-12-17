@@ -1,0 +1,87 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/brand/brand.dart';
+import '../common/brand_mark.dart';
+
+/// First screen: the identity, then the app.
+class SplashPage extends StatelessWidget {
+  const SplashPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Brand.royalNavy,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -120,
+            right: -80,
+            child: _Glow(size: 320, color: Brand.premiumGold.withValues(alpha: 0.16)),
+          ),
+          Positioned(
+            bottom: -140,
+            left: -100,
+            child: _Glow(size: 380, color: Brand.deepBlue.withValues(alpha: 0.5)),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Spacer(),
+                  const BrandLogo(size: 116, radius: 28),
+                  const SizedBox(height: 28),
+                  const BrandWordmark(
+                    wordmarkSize: 52,
+                    descriptorSize: 13,
+                    showTagline: true,
+                  ),
+                  const Spacer(),
+                  Container(
+                    height: 1,
+                    width: 120,
+                    color: Brand.premiumGold.withValues(alpha: 0.35),
+                  ),
+                  const SizedBox(height: 16),
+                  const DeveloperCredit(),
+                  const SizedBox(height: 8),
+                  Text(
+                    'v${Brand.appVersion}',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 11,
+                      color: Colors.white.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Glow extends StatelessWidget {
+  const _Glow({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [color, color.withValues(alpha: 0)],
+        ),
+      ),
+    );
+  }
+}
