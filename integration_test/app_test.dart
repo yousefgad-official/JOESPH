@@ -13,6 +13,20 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Waits for [finder] to match. The emulator is slow enough that a write can
+/// land after pumpAndSettle has settled, which made the ledger check flaky.
+Future<void> _waitFor(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 25),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 250));
+    if (finder.evaluate().isNotEmpty) return;
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -51,6 +65,7 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
+    await _waitFor(tester, find.textContaining('250'));
     expect(find.textContaining('250'), findsWidgets);
     await _settle(tester);
     await binding.takeScreenshot('android-03-transactions');
