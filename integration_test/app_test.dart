@@ -152,6 +152,30 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-21-net-worth');
 
+    // Settings: the encrypted backup screen and the app lock dialog. The share
+    // sheet is left alone on purpose: it is the system's, not the app's.
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات').first);
+    await tester.pumpAndSettle();
+    final backupButton = find.text('أنشئ نسخة احتياطية');
+    await tester.scrollUntilVisible(
+      backupButton.first,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-22-settings-backup');
+    await tester.tap(backupButton.first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'joesph-backup-2026');
+    await tester.enterText(find.byType(TextField).at(1), 'joesph-backup-2026');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await _settle(tester);
+    await binding.takeScreenshot('android-23-backup-password');
+
     await tester.tap(find.text('المالية').first);
     await tester.pumpAndSettle();
 
