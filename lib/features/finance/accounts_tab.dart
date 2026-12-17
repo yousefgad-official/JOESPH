@@ -25,7 +25,6 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final theme = Theme.of(context);
     final currency = ref.watch(currencyProvider);
     final balancesAsync = ref.watch(accountBalancesProvider);
 
@@ -93,26 +92,6 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
               ),
               const SizedBox(height: Space.s),
             ],
-            const SizedBox(height: Space.s),
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 14,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    strings.t('transfersNotCounted'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ],
         );
       },
