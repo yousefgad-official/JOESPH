@@ -182,6 +182,46 @@ void main() {
     await tester.tap(find.text('إلغاء').last);
     await tester.pumpAndSettle();
 
+    // App lock: setting a PIN locks the app straight away, so this is a real
+    // lock screen and not a mock. Unlock it with the same PIN.
+    final setPinButton = find.text('ضع رمز قفل');
+    await tester.scrollUntilVisible(
+      setPinButton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(setPinButton);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '2580');
+    await tester.enterText(find.byType(TextField).at(1), '2580');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ').last);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-24-lock-screen');
+
+    for (final digit in ['2', '5', '8', '0']) {
+      await tester.tap(find.text(digit).last);
+      await tester.pumpAndSettle();
+    }
+    if (find.text('افتح').evaluate().isNotEmpty) {
+      await tester.tap(find.text('افتح').last);
+      await tester.pumpAndSettle();
+    }
+    await _settle(tester);
+    await binding.takeScreenshot('android-25-unlocked');
+
+    final auditCard = find.text('سجل التغييرات');
+    await tester.scrollUntilVisible(
+      auditCard,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-26-audit-log');
+
     await tester.tap(find.text('المالية').first);
     await tester.pumpAndSettle();
 
