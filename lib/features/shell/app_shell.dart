@@ -7,6 +7,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../dashboard/dashboard_page.dart';
+import '../finance/budget_alert_watcher.dart';
 import '../finance/finance_page.dart';
 import '../calendar/calendar_page.dart';
 import '../assistant/assistant_page.dart';
@@ -62,7 +63,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           key: ValueKey(_section),
           child: _pageFor(_section),
         );
-        return isDesktop
+        final shell = isDesktop
             ? _DesktopShell(
                 section: _section,
                 extended: _railExtended,
@@ -72,6 +73,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 child: page,
               )
             : _MobileShell(section: _section, onSelect: _select, child: page);
+        return BudgetAlertWatcher(child: shell);
       },
     );
   }

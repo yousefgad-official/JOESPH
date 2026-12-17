@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/format/dates.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/drift_account_repository.dart';
+import '../data/repositories/drift_budget_alert_repository.dart';
 import '../data/repositories/drift_budget_repository.dart';
 import '../data/repositories/drift_category_repository.dart';
 import '../data/repositories/drift_event_repository.dart';
@@ -32,6 +33,7 @@ import '../domain/models/media_item.dart';
 import '../domain/models/tasbeeh.dart';
 import '../domain/models/txn.dart';
 import '../domain/repositories/account_repository.dart';
+import '../domain/repositories/budget_alert_repository.dart';
 import '../domain/repositories/budget_repository.dart';
 import '../domain/repositories/category_repository.dart';
 import '../domain/repositories/event_repository.dart';
@@ -173,6 +175,10 @@ final categorySpendProvider = StreamProvider<List<CategorySpend>>(
   (ref) => ref
       .watch(transactionRepositoryProvider)
       .watchCategorySpend(ref.watch(monthProvider)),
+);
+
+final budgetAlertRepositoryProvider = Provider<BudgetAlertRepository>(
+  (ref) => DriftBudgetAlertRepository(ref.watch(databaseProvider)),
 );
 
 final budgetsProvider = StreamProvider<List<Budget>>(

@@ -436,4 +436,10 @@ class L {
   static const auditLockSet = 'auditLockSet';
   static const auditLockRemoved = 'auditLockRemoved';
   static const auditAllDeleted = 'auditAllDeleted';
+  static const budgetAlertTitle = 'budgetAlertTitle';
+  static const budgetAlertMany = 'budgetAlertMany';
+  static const budgetLevel50 = 'budgetLevel50';
+  static const budgetLevel75 = 'budgetLevel75';
+  static const budgetLevel90 = 'budgetLevel90';
+  static const budgetLevel100 = 'budgetLevel100';
 }
