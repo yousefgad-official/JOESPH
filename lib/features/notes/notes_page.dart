@@ -10,6 +10,7 @@ import '../../domain/models/note.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
+import '../common/async_view.dart';
 import 'note_editor_page.dart';
 
 class NotesPage extends ConsumerStatefulWidget {
@@ -36,9 +37,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
     final query = ref.read(notesQueryProvider);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => NoteEditorPage(
-          initialFolderId: query.folderId,
-        ),
+        builder: (_) => NoteEditorPage(initialFolderId: query.folderId),
       ),
     );
   }
@@ -53,206 +52,199 @@ class NotesPageState extends ConsumerState<NotesPage> {
     final locale = strings.locale.languageCode;
 
     final body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: _searchController,
-            onChanged: (value) => ref
-                .read(notesQueryProvider.notifier)
-                .set(query.copyWith(search: value)),
-            decoration: InputDecoration(
-              hintText: strings.t('searchNotes'),
-              prefixIcon: const Icon(Icons.search, size: 20),
-              isDense: true,
-              suffixIcon: query.search.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: context.strings.t('close'),
-                      icon: const Icon(Icons.close, size: 18),
-                      onPressed: () {
-                        _searchController.clear();
-                        ref
-                            .read(notesQueryProvider.notifier)
-                            .set(query.copyWith(search: ''));
-                      },
-                    ),
-            ),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => ref
+              .read(notesQueryProvider.notifier)
+              .set(query.copyWith(search: value)),
+          decoration: InputDecoration(
+            hintText: strings.t('searchNotes'),
+            prefixIcon: const Icon(Icons.search, size: 20),
+            isDense: true,
+            suffixIcon: query.search.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: context.strings.t('close'),
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () {
+                      _searchController.clear();
+                      ref
+                          .read(notesQueryProvider.notifier)
+                          .set(query.copyWith(search: ''));
+                    },
+                  ),
           ),
+        ),
+        const SizedBox(height: Space.s),
+        // Wrapped, not scrolled sideways: a chip cut at the screen edge reads
+        // as a defect on a phone.
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.xs,
+          children: [
+            for (final view in NoteView.values)
+              ChoiceChip(
+                label: Text(_viewLabel(strings, view)),
+                selected: query.view == view,
+                onSelected: (_) => ref
+                    .read(notesQueryProvider.notifier)
+                    .set(query.copyWith(view: view)),
+              ),
+          ],
+        ),
+        if (folders.isNotEmpty) ...[
           const SizedBox(height: Space.s),
-          // Wrapped, not scrolled sideways: a chip cut at the screen edge reads
-          // as a defect on a phone.
           Wrap(
             spacing: Space.s,
             runSpacing: Space.xs,
             children: [
-              for (final view in NoteView.values)
-                ChoiceChip(
-                  label: Text(_viewLabel(strings, view)),
-                  selected: query.view == view,
+              FilterChip(
+                label: Text(strings.t('allNotes')),
+                selected: query.folderId == null,
+                onSelected: (_) => ref
+                    .read(notesQueryProvider.notifier)
+                    .set(query.copyWith(clearFolder: true)),
+              ),
+              for (final folder in folders)
+                FilterChip(
+                  label: Text(folder.name),
+                  selected: query.folderId == folder.id,
                   onSelected: (_) => ref
                       .read(notesQueryProvider.notifier)
-                      .set(query.copyWith(view: view)),
+                      .set(query.copyWith(folderId: folder.id)),
                 ),
             ],
           ),
-          if (folders.isNotEmpty) ...[
-            const SizedBox(height: Space.s),
-            Wrap(
-              spacing: Space.s,
-              runSpacing: Space.xs,
-              children: [
-                FilterChip(
-                  label: Text(strings.t('allNotes')),
-                  selected: query.folderId == null,
-                  onSelected: (_) => ref
-                      .read(notesQueryProvider.notifier)
-                      .set(query.copyWith(clearFolder: true)),
-                ),
-                for (final folder in folders)
-                  FilterChip(
-                    label: Text(folder.name),
-                    selected: query.folderId == folder.id,
-                    onSelected: (_) => ref
-                        .read(notesQueryProvider.notifier)
-                        .set(query.copyWith(folderId: folder.id)),
+        ],
+        const SizedBox(height: Space.m),
+        Expanded(
+          child: notesAsync.when(
+            loading: () => const LoadingView(),
+            error: (error, _) =>
+                LoadErrorView(onRetry: () => ref.invalidate(notesProvider)),
+            data: (notes) {
+              if (notes.isEmpty) {
+                return EmptyState(
+                  icon: Icons.edit_note_outlined,
+                  title: strings.t('emptyNotes'),
+                  body: strings.t('emptyNotesHint'),
+                  action: FilledButton.icon(
+                    onPressed: addNote,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(strings.t('newNote')),
                   ),
-              ],
-            ),
-          ],
-          const SizedBox(height: Space.m),
-          Expanded(
-            child: notesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => EmptyState(
-                icon: Icons.error_outline,
-                title: strings.t('error'),
-                body: strings.t('retry'),
-                action: FilledButton(
-                  onPressed: () => ref.invalidate(notesProvider),
-                  child: Text(strings.t('retry')),
-                ),
-              ),
-              data: (notes) {
-                if (notes.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.edit_note_outlined,
-                    title: strings.t('emptyNotes'),
-                    body: strings.t('emptyNotesHint'),
-                    action: FilledButton.icon(
-                      onPressed: addNote,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(strings.t('newNote')),
-                    ),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
-                  itemCount: notes.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: Space.s),
-                  itemBuilder: (context, index) {
-                    final note = notes[index];
-                    return SectionCard(
-                      padding: const EdgeInsets.all(Space.m),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NoteEditorPage(note: note),
-                        ),
+                );
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
+                itemCount: notes.length,
+                separatorBuilder: (_, _) => const SizedBox(height: Space.s),
+                itemBuilder: (context, index) {
+                  final note = notes[index];
+                  return SectionCard(
+                    padding: const EdgeInsets.all(Space.m),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => NoteEditorPage(note: note),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              if (note.pinned)
-                                Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: 4,
-                                  ),
-                                  child: Icon(
-                                    Icons.push_pin,
-                                    size: 14,
-                                    color: theme.colorScheme.secondary,
-                                  ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (note.pinned)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 4,
                                 ),
-                              Expanded(
-                                child: Text(
-                                  note.title.isEmpty
-                                      ? strings.t('newNote')
-                                      : note.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              if (note.favorite)
-                                Icon(
-                                  Icons.star,
-                                  size: 15,
+                                child: Icon(
+                                  Icons.push_pin,
+                                  size: 14,
                                   color: theme.colorScheme.secondary,
                                 ),
-                            ],
+                              ),
+                            Expanded(
+                              child: Text(
+                                note.title.isEmpty
+                                    ? strings.t('newNote')
+                                    : note.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (note.favorite)
+                              Icon(
+                                Icons.star,
+                                size: 15,
+                                color: theme.colorScheme.secondary,
+                              ),
+                          ],
+                        ),
+                        if (note.preview.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            note.preview,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              height: 1.5,
+                            ),
                           ),
-                          if (note.preview.isNotEmpty) ...[
-                            const SizedBox(height: 4),
+                        ],
+                        const SizedBox(height: Space.s),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: [
+                                  for (final tag in note.tags)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: theme.colorScheme.secondary
+                                            .withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        tag,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(fontSize: 10.5),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                             Text(
-                              note.preview,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              Dates.dayMonth(note.updatedAt, locale),
                               style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 10.5,
                                 color: theme.colorScheme.onSurfaceVariant,
-                                height: 1.5,
                               ),
                             ),
                           ],
-                          const SizedBox(height: Space.s),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Wrap(
-                                  spacing: 6,
-                                  runSpacing: 4,
-                                  children: [
-                                    for (final tag in note.tags)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.secondary
-                                              .withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          tag,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(fontSize: 10.5),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Text(
-                                Dates.dayMonth(note.updatedAt, locale),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontSize: 10.5,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
           ),
-        ],
-      );
+        ),
+      ],
+    );
 
     if (widget.embedded) {
       return Column(

@@ -21,6 +21,11 @@ class L {
   static const navCalendar = 'navCalendar';
 
   // Common actions and labels.
+  // Reading from the database: the three states a screen can be in.
+  static const loading = 'loading';
+  static const loadFailed = 'loadFailed';
+  static const loadFailedBody = 'loadFailedBody';
+
   static const save = 'save';
   static const cancel = 'cancel';
   static const delete = 'delete';

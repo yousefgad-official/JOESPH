@@ -20,6 +20,7 @@ import 'pdf_reader_page.dart';
 import 'scanner_page.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
+import '../common/async_view.dart';
 
 /// The document library: the user's own files, plus PDFs JOESPH creates with the
 /// brand footer. Files are never copied into the app or uploaded.
@@ -51,8 +52,18 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       dialogTitle: context.strings.t(L.addDocuments),
       type: FileType.custom,
       allowedExtensions: const [
-        'pdf', 'doc', 'docx', 'rtf', 'odt', 'txt', 'md', 'csv',
-        'png', 'jpg', 'jpeg', 'webp',
+        'pdf',
+        'doc',
+        'docx',
+        'rtf',
+        'odt',
+        'txt',
+        'md',
+        'csv',
+        'png',
+        'jpg',
+        'jpeg',
+        'webp',
       ],
     );
     if (files.isEmpty) return;
@@ -275,7 +286,9 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final all = ref.watch(documentsProvider).value ?? const <DocumentItem>[];
+    final documentsAsync = ref.watch(documentsProvider);
+    // The same rows the builder receives, for the search and filter below.
+    final all = documentsAsync.value ?? const <DocumentItem>[];
     final query = _query.trim().toLowerCase();
     final visible = all.where((item) {
       if (_favouritesOnly && !item.favourite) return false;
@@ -287,280 +300,291 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     visible.sort(switch (_sort) {
       _Sort.newest => (a, b) => b.addedAt.compareTo(a.addedAt),
       _Sort.oldest => (a, b) => a.addedAt.compareTo(b.addedAt),
-      _Sort.name => (a, b) =>
-          a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+      _Sort.name => (a, b) => a.title.toLowerCase().compareTo(
+        b.title.toLowerCase(),
+      ),
       _Sort.size => (a, b) => b.sizeBytes.compareTo(a.sizeBytes),
     });
 
-    return PageScaffold(
-      title: strings.t(L.documents),
-      actions: [
-        // One primary action per screen: opening the scanner. Adding files and
-        // exporting are outlined so the eye has one place to go first.
-        FilledButton.icon(
-          onPressed: () => ScannerPage.open(context),
-          icon: const Icon(Icons.document_scanner_outlined, size: 18),
-          label: Text(strings.t(L.scanOpen)),
-        ),
-        const SizedBox(width: Space.s),
-        OutlinedButton.icon(
-          onPressed: _addDocuments,
-          icon: const Icon(Icons.note_add_outlined, size: 18),
-          label: Text(strings.t(L.addDocuments)),
-        ),
-        const SizedBox(width: Space.s),
-        OutlinedButton.icon(
-          onPressed: _exportSummary,
-          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-          label: Text(strings.t(L.exportPdf)),
-        ),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: _search,
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: strings.t(L.searchDocuments),
-              prefixIcon: const Icon(Icons.search, size: 20),
-            ),
-            onChanged: (value) => setState(() => _query = value),
+    return AsyncGate<List<DocumentItem>>(
+      value: documentsAsync,
+      onRetry: () => ref.invalidate(documentsProvider),
+      builder: (context, all) => PageScaffold(
+        title: strings.t(L.documents),
+        actions: [
+          // One primary action per screen: opening the scanner. Adding files and
+          // exporting are outlined so the eye has one place to go first.
+          FilledButton.icon(
+            onPressed: () => ScannerPage.open(context),
+            icon: const Icon(Icons.document_scanner_outlined, size: 18),
+            label: Text(strings.t(L.scanOpen)),
           ),
-          const SizedBox(height: Space.m),
-          Wrap(
-            spacing: Space.s,
-            children: [
-              ChoiceChip(
-                label: Text(strings.t(L.allGroups)),
-                selected: !_favouritesOnly,
-                onSelected: (_) => setState(() => _favouritesOnly = false),
-              ),
-              ChoiceChip(
-                label: Text(strings.t(L.favouritesOnly)),
-                selected: _favouritesOnly,
-                onSelected: (_) => setState(() => _favouritesOnly = true),
-              ),
-              ChoiceChip(
-                label: Text(strings.t(L.recentFiles)),
-                selected: _recentOnly,
-                onSelected: (value) => setState(() => _recentOnly = value),
-              ),
-              for (final kind in const [
-                DocumentKind.pdf,
-                DocumentKind.word,
-                DocumentKind.text,
-                DocumentKind.image,
-              ])
-                Tooltip(
-                  message: _kindLabel(strings, kind),
-                  child: FilterChip(
-                    label: Icon(_icon(kind), size: 16),
-                    selected: _kind == kind,
-                    onSelected: (selected) =>
-                        setState(() => _kind = selected ? kind : null),
-                  ),
-                ),
-              PopupMenuButton<_Sort>(
-                tooltip: strings.t(L.fileSort),
-                initialValue: _sort,
-                onSelected: (value) => setState(() => _sort = value),
-                itemBuilder: (context) => [
-                  for (final option in _Sort.values)
-                    PopupMenuItem(
-                      value: option,
-                      child: Text(switch (option) {
-                        _Sort.newest => strings.t(L.sortNewest),
-                        _Sort.oldest => strings.t(L.sortOldest),
-                        _Sort.name => strings.t(L.sortName),
-                        _Sort.size => strings.t(L.sortSize),
-                      }),
-                    ),
-                ],
-                child: Chip(
-                  avatar: const Icon(Icons.sort, size: 16),
-                  label: Text(switch (_sort) {
-                    _Sort.newest => strings.t(L.sortNewest),
-                    _Sort.oldest => strings.t(L.sortOldest),
-                    _Sort.name => strings.t(L.sortName),
-                    _Sort.size => strings.t(L.sortSize),
-                  }),
-                ),
-              ),
-            ],
+          const SizedBox(width: Space.s),
+          OutlinedButton.icon(
+            onPressed: _addDocuments,
+            icon: const Icon(Icons.note_add_outlined, size: 18),
+            label: Text(strings.t(L.addDocuments)),
           ),
-          const SizedBox(height: Space.m),
-          Expanded(
-            child: visible.isEmpty
-                ? Center(
-                    child: SectionCard(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.folder_open_outlined,
-                            size: 42,
-                            color: theme.colorScheme.secondary,
-                          ),
-                          const SizedBox(height: Space.m),
-                          Text(
-                            strings.t(L.emptyDocuments),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: Space.s),
-                          Text(
-                            strings.t(L.emptyDocumentsHint),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              height: 1.6,
-                            ),
-                          ),
-                          const SizedBox(height: Space.m),
-                          Text(
-                            strings.t(L.documentsLocalNote),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom + 96,
-                    ),
-                    itemCount: visible.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: Space.s),
-                    itemBuilder: (context, index) {
-                      final item = visible[index];
-                      return Material(
-                        color: theme.colorScheme.surfaceContainerLow,
-                        borderRadius: Radii.cardBorder,
-                        child: InkWell(
-                          borderRadius: Radii.cardBorder,
-                          onTap: () => _open(item),
-                          child: Padding(
-                            padding: const EdgeInsets.all(Space.m),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  _icon(item.kind),
-                                  color: theme.colorScheme.secondary,
-                                ),
-                                const SizedBox(width: Space.m),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        // A Latin file name in an Arabic row
-                                        // else loses its start to the ellipsis.
-                                        textDirection:
-                                            item.title.isNotEmpty &&
-                                                item.title.codeUnitAt(0) < 0x600
-                                            ? TextDirection.ltr
-                                            : null,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        [
-                                          if (_size(item.sizeBytes).isNotEmpty)
-                                            _size(item.sizeBytes),
-                                          item.kind.name.toUpperCase(),
-                                        ].join(' · '),
-                                        textDirection: TextDirection.ltr,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              fontSize: 11,
-                                              color: theme
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: context.strings.t(L.favorites),
-                                  onPressed: () => ref
-                                      .read(documentRepositoryProvider)
-                                      .toggleFavourite(item.id),
-                                  icon: Icon(
-                                    item.favourite
-                                        ? Icons.star
-                                        : Icons.star_outline,
-                                    size: 20,
-                                    color: item.favourite
-                                        ? theme.colorScheme.secondary
-                                        : theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: strings.t(L.openDocument),
-                                  onPressed: () => _open(item),
-                                  icon: const Icon(Icons.open_in_new, size: 18),
-                                ),
-                                PopupMenuButton<String>(
-                                  tooltip: strings.t(L.fileActions),
-                                  onSelected: (action) {
-                                    switch (action) {
-                                      case 'rename':
-                                        _rename(item);
-                                      case 'share':
-                                        _share(item);
-                                      case 'copy':
-                                        _copyTo(item, move: false);
-                                      case 'move':
-                                        _copyTo(item, move: true);
-                                      case 'delete':
-                                        _confirmDelete(item);
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    PopupMenuItem(
-                                      value: 'rename',
-                                      child: Text(strings.t(L.fileRename)),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'share',
-                                      child: Text(strings.t(L.fileShare)),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'copy',
-                                      child: Text(strings.t(L.fileCopy)),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'move',
-                                      child: Text(strings.t(L.fileMove)),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'delete',
-                                      child: Text(strings.t(L.fileDelete)),
-                                    ),
-                                  ],
-                                  icon: const Icon(Icons.more_vert, size: 18),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+          const SizedBox(width: Space.s),
+          OutlinedButton.icon(
+            onPressed: _exportSummary,
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            label: Text(strings.t(L.exportPdf)),
           ),
         ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _search,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: strings.t(L.searchDocuments),
+                prefixIcon: const Icon(Icons.search, size: 20),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: Space.m),
+            Wrap(
+              spacing: Space.s,
+              children: [
+                ChoiceChip(
+                  label: Text(strings.t(L.allGroups)),
+                  selected: !_favouritesOnly,
+                  onSelected: (_) => setState(() => _favouritesOnly = false),
+                ),
+                ChoiceChip(
+                  label: Text(strings.t(L.favouritesOnly)),
+                  selected: _favouritesOnly,
+                  onSelected: (_) => setState(() => _favouritesOnly = true),
+                ),
+                ChoiceChip(
+                  label: Text(strings.t(L.recentFiles)),
+                  selected: _recentOnly,
+                  onSelected: (value) => setState(() => _recentOnly = value),
+                ),
+                for (final kind in const [
+                  DocumentKind.pdf,
+                  DocumentKind.word,
+                  DocumentKind.text,
+                  DocumentKind.image,
+                ])
+                  Tooltip(
+                    message: _kindLabel(strings, kind),
+                    child: FilterChip(
+                      label: Icon(_icon(kind), size: 16),
+                      selected: _kind == kind,
+                      onSelected: (selected) =>
+                          setState(() => _kind = selected ? kind : null),
+                    ),
+                  ),
+                PopupMenuButton<_Sort>(
+                  tooltip: strings.t(L.fileSort),
+                  initialValue: _sort,
+                  onSelected: (value) => setState(() => _sort = value),
+                  itemBuilder: (context) => [
+                    for (final option in _Sort.values)
+                      PopupMenuItem(
+                        value: option,
+                        child: Text(switch (option) {
+                          _Sort.newest => strings.t(L.sortNewest),
+                          _Sort.oldest => strings.t(L.sortOldest),
+                          _Sort.name => strings.t(L.sortName),
+                          _Sort.size => strings.t(L.sortSize),
+                        }),
+                      ),
+                  ],
+                  child: Chip(
+                    avatar: const Icon(Icons.sort, size: 16),
+                    label: Text(switch (_sort) {
+                      _Sort.newest => strings.t(L.sortNewest),
+                      _Sort.oldest => strings.t(L.sortOldest),
+                      _Sort.name => strings.t(L.sortName),
+                      _Sort.size => strings.t(L.sortSize),
+                    }),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.m),
+            Expanded(
+              child: visible.isEmpty
+                  ? Center(
+                      child: SectionCard(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.folder_open_outlined,
+                              size: 42,
+                              color: theme.colorScheme.secondary,
+                            ),
+                            const SizedBox(height: Space.m),
+                            Text(
+                              strings.t(L.emptyDocuments),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: Space.s),
+                            Text(
+                              strings.t(L.emptyDocumentsHint),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.6,
+                              ),
+                            ),
+                            const SizedBox(height: Space.m),
+                            Text(
+                              strings.t(L.documentsLocalNote),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.paddingOf(context).bottom + 96,
+                      ),
+                      itemCount: visible.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: Space.s),
+                      itemBuilder: (context, index) {
+                        final item = visible[index];
+                        return Material(
+                          color: theme.colorScheme.surfaceContainerLow,
+                          borderRadius: Radii.cardBorder,
+                          child: InkWell(
+                            borderRadius: Radii.cardBorder,
+                            onTap: () => _open(item),
+                            child: Padding(
+                              padding: const EdgeInsets.all(Space.m),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    _icon(item.kind),
+                                    color: theme.colorScheme.secondary,
+                                  ),
+                                  const SizedBox(width: Space.m),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          // A Latin file name in an Arabic row
+                                          // else loses its start to the ellipsis.
+                                          textDirection:
+                                              item.title.isNotEmpty &&
+                                                  item.title.codeUnitAt(0) <
+                                                      0x600
+                                              ? TextDirection.ltr
+                                              : null,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          [
+                                            if (_size(item.sizeBytes)
+                                                .isNotEmpty)
+                                              _size(item.sizeBytes),
+                                            item.kind.name.toUpperCase(),
+                                          ].join(' · '),
+                                          textDirection: TextDirection.ltr,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                fontSize: 11,
+                                                color: theme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: context.strings.t(L.favorites),
+                                    onPressed: () => ref
+                                        .read(documentRepositoryProvider)
+                                        .toggleFavourite(item.id),
+                                    icon: Icon(
+                                      item.favourite
+                                          ? Icons.star
+                                          : Icons.star_outline,
+                                      size: 20,
+                                      color: item.favourite
+                                          ? theme.colorScheme.secondary
+                                          : theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: strings.t(L.openDocument),
+                                    onPressed: () => _open(item),
+                                    icon: const Icon(
+                                      Icons.open_in_new,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    tooltip: strings.t(L.fileActions),
+                                    onSelected: (action) {
+                                      switch (action) {
+                                        case 'rename':
+                                          _rename(item);
+                                        case 'share':
+                                          _share(item);
+                                        case 'copy':
+                                          _copyTo(item, move: false);
+                                        case 'move':
+                                          _copyTo(item, move: true);
+                                        case 'delete':
+                                          _confirmDelete(item);
+                                      }
+                                    },
+                                    itemBuilder: (context) => [
+                                      PopupMenuItem(
+                                        value: 'rename',
+                                        child: Text(strings.t(L.fileRename)),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'share',
+                                        child: Text(strings.t(L.fileShare)),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'copy',
+                                        child: Text(strings.t(L.fileCopy)),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'move',
+                                        child: Text(strings.t(L.fileMove)),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'delete',
+                                        child: Text(strings.t(L.fileDelete)),
+                                      ),
+                                    ],
+                                    icon: const Icon(Icons.more_vert, size: 18),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

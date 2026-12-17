@@ -12,6 +12,7 @@ import '../../domain/models/qr_scan.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
+import '../common/async_view.dart';
 
 /// Reading codes and making them. Everything stays on the device: the history is
 /// a local table, nothing is uploaded.
@@ -63,75 +64,82 @@ class _QrPageState extends ConsumerState<QrPage>
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final history = ref.watch(qrHistoryProvider).value ?? const <QrScan>[];
+    final historyAsync = ref.watch(qrHistoryProvider);
 
-    return PageScaffold(
-      title: strings.t(L.qr),
-      child: Column(
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TabBar(
-              controller: _tabs,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              dividerColor: Colors.transparent,
-              labelColor: theme.colorScheme.secondary,
-              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-              indicatorColor: theme.colorScheme.secondary,
-              indicatorSize: TabBarIndicatorSize.label,
-              labelStyle: const TextStyle(
-                fontFamily: 'Cairo',
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
+    return AsyncGate<List<QrScan>>(
+      value: historyAsync,
+      onRetry: () => ref.invalidate(qrHistoryProvider),
+      builder: (context, history) => PageScaffold(
+        title: strings.t(L.qr),
+        child: Column(
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TabBar(
+                controller: _tabs,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                dividerColor: Colors.transparent,
+                labelColor: theme.colorScheme.secondary,
+                unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
+                indicatorColor: theme.colorScheme.secondary,
+                indicatorSize: TabBarIndicatorSize.label,
+                labelStyle: const TextStyle(
+                  fontFamily: 'Cairo',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+                tabs: [
+                  Tab(text: strings.t(L.qrScanTab)),
+                  Tab(text: strings.t(L.qrCreateTab)),
+                ],
               ),
-              tabs: [
-                Tab(text: strings.t(L.qrScanTab)),
-                Tab(text: strings.t(L.qrCreateTab)),
-              ],
             ),
-          ),
-          const SizedBox(height: Space.s),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              children: [_scanTab(strings, theme), _createTab(strings, theme)],
+            const SizedBox(height: Space.s),
+            Expanded(
+              child: TabBarView(
+                controller: _tabs,
+                children: [
+                  _scanTab(strings, theme),
+                  _createTab(strings, theme),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: Space.m),
-          Expanded(
-            flex: 2,
-            child: SectionCard(
-              // The history list scrolls, so the card gives it the height it
-              // has left instead of asking the list for its natural height.
-              expand: true,
-              title: strings.t(L.qrHistory),
-              trailing: history.isEmpty
-                  ? null
-                  : TextButton(
-                      onPressed: () => ref.read(qrRepositoryProvider).clear(),
-                      child: Text(strings.t(L.qrClearHistory)),
-                    ),
-              child: history.isEmpty
-                  ? Text(
-                      strings.t(L.qrEmptyHistory),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+            const SizedBox(height: Space.m),
+            Expanded(
+              flex: 2,
+              child: SectionCard(
+                // The history list scrolls, so the card gives it the height it
+                // has left instead of asking the list for its natural height.
+                expand: true,
+                title: strings.t(L.qrHistory),
+                trailing: history.isEmpty
+                    ? null
+                    : TextButton(
+                        onPressed: () => ref.read(qrRepositoryProvider).clear(),
+                        child: Text(strings.t(L.qrClearHistory)),
                       ),
-                    )
-                  : ListView.separated(
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.paddingOf(context).bottom + 72,
+                child: history.isEmpty
+                    ? Text(
+                        strings.t(L.qrEmptyHistory),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: EdgeInsets.only(
+                          bottom: MediaQuery.paddingOf(context).bottom + 72,
+                        ),
+                        itemCount: history.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: Space.s),
+                        itemBuilder: (context, index) =>
+                            _historyRow(strings, theme, history[index]),
                       ),
-                      itemCount: history.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: Space.s),
-                      itemBuilder: (context, index) =>
-                          _historyRow(strings, theme, history[index]),
-                    ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -237,55 +245,55 @@ class _QrPageState extends ConsumerState<QrPage>
       children: [
         Expanded(
           child: ListView(
-      children: [
-        TextField(
-          controller: _create,
-          maxLines: 3,
-          decoration: InputDecoration(
-            hintText: strings.t(L.qrPayloadHint),
-            labelText: strings.t(L.qrPayloadHint),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: Space.m),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(Space.l),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: Radii.cardBorder,
-            ),
-            child: payload.isEmpty
-                ? SizedBox(
-                    width: 180,
-                    height: 180,
-                    child: Center(
-                      child: Text(
-                        strings.t(L.qrPayloadHint),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ),
-                  )
-                : QrImageView(
-                    data: payload,
-                    size: 180,
-                    backgroundColor: Colors.white,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: Color(0xFF101C2B),
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Color(0xFF101C2B),
-                    ),
+            children: [
+              TextField(
+                controller: _create,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: strings.t(L.qrPayloadHint),
+                  labelText: strings.t(L.qrPayloadHint),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: Space.m),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(Space.l),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: Radii.cardBorder,
                   ),
-          ),
-        ),
-        const SizedBox(height: Space.m),
-          ],
+                  child: payload.isEmpty
+                      ? SizedBox(
+                          width: 180,
+                          height: 180,
+                          child: Center(
+                            child: Text(
+                              strings.t(L.qrPayloadHint),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ),
+                        )
+                      : QrImageView(
+                          data: payload,
+                          size: 180,
+                          backgroundColor: Colors.white,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: Color(0xFF101C2B),
+                          ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Color(0xFF101C2B),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: Space.m),
+            ],
           ),
         ),
         // A Wrap, not a Row: on a narrow phone the two Arabic labels do not

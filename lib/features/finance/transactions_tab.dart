@@ -10,6 +10,7 @@ import '../common/section_card.dart';
 import '../common/transaction_tile.dart';
 import 'transaction_editor_page.dart';
 import '../common/toast.dart';
+import '../common/async_view.dart';
 
 class TransactionsTab extends ConsumerStatefulWidget {
   const TransactionsTab({super.key});
@@ -98,17 +99,10 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
         const SizedBox(height: Space.s),
         Expanded(
           child: txnsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => EmptyState(
-              icon: Icons.error_outline,
-              title: strings.t('error'),
-              body: strings.t('retry'),
-              action: FilledButton(
-                onPressed: () => ref.invalidate(
-                  monthTransactionsByPeriodProvider(_periodKey),
-                ),
-                child: Text(strings.t('retry')),
-              ),
+            loading: () => const LoadingView(),
+            error: (error, _) => LoadErrorView(
+              onRetry: () =>
+                  ref.invalidate(monthTransactionsByPeriodProvider(_periodKey)),
             ),
             data: (all) {
               final txns = _filter == null
@@ -144,10 +138,7 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
                         horizontal: Space.xs,
                       ),
                       child: Text(
-                        Dates.fullDate(
-                          entry.value.first.occurredAt,
-                          locale,
-                        ),
+                        Dates.fullDate(entry.value.first.occurredAt, locale),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
@@ -168,10 +159,8 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
                                   .where((a) => a.id == txn.accountId)
                                   .firstOrNull,
                               currency: currency,
-                              onTap: () => openTransactionEditor(
-                                context,
-                                existing: txn,
-                              ),
+                              onTap: () =>
+                                  openTransactionEditor(context, existing: txn),
                               onDelete: () => _confirmDelete(txn),
                             ),
                         ],

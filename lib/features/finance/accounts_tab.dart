@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
 import '../common/money_text.dart';
 import '../common/section_card.dart';
+import '../common/async_view.dart';
 import 'account_editor_page.dart';
 
 class AccountsTab extends ConsumerStatefulWidget {
@@ -29,18 +30,9 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
     final balancesAsync = ref.watch(accountBalancesProvider);
 
     return balancesAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(
-        child: EmptyState(
-          icon: Icons.error_outline,
-          title: strings.t('error'),
-          body: strings.t('retry'),
-          action: FilledButton(
-            onPressed: () => ref.invalidate(accountBalancesProvider),
-            child: Text(strings.t('retry')),
-          ),
-        ),
-      ),
+      loading: () => const LoadingView(),
+      error: (error, _) =>
+          LoadErrorView(onRetry: () => ref.invalidate(accountBalancesProvider)),
       data: (balances) {
         final visible = _showArchived
             ? balances
@@ -73,7 +65,8 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
                   child: FilterChip(
                     label: Text(strings.t('showArchived')),
                     selected: _showArchived,
-                    onSelected: (value) => setState(() => _showArchived = value),
+                    onSelected: (value) =>
+                        setState(() => _showArchived = value),
                   ),
                 ),
               ),
@@ -81,7 +74,8 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
               _AccountCard(
                 item: item,
                 currency: currency,
-                onEdit: () => openAccountEditor(context, existing: item.account),
+                onEdit: () =>
+                    openAccountEditor(context, existing: item.account),
                 onArchive: () => ref
                     .read(accountRepositoryProvider)
                     .setArchived(

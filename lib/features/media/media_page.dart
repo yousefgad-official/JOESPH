@@ -15,6 +15,7 @@ import '../../domain/repositories/media_repository.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
+import '../common/async_view.dart';
 import 'video_player_page.dart';
 
 /// The media library: the user's own local audio and video files, with resume
@@ -137,8 +138,17 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       dialogTitle: context.strings.t(L.addFiles),
       type: FileType.custom,
       allowedExtensions: const [
-        'mp3', 'm4a', 'aac', 'wav', 'ogg', 'opus', 'flac',
-        'mp4', 'mkv', 'mov', 'webm',
+        'mp3',
+        'm4a',
+        'aac',
+        'wav',
+        'ogg',
+        'opus',
+        'flac',
+        'mp4',
+        'mkv',
+        'mov',
+        'webm',
       ],
     );
     if (files.isEmpty) return;
@@ -169,84 +179,90 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final items = ref.watch(mediaItemsProvider).value ?? const <MediaItem>[];
+    final mediaAsync = ref.watch(mediaItemsProvider);
+    final items = mediaAsync.value ?? const <MediaItem>[];
     final visible = _favouritesOnly
         ? items.where((item) => item.favourite).toList()
         : items;
 
-    return PageScaffold(
-      title: strings.t(L.media),
-      actions: [
-        FilledButton.icon(
-          onPressed: _addFiles,
-          icon: const Icon(Icons.library_add_outlined, size: 18),
-          label: Text(strings.t(L.addFiles)),
-        ),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (_current != null) ...[
-            _playerCard(strings, theme),
-            const SizedBox(height: Space.m),
-          ],
-          Wrap(
-            spacing: Space.s,
-            children: [
-              ChoiceChip(
-                label: Text(strings.t(L.allGroups)),
-                selected: !_favouritesOnly,
-                onSelected: (_) => setState(() => _favouritesOnly = false),
-              ),
-              ChoiceChip(
-                label: Text(strings.t(L.favouritesOnly)),
-                selected: _favouritesOnly,
-                onSelected: (_) => setState(() => _favouritesOnly = true),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.m),
-          Expanded(
-            child: visible.isEmpty
-                ? Center(
-                    child: SectionCard(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.library_music_outlined,
-                            size: 42,
-                            color: theme.colorScheme.secondary,
-                          ),
-                          const SizedBox(height: Space.m),
-                          Text(
-                            strings.t(L.emptyMedia),
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: Space.s),
-                          Text(
-                            strings.t(L.emptyMediaHint),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              height: 1.6,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom + 96,
-                    ),
-                    itemCount: visible.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: Space.s),
-                    itemBuilder: (context, index) =>
-                        _mediaTile(strings, theme, visible[index]),
-                  ),
+    return AsyncGate<List<MediaItem>>(
+      value: mediaAsync,
+      onRetry: () => ref.invalidate(mediaItemsProvider),
+      builder: (context, items) => PageScaffold(
+        title: strings.t(L.media),
+        actions: [
+          FilledButton.icon(
+            onPressed: _addFiles,
+            icon: const Icon(Icons.library_add_outlined, size: 18),
+            label: Text(strings.t(L.addFiles)),
           ),
         ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_current != null) ...[
+              _playerCard(strings, theme),
+              const SizedBox(height: Space.m),
+            ],
+            Wrap(
+              spacing: Space.s,
+              children: [
+                ChoiceChip(
+                  label: Text(strings.t(L.allGroups)),
+                  selected: !_favouritesOnly,
+                  onSelected: (_) => setState(() => _favouritesOnly = false),
+                ),
+                ChoiceChip(
+                  label: Text(strings.t(L.favouritesOnly)),
+                  selected: _favouritesOnly,
+                  onSelected: (_) => setState(() => _favouritesOnly = true),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.m),
+            Expanded(
+              child: visible.isEmpty
+                  ? Center(
+                      child: SectionCard(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.library_music_outlined,
+                              size: 42,
+                              color: theme.colorScheme.secondary,
+                            ),
+                            const SizedBox(height: Space.m),
+                            Text(
+                              strings.t(L.emptyMedia),
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: Space.s),
+                            Text(
+                              strings.t(L.emptyMediaHint),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                                height: 1.6,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.paddingOf(context).bottom + 96,
+                      ),
+                      itemCount: visible.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: Space.s),
+                      itemBuilder: (context, index) =>
+                          _mediaTile(strings, theme, visible[index]),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -417,9 +433,8 @@ class _MediaPageState extends ConsumerState<MediaPage> {
               ),
               IconButton(
                 tooltip: context.strings.t(L.favorites),
-                onPressed: () => ref
-                    .read(mediaRepositoryProvider)
-                    .toggleFavourite(item.id),
+                onPressed: () =>
+                    ref.read(mediaRepositoryProvider).toggleFavourite(item.id),
                 icon: Icon(
                   item.favourite ? Icons.star : Icons.star_outline,
                   size: 20,
