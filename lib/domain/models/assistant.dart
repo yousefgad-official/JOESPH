@@ -33,6 +33,10 @@ class AssistantConfig {
   bool get isConfigured =>
       baseUrl.trim().isNotEmpty && model.trim().isNotEmpty;
 
+  /// The key travels in a header on every request, so the endpoint has to be
+  /// encrypted. Plain http would put the user's key on the wire in clear.
+  bool get isSecure => Uri.tryParse(baseUrl.trim())?.scheme == 'https';
+
   /// The chat completions endpoint for an OpenAI-compatible provider.
   Uri get completionsUri {
     final base = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');

@@ -94,10 +94,7 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
   @override
   Future<void> setDebtSettled(String id, bool settled) async {
     await (_db.update(_db.debts)..where((t) => t.id.equals(id))).write(
-      DebtsCompanion(
-        settled: Value(settled),
-        updatedAt: Value(DateTime.now()),
-      ),
+      DebtsCompanion(settled: Value(settled), updatedAt: Value(DateTime.now())),
     );
   }
 
@@ -133,8 +130,9 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
 
   @override
   Future<void> addToGoal(String id, int amountMinor) async {
-    final row = await (_db.select(_db.savingsGoals)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.savingsGoals,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null) return;
     final next = (row.savedMinor + amountMinor).clamp(0, 1 << 62);
     await (_db.update(_db.savingsGoals)..where((t) => t.id.equals(id))).write(
@@ -190,41 +188,49 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
 
   @override
   Future<int> runDueRecurring(DateTime now) async {
-    final due = await (_db.select(_db.recurringRules)
-          ..where((t) => t.active.equals(true) & t.nextRunAt.isSmallerOrEqualValue(now)))
-        .get();
+    final due =
+        await (_db.select(_db.recurringRules)..where(
+              (t) =>
+                  t.active.equals(true) &
+                  t.nextRunAt.isSmallerOrEqualValue(now),
+            ))
+            .get();
     var created = 0;
-    for (final rule in due) {
-      var next = rule.nextRunAt;
-      while (!next.isAfter(now)) {
-        await _db
-            .into(_db.txnEntries)
-            .insert(
-              TxnEntriesCompanion.insert(
-                id: const Uuid().v4(),
-                type: rule.type,
-                amountMinor: rule.amountMinor,
-                currency: rule.currency,
-                occurredAt: next,
-                accountId: rule.accountId,
-                categoryId: Value(rule.categoryId),
-                payee: Value(rule.payee),
-                note: const Value('متكرر'),
-                createdAt: DateTime.now(),
-                updatedAt: DateTime.now(),
-              ),
-            );
-        created++;
-        next = _rule(rule).nextAfter(next);
-        if (created > 500) break; // a guard against a runaway rule
+    // The rows and the rule's next date move together: two writes let a kill
+    // land between them and duplicate the same month on the next launch.
+    await _db.transaction(() async {
+      for (final rule in due) {
+        var next = rule.nextRunAt;
+        while (!next.isAfter(now)) {
+          await _db
+              .into(_db.txnEntries)
+              .insert(
+                TxnEntriesCompanion.insert(
+                  id: const Uuid().v4(),
+                  type: rule.type,
+                  amountMinor: rule.amountMinor,
+                  currency: rule.currency,
+                  occurredAt: next,
+                  accountId: rule.accountId,
+                  categoryId: Value(rule.categoryId),
+                  payee: Value(rule.payee),
+                  note: const Value('متكرر'),
+                  createdAt: DateTime.now(),
+                  updatedAt: DateTime.now(),
+                ),
+              );
+          created++;
+          next = _rule(rule).nextAfter(next);
+          if (created > 500) break; // a guard against a runaway rule
+        }
+        await (_db.update(_db.recurringRules)
+              ..where((t) => t.id.equals(rule.id)))
+            .write(RecurringRulesCompanion(nextRunAt: Value(next)));
       }
-      await (_db.update(_db.recurringRules)..where((t) => t.id.equals(rule.id)))
-          .write(RecurringRulesCompanion(nextRunAt: Value(next)));
-    }
+    });
     return created;
   }
 
-  @override
   @override
   Stream<List<TxnSplit>> watchSplits() {
     final query = _db.select(_db.txnSplits);
@@ -244,9 +250,9 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
 
   @override
   Future<List<TxnSplit>> splitsFor(String txnId) async {
-    final rows = await (_db.select(_db.txnSplits)
-          ..where((t) => t.txnId.equals(txnId)))
-        .get();
+    final rows = await (_db.select(
+      _db.txnSplits,
+    )..where((t) => t.txnId.equals(txnId))).get();
     return rows
         .map(
           (row) => TxnSplit(
@@ -262,8 +268,9 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
   @override
   Future<void> saveSplits(String txnId, List<TxnSplit> splits) async {
     await _db.transaction(() async {
-      await (_db.delete(_db.txnSplits)..where((t) => t.txnId.equals(txnId)))
-          .go();
+      await (_db.delete(
+        _db.txnSplits,
+      )..where((t) => t.txnId.equals(txnId))).go();
       for (final split in splits) {
         await _db
             .into(_db.txnSplits)
@@ -317,4 +324,5 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
       savingsMinor: savings,
     );
   }
+
 }

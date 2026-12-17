@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
+import 'package:joesph/core/assistant/assistant_key_store.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +32,9 @@ void main() {
       ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(db),
+          assistantKeyStoreProvider.overrideWithValue(
+            InMemoryAssistantKeyStore(),
+          ),
           splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: const JoesphApp(),
@@ -80,6 +84,9 @@ void main() {
       ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(db),
+          assistantKeyStoreProvider.overrideWithValue(
+            InMemoryAssistantKeyStore(),
+          ),
           splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: const JoesphApp(),
@@ -119,6 +126,9 @@ void main() {
       ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(db),
+          assistantKeyStoreProvider.overrideWithValue(
+            InMemoryAssistantKeyStore(),
+          ),
           splashDurationProvider.overrideWithValue(Duration.zero),
         ],
         child: const JoesphApp(),

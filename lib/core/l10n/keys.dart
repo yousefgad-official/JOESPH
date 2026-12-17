@@ -312,6 +312,7 @@ class L {
   static const assistantModel = 'assistantModel';
   static const assistantKey = 'assistantKey';
   static const assistantKeyNote = 'assistantKeyNote';
+  static const assistantHttpsOnly = 'assistantHttpsOnly';
   static const assistantSend = 'assistantSend';
   static const assistantHint = 'assistantHint';
   static const assistantClear = 'assistantClear';

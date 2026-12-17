@@ -1,5 +1,7 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/core/assistant/assistant_key_store.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_assistant_repository.dart';
 import 'package:joesph/domain/models/assistant.dart';
@@ -7,10 +9,12 @@ import 'package:joesph/domain/models/assistant.dart';
 void main() {
   late AppDatabase db;
   late DriftAssistantRepository repository;
+  late InMemoryAssistantKeyStore keys;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    repository = DriftAssistantRepository(db);
+    keys = InMemoryAssistantKeyStore();
+    repository = DriftAssistantRepository(db, keyStore: keys);
   });
 
   tearDown(() => db.close());
@@ -58,5 +62,41 @@ void main() {
       saved.completionsUri.toString(),
       'https://api.example.com/v1/chat/completions',
     );
+  });
+
+  test('the API key is kept out of the database', () async {
+    await repository.saveConfig(
+      const AssistantConfig(
+        baseUrl: 'https://api.example.com/v1',
+        model: 'model',
+        apiKey: 'sk-secret',
+      ),
+    );
+
+    // The keystore has it, the row does not.
+    expect(await keys.read(), 'sk-secret');
+    final row = await db.select(db.assistantConfigs).getSingle();
+    expect(row.apiKey, isEmpty);
+    expect((await repository.watchConfig().first).apiKey, 'sk-secret');
+  });
+
+  test('a key an older version stored in the database is moved out', () async {
+    await db
+        .into(db.assistantConfigs)
+        .insert(
+          AssistantConfigsCompanion.insert(
+            baseUrl: const Value('https://api.example.com/v1'),
+            model: const Value('model'),
+            apiKey: const Value('sk-legacy'),
+            updatedAt: DateTime(2026, 12, 1),
+          ),
+        );
+
+    final config = await repository.watchConfig().first;
+
+    expect(config.apiKey, 'sk-legacy');
+    expect(await keys.read(), 'sk-legacy');
+    final row = await db.select(db.assistantConfigs).getSingle();
+    expect(row.apiKey, isEmpty);
   });
 }

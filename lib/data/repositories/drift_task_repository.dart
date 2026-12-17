@@ -106,8 +106,13 @@ class DriftTaskRepository implements TaskRepository {
 
   @override
   Future<void> delete(String id) async {
-    await (_db.delete(_db.taskEntries)..where((t) => t.parentId.equals(id))).go();
-    await (_db.delete(_db.taskEntries)..where((t) => t.id.equals(id))).go();
+    // One write: a kill between the two deletes left the children gone and the
+    // parent still on screen.
+    await _db.transaction(() async {
+      await (_db.delete(_db.taskEntries)..where((t) => t.parentId.equals(id)))
+          .go();
+      await (_db.delete(_db.taskEntries)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   @override

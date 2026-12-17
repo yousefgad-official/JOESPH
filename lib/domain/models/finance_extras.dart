@@ -93,12 +93,24 @@ class RecurringRule {
   final bool active;
   final DateTime createdAt;
 
-  /// The next occurrence after [from], keeping the day of the month where it can.
+  /// The next occurrence after [from], keeping the day of the month where it
+  /// can.
+  ///
+  /// DateTime normalises an impossible day forward: 31 January plus a month
+  /// would be 3 March, so a rule set for the end of the month would walk out of
+  /// its own month. The day is clamped to the last day of the month it lands in
+  /// instead.
   DateTime nextAfter(DateTime from) => switch (frequency) {
     RecurrenceFrequency.weekly => from.add(const Duration(days: 7)),
-    RecurrenceFrequency.monthly => DateTime(from.year, from.month + 1, from.day),
-    RecurrenceFrequency.yearly => DateTime(from.year + 1, from.month, from.day),
+    RecurrenceFrequency.monthly => _onDay(from.year, from.month + 1, from.day),
+    RecurrenceFrequency.yearly => _onDay(from.year + 1, from.month, from.day),
   };
+
+  static DateTime _onDay(int year, int month, int day) {
+    // Day zero of the following month is the last day of this one.
+    final lastDay = DateTime(year, month + 1, 0).day;
+    return DateTime(year, month, day > lastDay ? lastDay : day);
+  }
 }
 
 /// One category's share of a split transaction.

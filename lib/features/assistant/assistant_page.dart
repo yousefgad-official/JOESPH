@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
+import '../common/toast.dart';
 import '../../domain/models/assistant.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
@@ -48,6 +49,13 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       );
       return;
     }
+    if (!config.isSecure) {
+      await repository.addMessage(
+        'assistant',
+        strings.t(L.assistantHttpsOnly),
+      );
+      return;
+    }
 
     setState(() => _sending = true);
     try {
@@ -62,10 +70,11 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             },
             body: jsonEncode({
               'model': config.model,
+              // The history already ends with the message just stored, so
+              // appending it again sent every question twice.
               'messages': [
                 for (final message in history.take(20))
                   {'role': message.role, 'content': message.content},
-                {'role': 'user', 'content': text},
               ],
             }),
           )
@@ -155,15 +164,20 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
           ),
           FilledButton(
             onPressed: () async {
+              final candidate = AssistantConfig(
+                baseUrl: baseUrl.text,
+                model: model.text,
+                apiKey: key.text,
+              );
+              if (candidate.baseUrl.trim().isNotEmpty && !candidate.isSecure) {
+                if (context.mounted) {
+                  showToast(context, strings.t(L.assistantHttpsOnly));
+                }
+                return;
+              }
               await ref
                   .read(assistantRepositoryProvider)
-                  .saveConfig(
-                    AssistantConfig(
-                      baseUrl: baseUrl.text,
-                      model: model.text,
-                      apiKey: key.text,
-                    ),
-                  );
+                  .saveConfig(candidate);
               if (context.mounted) Navigator.of(context).pop();
             },
             child: Text(strings.t(L.save)),

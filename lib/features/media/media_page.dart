@@ -30,6 +30,7 @@ class MediaPage extends ConsumerStatefulWidget {
 class _MediaPageState extends ConsumerState<MediaPage> {
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration>? _durationSub;
   StreamSubscription<void>? _completeSub;
   Timer? _sleepTimer;
   Timer? _saveTimer;
@@ -48,6 +49,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   @override
   void dispose() {
     _positionSub?.cancel();
+    _durationSub?.cancel();
     _completeSub?.cancel();
     _sleepTimer?.cancel();
     _saveTimer?.cancel();
@@ -69,6 +71,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   Future<void> _open(MediaItem item) async {
     _saveProgressNow();
     _positionSub?.cancel();
+    _durationSub?.cancel();
     _completeSub?.cancel();
 
     setState(() {
@@ -79,6 +82,11 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     });
 
     if (item.kind == MediaKind.video) {
+      // Stop the audio before the video takes the screen: two things playing at
+      // once is not something the user asked for.
+      await _player.stop();
+      if (!mounted) return;
+      setState(() => _playing = false);
       await VideoPlayerPage.open(context, item);
       return;
     }
@@ -95,6 +103,21 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     }
     setState(() => _playing = true);
 
+    // Without this the track length stays at the library's zero, so the seek
+    // bar never moves past its first second and the saved progress records a
+    // duration of nothing.
+    _durationSub = _player.onDurationChanged.listen((value) {
+      if (!mounted || value <= Duration.zero) return;
+      setState(() => _duration = value);
+      final item = _current;
+      if (item != null) {
+        _repository.saveProgress(
+          item.id,
+          positionMs: _position.inMilliseconds,
+          durationMs: value.inMilliseconds,
+        );
+      }
+    });
     _positionSub = _player.onPositionChanged.listen((value) {
       if (!mounted) return;
       setState(() => _position = value);

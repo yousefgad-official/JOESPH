@@ -7,9 +7,6 @@ class Dates {
   static DateTime startOfMonth(DateTime value) =>
       DateTime(value.year, value.month);
 
-  static DateTime endOfMonth(DateTime value) =>
-      DateTime(value.year, value.month + 1).subtract(const Duration(days: 1));
-
   static DateTime startOfDay(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 

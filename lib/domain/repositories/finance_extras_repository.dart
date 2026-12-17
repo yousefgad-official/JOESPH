@@ -40,4 +40,5 @@ abstract class FinanceExtrasRepository {
   Future<void> saveSplits(String txnId, List<TxnSplit> splits);
 
   Future<NetWorth> netWorth();
+
 }

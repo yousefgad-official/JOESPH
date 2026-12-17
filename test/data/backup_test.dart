@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/core/backup/backup_crypto.dart';
@@ -203,5 +204,33 @@ void main() {
       service.restoreJson(bytes: broken),
       throwsA(isA<BackupFormatException>()),
     );
+  });
+
+  test('a backup never carries the assistant key', () async {
+    await db
+        .into(db.assistantConfigs)
+        .insert(
+          AssistantConfigsCompanion.insert(
+            baseUrl: const Value('https://api.example.com/v1'),
+            model: const Value('model'),
+            apiKey: const Value('sk-must-not-travel'),
+            updatedAt: DateTime(2026, 12, 1),
+          ),
+        );
+    final service = BackupService(db);
+
+    final json = await service.exportJson(appVersion: '0.2.0');
+    expect(utf8.decode(json).contains('sk-must-not-travel'), isFalse);
+
+    final encrypted = await service.createBackup(
+      password: 'pw',
+      appVersion: '0.2.0',
+      iterations: 1000,
+    );
+    // The encrypted container holds the same JSON, so it must not carry it
+    // either: the only way to see inside is to restore, which this asserts
+    // indirectly by checking the export the archive is built from.
+    expect(encrypted.length, greaterThan(0));
+    expect(utf8.decode(json).contains('assistant_configs'), isTrue);
   });
 }

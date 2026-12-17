@@ -95,23 +95,27 @@ class DriftNoteRepository implements NoteRepository {
 
   @override
   Future<void> save(Note note) async {
-    await _db
-        .into(_db.notes)
-        .insertOnConflictUpdate(
-          NotesCompanion.insert(
-            id: note.id,
-            title: Value(note.title),
-            body: Value(note.body),
-            folderId: Value(note.folderId),
-            pinned: Value(note.pinned),
-            favorite: Value(note.favorite),
-            archived: Value(note.archived),
-            deletedAt: Value(note.deletedAt),
-            createdAt: note.createdAt,
-            updatedAt: note.updatedAt,
-          ),
-        );
-    await setTags(note.id, note.tags);
+    // The note and its tags are one write: a failure between them used to leave
+    // a note whose tags did not match what the editor showed.
+    await _db.transaction(() async {
+      await _db
+          .into(_db.notes)
+          .insertOnConflictUpdate(
+            NotesCompanion.insert(
+              id: note.id,
+              title: Value(note.title),
+              body: Value(note.body),
+              folderId: Value(note.folderId),
+              pinned: Value(note.pinned),
+              favorite: Value(note.favorite),
+              archived: Value(note.archived),
+              deletedAt: Value(note.deletedAt),
+              createdAt: note.createdAt,
+              updatedAt: note.updatedAt,
+            ),
+          );
+      await setTags(note.id, note.tags);
+    });
   }
 
   @override
@@ -191,10 +195,17 @@ class DriftNoteRepository implements NoteRepository {
 
   @override
   Future<void> deleteFolder(String id) async {
-    await (_db.update(_db.notes)..where((t) => t.folderId.equals(id))).write(
-      const NotesCompanion(folderId: Value(null)),
-    );
-    await (_db.delete(_db.folders)..where((t) => t.id.equals(id))).go();
+    // A folder that holds subfolders used to fail on the parent key with
+    // nothing on screen. They move up a level instead, and their notes with
+    // them, in one write.
+    await _db.transaction(() async {
+      await (_db.update(_db.folders)..where((t) => t.parentId.equals(id)))
+          .write(const FoldersCompanion(parentId: Value(null)));
+      await (_db.update(_db.notes)..where((t) => t.folderId.equals(id))).write(
+        const NotesCompanion(folderId: Value(null)),
+      );
+      await (_db.delete(_db.folders)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   @override

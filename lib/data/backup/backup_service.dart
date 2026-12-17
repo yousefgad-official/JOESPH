@@ -105,12 +105,25 @@ class BackupService {
     return _replace(_decodeJson(bytes));
   }
 
+  /// Columns that are secrets and must never leave the device in a backup.
+  static const Map<String, Set<String>> _secretColumns = {
+    'assistant_configs': {'api_key'},
+  };
+
   Future<Map<String, List<Map<String, Object?>>>> _dumpTables() async {
     final tables = <String, List<Map<String, Object?>>>{};
     for (final table in _db.allTables) {
       final name = table.actualTableName;
       final rows = await _db.customSelect('SELECT * FROM "$name"').get();
-      tables[name] = [for (final row in rows) row.data];
+      final secrets = _secretColumns[name];
+      tables[name] = [
+        for (final row in rows)
+          {
+            for (final entry in row.data.entries)
+              if (secrets == null || !secrets.contains(entry.key))
+                entry.key: entry.value,
+          },
+      ];
     }
     return tables;
   }

@@ -107,6 +107,34 @@ void main() {
     expect(await db.select(db.txnEntries).get(), hasLength(3));
   });
 
+  test('a rule set on the 31st stays in its own month', () async {
+    // 31 January plus one month is 3 March if the date is normalised blindly.
+    final rule = RecurringRule(
+      id: 'r2',
+      type: 'expense',
+      amountMinor: 1000,
+      currency: 'EGP',
+      accountId: 'acc-1',
+      frequency: RecurrenceFrequency.monthly,
+      nextRunAt: DateTime(2026, 1, 31),
+      createdAt: now,
+    );
+    expect(rule.nextAfter(DateTime(2026, 1, 31)), DateTime(2026, 2, 28));
+    expect(rule.nextAfter(DateTime(2026, 3, 31)), DateTime(2026, 4, 30));
+
+    final yearly = RecurringRule(
+      id: 'r3',
+      type: 'expense',
+      amountMinor: 1000,
+      currency: 'EGP',
+      accountId: 'acc-1',
+      frequency: RecurrenceFrequency.yearly,
+      nextRunAt: DateTime(2024, 2, 29),
+      createdAt: now,
+    );
+    expect(yearly.nextAfter(DateTime(2024, 2, 29)), DateTime(2025, 2, 28));
+  });
+
   test('a split is stored and replaced, not appended', () async {
     // A split belongs to a real transaction, and the database enforces that.
     await db

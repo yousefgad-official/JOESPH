@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/assistant/assistant_key_store.dart';
+import '../core/brand/brand.dart';
 import '../core/format/dates.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/drift_account_repository.dart';
@@ -77,7 +79,7 @@ final backupServiceProvider = Provider<BackupService>(
 );
 
 /// Shown in About and written into every backup's manifest.
-final appVersionProvider = Provider<String>((ref) => '0.2.0');
+final appVersionProvider = Provider<String>((ref) => Brand.appVersion);
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.file();
@@ -176,7 +178,14 @@ final monthTransactionsProvider = StreamProvider<List<Txn>>(
 /// stepper in the transactions tab.
 final monthTransactionsByPeriodProvider =
     StreamProvider.family<List<Txn>, String>((ref, periodKey) {
-      final month = Dates.parsePeriodKey(periodKey) ?? DateTime.now();
+      final month = Dates.parsePeriodKey(periodKey);
+      if (month == null) {
+        // Silently showing the current month under another month's label is
+        // worse than saying the period cannot be read.
+        return Stream<List<Txn>>.error(
+          ArgumentError('Not a period key: $periodKey'),
+        );
+      }
       return ref.watch(transactionRepositoryProvider).watchMonth(month);
     });
 
@@ -552,8 +561,15 @@ final qrHistoryProvider = StreamProvider<List<QrScan>>(
 // Assistant
 // ---------------------------------------------------------------------------
 
+final assistantKeyStoreProvider = Provider<AssistantKeyStore>(
+  (ref) => const SecureAssistantKeyStore(),
+);
+
 final assistantRepositoryProvider = Provider<AssistantRepository>(
-  (ref) => DriftAssistantRepository(ref.watch(databaseProvider)),
+  (ref) => DriftAssistantRepository(
+    ref.watch(databaseProvider),
+    keyStore: ref.watch(assistantKeyStoreProvider),
+  ),
 );
 
 final assistantMessagesProvider = StreamProvider<List<AssistantMessage>>(
