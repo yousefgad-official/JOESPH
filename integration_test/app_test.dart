@@ -141,6 +141,10 @@ void main() {
     await binding.takeScreenshot('android-12-adhkar');
     await tester.tap(find.textContaining('المتبقي').first);
     await tester.pumpAndSettle();
+    // Scroll the first card fully into view so the capture shows the whole card
+    // with its counter button clear of the bottom bar.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -140));
+    await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-12b-adhkar-counted');
 

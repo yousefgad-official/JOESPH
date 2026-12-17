@@ -22,6 +22,7 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
   String _groupId = AdhkarLibrary.groups.first.id;
   bool _favouritesOnly = false;
   double _fontSize = 18;
+  bool _noticeOpen = false;
   String _query = '';
   final TextEditingController _search = TextEditingController();
 
@@ -60,10 +61,18 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
     final total = items.length;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + 112,
+      ),
       children: [
+        // Collapsed to one line by default so the first dhikr and its counter
+        // are on screen without scrolling; the full notice is one tap away.
         SectionCard(
-          padding: const EdgeInsets.all(Space.m),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: Space.s,
+          ),
+          onTap: () => setState(() => _noticeOpen = !_noticeOpen),
           child: Row(
             children: [
               Icon(
@@ -75,12 +84,19 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
               Expanded(
                 child: Text(
                   strings.t(L.adhkarReviewNotice),
+                  maxLines: _noticeOpen ? null : 1,
+                  overflow: _noticeOpen ? null : TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontSize: 11.5,
                     height: 1.5,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+              ),
+              Icon(
+                _noticeOpen ? Icons.expand_less : Icons.expand_more,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -111,8 +127,13 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
           controller: _search,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
+            isDense: true,
             hintText: strings.t(L.searchAdhkar),
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const Icon(Icons.search, size: 20),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: Space.m,
+              vertical: Space.m,
+            ),
           ),
           onChanged: (value) => setState(() => _query = value),
         ),
@@ -223,8 +244,15 @@ class _DhikrCard extends ConsumerWidget {
     final complete = count >= dhikr.repeat;
     final remaining = (dhikr.repeat - count).clamp(0, dhikr.repeat);
 
-    return Container(
-      decoration: BoxDecoration(
+    return InkWell(
+      onTap: complete
+          ? null
+          : () => ref
+                .read(worshipRepositoryProvider)
+                .incrementDhikr(dhikr.id, ref.read(todayProvider)),
+      borderRadius: Radii.cardBorder,
+      child: Container(
+        decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLow,
         borderRadius: Radii.cardBorder,
         border: Border.all(
@@ -327,6 +355,7 @@ class _DhikrCard extends ConsumerWidget {
             ],
           ),
         ],
+        ),
       ),
     );
   }
