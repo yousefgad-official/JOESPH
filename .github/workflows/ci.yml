@@ -107,8 +107,7 @@ jobs:
             adb uninstall com.joesph.joesph || true
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell input keyevent 4 || true
-            adb shell am force-stop com.google.android.apps.nexuslauncher || true
-            for i in 1 2 3 4 5; do adb shell am start -W -n com.joesph.joesph/.MainActivity || true; sleep 8; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then touch app-in-front; break; fi; adb shell input keyevent 4 || true; adb shell input keyevent 4 || true; done
+            for i in 1 2 3 4 5 6; do adb shell am force-stop com.google.android.apps.nexuslauncher || true; adb shell input keyevent 4 || true; adb shell am start -W -n com.joesph.joesph/.MainActivity || true; sleep 9; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then touch app-in-front; break; fi; adb shell input keyevent 4 || true; adb shell input keyevent 4 || true; sleep 2; done
             adb shell dumpsys window | grep mCurrentFocus | tee focus.txt || true
             if [ ! -f app-in-front ]; then echo "the app did not come to the front"; exit 1; fi
             adb shell settings put system pointer_location 0 || true
