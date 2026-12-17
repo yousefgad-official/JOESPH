@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/core/prayer/prayer_times.dart';
+
+/// Minutes between two times, for a readable tolerance check.
+int _diff(DateTime a, DateTime b) => a.difference(b).inMinutes.abs();
+
+void main() {
+  test('Al Mansurah times match the published timetable for 17 Dec 2026', () {
+    // Reference: Aladhan API, Egyptian General Authority method (19.5/17.5),
+    // 31.0409N 31.3785E: Fajr 05:13, Sunrise 06:46, Dhuhr 11:51, Asr 14:36,
+    // Maghrib 16:55, Isha 18:19 (UTC+2).
+    final times = computePrayerTimes(
+      date: DateTime(2026, 12, 17),
+      latitude: 31.0409,
+      longitude: 31.3785,
+      utcOffset: const Duration(hours: 2),
+    );
+
+    expect(_diff(times.fajr, DateTime(2026, 12, 17, 5, 13)), lessThanOrEqualTo(3));
+    expect(_diff(times.sunrise, DateTime(2026, 12, 17, 6, 46)), lessThanOrEqualTo(3));
+    expect(_diff(times.dhuhr, DateTime(2026, 12, 17, 11, 51)), lessThanOrEqualTo(3));
+    expect(_diff(times.asr, DateTime(2026, 12, 17, 14, 36)), lessThanOrEqualTo(4));
+    expect(_diff(times.maghrib, DateTime(2026, 12, 17, 16, 55)), lessThanOrEqualTo(3));
+    expect(_diff(times.isha, DateTime(2026, 12, 17, 18, 19)), lessThanOrEqualTo(3));
+  });
+
+  test('a high-latitude summer day stays close to the published times', () {
+    // London, 17 Jun 2026, Muslim World League: 02:30, 04:43, 13:01, 17:24,
+    // 21:20, 23:26 (UTC+1).
+    final times = computePrayerTimes(
+      date: DateTime(2026, 6, 17),
+      latitude: 51.5074,
+      longitude: -0.1278,
+      utcOffset: const Duration(hours: 1),
+      method: PrayerMethod.muslimWorldLeague,
+    );
+
+    expect(_diff(times.fajr, DateTime(2026, 6, 17, 2, 30)), lessThanOrEqualTo(5));
+    expect(_diff(times.isha, DateTime(2026, 6, 17, 23, 26)), lessThanOrEqualTo(5));
+    expect(_diff(times.sunrise, DateTime(2026, 6, 17, 4, 43)), lessThanOrEqualTo(3));
+    expect(_diff(times.dhuhr, DateTime(2026, 6, 17, 13, 1)), lessThanOrEqualTo(3));
+    expect(_diff(times.maghrib, DateTime(2026, 6, 17, 21, 20)), lessThanOrEqualTo(3));
+  });
+
+  test('the open prayer window follows the clock', () {
+    final times = computePrayerTimes(
+      date: DateTime(2026, 12, 17),
+      latitude: 31.0409,
+      longitude: 31.3785,
+      utcOffset: const Duration(hours: 2),
+    );
+
+    expect(times.current(DateTime(2026, 12, 17, 5, 30))?.name, 'fajr');
+    expect(times.current(DateTime(2026, 12, 17, 12, 30))?.name, 'dhuhr');
+    expect(times.current(DateTime(2026, 12, 17, 15, 0))?.name, 'asr');
+    expect(times.current(DateTime(2026, 12, 17, 17, 30))?.name, 'maghrib');
+    expect(times.current(DateTime(2026, 12, 17, 19, 0))?.name, 'isha');
+  });
+
+  test('the Hijri date is one day of the announced date at most', () {
+    // 17 Dec 2026 is 8 Rajab 1448 in the announced calendar; the tabular
+    // calendar may land a day either side, which the screen discloses.
+    final hijri = toHijri(DateTime(2026, 12, 17));
+    expect(hijri.year, 1448);
+    expect(hijri.month, 7);
+    expect((hijri.day - 8).abs(), lessThanOrEqualTo(1));
+    expect(hijri.label, contains('رجب'));
+  });
+
+  test('the Qibla bearing from Al Mansurah points south-east', () {
+    final bearing = qiblaBearing(latitude: 31.0409, longitude: 31.3785);
+    // Cairo and Mansurah face roughly 136 degrees.
+    expect(bearing, closeTo(136, 4));
+    expect(compassLabel(bearing), 'جنوب-شرق');
+  });
+}

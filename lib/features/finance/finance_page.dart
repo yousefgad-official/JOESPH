@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../common/page_scaffold.dart';
 import 'accounts_tab.dart';
 import 'budgets_tab.dart';
+import 'extras_tabs.dart';
 import 'reports_tab.dart';
 import 'transactions_tab.dart';
 
@@ -20,12 +22,16 @@ class FinancePage extends ConsumerStatefulWidget {
 
 class _FinancePageState extends ConsumerState<FinancePage>
     with SingleTickerProviderStateMixin {
-  late final TabController _controller = TabController(length: 4, vsync: this);
+  late final TabController _controller = TabController(length: 7, vsync: this);
 
   final _accountsKey = GlobalKey<AccountsTabState>();
   final _transactionsKey = GlobalKey<TransactionsTabState>();
   final _budgetsKey = GlobalKey<BudgetsTabState>();
   final _reportsKey = GlobalKey<ReportsTabState>();
+
+  final _debtsTab = const DebtsTab();
+  final _goalsTab = const GoalsTab();
+  final _recurringTab = const RecurringTab();
 
   @override
   void initState() {
@@ -62,10 +68,25 @@ class _FinancePageState extends ConsumerState<FinancePage>
         icon: const Icon(Icons.add, size: 18),
         label: Text(strings.t('addBudget')),
       ),
-      _ => OutlinedButton.icon(
+      3 => OutlinedButton.icon(
         onPressed: () => _reportsKey.currentState?.exportCsv(),
         icon: const Icon(Icons.download_outlined, size: 18),
         label: Text(strings.t('exportCsv')),
+      ),
+      4 => FilledButton.icon(
+        onPressed: () => _debtsTab.addDebt(context, ref),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(strings.t(L.newDebt)),
+      ),
+      5 => FilledButton.icon(
+        onPressed: () => _goalsTab.addGoal(context, ref),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(strings.t(L.newGoal)),
+      ),
+      _ => OutlinedButton.icon(
+        onPressed: () => _recurringTab.addRule(context, ref),
+        icon: const Icon(Icons.repeat, size: 18),
+        label: Text(strings.t(L.recurringEntry)),
       ),
     };
 
@@ -101,6 +122,9 @@ class _FinancePageState extends ConsumerState<FinancePage>
                 Tab(text: strings.t('transactions')),
                 Tab(text: strings.t('budgets')),
                 Tab(text: strings.t('reports')),
+                Tab(text: strings.t(L.debtsTab)),
+                Tab(text: strings.t(L.goalsTab)),
+                Tab(text: strings.t(L.recurringTab)),
               ],
             ),
           ),
@@ -113,6 +137,9 @@ class _FinancePageState extends ConsumerState<FinancePage>
                 TransactionsTab(key: _transactionsKey),
                 BudgetsTab(key: _budgetsKey),
                 ReportsTab(key: _reportsKey),
+                _debtsTab,
+                _goalsTab,
+                _recurringTab,
               ],
             ),
           ),

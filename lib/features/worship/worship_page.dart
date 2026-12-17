@@ -6,6 +6,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../common/page_scaffold.dart';
 import 'adhkar_tab.dart';
+import 'prayer_tab.dart';
 import 'tasbeeh_tab.dart';
 
 /// Adhkar and tasbeeh in one section with two tabs, the same shape as notes and
@@ -19,7 +20,7 @@ class WorshipPage extends ConsumerStatefulWidget {
 
 class _WorshipPageState extends ConsumerState<WorshipPage>
     with SingleTickerProviderStateMixin {
-  late final TabController _controller = TabController(length: 2, vsync: this);
+  late final TabController _controller = TabController(length: 3, vsync: this);
 
   @override
   void dispose() {
@@ -54,6 +55,7 @@ class _WorshipPageState extends ConsumerState<WorshipPage>
               tabs: [
                 Tab(text: strings.t(L.adhkarTab)),
                 Tab(text: strings.t(L.tasbeehTab)),
+                Tab(text: strings.t(L.prayerTab)),
               ],
             ),
           ),
@@ -61,7 +63,7 @@ class _WorshipPageState extends ConsumerState<WorshipPage>
           Expanded(
             child: TabBarView(
               controller: _controller,
-              children: const [AdhkarTab(), TasbeehTab()],
+              children: const [AdhkarTab(), TasbeehTab(), PrayerTab()],
             ),
           ),
         ],

@@ -45,6 +45,9 @@ import '../domain/repositories/document_repository.dart';
 import '../domain/repositories/qr_repository.dart';
 import '../domain/repositories/media_repository.dart';
 import '../domain/repositories/worship_repository.dart';
+import '../domain/repositories/habit_repository.dart';
+import '../domain/models/habit.dart';
+import '../data/repositories/drift_habit_repository.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -464,3 +467,73 @@ final recurringRulesProvider = StreamProvider<List<RecurringRule>>(
 final netWorthProvider = FutureProvider<NetWorth>(
   (ref) => ref.watch(financeExtrasRepositoryProvider).netWorth(),
 );
+
+/// Habits and their daily log.
+final habitRepositoryProvider = Provider<HabitRepository>(
+  (ref) => DriftHabitRepository(ref.watch(databaseProvider)),
+);
+
+final habitsProvider = StreamProvider<List<Habit>>(
+  (ref) => ref.watch(habitRepositoryProvider).watchHabits(),
+);
+
+final habitLogsProvider = StreamProvider<List<HabitLog>>(
+  (ref) => ref.watch(habitRepositoryProvider).watchLogs(),
+);
+
+/// Streaks and the last four weeks, worked out once for the whole screen.
+final habitSummariesProvider = Provider<List<HabitSummary>>((ref) {
+  final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
+  final logs = ref.watch(habitLogsProvider).value ?? const <HabitLog>[];
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final byHabit = <String, Set<String>>{};
+  for (final log in logs) {
+    if (!log.done) continue;
+    byHabit.putIfAbsent(log.habitId, () => <String>{}).add(log.day);
+  }
+  String key(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}';
+
+  return [
+    for (final habit in habits.where((h) => !h.archived))
+      () {
+        final days = byHabit[habit.id] ?? const <String>{};
+        final doneToday = days.contains(key(today));
+        var streak = 0;
+        var cursor = doneToday ? today : today.subtract(const Duration(days: 1));
+        while (days.contains(key(cursor))) {
+          streak += 1;
+          cursor = cursor.subtract(const Duration(days: 1));
+        }
+        var best = 0;
+        var run = 0;
+        final sorted = days.toList()..sort();
+        DateTime? previous;
+        for (final day in sorted) {
+          final parsed = DateTime.parse(day);
+          if (previous != null &&
+              parsed.difference(previous).inDays == 1) {
+            run += 1;
+          } else {
+            run = 1;
+          }
+          if (run > best) best = run;
+          previous = parsed;
+        }
+        final last28 = [
+          for (var i = 27; i >= 0; i--)
+            days.contains(key(today.subtract(Duration(days: i)))),
+        ];
+        return HabitSummary(
+          habit: habit,
+          doneToday: doneToday,
+          streak: streak,
+          bestStreak: best > streak ? best : streak,
+          lastTwentyEightDays: last28,
+        );
+      }(),
+  ];
+});

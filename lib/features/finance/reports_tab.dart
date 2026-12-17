@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../core/export/xlsx.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
@@ -78,6 +79,81 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'text/csv')],
+          subject: fileName,
+        ),
+      );
+      if (!mounted) return;
+      showToast(context, '${strings.t('exportCsvDone')} ${file.path}');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> exportXlsx() async {
+    if (_exporting) return;
+    final strings = context.strings;
+    final repository = ref.read(transactionRepositoryProvider);
+    final accounts = await ref.read(accountRepositoryProvider).getAccounts();
+    final categories = await ref.read(categoryRepositoryProvider).getCategories();
+    final month = ref.read(monthProvider);
+
+    final txns = await repository.listBetween(
+      Dates.startOfMonth(month),
+      DateTime(month.year, month.month + 1),
+    );
+
+    if (txns.isEmpty) {
+      if (!mounted) return;
+      showToast(context, strings.t('exportCsvEmpty'));
+      return;
+    }
+
+    setState(() => _exporting = true);
+    try {
+      final accountNames = {for (final a in accounts) a.id: a.name};
+      final categoryNames = {for (final c in categories) c.id: c.name};
+      final rows = <List<Object?>>[
+        for (final txn in txns)
+          [
+            txn.occurredAt.toIso8601String().split('T').first,
+            txn.type.name,
+            accountNames[txn.accountId] ?? '',
+            categoryNames[txn.categoryId] ?? '',
+            txn.payee ?? '',
+            txn.amountMinor / 100,
+            txn.currency,
+            txn.note ?? '',
+          ],
+      ];
+      final bytes = buildXlsx(
+        sheetName: Dates.periodKey(month),
+        header: const [
+          'date',
+          'type',
+          'account',
+          'category',
+          'payee',
+          'amount',
+          'currency',
+          'note',
+        ],
+        rows: rows,
+      );
+
+      final directory = await getApplicationDocumentsDirectory();
+      final fileName = 'joesph-transactions-${Dates.periodKey(month)}.xlsx';
+      final file = File('${directory.path}${Platform.pathSeparator}$fileName');
+      await file.writeAsBytes(bytes, flush: true);
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile(
+              file.path,
+              mimeType:
+                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ),
+          ],
           subject: fileName,
         ),
       );

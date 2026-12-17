@@ -172,7 +172,7 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-08-notes');
 
-    await tester.tap(find.byType(Tab).last);
+    await tester.tap(find.text('كل المهام').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('مهمة جديدة').first);
     await tester.pumpAndSettle();

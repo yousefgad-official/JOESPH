@@ -387,3 +387,38 @@ class TxnSplits extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+// ---------------------------------------------------------------------------
+// Habits and their daily log.
+// ---------------------------------------------------------------------------
+
+/// A habit the user wants to keep, and the days it is expected.
+@DataClassName('HabitRow')
+class Habits extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  /// Seven characters, Monday first: '1' means the habit is expected that day.
+  TextColumn get schedule => text().withLength(min: 7, max: 7)();
+  IntColumn get reminderMinutes => integer().nullable()();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One day of one habit: kept or not.
+@DataClassName('HabitLogRow')
+@TableIndex(name: 'idx_habit_log_habit', columns: {#habitId})
+@TableIndex(name: 'idx_habit_log_day', columns: {#day})
+class HabitLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get habitId => text().references(Habits, #id)();
+  /// 'yyyy-mm-dd' in the user's local day.
+  TextColumn get day => text().withLength(min: 10, max: 10)();
+  BoolColumn get done => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

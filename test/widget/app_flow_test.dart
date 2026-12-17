@@ -153,7 +153,7 @@ void main() {
     await tester.tap(find.text('المهام').first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(Tab).last);
+    await tester.tap(find.text('كل المهام').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('مهمة جديدة').first);

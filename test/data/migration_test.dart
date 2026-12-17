@@ -8,6 +8,8 @@ import 'package:joesph/data/repositories/drift_account_repository.dart';
 import 'package:joesph/domain/models/account.dart';
 import 'package:joesph/domain/models/finance_extras.dart';
 import 'package:joesph/data/repositories/drift_finance_extras_repository.dart';
+import 'package:joesph/domain/models/habit.dart';
+import 'package:joesph/data/repositories/drift_habit_repository.dart';
 
 /// The app shipped v1 with finance only. v2 adds notes, tasks and the calendar.
 /// This test proves the upgrade path keeps the user's money data and adds the
@@ -107,6 +109,19 @@ void main() {
     final debts = await extras.watchDebts().first;
     expect(debts.single.name, 'Laptop');
 
-    expect(upgraded.schemaVersion, 8);
+    // The v9 tables (habits and their daily log) are there as well.
+    final habits = DriftHabitRepository(upgraded);
+    await habits.saveHabit(
+      Habit(
+        id: 'habit-1',
+        name: 'قراءة',
+        schedule: '1111111',
+        createdAt: created,
+      ),
+    );
+    await habits.setDone('habit-1', '2026-12-17', true);
+    expect((await habits.watchLogs().first).single.done, isTrue);
+
+    expect(upgraded.schemaVersion, 9);
   });
 }

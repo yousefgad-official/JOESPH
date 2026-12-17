@@ -15,6 +15,10 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyTheme = 'theme';
   static const _keyCurrency = 'currency';
   static const _keyOnboarding = 'onboarding_done';
+  static const _keyPrayerCity = 'prayer_city';
+  static const _keyPrayerLat = 'prayer_latitude';
+  static const _keyPrayerLng = 'prayer_longitude';
+  static const _keyPrayerMethod = 'prayer_method';
 
   @override
   Stream<AppSettings> watch() {
@@ -48,6 +52,22 @@ class DriftSettingsRepository implements SettingsRepository {
           key: _keyOnboarding,
           value: settings.onboardingDone ? '1' : '0',
         ),
+        SettingsEntriesCompanion.insert(
+          key: _keyPrayerCity,
+          value: settings.prayerCity,
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyPrayerLat,
+          value: settings.prayerLatitude.toString(),
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyPrayerLng,
+          value: settings.prayerLongitude.toString(),
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyPrayerMethod,
+          value: settings.prayerMethodIndex.toString(),
+        ),
       ]);
     });
   }
@@ -74,6 +94,12 @@ class DriftSettingsRepository implements SettingsRepository {
       themeMode: themeMode,
       currency: map[_keyCurrency] ?? 'EGP',
       onboardingDone: map[_keyOnboarding] == '1',
+      prayerCity: map[_keyPrayerCity] ?? 'المنصورة',
+      prayerLatitude:
+          double.tryParse(map[_keyPrayerLat] ?? '') ?? 31.0409,
+      prayerLongitude:
+          double.tryParse(map[_keyPrayerLng] ?? '') ?? 31.3785,
+      prayerMethodIndex: int.tryParse(map[_keyPrayerMethod] ?? '') ?? 0,
     );
   }
 }

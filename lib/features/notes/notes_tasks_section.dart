@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../common/page_scaffold.dart';
+import '../tasks/habits_tab.dart';
 import '../tasks/tasks_page.dart';
 import 'notes_page.dart';
 
@@ -16,7 +17,7 @@ class NotesTasksSection extends StatefulWidget {
 
 class _NotesTasksSectionState extends State<NotesTasksSection>
     with SingleTickerProviderStateMixin {
-  late final TabController _controller = TabController(length: 2, vsync: this);
+  late final TabController _controller = TabController(length: 3, vsync: this);
 
   @override
   void dispose() {
@@ -51,6 +52,7 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
               tabs: [
                 Tab(text: strings.t('allNotes')),
                 Tab(text: strings.t('allOpen')),
+                Tab(text: strings.t('habitsTab')),
               ],
             ),
           ),
@@ -61,6 +63,7 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
               children: const [
                 NotesPage(embedded: true),
                 TasksPage(embedded: true),
+                HabitsTab(),
               ],
             ),
           ),
