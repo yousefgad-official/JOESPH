@@ -76,6 +76,16 @@ class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
               },
               icon: const Icon(Icons.delete_outline),
             ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s,
+              vertical: Space.s,
+            ),
+            child: FilledButton(
+              onPressed: _save,
+              child: Text(strings.t('save')),
+            ),
+          ),
         ],
       ),
       body: SafeArea(
@@ -226,15 +236,6 @@ class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
                     ],
                   ),
                   const SizedBox(height: Space.l),
-                  FilledButton(
-                    onPressed: _save,
-                    child: Text(strings.t('save')),
-                  ),
-                  const SizedBox(height: Space.s),
-                  OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(strings.t('cancel')),
-                  ),
                 ],
               ),
             ),

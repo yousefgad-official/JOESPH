@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../domain/models/calendar_event.dart';
 import '../common/toast.dart';
 
@@ -84,10 +85,23 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                 await ref
                     .read(eventRepositoryProvider)
                     .delete(widget.event!.id);
+                await NotificationService.cancel(
+                  stableNotificationId(widget.event!.id),
+                );
                 if (context.mounted) Navigator.of(context).pop();
               },
               icon: const Icon(Icons.delete_outline),
             ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s,
+              vertical: Space.s,
+            ),
+            child: FilledButton(
+              onPressed: _save,
+              child: Text(strings.t('save')),
+            ),
+          ),
         ],
       ),
       body: SafeArea(
@@ -236,15 +250,6 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                   ],
                 ),
                 const SizedBox(height: Space.l),
-                FilledButton(
-                  onPressed: _save,
-                  child: Text(strings.t('save')),
-                ),
-                const SizedBox(height: Space.s),
-                OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(strings.t('cancel')),
-                ),
               ],
             ),
           ),
@@ -316,28 +321,49 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
         ? DateTime(_end.year, _end.month, _end.day, 23, 59)
         : _end;
 
-    await ref
-        .read(eventRepositoryProvider)
-        .save(
-          CalendarEvent(
-            id: existing?.id ?? const Uuid().v4(),
-            title: _titleController.text.trim(),
-            notes: _notesController.text.trim().isEmpty
+    final event = CalendarEvent(
+      id: existing?.id ?? const Uuid().v4(),
+      title: _titleController.text.trim(),
+      notes: _notesController.text.trim().isEmpty
                 ? null
                 : _notesController.text.trim(),
-            location: _locationController.text.trim().isEmpty
+      location: _locationController.text.trim().isEmpty
                 ? null
                 : _locationController.text.trim(),
-            startsAt: start,
-            endsAt: end,
-            allDay: _allDay,
-            reminderMinutesBefore: _reminderMinutes,
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-          ),
-        );
+      startsAt: start,
+      endsAt: end,
+      allDay: _allDay,
+      reminderMinutesBefore: _reminderMinutes,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    );
+    await ref.read(eventRepositoryProvider).save(event);
+    await _syncReminder(event, locale: strings.locale.languageCode);
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('eventSaved'));
+  }
+
+  Future<void> _syncReminder(
+    CalendarEvent event, {
+    required String locale,
+  }) async {
+    final id = stableNotificationId(event.id);
+    await NotificationService.cancel(id);
+    final minutes = event.reminderMinutesBefore;
+    if (minutes == null) return;
+    final when = event.startsAt.subtract(Duration(minutes: minutes));
+    if (when.isBefore(DateTime.now())) return;
+
+    final permissions = await NotificationService.check();
+    if (!permissions.notificationsGranted) {
+      await NotificationService.request();
+    }
+    await NotificationService.scheduleEventReminder(
+      id: id,
+      title: event.title,
+      body: Dates.fullDate(event.startsAt, locale),
+      when: when,
+    );
   }
 }
