@@ -83,18 +83,14 @@ jobs:
           disable-animations: true
           script: |
             set -e
-            # 1. Drive the real UI on the emulator; the test captures its own
-            #    screenshots from inside the app.
-            flutter drive \
-              --driver=test_driver/integration_test.dart \
-              --target=integration_test/app_test.dart \
-              -d emulator-5554
+            # 1. Drive the real UI on the emulator; the test captures its own screenshots from inside the app.
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
             ls -l screenshots
             # 2. Prove the release APK itself installs and comes to the front.
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell am start -W -n com.joesph.joesph/.MainActivity
             sleep 12
-            adb shell dumpsys window | grep -E "mCurrentFocus" | tee focus.txt
+            adb shell dumpsys window | grep mCurrentFocus | tee focus.txt
             grep -q joesph focus.txt
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
             ls -l screenshots
