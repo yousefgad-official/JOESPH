@@ -42,9 +42,9 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
 
   static const JoesphColors light = JoesphColors(
     success: Brand.successGreen,
-    warning: Brand.warningAmber,
+    warning: Color(0xFF8A5C0C),
     danger: Brand.dangerRed,
-    gold: Brand.premiumGold,
+    gold: Color(0xFF8A6210),
     cardBorder: Color(0x1A101C2B),
     chartPalette: [
       Color(0xFFD9A441),
@@ -108,8 +108,10 @@ class AppTheme {
       onPrimary: Brand.pureWhite,
       primaryContainer: Color(0xFFE6EAF0),
       onPrimaryContainer: Brand.royalNavy,
-      secondary: Brand.premiumGold,
-      onSecondary: Brand.royalNavy,
+      // The brand gold is a fill colour: as text on white it is 2.2:1. In the
+      // light theme it is darkened to 5.5:1, and fills carry white text.
+      secondary: Color(0xFF8A6210),
+      onSecondary: Brand.pureWhite,
       secondaryContainer: Color(0xFFF6E7C6),
       onSecondaryContainer: Color(0xFF5C4310),
       tertiary: Brand.deepBlue,
