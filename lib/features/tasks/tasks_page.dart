@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/task_item.dart';
@@ -11,6 +12,7 @@ import '../../domain/repositories/task_repository.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
+import 'task_board_page.dart';
 import 'task_editor_page.dart';
 
 class TasksPage extends ConsumerWidget {
@@ -238,6 +240,12 @@ class TasksPage extends ConsumerWidget {
       title: strings.t('notesTasks'),
       subtitle: strings.t('allOpen'),
       actions: [
+        OutlinedButton.icon(
+          onPressed: () => TaskBoardPage.open(context),
+          icon: const Icon(Icons.view_kanban_outlined, size: 18),
+          label: Text(strings.t(L.taskBoard)),
+        ),
+        const SizedBox(width: Space.s),
         FilledButton.icon(
           onPressed: () => openTaskEditor(context),
           icon: const Icon(Icons.add, size: 18),

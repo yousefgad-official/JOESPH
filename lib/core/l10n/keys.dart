@@ -510,6 +510,10 @@ class L {
   static const fileMoveDone = 'fileMoveDone';
   static const fileMoveMessage = 'fileMoveMessage';
   static const chooseFolder = 'chooseFolder';
+  static const taskBoard = 'taskBoard';
+  static const taskStatusOpen = 'taskStatusOpen';
+  static const taskStatusDone = 'taskStatusDone';
+  static const taskStatusCanceled = 'taskStatusCanceled';
   static const dashTasksToday = 'dashTasksToday';
   static const dashCalendarToday = 'dashCalendarToday';
   static const dashUpcomingBills = 'dashUpcomingBills';
