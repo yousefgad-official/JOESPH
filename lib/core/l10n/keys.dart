@@ -49,7 +49,6 @@ class L {
   static const retry = 'retry';
   static const deleteConfirmTitle = 'deleteConfirmTitle';
   static const deleteConfirmBody = 'deleteConfirmBody';
-  static const comingInPhase = 'comingInPhase';
   static const deletedItem = 'deletedItem';
   static const required = 'required';
 
@@ -162,7 +161,6 @@ class L {
   static const rights = 'rights';
 
   // Upcoming sections.
-  static const upcomingBody = 'upcomingBody';
   static const roadmap = 'roadmap';
 
   // Notes.

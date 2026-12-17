@@ -147,7 +147,6 @@ class AppStrings {
     L.retry: 'إعادة المحاولة',
     L.deleteConfirmTitle: 'تأكيد الحذف',
     L.deleteConfirmBody: 'لا يمكن التراجع عن هذا الإجراء.',
-    L.comingInPhase: 'قادم في المرحلة',
     L.deletedItem: 'تم الحذف.',
     L.required: 'مطلوب',
     L.greetingMorning: 'صباح الخير',
@@ -494,7 +493,6 @@ class AppStrings {
     L.aboutBody:
         'تطبيق واحد لإدارة حياتك: المالية والميزانية، المهام والملاحظات، التقويم والتذكيرات، الأذكار والتسبيح، الوسائط، المستندات، وماسح QR.',
     L.rights: 'كل الحقوق محفوظة',
-    L.upcomingBody: 'هذا القسم يُبنى في مرحلة لاحقة وسيصل جاهزًا ومختبرًا.',
     L.roadmap: 'خطة المراحل',
     L.newNote: 'ملاحظة جديدة',
     L.noteTitle: 'عنوان الملاحظة',
@@ -669,7 +667,6 @@ class AppStrings {
     L.retry: 'Retry',
     L.deleteConfirmTitle: 'Delete?',
     L.deleteConfirmBody: 'This cannot be undone.',
-    L.comingInPhase: 'Coming in phase',
     L.deletedItem: 'Deleted.',
     L.required: 'Required',
     L.greetingMorning: 'Good morning',
@@ -1019,8 +1016,6 @@ class AppStrings {
     L.aboutBody:
         'One app for your life: money and budgets, tasks and notes, calendar and reminders, adhkar and tasbeeh, media, documents and QR.',
     L.rights: 'All rights reserved',
-    L.upcomingBody:
-        'This section is built in an upcoming phase and will arrive finished and tested.',
     L.roadmap: 'Roadmap',
     L.newNote: 'New note',
     L.noteTitle: 'Note title',

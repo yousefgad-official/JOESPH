@@ -59,16 +59,4 @@ extension AppSectionX on AppSection {
     AppSection.health => Icons.medication,
     AppSection.settings => Icons.settings,
   };
-
-  /// Which delivery phase finishes this section. Used by the honest
-  /// "coming in phase" screen instead of a fake, empty feature.
-  int get phase => switch (this) {
-    AppSection.home || AppSection.finance || AppSection.settings => 1,
-    AppSection.notes => 2,
-    AppSection.calendar => 2,
-    AppSection.adhkar || AppSection.media => 3,
-    AppSection.documents || AppSection.qr => 4,
-    AppSection.assistant => 5,
-    AppSection.health => 6,
-  };
 }
