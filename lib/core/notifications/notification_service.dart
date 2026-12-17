@@ -54,7 +54,7 @@ class NotificationService {
       // Keeping the default zone is better than crashing on an unknown name.
     }
 
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const android = AndroidInitializationSettings('@drawable/ic_notification');
     const windows = WindowsInitializationSettings(
       appName: 'JOESPH',
       appUserModelId: 'YoussefGad.JOESPH.App',
@@ -124,6 +124,7 @@ class NotificationService {
           _channelId,
           _channelName,
           channelDescription: _channelDescription,
+          icon: '@drawable/ic_notification',
           importance: Importance.max,
           priority: Priority.high,
         ),
@@ -152,12 +153,20 @@ class NotificationService {
           _channelId,
           _channelName,
           channelDescription: _channelDescription,
+          icon: '@drawable/ic_notification',
           importance: Importance.max,
           priority: Priority.high,
         ),
         windows: WindowsNotificationDetails(),
       ),
     );
+  }
+
+  /// How many reminders the operating system is currently holding for us.
+  static Future<int> pendingCount() async {
+    await initialize();
+    final pending = await _plugin.pendingNotificationRequests();
+    return pending.length;
   }
 
   static Future<void> cancel(int id) async {

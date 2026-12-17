@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The JOESPH monogram as a monochrome notification icon: Android tints this,
+     so it is drawn in white with no background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:pathData="M512,205 Q650,130 790,205"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="46"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M520,230 L520,600 Q520,735 380,735 Q275,735 235,655"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="90"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M615,700 L615,470 L710,470 L710,700"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="56"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M775,700 L775,370 L870,370 L870,700"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="56"
+        android:strokeLineCap="round" />
+</vector>

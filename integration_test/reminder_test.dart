@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/core/notifications/notification_service.dart';
 
-/// Proves the reminder path end to end on a real device: the app asks the OS to
-/// alert at a moment a few seconds out, the OS holds the alarm, and the alert
-/// lands in the notification shade. The CI step screenshots the shade right
-/// after this test, so a pass here plus that screenshot is the evidence.
+/// Proves the reminder path end to end on a real device: the app posts an alert
+/// the shade screenshot can show, hands a future reminder to the operating
+/// system, and finds it still registered there. The CI step photographs the
+/// shade while this test keeps the app alive.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -45,6 +45,14 @@ void main() {
       title: 'JOESPH',
       body: 'موعد طبيب الأسنان',
       when: DateTime.now().add(const Duration(minutes: 10)),
+    );
+
+    // 3. The operating system is now holding that reminder. This is the part a
+    //    screenshot cannot show.
+    expect(
+      await NotificationService.pendingCount(),
+      greaterThan(0),
+      reason: 'the scheduled reminder has to be registered with the OS',
     );
 
     // Stay alive while CI opens the shade and photographs it: tearing the app
