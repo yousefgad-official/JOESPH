@@ -466,7 +466,9 @@ void main() {
     await binding.takeScreenshot('android-14b-video-player');
 
     // Close the player before the run continues, or the shell is unreachable.
-    await tester.pageBack();
+    // Not pageBack(): the player's bar carries its own controls and no plain
+    // back button, so the route is popped the way the app closes it.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
 
     // Documents: export a branded PDF through the UI and check it lands in the
@@ -508,7 +510,7 @@ void main() {
       }
 
       if (find.byType(PdfReaderPage).evaluate().isNotEmpty) {
-        await tester.pageBack();
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
         await tester.pumpAndSettle();
       }
     }
