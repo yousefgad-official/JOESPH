@@ -176,6 +176,10 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-23-backup-password');
 
+    // Close the password dialog before moving on, or it blocks the next taps.
+    await tester.tap(find.text('إلغاء').last);
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('المالية').first);
     await tester.pumpAndSettle();
 
