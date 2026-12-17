@@ -21,8 +21,12 @@ class DriftTaskRepository implements TaskRepository {
 
     switch (view) {
       case TaskView.today:
+        // Today holds what is due today, what is late, and what has no date at
+        // all - a task without a date must not disappear.
         select.where((t) => t.status.equalsValue(TaskStatus.open));
-        select.where((t) => t.dueAt.isSmallerThanValue(tomorrow));
+        select.where(
+          (t) => t.dueAt.isNull() | t.dueAt.isSmallerThanValue(tomorrow),
+        );
       case TaskView.upcoming:
         select.where((t) => t.status.equalsValue(TaskStatus.open));
         select.where((t) => t.dueAt.isBiggerOrEqualValue(tomorrow));

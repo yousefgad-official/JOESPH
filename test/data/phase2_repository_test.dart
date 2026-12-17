@@ -83,8 +83,10 @@ void main() {
     await tasks.save(task('overdue', DateTime(2026, 12, 15)));
     await tasks.save(task('done', DateTime(2026, 12, 17), status: TaskStatus.done));
 
+    await tasks.save(task('undated', null));
+
     final todayView = await tasks.watch(view: TaskView.today, now: now).first;
-    expect(todayView.map((t) => t.id).toSet(), {'today', 'overdue'});
+    expect(todayView.map((t) => t.id).toSet(), {'today', 'overdue', 'undated'});
 
     final upcoming = await tasks.watch(view: TaskView.upcoming, now: now).first;
     expect(upcoming.map((t) => t.id), ['tomorrow']);

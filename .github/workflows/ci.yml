@@ -86,7 +86,8 @@ jobs:
             # Clean screenshots: no touch dots or pointer overlay in the captures.
             adb shell settings put system show_touches 0
             adb shell settings put system pointer_location 0
-            adb shell settings put secure show_ime_with_hard_keyboard 0
+            adb shell settings put global pointer_location 0
+            adb shell settings put secure show_touches 0
             # 1. Drive the real UI on the emulator; the test captures its own screenshots from inside the app.
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
             ls -l screenshots
@@ -97,6 +98,13 @@ jobs:
             adb shell dumpsys window | grep mCurrentFocus | tee focus.txt
             grep -q joesph focus.txt
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
+            # 3. Capture the dashboard of the debug build (which holds the data the
+            #    test entered) from a plain adb session, so no drive overlay is in it.
+            adb shell am force-stop com.joesph.joesph
+            adb shell am start -W -n com.joesph.joesph/.MainActivity
+            sleep 10
+            adb shell settings put system pointer_location 0
+            adb exec-out screencap -p > screenshots/android-07-dashboard-adb.png
             ls -l screenshots
       - uses: actions/upload-artifact@v4
         with:

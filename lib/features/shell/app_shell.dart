@@ -8,6 +8,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../dashboard/dashboard_page.dart';
 import '../finance/finance_page.dart';
+import '../notes/notes_tasks_section.dart';
 import '../settings/settings_page.dart';
 import '../upcoming/upcoming_page.dart';
 import 'more_sheet.dart';
@@ -34,6 +35,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     return switch (section) {
       AppSection.home => DashboardPage(onNavigate: _select),
       AppSection.finance => const FinancePage(),
+      AppSection.notes => const NotesTasksSection(),
       AppSection.settings => const SettingsPage(),
       _ => UpcomingPage(section: section),
     };

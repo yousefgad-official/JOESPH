@@ -5,17 +5,26 @@ import '../data/db/app_database.dart';
 import '../data/repositories/drift_account_repository.dart';
 import '../data/repositories/drift_budget_repository.dart';
 import '../data/repositories/drift_category_repository.dart';
+import '../data/repositories/drift_event_repository.dart';
+import '../data/repositories/drift_note_repository.dart';
+import '../data/repositories/drift_task_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_transaction_repository.dart';
 import '../domain/budget_engine.dart';
 import '../domain/models/account.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/budget.dart';
+import '../domain/models/calendar_event.dart';
 import '../domain/models/category.dart';
+import '../domain/models/note.dart';
+import '../domain/models/task_item.dart';
 import '../domain/models/txn.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/budget_repository.dart';
 import '../domain/repositories/category_repository.dart';
+import '../domain/repositories/event_repository.dart';
+import '../domain/repositories/note_repository.dart';
+import '../domain/repositories/task_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/transaction_repository.dart';
 
@@ -40,6 +49,18 @@ final transactionRepositoryProvider = Provider<TransactionRepository>(
 
 final budgetRepositoryProvider = Provider<BudgetRepository>(
   (ref) => DriftBudgetRepository(ref.watch(databaseProvider)),
+);
+
+final noteRepositoryProvider = Provider<NoteRepository>(
+  (ref) => DriftNoteRepository(ref.watch(databaseProvider)),
+);
+
+final taskRepositoryProvider = Provider<TaskRepository>(
+  (ref) => DriftTaskRepository(ref.watch(databaseProvider)),
+);
+
+final eventRepositoryProvider = Provider<EventRepository>(
+  (ref) => DriftEventRepository(ref.watch(databaseProvider)),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
@@ -174,3 +195,145 @@ class MonthTotals {
 
   int get netMinor => incomeMinor - expenseMinor;
 }
+
+/// Notes: which view, which folder and the search text.
+class NotesQuery {
+  const NotesQuery({
+    this.view = NoteView.active,
+    this.folderId,
+    this.search = '',
+  });
+
+  final NoteView view;
+  final String? folderId;
+  final String search;
+
+  NotesQuery copyWith({
+    NoteView? view,
+    String? folderId,
+    bool clearFolder = false,
+    String? search,
+  }) {
+    return NotesQuery(
+      view: view ?? this.view,
+      folderId: clearFolder ? null : (folderId ?? this.folderId),
+      search: search ?? this.search,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotesQuery &&
+      other.view == view &&
+      other.folderId == folderId &&
+      other.search == search;
+
+  @override
+  int get hashCode => Object.hash(view, folderId, search);
+}
+
+class NotesQueryNotifier extends Notifier<NotesQuery> {
+  @override
+  NotesQuery build() => const NotesQuery();
+
+  void set(NotesQuery query) => state = query;
+}
+
+final notesQueryProvider = NotifierProvider<NotesQueryNotifier, NotesQuery>(
+  NotesQueryNotifier.new,
+);
+
+final notesProvider = StreamProvider<List<Note>>((ref) {
+  final query = ref.watch(notesQueryProvider);
+  return ref
+      .watch(noteRepositoryProvider)
+      .watch(view: query.view, folderId: query.folderId, query: query.search);
+});
+
+final foldersProvider = StreamProvider<List<Folder>>(
+  (ref) => ref.watch(noteRepositoryProvider).watchFolders(),
+);
+
+final noteTagsProvider = StreamProvider<List<String>>(
+  (ref) => ref.watch(noteRepositoryProvider).watchTags(),
+);
+
+/// Tasks: which view and which project.
+class TasksQuery {
+  const TasksQuery({this.view = TaskView.today, this.projectId});
+
+  final TaskView view;
+  final String? projectId;
+
+  TasksQuery copyWith({
+    TaskView? view,
+    String? projectId,
+    bool clearProject = false,
+  }) {
+    return TasksQuery(
+      view: view ?? this.view,
+      projectId: clearProject ? null : (projectId ?? this.projectId),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TasksQuery && other.view == view && other.projectId == projectId;
+
+  @override
+  int get hashCode => Object.hash(view, projectId);
+}
+
+class TasksQueryNotifier extends Notifier<TasksQuery> {
+  @override
+  TasksQuery build() => const TasksQuery();
+
+  void set(TasksQuery query) => state = query;
+}
+
+final tasksQueryProvider = NotifierProvider<TasksQueryNotifier, TasksQuery>(
+  TasksQueryNotifier.new,
+);
+
+final tasksProvider = StreamProvider<List<TaskItem>>((ref) {
+  final query = ref.watch(tasksQueryProvider);
+  return ref
+      .watch(taskRepositoryProvider)
+      .watch(
+        view: query.view,
+        projectId: query.projectId,
+        now: ref.watch(todayProvider),
+      );
+});
+
+final projectsProvider = StreamProvider<List<Project>>(
+  (ref) => ref.watch(taskRepositoryProvider).watchProjects(),
+);
+
+/// The month the calendar shows, and the day whose agenda is open.
+class CalendarMonthNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() => Dates.startOfMonth(ref.watch(todayProvider));
+
+  void set(DateTime month) => state = Dates.startOfMonth(month);
+}
+
+final calendarMonthProvider =
+    NotifierProvider<CalendarMonthNotifier, DateTime>(CalendarMonthNotifier.new);
+
+class SelectedDayNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() => Dates.startOfDay(ref.watch(todayProvider));
+
+  void set(DateTime day) => state = Dates.startOfDay(day);
+}
+
+final selectedDayProvider =
+    NotifierProvider<SelectedDayNotifier, DateTime>(SelectedDayNotifier.new);
+
+final monthEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
+  final month = ref.watch(calendarMonthProvider);
+  return ref
+      .watch(eventRepositoryProvider)
+      .watchRange(month, DateTime(month.year, month.month + 1));
+});

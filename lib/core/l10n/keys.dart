@@ -164,4 +164,66 @@ class L {
   // Upcoming sections.
   static const upcomingBody = 'upcomingBody';
   static const roadmap = 'roadmap';
+
+  // Notes.
+  static const newNote = 'newNote';
+  static const noteTitle = 'noteTitle';
+  static const noteBody = 'noteBody';
+  static const folders = 'folders';
+  static const newFolder = 'newFolder';
+  static const folderName = 'folderName';
+  static const tags = 'tags';
+  static const addTag = 'addTag';
+  static const pinned = 'pinned';
+  static const favorites = 'favorites';
+  static const pin = 'pin';
+  static const unpin = 'unpin';
+  static const restore = 'restore';
+  static const trash = 'trash';
+  static const deleteForever = 'deleteForever';
+  static const searchNotes = 'searchNotes';
+  static const emptyNotes = 'emptyNotes';
+  static const emptyNotesHint = 'emptyNotesHint';
+  static const noteSaved = 'noteSaved';
+  static const allNotes = 'allNotes';
+  static const noFolder = 'noFolder';
+
+  // Tasks.
+  static const newTask = 'newTask';
+  static const taskTitle = 'taskTitle';
+  static const dueDate = 'dueDate';
+  static const noDue = 'noDue';
+  static const priority = 'priority';
+  static const priorityLow = 'priorityLow';
+  static const priorityNormal = 'priorityNormal';
+  static const priorityHigh = 'priorityHigh';
+  static const project = 'project';
+  static const noProject = 'noProject';
+  static const completed = 'completed';
+  static const overdue = 'overdue';
+  static const upcoming = 'upcoming';
+  static const allOpen = 'allOpen';
+  static const markDone = 'markDone';
+  static const reopen = 'reopen';
+  static const taskSaved = 'taskSaved';
+  static const emptyTasks = 'emptyTasks';
+  static const emptyTasksHint = 'emptyTasksHint';
+  static const subtasks = 'subtasks';
+  static const newProject = 'newProject';
+  static const projectName = 'projectName';
+
+  // Calendar.
+  static const newEvent = 'newEvent';
+  static const eventTitle = 'eventTitle';
+  static const starts = 'starts';
+  static const ends = 'ends';
+  static const location = 'location';
+  static const reminder = 'reminder';
+  static const noReminder = 'noReminder';
+  static const eventSaved = 'eventSaved';
+  static const emptyDay = 'emptyDay';
+  static const agenda = 'agenda';
+  static const reminder15 = 'reminder15';
+  static const reminder60 = 'reminder60';
+  static const reminder1440 = 'reminder1440';
 }

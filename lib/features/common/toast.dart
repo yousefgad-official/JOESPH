@@ -21,7 +21,7 @@ void showToast(BuildContext context, String message) {
       return Positioned(
         left: 0,
         right: 0,
-        bottom: bottomInset + 88,
+        bottom: bottomInset + 84,
         child: IgnorePointer(
           child: Center(
             child: ConstrainedBox(

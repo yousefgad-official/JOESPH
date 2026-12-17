@@ -50,7 +50,8 @@ class DashboardPage extends ConsumerWidget {
         ),
       ],
       child: ListView(
-        padding: const EdgeInsets.only(bottom: Space.xl),
+        // Room at the end of the list so a confirmation pill never lands on a card.
+        padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
         children: [
           LayoutBuilder(
             builder: (context, constraints) {

@@ -123,4 +123,52 @@ void main() {
 
     expect(find.text('أدخل مبلغًا صحيحًا أكبر من صفر.'), findsOneWidget);
   });
+
+  testWidgets('creates a note through the UI and keeps it', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('المهام').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ملاحظة جديدة').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'خطة الأسبوع');
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'مراجعة الميزانية يوم الأحد',
+    );
+    // The editor autosaves half a second after typing stops.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text('خطة الأسبوع'), findsWidgets);
+  });
+
+  testWidgets('creates and completes a task through the UI', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('المهام').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Tab).last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('مهمة جديدة').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, 'مراجعة الحسابات');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مراجعة الحسابات'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.radio_button_unchecked).first);
+    await tester.pumpAndSettle();
+
+    // A completed task leaves the today view.
+    expect(find.text('مراجعة الحسابات'), findsNothing);
+  });
 }

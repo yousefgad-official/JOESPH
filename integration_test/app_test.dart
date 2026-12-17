@@ -78,5 +78,32 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-05-reports');
+
+    // Notes and tasks: create one of each through the UI.
+    await tester.tap(find.text('المهام').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ملاحظة جديدة').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'خطة الأسبوع');
+    await tester.enterText(
+      find.byType(TextField).at(1),
+      'مراجعة الميزانية يوم الأحد، وتجديد الاشتراكات.',
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-08-notes');
+
+    await tester.tap(find.byType(Tab).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مهمة جديدة').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'مراجعة الحسابات');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-09-tasks');
   });
 }
