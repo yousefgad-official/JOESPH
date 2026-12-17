@@ -1,0 +1,40 @@
+import '../models/note.dart';
+
+enum NoteView { active, favorites, archived, trash }
+
+abstract class NoteRepository {
+  Stream<List<Note>> watch({
+    NoteView view = NoteView.active,
+    String? folderId,
+    String? query,
+  });
+
+  Future<Note?> findById(String id);
+
+  Future<void> save(Note note);
+
+  Future<void> setFlags(
+    String id, {
+    bool? pinned,
+    bool? favorite,
+    bool? archived,
+  });
+
+  Future<void> moveToTrash(String id);
+
+  Future<void> restore(String id);
+
+  Future<void> deletePermanently(String id);
+
+  Stream<List<Folder>> watchFolders();
+
+  Future<void> saveFolder(Folder folder);
+
+  Future<void> deleteFolder(String id);
+
+  /// All tag names in use, for the filter row.
+  Stream<List<String>> watchTags();
+
+  /// Replaces the tags of a note, creating any tag that does not exist yet.
+  Future<void> setTags(String noteId, List<String> tagNames);
+}

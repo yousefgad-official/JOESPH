@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 // The generated part file refers to the enums used by the columns, so the
 // library that owns it has to import them.
 import '../../domain/models/account.dart';
+import '../../domain/models/task_item.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/txn.dart';
 import 'tables.dart';
@@ -11,7 +12,20 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [Accounts, Categories, TxnEntries, Budgets, SettingsEntries],
+  tables: [
+    Accounts,
+    Categories,
+    TxnEntries,
+    Budgets,
+    SettingsEntries,
+    Folders,
+    Notes,
+    Tags,
+    NoteTags,
+    Projects,
+    TaskEntries,
+    Events,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -20,12 +34,25 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      // v2 adds notes, tasks and the calendar. Existing finance data is left
+      // exactly as it is.
+      if (from < 2) {
+        await m.createTable(folders);
+        await m.createTable(notes);
+        await m.createTable(tags);
+        await m.createTable(noteTags);
+        await m.createTable(projects);
+        await m.createTable(taskEntries);
+        await m.createTable(events);
+      }
     },
     beforeOpen: (details) async {
       // Foreign keys are off by default in SQLite; a ledger needs them on.

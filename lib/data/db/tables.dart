@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../domain/models/account.dart';
 import '../../domain/models/category.dart';
+import '../../domain/models/task_item.dart';
 import '../../domain/models/txn.dart';
 
 /// Accounts. Money is stored in minor units (piastres) as integers.
@@ -84,4 +85,110 @@ class SettingsEntries extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {key};
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2: notes, tasks and calendar.
+// ---------------------------------------------------------------------------
+
+@DataClassName('FolderRow')
+class Folders extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get parentId => text().nullable().references(Folders, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('NoteRow')
+@TableIndex(name: 'idx_note_updated', columns: {#updatedAt})
+@TableIndex(name: 'idx_note_deleted', columns: {#deletedAt})
+class Notes extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get folderId => text().nullable().references(Folders, #id)();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+  BoolColumn get favorite => boolean().withDefault(const Constant(false))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('TagRow')
+class Tags extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('NoteTagRow')
+class NoteTags extends Table {
+  TextColumn get noteId => text().references(Notes, #id)();
+  TextColumn get tagId => text().references(Tags, #id)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {noteId, tagId};
+}
+
+@DataClassName('ProjectRow')
+class Projects extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get colorHex => text().withDefault(const Constant('#D9A441'))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('TaskRow')
+@TableIndex(name: 'idx_task_due', columns: {#dueAt})
+@TableIndex(name: 'idx_task_status', columns: {#status})
+class TaskEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withLength(min: 1, max: 200)();
+  TextColumn get notes => text().nullable()();
+  TextColumn get projectId => text().nullable().references(Projects, #id)();
+  TextColumn get parentId => text().nullable().references(TaskEntries, #id)();
+  TextColumn get priority => textEnum<TaskPriority>()();
+  TextColumn get status => textEnum<TaskStatus>()();
+  DateTimeColumn get dueAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  String get tableName => 'tasks';
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('EventRow')
+@TableIndex(name: 'idx_event_start', columns: {#startsAt})
+class Events extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withLength(min: 1, max: 200)();
+  TextColumn get notes => text().nullable()();
+  TextColumn get location => text().nullable()();
+  DateTimeColumn get startsAt => dateTime()();
+  DateTimeColumn get endsAt => dateTime()();
+  BoolColumn get allDay => boolean().withDefault(const Constant(false))();
+  IntColumn get reminderMinutesBefore => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }

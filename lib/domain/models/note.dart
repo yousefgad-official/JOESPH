@@ -1,0 +1,79 @@
+/// A note, its folder and its tags. Body is plain text with light Markdown.
+class Folder {
+  const Folder({
+    required this.id,
+    required this.name,
+    this.parentId,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String name;
+  final String? parentId;
+  final DateTime createdAt;
+}
+
+class Note {
+  const Note({
+    required this.id,
+    required this.title,
+    required this.body,
+    this.folderId,
+    this.tags = const <String>[],
+    this.pinned = false,
+    this.favorite = false,
+    this.archived = false,
+    this.deletedAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String title;
+  final String body;
+  final String? folderId;
+  final List<String> tags;
+  final bool pinned;
+  final bool favorite;
+  final bool archived;
+  final DateTime? deletedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  bool get isTrashed => deletedAt != null;
+
+  /// One line of body text for list rows.
+  String get preview {
+    final flat = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (flat.length <= 90) return flat;
+    return '${flat.substring(0, 90)}…';
+  }
+
+  Note copyWith({
+    String? title,
+    String? body,
+    String? folderId,
+    bool clearFolder = false,
+    List<String>? tags,
+    bool? pinned,
+    bool? favorite,
+    bool? archived,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
+    DateTime? updatedAt,
+  }) {
+    return Note(
+      id: id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      folderId: clearFolder ? null : (folderId ?? this.folderId),
+      tags: tags ?? this.tags,
+      pinned: pinned ?? this.pinned,
+      favorite: favorite ?? this.favorite,
+      archived: archived ?? this.archived,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}

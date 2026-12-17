@@ -1,0 +1,251 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../domain/models/note.dart';
+import '../../domain/repositories/note_repository.dart';
+import '../db/app_database.dart';
+
+class DriftNoteRepository implements NoteRepository {
+  DriftNoteRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<List<Note>> watch({
+    NoteView view = NoteView.active,
+    String? folderId,
+    String? query,
+  }) {
+    final select = _db.select(_db.notes);
+    switch (view) {
+      case NoteView.active:
+        select.where((t) => t.deletedAt.isNull());
+        select.where((t) => t.archived.equals(false));
+      case NoteView.favorites:
+        select.where((t) => t.deletedAt.isNull());
+        select.where((t) => t.favorite.equals(true));
+      case NoteView.archived:
+        select.where((t) => t.deletedAt.isNull());
+        select.where((t) => t.archived.equals(true));
+      case NoteView.trash:
+        select.where((t) => t.deletedAt.isNotNull());
+    }
+    if (folderId != null) {
+      select.where((t) => t.folderId.equals(folderId));
+    }
+    final trimmed = query?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      final pattern = '%${trimmed.toLowerCase()}%';
+      select.where(
+        (t) =>
+            t.title.lower().like(pattern) |
+            t.body.lower().like(pattern),
+      );
+    }
+    select.orderBy([
+      (t) => OrderingTerm.desc(t.pinned),
+      (t) => OrderingTerm.desc(t.updatedAt),
+    ]);
+
+    return select.watch().asyncMap(_withTags);
+  }
+
+  Future<List<Note>> _withTags(List<NoteRow> rows) async {
+    if (rows.isEmpty) return const [];
+    final ids = rows.map((row) => row.id).toList();
+    final tagRows = await (_db.select(_db.noteTags).join([
+      innerJoin(_db.tags, _db.tags.id.equalsExp(_db.noteTags.tagId)),
+    ])..where(_db.noteTags.noteId.isIn(ids))).get();
+
+    final byNote = <String, List<String>>{};
+    for (final row in tagRows) {
+      final noteId = row.readTable(_db.noteTags).noteId;
+      final name = row.readTable(_db.tags).name;
+      byNote.putIfAbsent(noteId, () => []).add(name);
+    }
+
+    return rows
+        .map(
+          (row) => Note(
+            id: row.id,
+            title: row.title,
+            body: row.body,
+            folderId: row.folderId,
+            tags: byNote[row.id] ?? const [],
+            pinned: row.pinned,
+            favorite: row.favorite,
+            archived: row.archived,
+            deletedAt: row.deletedAt,
+            createdAt: row.createdAt,
+            updatedAt: row.updatedAt,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<Note?> findById(String id) async {
+    final row = await (_db.select(
+      _db.notes,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    final notes = await _withTags([row]);
+    return notes.isEmpty ? null : notes.first;
+  }
+
+  @override
+  Future<void> save(Note note) async {
+    await _db
+        .into(_db.notes)
+        .insertOnConflictUpdate(
+          NotesCompanion.insert(
+            id: note.id,
+            title: Value(note.title),
+            body: Value(note.body),
+            folderId: Value(note.folderId),
+            pinned: Value(note.pinned),
+            favorite: Value(note.favorite),
+            archived: Value(note.archived),
+            deletedAt: Value(note.deletedAt),
+            createdAt: note.createdAt,
+            updatedAt: note.updatedAt,
+          ),
+        );
+    await setTags(note.id, note.tags);
+  }
+
+  @override
+  Future<void> setFlags(
+    String id, {
+    bool? pinned,
+    bool? favorite,
+    bool? archived,
+  }) async {
+    await (_db.update(_db.notes)..where((t) => t.id.equals(id))).write(
+      NotesCompanion(
+        pinned: pinned == null ? const Value.absent() : Value(pinned),
+        favorite: favorite == null ? const Value.absent() : Value(favorite),
+        archived: archived == null ? const Value.absent() : Value(archived),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  @override
+  Future<void> moveToTrash(String id) async {
+    await (_db.update(_db.notes)..where((t) => t.id.equals(id))).write(
+      NotesCompanion(
+        deletedAt: Value(DateTime.now()),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    await (_db.update(_db.notes)..where((t) => t.id.equals(id))).write(
+      NotesCompanion(
+        deletedAt: const Value(null),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  @override
+  Future<void> deletePermanently(String id) async {
+    await (_db.delete(_db.noteTags)..where((t) => t.noteId.equals(id))).go();
+    await (_db.delete(_db.notes)..where((t) => t.id.equals(id))).go();
+  }
+
+  @override
+  Stream<List<Folder>> watchFolders() {
+    final select = _db.select(_db.folders)
+      ..orderBy([(t) => OrderingTerm.asc(t.name)]);
+    return select.watch().map(
+      (rows) => rows
+          .map(
+            (row) => Folder(
+              id: row.id,
+              name: row.name,
+              parentId: row.parentId,
+              createdAt: row.createdAt,
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+
+  @override
+  Future<void> saveFolder(Folder folder) async {
+    await _db
+        .into(_db.folders)
+        .insertOnConflictUpdate(
+          FoldersCompanion.insert(
+            id: folder.id,
+            name: folder.name,
+            parentId: Value(folder.parentId),
+            createdAt: folder.createdAt,
+          ),
+        );
+  }
+
+  @override
+  Future<void> deleteFolder(String id) async {
+    await (_db.update(_db.notes)..where((t) => t.folderId.equals(id))).write(
+      const NotesCompanion(folderId: Value(null)),
+    );
+    await (_db.delete(_db.folders)..where((t) => t.id.equals(id))).go();
+  }
+
+  @override
+  Stream<List<String>> watchTags() {
+    final select = _db.select(_db.tags)
+      ..orderBy([(t) => OrderingTerm.asc(t.name)]);
+    return select.watch().map(
+      (rows) => rows.map((row) => row.name).toList(growable: false),
+    );
+  }
+
+  @override
+  Future<void> setTags(String noteId, List<String> tagNames) async {
+    final cleaned = <String>{};
+    for (final name in tagNames) {
+      final trimmed = name.trim();
+      if (trimmed.isNotEmpty) cleaned.add(trimmed);
+    }
+
+    await (_db.delete(_db.noteTags)..where((t) => t.noteId.equals(noteId))).go();
+    if (cleaned.isEmpty) return;
+
+    final existing = await _db.select(_db.tags).get();
+    final byName = {for (final tag in existing) tag.name: tag.id};
+    final now = DateTime.now();
+    final toCreate = <TagsCompanion>[];
+    final tagIds = <String>[];
+
+    for (final name in cleaned) {
+      final id = byName[name];
+      if (id != null) {
+        tagIds.add(id);
+      } else {
+        final newId = const Uuid().v4();
+        toCreate.add(
+          TagsCompanion.insert(id: newId, name: name, createdAt: now),
+        );
+        tagIds.add(newId);
+      }
+    }
+
+    await _db.transaction(() async {
+      if (toCreate.isNotEmpty) {
+        await _db.batch((batch) => batch.insertAll(_db.tags, toCreate));
+      }
+      await _db.batch(
+        (batch) => batch.insertAll(_db.noteTags, [
+          for (final tagId in tagIds)
+            NoteTagsCompanion.insert(noteId: noteId, tagId: tagId),
+        ]),
+      );
+    });
+  }
+}
