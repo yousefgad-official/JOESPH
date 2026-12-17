@@ -94,6 +94,7 @@ jobs:
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true
             adb shell am start -W -n com.joesph.joesph/.MainActivity || true
+            adb shell am force-stop com.google.android.apps.nexuslauncher || true
             for i in 1 2 3 4 5 6; do sleep 6; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then break; fi; adb shell input keyevent 4 || true; adb shell am start -W -n com.joesph.joesph/.MainActivity || true; done
             adb shell dumpsys window | grep mCurrentFocus | tee dashboard-focus.txt || true
             if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then sleep 2; adb exec-out screencap -p > screenshots/android-07-dashboard-adb.png; else echo "extra adb dashboard capture skipped; android-01 from inside the app is the dashboard proof"; fi
@@ -106,7 +107,8 @@ jobs:
             adb uninstall com.joesph.joesph || true
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell input keyevent 4 || true
-            for i in 1 2 3; do adb shell am start -W -n com.joesph.joesph/.MainActivity || true; sleep 8; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then touch app-in-front; break; fi; adb shell input keyevent 4 || true; done
+            adb shell am force-stop com.google.android.apps.nexuslauncher || true
+            for i in 1 2 3 4 5; do adb shell am start -W -n com.joesph.joesph/.MainActivity || true; sleep 8; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then touch app-in-front; break; fi; adb shell input keyevent 4 || true; adb shell input keyevent 4 || true; done
             adb shell dumpsys window | grep mCurrentFocus | tee focus.txt || true
             if [ ! -f app-in-front ]; then echo "the app did not come to the front"; exit 1; fi
             adb shell settings put system pointer_location 0 || true
