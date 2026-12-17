@@ -298,4 +298,17 @@ class L {
   static const qrCopied = 'qrCopied';
   static const qrSaveImage = 'qrSaveImage';
   static const qrPayloadHint = 'qrPayloadHint';
+
+  static const assistantNotConfigured = 'assistantNotConfigured';
+  static const assistantConfigure = 'assistantConfigure';
+  static const assistantBaseUrl = 'assistantBaseUrl';
+  static const assistantModel = 'assistantModel';
+  static const assistantKey = 'assistantKey';
+  static const assistantKeyNote = 'assistantKeyNote';
+  static const assistantSend = 'assistantSend';
+  static const assistantHint = 'assistantHint';
+  static const assistantClear = 'assistantClear';
+  static const assistantError = 'assistantError';
+  static const assistantSending = 'assistantSending';
+  static const assistantPrivacy = 'assistantPrivacy';
 }

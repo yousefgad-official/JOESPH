@@ -9,13 +9,13 @@ import '../../core/theme/tokens.dart';
 import '../dashboard/dashboard_page.dart';
 import '../finance/finance_page.dart';
 import '../calendar/calendar_page.dart';
+import '../assistant/assistant_page.dart';
 import '../documents/documents_page.dart';
 import '../qr/qr_page.dart';
 import '../media/media_page.dart';
 import '../worship/worship_page.dart';
 import '../notes/notes_tasks_section.dart';
 import '../settings/settings_page.dart';
-import '../upcoming/upcoming_page.dart';
 import 'more_sheet.dart';
 
 /// One design system, two shells: a thumb-driven bottom bar on Android and a
@@ -46,8 +46,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.media => const MediaPage(),
       AppSection.documents => const DocumentsPage(),
       AppSection.qr => const QrPage(),
+      AppSection.assistant => const AssistantPage(),
       AppSection.settings => const SettingsPage(),
-      _ => UpcomingPage(section: section),
     };
   }
 

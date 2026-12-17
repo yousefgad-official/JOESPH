@@ -34,6 +34,8 @@ part 'app_database.g.dart';
     MediaItems,
     Documents,
     QrScans,
+    AssistantMessages,
+    AssistantConfigs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +55,10 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
+      if (from < 7) {
+        await m.createTable(assistantMessages);
+        await m.createTable(assistantConfigs);
+      }
       if (from < 6) {
         await m.createTable(qrScans);
       }

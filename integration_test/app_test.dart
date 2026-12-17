@@ -219,6 +219,19 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-16-qr');
+
+    // Assistant: the honest empty state, then one message so the screen shows a
+    // real turn. No provider is configured in the test, and the app says so.
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المساعد الذكي').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'ما هي مهامي اليوم؟');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إرسال').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-17-assistant');
   });
 }
 

@@ -291,3 +291,29 @@ class QrScans extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// One turn of the assistant conversation. Kept locally so the chat survives a
+/// restart.
+@DataClassName('AssistantMessageRow')
+class AssistantMessages extends Table {
+  TextColumn get id => text()();
+  TextColumn get role => text()();
+  TextColumn get content => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The provider the user configured. Empty strings mean "not configured yet".
+@DataClassName('AssistantConfigRow')
+class AssistantConfigs extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  TextColumn get baseUrl => text().withDefault(const Constant(''))();
+  TextColumn get model => text().withDefault(const Constant(''))();
+  TextColumn get apiKey => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

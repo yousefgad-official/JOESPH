@@ -18,6 +18,7 @@ void main() {
 
     final created = DateTime(2026, 12, 1);
     final v2Tables = ['note_tags', 'notes', 'tags', 'folders', 'tasks', 'projects', 'events'];
+    final v7Tables = ['assistant_messages', 'assistant_configs'];
     final v6Tables = ['qr_scans'];
     final v5Tables = ['documents'];
     final v4Tables = ['media_items'];
@@ -42,6 +43,7 @@ void main() {
       ),
     );
     for (final table in [
+      ...v7Tables,
       ...v6Tables,
       ...v5Tables,
       ...v4Tables,
@@ -86,6 +88,6 @@ void main() {
     );
     final progress = await upgraded.select(upgraded.adhkarProgress).get();
     expect(progress.single.dhikrId, 'm-asbahna');
-    expect(upgraded.schemaVersion, 6);
+    expect(upgraded.schemaVersion, 7);
   });
 }
