@@ -4,19 +4,21 @@ import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
 /// Drives the real app on a real device: creates an account, records an
-/// expense, and checks it reaches the ledger.
+/// expense, checks it reaches the ledger, and captures screenshots of the app
+/// itself rather than of the device.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('records real data on the device', (tester) async {
     await app.main();
-    await tester.pumpAndSettle(const Duration(seconds: 20));
+    await tester.pumpAndSettle(const Duration(seconds: 30));
 
-    // Finance section.
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('المالية').first);
     await tester.pumpAndSettle();
 
-    // Accounts tab, add an account unless one is already there.
     await tester.tap(find.text('الحسابات').first);
     await tester.pumpAndSettle();
     if (find.text('إضافة حساب').evaluate().isNotEmpty) {
@@ -28,7 +30,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Transactions tab, record an expense.
     await tester.tap(find.text('المعاملات').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة معاملة').first);
@@ -38,9 +39,32 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('طعام ومشروبات').last);
     await tester.pumpAndSettle();
+    await binding.takeScreenshot('android-02-transaction-form');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('250'), findsWidgets);
+    await binding.takeScreenshot('android-03-transactions');
+
+    await tester.tap(find.text('الميزانيات').first);
+    await tester.pumpAndSettle();
+    if (find.text('إضافة ميزانية').evaluate().isNotEmpty) {
+      await tester.tap(find.text('إضافة ميزانية').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, '3000');
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+    }
+    await binding.takeScreenshot('android-04-budgets');
+
+    await tester.tap(find.text('الرئيسية').first);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('android-01-dashboard');
+
+    await tester.tap(find.text('المالية').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('التقارير').first);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('android-05-reports');
   });
 }

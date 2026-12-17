@@ -80,18 +80,24 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: false
+          disable-animations: true
           script: |
+            set -e
+            # 1. Drive the real UI on the emulator; the test captures its own
+            #    screenshots from inside the app.
+            flutter drive \
+              --driver=test_driver/integration_test.dart \
+              --target=integration_test/app_test.dart \
+              -d emulator-5554
+            ls -l screenshots
+            # 2. Prove the release APK itself installs and comes to the front.
             adb install -r build/app/outputs/flutter-apk/app-release.apk
-            flutter test integration_test/app_test.dart -d emulator-5554
-            adb shell am force-stop com.joesph.joesph
-            adb shell am start -n com.joesph.joesph/com.joesph.joesph.MainActivity
+            adb shell am start -W -n com.joesph.joesph/.MainActivity
             sleep 12
-            mkdir -p screenshots
-            adb exec-out screencap -p > screenshots/android-dashboard.png
-            adb shell input tap 700 2000
-            sleep 3
-            adb exec-out screencap -p > screenshots/android-finance.png
+            adb shell dumpsys window | grep -E "mCurrentFocus" | tee focus.txt
+            grep -q joesph focus.txt
+            adb exec-out screencap -p > screenshots/android-06-release-launch.png
+            ls -l screenshots
       - uses: actions/upload-artifact@v4
         with:
           name: joesph-android
@@ -159,8 +165,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/joesph-android/app-release.apk
-            artifacts/joesph-windows/*.exe
+            artifacts/**/*.apk
+            artifacts/**/*.exe
           body: |
             JOESPH - Personal Life Management
             Built from the tagged commit. Android APK and Windows installer.
