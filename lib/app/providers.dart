@@ -48,6 +48,9 @@ import '../domain/repositories/worship_repository.dart';
 import '../domain/repositories/habit_repository.dart';
 import '../domain/models/habit.dart';
 import '../data/repositories/drift_habit_repository.dart';
+import '../domain/repositories/medication_repository.dart';
+import '../domain/models/medication.dart';
+import '../data/repositories/drift_medication_repository.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -558,6 +561,62 @@ final habitSummariesProvider = Provider<List<HabitSummary>>((ref) {
           streak: streak,
           bestStreak: best > streak ? best : streak,
           lastTwentyEightDays: last28,
+        );
+      }(),
+  ];
+});
+
+/// Medication schedules and the doses recorded against them.
+final medicationRepositoryProvider = Provider<MedicationRepository>(
+  (ref) => DriftMedicationRepository(ref.watch(databaseProvider)),
+);
+
+final medicationsProvider = StreamProvider<List<Medication>>(
+  (ref) => ref.watch(medicationRepositoryProvider).watchMedications(),
+);
+
+final medicationLogsProvider = StreamProvider<List<MedicationLog>>(
+  (ref) => ref.watch(medicationRepositoryProvider).watchLogs(),
+);
+
+/// Today's doses and the last seven days' adherence for each medicine.
+final medicationTodayProvider = Provider<List<MedicationToday>>((ref) {
+  final medications = ref.watch(medicationsProvider).value ?? const <Medication>[];
+  final logs = ref.watch(medicationLogsProvider).value ?? const <MedicationLog>[];
+  final now = DateTime.now();
+  String key(DateTime day) =>
+      '${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}';
+  final todayKey = key(now);
+
+  return [
+    for (final medication in medications)
+      () {
+        final taken = <String>{};
+        final skipped = <String>{};
+        var expected = 0;
+        var kept = 0;
+        for (var back = 0; back < 7; back++) {
+          final day = now.subtract(Duration(days: back));
+          if (!medication.scheduledOn(day)) continue;
+          expected += medication.times.length;
+          final dayKey = key(day);
+          for (final log in logs) {
+            if (log.medicationId != medication.id || log.day != dayKey) continue;
+            if (log.status == DoseStatus.taken) {
+              kept += 1;
+              if (dayKey == todayKey) taken.add(log.slot);
+            } else if (log.status == DoseStatus.skipped && dayKey == todayKey) {
+              skipped.add(log.slot);
+            }
+          }
+        }
+        return MedicationToday(
+          medication: medication,
+          taken: taken,
+          skipped: skipped,
+          adherencePercent: expected == 0 ? 0 : ((kept / expected) * 100).round(),
         );
       }(),
   ];

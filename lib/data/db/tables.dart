@@ -422,3 +422,50 @@ class HabitLogs extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+// ---------------------------------------------------------------------------
+// Medication schedules and dose logs. A reminder tool only: the app never
+// suggests a dose or a change to one.
+// ---------------------------------------------------------------------------
+
+/// A medicine the user takes, and when.
+@DataClassName('MedicationRow')
+class Medications extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  /// What one dose is, in the user's own words: "قرص", "5 مل".
+  TextColumn get dose => text().nullable().withLength(max: 120)();
+  /// Times of day as 24h 'HH:mm', comma separated.
+  TextColumn get times => text()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime().nullable()();
+  /// How many doses are left, when the user keeps count.
+  IntColumn get stockCount => integer().nullable()();
+  /// Warn when the stock falls to this many doses.
+  IntColumn get refillAt => integer().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One dose: taken, skipped or snoozed.
+@DataClassName('MedicationLogRow')
+@TableIndex(name: 'idx_med_log_med', columns: {#medicationId})
+@TableIndex(name: 'idx_med_log_day', columns: {#day})
+class MedicationLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get medicationId => text().references(Medications, #id)();
+  /// 'yyyy-mm-dd' in the user's local day.
+  TextColumn get day => text().withLength(min: 10, max: 10)();
+  /// The scheduled time this log belongs to, 'HH:mm'.
+  TextColumn get slot => text().withLength(min: 5, max: 5)();
+  /// taken, skipped or snoozed.
+  TextColumn get status => text()();
+  DateTimeColumn get recordedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

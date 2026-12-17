@@ -376,4 +376,16 @@ class L {
   static const dayFri = 'dayFri';
   static const daySat = 'daySat';
   static const daySun = 'daySun';
+  static const health = 'health';
+  static const medication = 'medication';
+  static const newMedication = 'newMedication';
+  static const medicationName = 'medicationName';
+  static const medicationDose = 'medicationDose';
+  static const medicationTimes = 'medicationTimes';
+  static const medicationTimesHint = 'medicationTimesHint';
+  static const medicationStock = 'medicationStock';
+  static const medicationDisclaimer = 'medicationDisclaimer';
+  static const medicationAdherence = 'medicationAdherence';
+  static const medicationRefill = 'medicationRefill';
+  static const emptyMedications = 'emptyMedications';
 }

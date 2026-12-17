@@ -17,6 +17,7 @@ import '../worship/worship_page.dart';
 import '../notes/notes_tasks_section.dart';
 import '../settings/settings_page.dart';
 import 'more_sheet.dart';
+import '../health/medication_page.dart';
 
 /// One design system, two shells: a thumb-driven bottom bar on Android and a
 /// collapsible sidebar with keyboard shortcuts on Windows.
@@ -47,6 +48,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.documents => const DocumentsPage(),
       AppSection.qr => const QrPage(),
       AppSection.assistant => const AssistantPage(),
+      AppSection.health => const MedicationPage(),
       AppSection.settings => const SettingsPage(),
     };
   }
@@ -181,7 +183,11 @@ class _DesktopShell extends StatelessWidget {
       LogicalKeyboardKey.digit0,
     ];
     final bindings = <ShortcutActivator, VoidCallback>{
-      for (var i = 0; i < AppSection.values.length; i++)
+      // Only as many shortcuts as there are digit keys; a section added later
+      // must not index past the end of the list.
+      for (var i = 0;
+          i < AppSection.values.length && i < digitKeys.length;
+          i++)
         SingleActivator(digitKeys[i], control: true): () =>
             onSelect(AppSection.values[i]),
     };

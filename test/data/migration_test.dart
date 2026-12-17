@@ -10,6 +10,8 @@ import 'package:joesph/domain/models/finance_extras.dart';
 import 'package:joesph/data/repositories/drift_finance_extras_repository.dart';
 import 'package:joesph/domain/models/habit.dart';
 import 'package:joesph/data/repositories/drift_habit_repository.dart';
+import 'package:joesph/domain/models/medication.dart';
+import 'package:joesph/data/repositories/drift_medication_repository.dart';
 
 /// The app shipped v1 with finance only. v2 adds notes, tasks and the calendar.
 /// This test proves the upgrade path keeps the user's money data and adds the
@@ -122,6 +124,19 @@ void main() {
     await habits.setDone('habit-1', '2026-12-17', true);
     expect((await habits.watchLogs().first).single.done, isTrue);
 
-    expect(upgraded.schemaVersion, 9);
+    // The v10 tables (medication schedules and dose logs) exist too.
+    final meds = DriftMedicationRepository(upgraded);
+    await meds.saveMedication(
+      Medication(
+        id: 'med-1',
+        name: 'دواء',
+        times: const ['08:00'],
+        startDate: created,
+        createdAt: created,
+      ),
+    );
+    expect((await meds.watchMedications().first).single.name, 'دواء');
+
+    expect(upgraded.schemaVersion, 10);
   });
 }
