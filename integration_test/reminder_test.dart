@@ -47,7 +47,9 @@ void main() {
       when: DateTime.now().add(const Duration(minutes: 10)),
     );
 
-    await Future<void>.delayed(const Duration(seconds: 5));
+    // Stay alive while CI opens the shade and photographs it: tearing the app
+    // down clears its notifications, so the picture has to happen now.
+    await Future<void>.delayed(const Duration(seconds: 60));
     await tester.pump(const Duration(seconds: 1));
   });
 }

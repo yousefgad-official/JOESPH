@@ -99,11 +99,8 @@ jobs:
             if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then sleep 2; adb exec-out screencap -p > screenshots/android-07-dashboard-adb.png; else echo "extra adb dashboard capture skipped; android-01 from inside the app is the dashboard proof"; fi
             ( for i in $(seq 1 60); do adb shell pm grant com.joesph.joesph android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true; sleep 2; done ) &
             rm -f reminder-failed app-in-front
+            ( sleep 40; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > screenshots/android-11-reminder-shade.png; adb shell cmd statusbar collapse ) &
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/reminder_test.dart -d emulator-5554 || touch reminder-failed
-            adb shell cmd statusbar expand-notifications || true
-            sleep 4
-            adb exec-out screencap -p > screenshots/android-11-reminder-shade.png || true
-            adb shell cmd statusbar collapse || true
             adb shell dumpsys alarm | grep -i joesph | tee alarm.txt || true
             if [ -f reminder-failed ]; then echo "the reminder proof failed"; exit 1; fi
             adb uninstall com.joesph.joesph || true
