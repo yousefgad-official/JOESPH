@@ -124,7 +124,9 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${strings.t(L.dayProgress)} · $done / $total',
+                    // A word, not a slash: in RTL a slash flips the two numbers
+                    // and reads as the wrong progress.
+                    '${strings.t(L.dayProgress)} · $done ${strings.t(L.ofTotal)} $total',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

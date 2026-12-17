@@ -255,4 +255,5 @@ class L {
   static const fontSmaller = 'fontSmaller';
   static const fontBigger = 'fontBigger';
   static const dayProgress = 'dayProgress';
+  static const ofTotal = 'ofTotal';
 }

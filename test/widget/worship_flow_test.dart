@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.textContaining('المتبقي').first);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('تقدم اليوم · 1 / 6'), findsOneWidget);
+    expect(find.textContaining('تقدم اليوم · 1 من 6'), findsOneWidget);
     expect(find.text('أتممتها اليوم'), findsOneWidget);
   });
 
