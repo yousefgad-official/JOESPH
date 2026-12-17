@@ -361,6 +361,13 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     }
   }
 
+  /// The log is read by the user, so it gets a word, never the enum's name.
+  String _typeKey(TxnType type) => switch (type) {
+    TxnType.income => L.income,
+    TxnType.expense => L.expense,
+    TxnType.transfer => L.transfer,
+  };
+
   Future<void> _save() async {
     final strings = context.strings;
     final currency = ref.read(currencyProvider);
@@ -413,7 +420,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     await ref.read(transactionRepositoryProvider).save(txn);
     await ref.read(auditRepositoryProvider).record(
       'txn.save',
-      '${strings.t(L.auditTxnSaved)} · ${txn.type.name}',
+      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',
     );
     if (_type != TxnType.transfer) {
       final splits = [

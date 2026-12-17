@@ -141,7 +141,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
     } catch (error) {
       if (!mounted) return;
-      showToast(context, '${strings.t(L.backupFailed)} $error');
+      showToast(context, strings.t(L.backupFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -222,7 +222,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       showToast(context, strings.t(L.backupRestored));
     } catch (error) {
       if (!mounted) return;
-      showToast(context, '${strings.t(L.backupWrongPassword)} $error');
+      showToast(context, strings.t(L.backupWrongPassword));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
