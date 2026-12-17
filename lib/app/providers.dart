@@ -33,6 +33,7 @@ import '../domain/models/document_item.dart';
 import '../domain/models/qr_scan.dart';
 import '../domain/models/media_item.dart';
 import '../domain/models/tasbeeh.dart';
+import '../domain/finance/totals.dart';
 import '../domain/models/txn.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/budget_alert_repository.dart';
@@ -215,24 +216,11 @@ final budgetProgressProvider = Provider<List<BudgetProgress>>((ref) {
   );
 });
 
-/// Income and expense for the current month, transfers excluded.
-final monthTotalsProvider = Provider<MonthTotals>((ref) {
-  final transactions =
-      ref.watch(monthTransactionsProvider).value ?? const <Txn>[];
-  var income = 0;
-  var expense = 0;
-  for (final txn in transactions) {
-    switch (txn.type) {
-      case TxnType.income:
-        income += txn.amountMinor;
-      case TxnType.expense:
-        expense += txn.amountMinor;
-      case TxnType.transfer:
-        break;
-    }
-  }
-  return MonthTotals(incomeMinor: income, expenseMinor: expense);
-});
+/// Income and expense for the current month. The arithmetic itself lives in
+/// the domain, so every screen reads the same rule.
+final monthTotalsProvider = Provider<MonthTotals>(
+  (ref) => totalsOf(ref.watch(monthTransactionsProvider).value ?? const <Txn>[]),
+);
 
 final totalBalanceProvider = Provider<int>((ref) {
   final balances =
@@ -283,15 +271,6 @@ final dashboardLayoutProvider =
 final splashDurationProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 1100),
 );
-
-class MonthTotals {
-  const MonthTotals({required this.incomeMinor, required this.expenseMinor});
-
-  final int incomeMinor;
-  final int expenseMinor;
-
-  int get netMinor => incomeMinor - expenseMinor;
-}
 
 /// Notes: which view, which folder and the search text.
 class NotesQuery {

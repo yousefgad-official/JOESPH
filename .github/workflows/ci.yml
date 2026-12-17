@@ -73,6 +73,19 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Name the build the screenshots come from
+        # Written before the pictures are taken, so a run that fails halfway
+        # still says which commit its screenshots belong to.
+        run: |
+          mkdir -p screenshots
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "short_commit=$(git rev-parse --short HEAD)"
+            echo "version=$(grep '^version:' pubspec.yaml | cut -d' ' -f2)"
+            echo "flutter=$(flutter --version | head -1)"
+            echo "named_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > screenshots/BUILD.txt
+          cat screenshots/BUILD.txt
       - name: Run on the emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:

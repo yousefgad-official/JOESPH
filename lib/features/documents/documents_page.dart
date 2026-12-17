@@ -12,6 +12,7 @@ import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/pdf/branded_pdf.dart';
+import '../../domain/finance/totals.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
 import '../common/page_scaffold.dart';
@@ -77,12 +78,9 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     final transactions = ref.read(monthTransactionsProvider).value ?? const [];
     final currency = ref.read(currencyProvider);
 
-    var income = 0;
-    var expense = 0;
-    for (final txn in transactions) {
-      if (txn.type.name == 'income') income += txn.amountMinor;
-      if (txn.type.name == 'expense') expense += txn.amountMinor;
-    }
+    final totals = totalsOf(transactions);
+    final income = totals.incomeMinor;
+    final expense = totals.expenseMinor;
 
     final lines = <String>[
       '${strings.t(L.finance)}: ${transactions.length}',

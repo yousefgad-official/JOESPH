@@ -15,15 +15,38 @@ JOESPH is one offline-first app for personal life management on **Android and Wi
 
 ## Status
 
-| Phase | Scope | State |
-| --- | --- | --- |
-| 1 | Shell, brand identity, Arabic RTL, theme, local database, Finance & Budget end to end | implemented |
-| 2 | Notes & Tasks, Calendar & Reminders | next |
-| 3 | Adhkar & Tasbeeh, Media Center | planned |
-| 4 | Documents & PDF, QR scanner and generator | planned |
-| 5 | AI Assistant screen (provider configurable, off by default) | planned |
+Every section below is built and reachable from the navigation. A section is
+only called built once the emulator run in CI has a screenshot of it from the
+same commit, and that run's `screenshots/BUILD.txt` names the commit.
 
-Sections that are not built yet appear in the navigation with the phase that finishes them. They contain no fake data and no dead controls.
+| Section | Scope | State |
+| --- | --- | --- |
+| A | Home dashboard: 14 cards, hide/show and reorder, saved layout | built |
+| B | Finance: accounts, transactions, transfers, budgets with 50/75/90/100 alerts, debts, goals, recurring, reports, CSV/PDF export | built |
+| C | Notes: folders, tags, checklists, search, archive, trash and restore | built |
+| D | Tasks: lists, projects, subtasks, priorities, due dates, today/upcoming/overdue views, board view | built |
+| E | Calendar: day/week/month/year, Hijri option, task integration | built |
+| F | Reminders, alarms and medications: local notifications, medication log | built |
+| G | Adhkar and tasbeeh: reviewed texts, counter with targets, session history | built |
+| H | Habits and goals: streaks, heatmap, summaries | built |
+| I | QR: scan and generate, history, domain shown before opening | built |
+| J | Audio player: local library, queue, sleep timer, background controls | built |
+| K | Video player: in-app player with speed, subtitles and resume | built, picture limited on the emulator (see below) |
+| L | Document scanner and PDF export: capture, edges, corners, perspective, filters, multi-page PDF | built, OCR not built (no on-device engine) |
+| M | PDF reader and file center: render, zoom, search, bookmarks, resume, print, locked files, library with rename/share/copy/move/delete | built on `main` with pdfx; text search and locked files are proven on the `pdfrx` branch |
+| N | AI assistant: off by default, the user's own key typed in the app | built |
+| O | Backup and security: encrypted backup, automatic schedule, JSON export/import, PIN, biometrics, audit log | built; Drive backup and sync are not built (user decision: local only) |
+| P | UX and accessibility: Arabic RTL, contrast tests, scalable text, tooltips, adaptive layouts | built |
+
+Known limits, stated rather than hidden:
+
+- **Video picture on the emulator**: the emulator refuses the player's GL
+  context (`EGL_BAD_ATTRIBUTE`). The player, controls, seek and resume work;
+  the picture itself is proven on a real device at delivery.
+- **OCR for scanned PDFs**: not built. It needs an on-device OCR engine, and
+  none is bundled.
+- **Google Drive backup and cross-device sync**: not built, by the user's
+  decision that the app stays local.
 
 ### What phase 1 contains
 
@@ -47,18 +70,38 @@ lib/
 - Settings (language, theme, currency) live in the same local database, so a restore brings the app back as it was.
 - Tests: unit tests for money and budget arithmetic, database tests against an in-memory SQLite, widget tests that drive the real UI to record an expense, and localization parity tests.
 
-## Build
+## Build from a clean folder
+
+Nothing but source is in the repository: no build output, no database files, no
+keys. These are the only steps needed on a machine with Flutter 3.50.3 and the
+Android SDK (and Visual Studio with the C++ workload for Windows):
 
 ```bash
+git clone https://github.com/yousefgad-official/JOESPH.git
+cd JOESPH
 flutter pub get
-dart run build_runner build
-flutter analyze
-flutter test
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze          # must print: No issues found!
+flutter test             # the whole suite, no device needed
 flutter build apk --release
 flutter build windows --release
 ```
 
-CI (`.github/workflows/ci.yml`) builds both platforms from the same commit, installs the APK on a real Android emulator and drives the UI with `integration_test`, launches the Windows build and captures a screenshot, then publishes a release on a `v*` tag.
+Signing for a release APK comes from `android/key.properties`, which is not in
+the repository; without it the build signs with the debug key. CI writes that
+file from a repository secret.
+
+The screenshots are produced by the same commit:
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/app_test.dart -d <device>
+```
+
+CI (`.github/workflows/ci.yml`) does all of the above on every push to `main`
+(and to the `pdfrx` branch), then publishes a release on a `v*` tag. Each run
+uploads the screenshots together with `screenshots/BUILD.txt`, which names the
+commit and the app version the pictures came from.
 
 ## Privacy
 
