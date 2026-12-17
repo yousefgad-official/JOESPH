@@ -5,12 +5,16 @@ import '../../app/providers.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
+import '../../core/lock/pin_lock.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
 import '../common/brand_mark.dart';
+import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
+import 'backup_section.dart';
 import '../common/toast.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -182,6 +186,10 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.l),
+          _LockSection(),
+          const SizedBox(height: Space.l),
+          const BackupSection(),
+          const SizedBox(height: Space.l),
           SectionCard(
             title: strings.t('dataSection'),
             child: Column(
@@ -252,5 +260,191 @@ class SettingsPage extends ConsumerWidget {
     await ref.read(categoryRepositoryProvider).ensureDefaults();
     if (!context.mounted) return;
     showToast(context, strings.t('deletedItem'));
+  }
+}
+
+/// Set, change or remove the app lock.
+class _LockSection extends ConsumerWidget {
+  Future<void> _setPin(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    final settings = ref.read(settingsProvider).value;
+    if (settings == null) return;
+    final pin = TextEditingController();
+    final again = TextEditingController();
+    String? error;
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(strings.t(L.lockSection)),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 340),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: pin,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: strings.t(L.lockPinPrompt),
+                    ),
+                  ),
+                  const SizedBox(height: Space.m),
+                  TextField(
+                    controller: again,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: strings.t(L.lockPinAgain),
+                    ),
+                  ),
+                  if (error != null) ...[
+                    const SizedBox(height: Space.s),
+                    Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(strings.t(L.cancel)),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (!PinLock.isAcceptable(pin.text)) {
+                  setState(() => error = strings.t(L.lockPinShort));
+                  return;
+                }
+                if (pin.text != again.text) {
+                  setState(() => error = strings.t(L.backupPasswordMismatch));
+                  return;
+                }
+                Navigator.of(context).pop(true);
+              },
+              child: Text(strings.t(L.save)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == true && context.mounted) {
+      final lock = PinLock.create(pin.text);
+      await ref.read(settingsRepositoryProvider).write(
+        settings.copyWith(pinHash: lock.hash, pinSalt: lock.salt),
+      );
+      if (context.mounted) showToast(context, strings.t(L.lockEnabled));
+    }
+    releaseControllers([pin, again]);
+  }
+
+  Future<void> _removePin(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    final settings = ref.read(settingsProvider).value;
+    if (settings?.pinHash == null) return;
+    final pin = TextEditingController();
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.t(L.lockRemove)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 260),
+          child: SingleChildScrollView(
+            child: TextField(
+              controller: pin,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: strings.t(L.lockHint),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings.t(L.save)),
+          ),
+        ],
+      ),
+    );
+    if (result == true && context.mounted) {
+      final lock = PinLock(hash: settings!.pinHash!, salt: settings.pinSalt!);
+      if (!lock.matches(pin.text)) {
+        if (context.mounted) showToast(context, strings.t(L.lockPinWrong));
+      } else {
+        await ref
+            .read(settingsRepositoryProvider)
+            .write(settings.copyWith(clearLock: true));
+        if (context.mounted) showToast(context, strings.t(L.lockDisabled));
+      }
+    }
+    releaseControllers([pin]);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final settings = ref.watch(settingsProvider).value;
+    final hasLock = settings?.hasLock ?? false;
+    return SectionCard(
+      title: strings.t(L.lockSection),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                hasLock ? Icons.lock : Icons.lock_open,
+                size: 16,
+                color: hasLock
+                    ? theme.colorScheme.secondary
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.t(L.lockNote),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11.5,
+                    height: 1.5,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          OutlinedButton.icon(
+            onPressed: () => _setPin(context, ref),
+            icon: const Icon(Icons.pin_outlined, size: 18),
+            label: Text(
+              strings.t(hasLock ? L.lockChange : L.lockSet),
+            ),
+          ),
+          if (hasLock) ...[
+            const SizedBox(height: Space.s),
+            OutlinedButton.icon(
+              onPressed: () => _removePin(context, ref),
+              icon: const Icon(Icons.lock_open, size: 18),
+              label: Text(strings.t(L.lockRemove)),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

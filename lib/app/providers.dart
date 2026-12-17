@@ -51,8 +51,16 @@ import '../data/repositories/drift_habit_repository.dart';
 import '../domain/repositories/medication_repository.dart';
 import '../domain/models/medication.dart';
 import '../data/repositories/drift_medication_repository.dart';
+import '../data/backup/backup_service.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(databaseProvider)),
+);
+
+/// Shown in About and written into every backup's manifest.
+final appVersionProvider = Provider<String>((ref) => '0.2.0');
+
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.file();
   ref.onDispose(db.close);

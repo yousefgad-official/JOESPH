@@ -12,6 +12,7 @@ import '../domain/models/app_settings.dart';
 import '../features/shell/app_shell.dart';
 import '../features/splash/splash_page.dart';
 import 'providers.dart';
+import '../features/lock/lock_gate.dart';
 
 class JoesphApp extends ConsumerWidget {
   const JoesphApp({super.key});
@@ -81,7 +82,9 @@ class _SplashGateState extends ConsumerState<_SplashGate> {
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
-      child: _ready ? const AppShell() : const SplashPage(),
+      child: _ready
+          ? const LockGate(child: AppShell())
+          : const SplashPage(),
     );
   }
 }

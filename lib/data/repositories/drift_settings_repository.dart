@@ -19,6 +19,8 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyPrayerLat = 'prayer_latitude';
   static const _keyPrayerLng = 'prayer_longitude';
   static const _keyPrayerMethod = 'prayer_method';
+  static const _keyPinHash = 'lock_pin_hash';
+  static const _keyPinSalt = 'lock_pin_salt';
 
   @override
   Stream<AppSettings> watch() {
@@ -68,6 +70,16 @@ class DriftSettingsRepository implements SettingsRepository {
           key: _keyPrayerMethod,
           value: settings.prayerMethodIndex.toString(),
         ),
+        if (settings.pinHash != null && settings.pinSalt != null) ...[
+          SettingsEntriesCompanion.insert(
+            key: _keyPinHash,
+            value: settings.pinHash!,
+          ),
+          SettingsEntriesCompanion.insert(
+            key: _keyPinSalt,
+            value: settings.pinSalt!,
+          ),
+        ],
       ]);
     });
   }
@@ -100,6 +112,8 @@ class DriftSettingsRepository implements SettingsRepository {
       prayerLongitude:
           double.tryParse(map[_keyPrayerLng] ?? '') ?? 31.3785,
       prayerMethodIndex: int.tryParse(map[_keyPrayerMethod] ?? '') ?? 0,
+      pinHash: map[_keyPinHash],
+      pinSalt: map[_keyPinSalt],
     );
   }
 }

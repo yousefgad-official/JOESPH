@@ -12,6 +12,8 @@ class AppSettings {
     this.prayerLatitude = 31.0409,
     this.prayerLongitude = 31.3785,
     this.prayerMethodIndex = 0,
+    this.pinHash,
+    this.pinSalt,
   });
 
   final String languageCode;
@@ -29,6 +31,12 @@ class AppSettings {
   /// Index into [PrayerMethod.all].
   final int prayerMethodIndex;
 
+  /// The app lock, stored as a salted hash only. Null means no lock is set.
+  final String? pinHash;
+  final String? pinSalt;
+
+  bool get hasLock => pinHash != null && pinSalt != null;
+
   Locale get locale => Locale(languageCode);
 
   AppSettings copyWith({
@@ -40,6 +48,9 @@ class AppSettings {
     double? prayerLatitude,
     double? prayerLongitude,
     int? prayerMethodIndex,
+    String? pinHash,
+    String? pinSalt,
+    bool clearLock = false,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -50,6 +61,8 @@ class AppSettings {
       prayerLatitude: prayerLatitude ?? this.prayerLatitude,
       prayerLongitude: prayerLongitude ?? this.prayerLongitude,
       prayerMethodIndex: prayerMethodIndex ?? this.prayerMethodIndex,
+      pinHash: clearLock ? null : (pinHash ?? this.pinHash),
+      pinSalt: clearLock ? null : (pinSalt ?? this.pinSalt),
     );
   }
 }
