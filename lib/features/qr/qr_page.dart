@@ -258,39 +258,49 @@ class _QrPageState extends ConsumerState<QrPage>
               ),
               const SizedBox(height: Space.m),
               Center(
-                child: Container(
-                  padding: const EdgeInsets.all(Space.l),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: Radii.cardBorder,
-                  ),
-                  child: payload.isEmpty
-                      ? SizedBox(
-                          width: 180,
-                          height: 180,
-                          child: Center(
-                            child: Text(
-                              strings.t(L.qrPayloadHint),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.black54,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // The code keeps its square shape but never grows past the
+                    // room left in the card, so it is never cut off.
+                    final side = (constraints.maxWidth * 0.6).clamp(
+                      96.0,
+                      180.0,
+                    );
+                    return Container(
+                      padding: const EdgeInsets.all(Space.l),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: Radii.cardBorder,
+                      ),
+                      child: payload.isEmpty
+                          ? SizedBox(
+                              width: side,
+                              height: side,
+                              child: Center(
+                                child: Text(
+                                  strings.t(L.qrPayloadHint),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : QrImageView(
+                              data: payload,
+                              size: side,
+                              backgroundColor: Colors.white,
+                              eyeStyle: const QrEyeStyle(
+                                eyeShape: QrEyeShape.square,
+                                color: Color(0xFF101C2B),
+                              ),
+                              dataModuleStyle: const QrDataModuleStyle(
+                                dataModuleShape: QrDataModuleShape.square,
+                                color: Color(0xFF101C2B),
                               ),
                             ),
-                          ),
-                        )
-                      : QrImageView(
-                          data: payload,
-                          size: 180,
-                          backgroundColor: Colors.white,
-                          eyeStyle: const QrEyeStyle(
-                            eyeShape: QrEyeShape.square,
-                            color: Color(0xFF101C2B),
-                          ),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: Color(0xFF101C2B),
-                          ),
-                        ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: Space.m),
@@ -369,10 +379,15 @@ class _QrPageState extends ConsumerState<QrPage>
         Icon(icon, size: 18, color: theme.colorScheme.secondary),
         const SizedBox(width: Space.s),
         Expanded(
+          // A code is usually Latin inside an Arabic row. Left to right with the
+          // ellipsis at the end, so the link reads from its beginning instead of
+          // showing its tail: "...https://github.com/yousefgad-offi".
           child: Text(
             scan.payload,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.start,
             style: theme.textTheme.bodyMedium,
           ),
         ),
