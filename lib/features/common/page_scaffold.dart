@@ -35,28 +35,25 @@ class PageScaffold extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: theme.textTheme.headlineSmall),
-                          if (subtitle != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              subtitle!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    ...actions,
-                  ],
-                ),
+                // On a phone the actions go under the title instead of beside
+                // it: sharing one row squeezed the title until every word
+                // wrapped, which looked broken.
+                if (MediaQuery.sizeOf(context).width < 620 &&
+                    actions.isNotEmpty) ...[
+                  _titleBlock(theme),
+                  const SizedBox(height: Space.m),
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.xs,
+                    children: actions,
+                  ),
+                ] else
+                  Row(
+                    children: [
+                      Expanded(child: _titleBlock(theme)),
+                      ...actions,
+                    ],
+                  ),
                 const SizedBox(height: Space.l),
                 Expanded(child: child),
               ],
@@ -66,4 +63,20 @@ class PageScaffold extends StatelessWidget {
       ),
     );
   }
+
+  Widget _titleBlock(ThemeData theme) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: theme.textTheme.headlineSmall),
+      if (subtitle != null) ...[
+        const SizedBox(height: 2),
+        Text(
+          subtitle!,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ],
+  );
 }

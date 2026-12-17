@@ -270,6 +270,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                             _size(item.sizeBytes),
                                           item.kind.name.toUpperCase(),
                                         ].join(' · '),
+                                        textDirection: TextDirection.ltr,
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
                                               fontSize: 11,
