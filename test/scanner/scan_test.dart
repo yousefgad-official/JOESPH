@@ -94,4 +94,39 @@ void main() {
     final source = samplePage();
     expect(PageImage.rectify(source, [(x: 0, y: 0)]), source);
   });
+
+  detectTests();
+}
+/// A sheet of paper photographed at an angle: a bright quad on a dark desk.
+Uint8List skewedPage({int width = 300, int height = 400}) {
+  final image = img.Image(width: width, height: height);
+  img.fill(image, color: img.ColorRgb8(30, 30, 34));
+  for (var y = 40; y <= 360; y++) {
+    final t = (y - 40) / 320;
+    final left = (60 + (40 - 60) * t).round();
+    final right = (240 + (260 - 240) * t).round();
+    for (var x = left; x <= right; x++) {
+      image.setPixelRgb(x, y, 240, 240, 235);
+    }
+  }
+  return Uint8List.fromList(img.encodePng(image));
+}
+
+void detectTests() {
+  test('the page edges are found where the paper is', () {
+    final corners = PageImage.detectPageCorners(skewedPage());
+    expect(corners, hasLength(4));
+    final expected = [(60.0, 40.0), (240.0, 40.0), (260.0, 360.0), (40.0, 360.0)];
+    for (var i = 0; i < 4; i++) {
+      expect(corners[i].x, closeTo(expected[i].$1, 6));
+      expect(corners[i].y, closeTo(expected[i].$2, 6));
+    }
+  });
+
+  test('a flat photo has no page to find', () {
+    final flat = img.Image(width: 120, height: 120);
+    img.fill(flat, color: img.ColorRgb8(90, 90, 90));
+    final bytes = Uint8List.fromList(img.encodePng(flat));
+    expect(PageImage.detectPageCorners(bytes), isEmpty);
+  });
 }

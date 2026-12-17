@@ -44,6 +44,88 @@ class PageImage {
     return (decoded.width, decoded.height);
   }
 
+  /// Finds the page in a photo: a bright sheet on a darker desk.
+  ///
+  /// Returns the four corners clockwise from the top left, in image pixels, or
+  /// an empty list when the photo is too flat to tell a page from its
+  /// background. It works on a small copy: the outline only needs to be found
+  /// to a few pixels, and the user can drag it afterwards.
+  static List<ScanCorner> detectPageCorners(Uint8List bytes) {
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return const [];
+    final width = decoded.width > 240 ? 240 : decoded.width;
+    final height = (decoded.height * width / decoded.width).round().clamp(1, 4000);
+    final small = img.copyResize(decoded, width: width, height: height);
+
+    final luminance = List<double>.filled(width * height, 0);
+    var minLuminance = 255.0;
+    var maxLuminance = 0.0;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final pixel = small.getPixel(x, y);
+        final value = 0.299 * pixel.r + 0.587 * pixel.g + 0.114 * pixel.b;
+        luminance[y * width + x] = value;
+        if (value < minLuminance) minLuminance = value;
+        if (value > maxLuminance) maxLuminance = value;
+      }
+    }
+    if (maxLuminance - minLuminance < 40) return const [];
+    final threshold = minLuminance + (maxLuminance - minLuminance) * 0.6;
+    bool isPage(int x, int y) => luminance[y * width + x] >= threshold;
+
+    final rowsNeeded = (width * 0.15).round().clamp(1, width);
+    int? top;
+    int? bottom;
+    for (var y = 0; y < height; y++) {
+      var count = 0;
+      for (var x = 0; x < width; x++) {
+        if (isPage(x, y)) count++;
+      }
+      if (count >= rowsNeeded) {
+        top ??= y;
+        bottom = y;
+      }
+    }
+    final columnsNeeded = (height * 0.15).round().clamp(1, height);
+    int? left;
+    int? right;
+    for (var x = 0; x < width; x++) {
+      var count = 0;
+      for (var y = 0; y < height; y++) {
+        if (isPage(x, y)) count++;
+      }
+      if (count >= columnsNeeded) {
+        left ??= x;
+        right = x;
+      }
+    }
+    if (top == null || bottom == null || left == null || right == null) {
+      return const [];
+    }
+
+    (int, int) spanAt(int y) {
+      var first = -1;
+      var last = -1;
+      for (var x = 0; x < width; x++) {
+        if (!isPage(x, y)) continue;
+        if (first < 0) first = x;
+        last = x;
+      }
+      return (first < 0 ? left! : first, last < 0 ? right! : last);
+    }
+
+    final (topLeftX, topRightX) = spanAt(top);
+    final (bottomLeftX, bottomRightX) = spanAt(bottom);
+    final scaleX = decoded.width / width;
+    final scaleY = decoded.height / height;
+    return [
+      (x: topLeftX * scaleX, y: top * scaleY),
+      (x: topRightX * scaleX, y: top * scaleY),
+      (x: bottomRightX * scaleX, y: bottom * scaleY),
+      (x: bottomLeftX * scaleX, y: bottom * scaleY),
+    ];
+  }
+
   /// Straightens a page photographed at an angle.
   ///
   /// [corners] are the four corners of the page in the photo, clockwise from

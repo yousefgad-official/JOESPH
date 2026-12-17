@@ -15,6 +15,7 @@ import '../../core/scanner/scan_pdf.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
 import '../common/section_card.dart';
+import 'scan_crop_page.dart';
 import '../common/toast.dart';
 
 /// One page on its way to a PDF: the bytes as they came off the camera, plus
@@ -30,7 +31,12 @@ class _ScanPage {
 /// turn them the right way up, put them in order, and write one PDF into the
 /// document library. Nothing is uploaded anywhere.
 class ScannerPage extends ConsumerStatefulWidget {
-  const ScannerPage({super.key});
+  const ScannerPage({super.key, this.initialPages = const <Uint8List>[]});
+
+  /// Pages the screen starts with. The app always opens it empty; the
+  /// screenshot test uses it to show the screen with a real page on it,
+  /// because an emulator has no camera and no photo library.
+  final List<Uint8List> initialPages;
 
   static Future<void> open(BuildContext context) {
     return Navigator.of(context).push<void>(
@@ -47,6 +53,14 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
   final TextEditingController _title = TextEditingController();
   ScanFilter _filter = ScanFilter.grayscale;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final bytes in widget.initialPages) {
+      _pages.add(_ScanPage(bytes));
+    }
+  }
 
   @override
   void dispose() {
@@ -87,6 +101,17 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
       if (bytes.isEmpty) continue;
       setState(() => _pages.add(_ScanPage(bytes)));
     }
+  }
+
+  /// Opens the corner screen for one page. The straightened photo replaces the
+  /// page it came from, so the turns the user already applied are dropped.
+  Future<void> _straighten(int index) async {
+    final page = _pages[index];
+    final result = await ScanCropPage.open(context, page.original);
+    if (result == null || result.isEmpty || !mounted) return;
+    setState(() {
+      _pages[index] = _ScanPage(result);
+    });
   }
 
   Uint8List _render(_ScanPage page) {
@@ -269,6 +294,11 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
                                     '${strings.t(L.scanPage)} ${index + 1}',
                                     style: theme.textTheme.bodyMedium,
                                   ),
+                                ),
+                                IconButton(
+                                  tooltip: strings.t(L.scanStraighten),
+                                  onPressed: () => _straighten(index),
+                                  icon: const Icon(Icons.crop_rotate),
                                 ),
                                 IconButton(
                                   tooltip: strings.t(L.scanRotate),

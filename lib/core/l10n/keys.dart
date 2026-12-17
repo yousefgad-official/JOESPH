@@ -499,4 +499,9 @@ class L {
   static const scanCameraUnavailable = 'scanCameraUnavailable';
   static const scanDefaultTitle = 'scanDefaultTitle';
   static const scanOpen = 'scanOpen';
+  static const scanStraighten = 'scanStraighten';
+  static const scanStraightenHint = 'scanStraightenHint';
+  static const scanStraightenDone = 'scanStraightenDone';
+  static const scanStraightenAuto = 'scanStraightenAuto';
+  static const scanStraightenFailed = 'scanStraightenFailed';
 }

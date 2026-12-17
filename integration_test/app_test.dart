@@ -2,12 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:image/image.dart' as img;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
+import 'package:joesph/features/documents/scanner_page.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +71,23 @@ Future<void> _ensureSettings(WidgetTester tester) async {
     await tester.tap(find.text('الإعدادات').last);
     await tester.pumpAndSettle();
   }
+}
+
+/// A sheet of paper on a desk, photographed off square. The emulator has no
+/// camera and no photo library, so the scanner screens are given this instead
+/// of a real shot; every step after that is the app's own code.
+Uint8List sampleScanPage({int width = 420, int height = 560}) {
+  final image = img.Image(width: width, height: height);
+  img.fill(image, color: img.ColorRgb8(28, 30, 36));
+  for (var y = 56; y <= 504; y++) {
+    final t = (y - 56) / 448;
+    final left = (84 + (56 - 84) * t).round();
+    final right = (336 + (364 - 336) * t).round();
+    for (var x = left; x <= right; x++) {
+      image.setPixelRgb(x, y, 242, 240, 232);
+    }
+  }
+  return Uint8List.fromList(img.encodePng(image));
 }
 
 void main() {
@@ -448,6 +468,31 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
     await _settle(tester);
     await binding.takeScreenshot('android-15-documents');
+
+    // The scanner: a page in the list, the corner screen over it, and the
+    // straightened page that comes back.
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScannerPage(initialPages: [sampleScanPage()]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-29-scanner');
+    await tester.tap(find.byTooltip('تقويم الصفحة'));
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-30-scan-corners');
+    await tester.tap(find.text('قوّم'));
+    await tester.pump();
+    for (var i = 0; i < 120 && find.text('قوّم').evaluate().isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-31-scan-straightened');
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
 
     // Assistant: the honest empty state, then one message so the screen shows a
     // real turn. No provider is configured in the test, and the app says so.
