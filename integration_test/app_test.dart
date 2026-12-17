@@ -105,5 +105,16 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-09-tasks');
+
+    // Calendar: one event through the UI.
+    await tester.tap(find.text('التقويم').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حدث جديد').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'موعد طبيب الأسنان');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-10-calendar');
   });
 }
