@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   flutter_timezone
+  local_auth_windows
   media_kit_libs_windows_video
   url_launcher_windows
   share_plus

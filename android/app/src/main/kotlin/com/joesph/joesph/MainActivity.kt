@@ -1,5 +1,6 @@
 package com.joesph.joesph
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// A fragment activity, which is what the biometric prompt needs on Android.
+class MainActivity : FlutterFragmentActivity()

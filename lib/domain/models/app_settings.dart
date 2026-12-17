@@ -16,6 +16,7 @@ class AppSettings {
     this.pinSalt,
     this.textScale = 1.0,
     this.calendarHijri = false,
+    this.biometricEnabled = false,
   });
 
   final String languageCode;
@@ -36,6 +37,9 @@ class AppSettings {
   /// How much the user enlarges or shrinks the interface text. 1.0 is the
   /// designed size; the range the layouts are tested at is 0.85 to 1.45.
   final double textScale;
+
+  /// Lets the device's fingerprint unlock the app as well as the PIN.
+  final bool biometricEnabled;
 
   /// Shows the Hijri date next to the Gregorian one in the calendar.
   final bool calendarHijri;
@@ -62,6 +66,7 @@ class AppSettings {
     bool clearLock = false,
     double? textScale,
     bool? calendarHijri,
+    bool? biometricEnabled,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -76,6 +81,7 @@ class AppSettings {
       pinSalt: clearLock ? null : (pinSalt ?? this.pinSalt),
       textScale: textScale ?? this.textScale,
       calendarHijri: calendarHijri ?? this.calendarHijri,
+      biometricEnabled: biometricEnabled ?? this.biometricEnabled,
     );
   }
 }

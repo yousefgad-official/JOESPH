@@ -6,6 +6,7 @@ import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/lock/biometric.dart';
 import '../../core/lock/pin_lock.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -480,6 +481,33 @@ class _LockSection extends ConsumerWidget {
               onPressed: () => _removePin(context, ref),
               icon: const Icon(Icons.lock_open, size: 18),
               label: Text(strings.t(L.lockRemove)),
+            ),
+            FutureBuilder<bool>(
+              future: Biometric.isAvailable(),
+              builder: (context, snapshot) {
+                final available = snapshot.data ?? false;
+                return SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: available && (settings?.biometricEnabled ?? false),
+                  onChanged: available
+                      ? (value) => ref
+                            .read(settingsRepositoryProvider)
+                            .write(
+                              settings!.copyWith(biometricEnabled: value),
+                            )
+                      : null,
+                  title: Text(strings.t(L.lockBiometricOn)),
+                  subtitle: available
+                      ? null
+                      : Text(
+                          strings.t(L.lockBiometricUnavailable),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 11,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                );
+              },
             ),
           ],
         ],

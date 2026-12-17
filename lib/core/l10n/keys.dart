@@ -459,4 +459,8 @@ class L {
   static const fontSizeSample = 'fontSizeSample';
   static const copy = 'copy';
   static const calendarHijri = 'calendarHijri';
+  static const lockBiometric = 'lockBiometric';
+  static const lockBiometricReason = 'lockBiometricReason';
+  static const lockBiometricUnavailable = 'lockBiometricUnavailable';
+  static const lockBiometricOn = 'lockBiometricOn';
 }

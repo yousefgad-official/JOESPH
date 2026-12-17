@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/lock/biometric.dart';
 import '../../core/lock/pin_lock.dart';
 import '../../core/theme/tokens.dart';
 import '../common/brand_mark.dart';
@@ -56,6 +57,7 @@ class _LockGateState extends ConsumerState<LockGate> {
     if (lock == null || _unlocked) return widget.child;
     return LockScreen(
       lock: lock,
+      biometricEnabled: settings?.biometricEnabled ?? false,
       onUnlocked: () => setState(() => _unlocked = true),
     );
   }
@@ -63,10 +65,22 @@ class _LockGateState extends ConsumerState<LockGate> {
 
 /// The PIN pad itself. It only reports success; the gate owns the state.
 class LockScreen extends StatefulWidget {
-  const LockScreen({super.key, required this.lock, required this.onUnlocked});
+  const LockScreen({
+    super.key,
+    required this.lock,
+    required this.onUnlocked,
+    this.biometricEnabled = false,
+    this.authenticate,
+  });
 
   final PinLock lock;
   final VoidCallback onUnlocked;
+
+  /// The PIN is always the way in; the fingerprint is an extra door.
+  final bool biometricEnabled;
+
+  /// Injected by tests; the app passes the device authenticator.
+  final Future<bool> Function(String reason)? authenticate;
 
   @override
   State<LockScreen> createState() => _LockScreenState();
@@ -75,6 +89,14 @@ class LockScreen extends StatefulWidget {
 class _LockScreenState extends State<LockScreen> {
   String _entered = '';
   bool _wrong = false;
+
+  Future<void> _unlockWithBiometric() async {
+    final authenticator =
+        widget.authenticate ??
+        (reason) => Biometric.authenticate(reason);
+    final ok = await authenticator(context.strings.t(L.lockBiometricReason));
+    if (ok && mounted) widget.onUnlocked();
+  }
 
   void _press(String digit) {
     if (_entered.length >= 8) return;
@@ -215,6 +237,12 @@ class _LockScreenState extends State<LockScreen> {
                     onPressed: _submit,
                     child: Text(strings.t(L.lockUnlock)),
                   ),
+                  if (widget.biometricEnabled)
+                    TextButton.icon(
+                      onPressed: _unlockWithBiometric,
+                      icon: const Icon(Icons.fingerprint),
+                      label: Text(strings.t(L.lockBiometric)),
+                    ),
                 ],
               ),
             ),
