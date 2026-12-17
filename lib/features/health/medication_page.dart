@@ -7,6 +7,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/medication.dart';
+import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 
@@ -77,10 +78,7 @@ class MedicationPage extends ConsumerWidget {
     );
 
     if (saved != true) {
-      name.dispose();
-      dose.dispose();
-      times.dispose();
-      stock.dispose();
+      releaseControllers([name, dose, times, stock]);
       return;
     }
 
@@ -101,10 +99,7 @@ class MedicationPage extends ConsumerWidget {
           SnackBar(content: Text(strings.t(L.medicationTimesHint))),
         );
       }
-      name.dispose();
-      dose.dispose();
-      times.dispose();
-      stock.dispose();
+      releaseControllers([name, dose, times, stock]);
       return;
     }
 
@@ -120,10 +115,7 @@ class MedicationPage extends ConsumerWidget {
         createdAt: DateTime.now(),
       ),
     );
-    name.dispose();
-    dose.dispose();
-    times.dispose();
-    stock.dispose();
+    releaseControllers([name, dose, times, stock]);
   }
 
   @override

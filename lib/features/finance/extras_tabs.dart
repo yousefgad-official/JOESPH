@@ -11,6 +11,7 @@ import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
 import '../../domain/models/finance_extras.dart';
 import '../../domain/models/txn.dart';
+import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 
@@ -69,12 +70,14 @@ class DebtsTab extends ConsumerWidget {
         ),
       ),
     );
-    if (saved != true) return;
+    if (saved != true) {
+      releaseControllers([name, amount]);
+      return;
+    }
     final minor = Money.tryParse(amount.text, ref.read(currencyProvider))?.minor;
     if (minor == null || minor <= 0 || name.text.trim().isEmpty) {
       if (context.mounted) showToast(context, strings.t(L.required));
-      name.dispose();
-      amount.dispose();
+      releaseControllers([name, amount]);
       return;
     }
     final now = DateTime.now();
@@ -91,8 +94,7 @@ class DebtsTab extends ConsumerWidget {
             updatedAt: now,
           ),
         );
-    name.dispose();
-    amount.dispose();
+    releaseControllers([name, amount]);
   }
 
   @override
@@ -237,8 +239,7 @@ class GoalsTab extends ConsumerWidget {
     final minor = Money.tryParse(target.text, ref.read(currencyProvider))?.minor;
     if (minor == null || minor <= 0 || name.text.trim().isEmpty) {
       if (context.mounted) showToast(context, strings.t(L.required));
-      name.dispose();
-      target.dispose();
+      releaseControllers([name, target]);
       return;
     }
     final now = DateTime.now();
@@ -255,8 +256,7 @@ class GoalsTab extends ConsumerWidget {
             updatedAt: now,
           ),
         );
-    name.dispose();
-    target.dispose();
+    releaseControllers([name, target]);
   }
 
   Future<void> deposit(
@@ -296,7 +296,7 @@ class GoalsTab extends ConsumerWidget {
             .addToGoal(goal.id, minor);
       }
     }
-    amount.dispose();
+    releaseControllers([amount]);
   }
 
   @override
@@ -516,14 +516,12 @@ class RecurringTab extends ConsumerWidget {
 
     final minor = Money.tryParse(amount.text, currency)?.minor;
     if (saved != true) {
-      payee.dispose();
-      amount.dispose();
+      releaseControllers([payee, amount]);
       return;
     }
     if (minor == null || minor <= 0) {
       if (context.mounted) showToast(context, strings.t(L.required));
-      payee.dispose();
-      amount.dispose();
+      releaseControllers([payee, amount]);
       return;
     }
 
@@ -541,8 +539,7 @@ class RecurringTab extends ConsumerWidget {
         createdAt: now,
       ),
     );
-    payee.dispose();
-    amount.dispose();
+    releaseControllers([payee, amount]);
   }
 
   @override
