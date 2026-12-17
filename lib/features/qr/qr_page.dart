@@ -285,27 +285,33 @@ class _QrPageState extends ConsumerState<QrPage>
           ],
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              onPressed: payload.isEmpty
-                  ? null
-                  : () async {
-                      await Clipboard.setData(ClipboardData(text: payload));
-                      if (!mounted) return;
-                      showToast(context, strings.t(L.qrCopied));
-                    },
-              icon: const Icon(Icons.copy_all_outlined, size: 18),
-              label: Text(strings.t(L.qrCopied)),
-            ),
-            const SizedBox(width: Space.s),
-            FilledButton.icon(
-              onPressed: payload.isEmpty ? null : () => _save(payload),
-              icon: const Icon(Icons.qr_code_2, size: 18),
-              label: Text(strings.t(L.qrRecord)),
-            ),
-          ],
+        // A Wrap, not a Row: on a narrow phone the two Arabic labels do not
+        // fit side by side and the row overflowed the screen edge.
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.s),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              OutlinedButton.icon(
+                onPressed: payload.isEmpty
+                    ? null
+                    : () async {
+                        await Clipboard.setData(ClipboardData(text: payload));
+                        if (!mounted) return;
+                        showToast(context, strings.t(L.qrCopied));
+                      },
+                icon: const Icon(Icons.copy_all_outlined, size: 18),
+                label: Text(strings.t(L.qrCopied)),
+              ),
+              FilledButton.icon(
+                onPressed: payload.isEmpty ? null : () => _save(payload),
+                icon: const Icon(Icons.qr_code_2, size: 18),
+                label: Text(strings.t(L.qrRecord)),
+              ),
+            ],
+          ),
         ),
       ],
     );
