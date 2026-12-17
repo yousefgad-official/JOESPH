@@ -22,6 +22,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyPinHash = 'lock_pin_hash';
   static const _keyPinSalt = 'lock_pin_salt';
   static const _keyTextScale = 'text_scale';
+  static const _keyCalendarHijri = 'calendar_hijri';
 
   @override
   Stream<AppSettings> watch() {
@@ -75,6 +76,10 @@ class DriftSettingsRepository implements SettingsRepository {
           key: _keyTextScale,
           value: settings.textScale.toString(),
         ),
+        SettingsEntriesCompanion.insert(
+          key: _keyCalendarHijri,
+          value: settings.calendarHijri ? '1' : '0',
+        ),
         if (settings.pinHash != null && settings.pinSalt != null) ...[
           SettingsEntriesCompanion.insert(
             key: _keyPinHash,
@@ -123,6 +128,7 @@ class DriftSettingsRepository implements SettingsRepository {
         0.85,
         1.45,
       ),
+      calendarHijri: map[_keyCalendarHijri] == '1',
     );
   }
 }

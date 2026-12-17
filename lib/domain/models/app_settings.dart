@@ -15,6 +15,7 @@ class AppSettings {
     this.pinHash,
     this.pinSalt,
     this.textScale = 1.0,
+    this.calendarHijri = false,
   });
 
   final String languageCode;
@@ -35,6 +36,9 @@ class AppSettings {
   /// How much the user enlarges or shrinks the interface text. 1.0 is the
   /// designed size; the range the layouts are tested at is 0.85 to 1.45.
   final double textScale;
+
+  /// Shows the Hijri date next to the Gregorian one in the calendar.
+  final bool calendarHijri;
 
   /// The app lock, stored as a salted hash only. Null means no lock is set.
   final String? pinHash;
@@ -57,6 +61,7 @@ class AppSettings {
     String? pinSalt,
     bool clearLock = false,
     double? textScale,
+    bool? calendarHijri,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -70,6 +75,7 @@ class AppSettings {
       pinHash: clearLock ? null : (pinHash ?? this.pinHash),
       pinSalt: clearLock ? null : (pinSalt ?? this.pinSalt),
       textScale: textScale ?? this.textScale,
+      calendarHijri: calendarHijri ?? this.calendarHijri,
     );
   }
 }

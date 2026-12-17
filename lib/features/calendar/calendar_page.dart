@@ -5,9 +5,11 @@ import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/prayer/prayer_times.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/calendar_view.dart';
+import '../../domain/models/app_settings.dart';
 import '../../domain/models/calendar_event.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
@@ -30,13 +32,17 @@ class CalendarPage extends ConsumerWidget {
     final today = Dates.startOfDay(ref.watch(todayProvider));
     final events =
         ref.watch(calendarRangeEventsProvider).value ?? const <CalendarEvent>[];
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
+    final hijriSuffix = settings.calendarHijri
+        ? ' · ${toHijri(selected).label}'
+        : '';
 
     final dayEvents = _eventsOn(events, selected);
     final weekStart = Dates.startOfWeek(selected);
 
     return PageScaffold(
       title: strings.t('calendar'),
-      subtitle: _subtitle(mode, month, selected, locale),
+      subtitle: '${_subtitle(mode, month, selected, locale)}$hijriSuffix',
       actions: [
         FilledButton.icon(
           onPressed: () => openEventEditor(context, initialDay: selected),
@@ -48,7 +54,7 @@ class CalendarPage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
         children: [
           _StepHeader(
-            label: _subtitle(mode, month, selected, locale),
+            label: '${_subtitle(mode, month, selected, locale)}$hijriSuffix',
             onBack: () => _step(ref, mode, selected, -1),
             onForward: () => _step(ref, mode, selected, 1),
             onToday: () {

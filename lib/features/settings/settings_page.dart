@@ -129,6 +129,22 @@ class SettingsPage extends ConsumerWidget {
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: Space.l),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: settings.calendarHijri,
+                  onChanged: (value) => repository.write(
+                    settings.copyWith(calendarHijri: value),
+                  ),
+                  title: Text(strings.t(L.calendarHijri)),
+                  subtitle: Text(
+                    strings.t(L.hijriNote),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Space.l),
                 DropdownButtonFormField<String>(
                   initialValue: settings.currency,
                   decoration: InputDecoration(

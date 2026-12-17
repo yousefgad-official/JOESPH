@@ -458,4 +458,5 @@ class L {
   static const fontSize = 'fontSize';
   static const fontSizeSample = 'fontSizeSample';
   static const copy = 'copy';
+  static const calendarHijri = 'calendarHijri';
 }
