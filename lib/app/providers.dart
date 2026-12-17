@@ -10,6 +10,7 @@ import '../data/repositories/drift_note_repository.dart';
 import '../data/repositories/drift_task_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_transaction_repository.dart';
+import '../data/repositories/drift_media_repository.dart';
 import '../data/repositories/drift_worship_repository.dart';
 import '../domain/budget_engine.dart';
 import '../domain/models/account.dart';
@@ -19,6 +20,7 @@ import '../domain/models/calendar_event.dart';
 import '../domain/models/category.dart';
 import '../domain/models/note.dart';
 import '../domain/models/task_item.dart';
+import '../domain/models/media_item.dart';
 import '../domain/models/tasbeeh.dart';
 import '../domain/models/txn.dart';
 import '../domain/repositories/account_repository.dart';
@@ -29,6 +31,7 @@ import '../domain/repositories/note_repository.dart';
 import '../domain/repositories/task_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/transaction_repository.dart';
+import '../domain/repositories/media_repository.dart';
 import '../domain/repositories/worship_repository.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
@@ -367,4 +370,17 @@ final tasbeehProvider = StreamProvider<TasbeehState>(
 
 final tasbeehSessionsProvider = StreamProvider<List<TasbeehSession>>(
   (ref) => ref.watch(worshipRepositoryProvider).watchSessions(),
+);
+
+
+// ---------------------------------------------------------------------------
+// Media library
+// ---------------------------------------------------------------------------
+
+final mediaRepositoryProvider = Provider<MediaRepository>(
+  (ref) => DriftMediaRepository(ref.watch(databaseProvider)),
+);
+
+final mediaItemsProvider = StreamProvider<List<MediaItem>>(
+  (ref) => ref.watch(mediaRepositoryProvider).watch(),
 );

@@ -256,4 +256,20 @@ class L {
   static const fontBigger = 'fontBigger';
   static const dayProgress = 'dayProgress';
   static const ofTotal = 'ofTotal';
+
+  static const mediaLibrary = 'mediaLibrary';
+  static const addFiles = 'addFiles';
+  static const emptyMedia = 'emptyMedia';
+  static const emptyMediaHint = 'emptyMediaHint';
+  static const mediaLocalNote = 'mediaLocalNote';
+  static const play = 'play';
+  static const pause = 'pause';
+  static const playbackSpeed = 'playbackSpeed';
+  static const sleepTimer = 'sleepTimer';
+  static const sleepOff = 'sleepOff';
+  static const nowPlaying = 'nowPlaying';
+  static const removeItem = 'removeItem';
+  static const minutesShort = 'minutesShort';
+  static const videoNote = 'videoNote';
+  static const resumeAt = 'resumeAt';
 }

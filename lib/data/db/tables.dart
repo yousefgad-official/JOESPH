@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/models/account.dart';
+import '../../domain/models/media_item.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/models/txn.dart';
@@ -234,6 +235,27 @@ class TasbeehSessions extends Table {
   IntColumn get target => integer()();
   IntColumn get count => integer()();
   DateTimeColumn get finishedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A local audio or video file the user added. The app never copies the file;
+/// it stores the path and how far the user got, so playback resumes where it
+/// stopped.
+@DataClassName('MediaItemRow')
+class MediaItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get path => text()();
+  TextColumn get title => text().withLength(min: 1, max: 200)();
+  TextColumn get kind => textEnum<MediaKind>()();
+  IntColumn get durationMs => integer().withDefault(const Constant(0))();
+  IntColumn get positionMs => integer().withDefault(const Constant(0))();
+  IntColumn get speedPermille => integer().withDefault(const Constant(1000))();
+  BoolColumn get favourite => boolean().withDefault(const Constant(false))();
+  IntColumn get playedCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get addedAt => dateTime()();
+  DateTimeColumn get lastPlayedAt => dateTime().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

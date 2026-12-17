@@ -6652,6 +6652,680 @@ class TasbeehSessionsCompanion extends UpdateCompanion<TasbeehSessionRow> {
   }
 }
 
+class $MediaItemsTable extends MediaItems
+    with TableInfo<$MediaItemsTable, MediaItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MediaItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<MediaKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<MediaKind>($MediaItemsTable.$converterkind);
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _positionMsMeta = const VerificationMeta(
+    'positionMs',
+  );
+  @override
+  late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
+    'position_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _speedPermilleMeta = const VerificationMeta(
+    'speedPermille',
+  );
+  @override
+  late final GeneratedColumn<int> speedPermille = GeneratedColumn<int>(
+    'speed_permille',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1000),
+  );
+  static const VerificationMeta _favouriteMeta = const VerificationMeta(
+    'favourite',
+  );
+  @override
+  late final GeneratedColumn<bool> favourite = GeneratedColumn<bool>(
+    'favourite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favourite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _playedCountMeta = const VerificationMeta(
+    'playedCount',
+  );
+  @override
+  late final GeneratedColumn<int> playedCount = GeneratedColumn<int>(
+    'played_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastPlayedAtMeta = const VerificationMeta(
+    'lastPlayedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastPlayedAt = GeneratedColumn<DateTime>(
+    'last_played_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    path,
+    title,
+    kind,
+    durationMs,
+    positionMs,
+    speedPermille,
+    favourite,
+    playedCount,
+    addedAt,
+    lastPlayedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'media_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MediaItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    }
+    if (data.containsKey('position_ms')) {
+      context.handle(
+        _positionMsMeta,
+        positionMs.isAcceptableOrUnknown(data['position_ms']!, _positionMsMeta),
+      );
+    }
+    if (data.containsKey('speed_permille')) {
+      context.handle(
+        _speedPermilleMeta,
+        speedPermille.isAcceptableOrUnknown(
+          data['speed_permille']!,
+          _speedPermilleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('favourite')) {
+      context.handle(
+        _favouriteMeta,
+        favourite.isAcceptableOrUnknown(data['favourite']!, _favouriteMeta),
+      );
+    }
+    if (data.containsKey('played_count')) {
+      context.handle(
+        _playedCountMeta,
+        playedCount.isAcceptableOrUnknown(
+          data['played_count']!,
+          _playedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    if (data.containsKey('last_played_at')) {
+      context.handle(
+        _lastPlayedAtMeta,
+        lastPlayedAt.isAcceptableOrUnknown(
+          data['last_played_at']!,
+          _lastPlayedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MediaItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MediaItemRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      kind: $MediaItemsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      )!,
+      positionMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position_ms'],
+      )!,
+      speedPermille: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}speed_permille'],
+      )!,
+      favourite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favourite'],
+      )!,
+      playedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}played_count'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      lastPlayedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_played_at'],
+      ),
+    );
+  }
+
+  @override
+  $MediaItemsTable createAlias(String alias) {
+    return $MediaItemsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<MediaKind, String, String> $converterkind =
+      const EnumNameConverter<MediaKind>(MediaKind.values);
+}
+
+class MediaItemRow extends DataClass implements Insertable<MediaItemRow> {
+  final String id;
+  final String path;
+  final String title;
+  final MediaKind kind;
+  final int durationMs;
+  final int positionMs;
+  final int speedPermille;
+  final bool favourite;
+  final int playedCount;
+  final DateTime addedAt;
+  final DateTime? lastPlayedAt;
+  const MediaItemRow({
+    required this.id,
+    required this.path,
+    required this.title,
+    required this.kind,
+    required this.durationMs,
+    required this.positionMs,
+    required this.speedPermille,
+    required this.favourite,
+    required this.playedCount,
+    required this.addedAt,
+    this.lastPlayedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['path'] = Variable<String>(path);
+    map['title'] = Variable<String>(title);
+    {
+      map['kind'] = Variable<String>(
+        $MediaItemsTable.$converterkind.toSql(kind),
+      );
+    }
+    map['duration_ms'] = Variable<int>(durationMs);
+    map['position_ms'] = Variable<int>(positionMs);
+    map['speed_permille'] = Variable<int>(speedPermille);
+    map['favourite'] = Variable<bool>(favourite);
+    map['played_count'] = Variable<int>(playedCount);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    if (!nullToAbsent || lastPlayedAt != null) {
+      map['last_played_at'] = Variable<DateTime>(lastPlayedAt);
+    }
+    return map;
+  }
+
+  MediaItemsCompanion toCompanion(bool nullToAbsent) {
+    return MediaItemsCompanion(
+      id: Value(id),
+      path: Value(path),
+      title: Value(title),
+      kind: Value(kind),
+      durationMs: Value(durationMs),
+      positionMs: Value(positionMs),
+      speedPermille: Value(speedPermille),
+      favourite: Value(favourite),
+      playedCount: Value(playedCount),
+      addedAt: Value(addedAt),
+      lastPlayedAt: lastPlayedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPlayedAt),
+    );
+  }
+
+  factory MediaItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MediaItemRow(
+      id: serializer.fromJson<String>(json['id']),
+      path: serializer.fromJson<String>(json['path']),
+      title: serializer.fromJson<String>(json['title']),
+      kind: $MediaItemsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      durationMs: serializer.fromJson<int>(json['durationMs']),
+      positionMs: serializer.fromJson<int>(json['positionMs']),
+      speedPermille: serializer.fromJson<int>(json['speedPermille']),
+      favourite: serializer.fromJson<bool>(json['favourite']),
+      playedCount: serializer.fromJson<int>(json['playedCount']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      lastPlayedAt: serializer.fromJson<DateTime?>(json['lastPlayedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'path': serializer.toJson<String>(path),
+      'title': serializer.toJson<String>(title),
+      'kind': serializer.toJson<String>(
+        $MediaItemsTable.$converterkind.toJson(kind),
+      ),
+      'durationMs': serializer.toJson<int>(durationMs),
+      'positionMs': serializer.toJson<int>(positionMs),
+      'speedPermille': serializer.toJson<int>(speedPermille),
+      'favourite': serializer.toJson<bool>(favourite),
+      'playedCount': serializer.toJson<int>(playedCount),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'lastPlayedAt': serializer.toJson<DateTime?>(lastPlayedAt),
+    };
+  }
+
+  MediaItemRow copyWith({
+    String? id,
+    String? path,
+    String? title,
+    MediaKind? kind,
+    int? durationMs,
+    int? positionMs,
+    int? speedPermille,
+    bool? favourite,
+    int? playedCount,
+    DateTime? addedAt,
+    Value<DateTime?> lastPlayedAt = const Value.absent(),
+  }) => MediaItemRow(
+    id: id ?? this.id,
+    path: path ?? this.path,
+    title: title ?? this.title,
+    kind: kind ?? this.kind,
+    durationMs: durationMs ?? this.durationMs,
+    positionMs: positionMs ?? this.positionMs,
+    speedPermille: speedPermille ?? this.speedPermille,
+    favourite: favourite ?? this.favourite,
+    playedCount: playedCount ?? this.playedCount,
+    addedAt: addedAt ?? this.addedAt,
+    lastPlayedAt: lastPlayedAt.present ? lastPlayedAt.value : this.lastPlayedAt,
+  );
+  MediaItemRow copyWithCompanion(MediaItemsCompanion data) {
+    return MediaItemRow(
+      id: data.id.present ? data.id.value : this.id,
+      path: data.path.present ? data.path.value : this.path,
+      title: data.title.present ? data.title.value : this.title,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      positionMs: data.positionMs.present
+          ? data.positionMs.value
+          : this.positionMs,
+      speedPermille: data.speedPermille.present
+          ? data.speedPermille.value
+          : this.speedPermille,
+      favourite: data.favourite.present ? data.favourite.value : this.favourite,
+      playedCount: data.playedCount.present
+          ? data.playedCount.value
+          : this.playedCount,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      lastPlayedAt: data.lastPlayedAt.present
+          ? data.lastPlayedAt.value
+          : this.lastPlayedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MediaItemRow(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('title: $title, ')
+          ..write('kind: $kind, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('speedPermille: $speedPermille, ')
+          ..write('favourite: $favourite, ')
+          ..write('playedCount: $playedCount, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastPlayedAt: $lastPlayedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    path,
+    title,
+    kind,
+    durationMs,
+    positionMs,
+    speedPermille,
+    favourite,
+    playedCount,
+    addedAt,
+    lastPlayedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MediaItemRow &&
+          other.id == this.id &&
+          other.path == this.path &&
+          other.title == this.title &&
+          other.kind == this.kind &&
+          other.durationMs == this.durationMs &&
+          other.positionMs == this.positionMs &&
+          other.speedPermille == this.speedPermille &&
+          other.favourite == this.favourite &&
+          other.playedCount == this.playedCount &&
+          other.addedAt == this.addedAt &&
+          other.lastPlayedAt == this.lastPlayedAt);
+}
+
+class MediaItemsCompanion extends UpdateCompanion<MediaItemRow> {
+  final Value<String> id;
+  final Value<String> path;
+  final Value<String> title;
+  final Value<MediaKind> kind;
+  final Value<int> durationMs;
+  final Value<int> positionMs;
+  final Value<int> speedPermille;
+  final Value<bool> favourite;
+  final Value<int> playedCount;
+  final Value<DateTime> addedAt;
+  final Value<DateTime?> lastPlayedAt;
+  final Value<int> rowid;
+  const MediaItemsCompanion({
+    this.id = const Value.absent(),
+    this.path = const Value.absent(),
+    this.title = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.positionMs = const Value.absent(),
+    this.speedPermille = const Value.absent(),
+    this.favourite = const Value.absent(),
+    this.playedCount = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.lastPlayedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MediaItemsCompanion.insert({
+    required String id,
+    required String path,
+    required String title,
+    required MediaKind kind,
+    this.durationMs = const Value.absent(),
+    this.positionMs = const Value.absent(),
+    this.speedPermille = const Value.absent(),
+    this.favourite = const Value.absent(),
+    this.playedCount = const Value.absent(),
+    required DateTime addedAt,
+    this.lastPlayedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       path = Value(path),
+       title = Value(title),
+       kind = Value(kind),
+       addedAt = Value(addedAt);
+  static Insertable<MediaItemRow> custom({
+    Expression<String>? id,
+    Expression<String>? path,
+    Expression<String>? title,
+    Expression<String>? kind,
+    Expression<int>? durationMs,
+    Expression<int>? positionMs,
+    Expression<int>? speedPermille,
+    Expression<bool>? favourite,
+    Expression<int>? playedCount,
+    Expression<DateTime>? addedAt,
+    Expression<DateTime>? lastPlayedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (path != null) 'path': path,
+      if (title != null) 'title': title,
+      if (kind != null) 'kind': kind,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (positionMs != null) 'position_ms': positionMs,
+      if (speedPermille != null) 'speed_permille': speedPermille,
+      if (favourite != null) 'favourite': favourite,
+      if (playedCount != null) 'played_count': playedCount,
+      if (addedAt != null) 'added_at': addedAt,
+      if (lastPlayedAt != null) 'last_played_at': lastPlayedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MediaItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? path,
+    Value<String>? title,
+    Value<MediaKind>? kind,
+    Value<int>? durationMs,
+    Value<int>? positionMs,
+    Value<int>? speedPermille,
+    Value<bool>? favourite,
+    Value<int>? playedCount,
+    Value<DateTime>? addedAt,
+    Value<DateTime?>? lastPlayedAt,
+    Value<int>? rowid,
+  }) {
+    return MediaItemsCompanion(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      title: title ?? this.title,
+      kind: kind ?? this.kind,
+      durationMs: durationMs ?? this.durationMs,
+      positionMs: positionMs ?? this.positionMs,
+      speedPermille: speedPermille ?? this.speedPermille,
+      favourite: favourite ?? this.favourite,
+      playedCount: playedCount ?? this.playedCount,
+      addedAt: addedAt ?? this.addedAt,
+      lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $MediaItemsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (positionMs.present) {
+      map['position_ms'] = Variable<int>(positionMs.value);
+    }
+    if (speedPermille.present) {
+      map['speed_permille'] = Variable<int>(speedPermille.value);
+    }
+    if (favourite.present) {
+      map['favourite'] = Variable<bool>(favourite.value);
+    }
+    if (playedCount.present) {
+      map['played_count'] = Variable<int>(playedCount.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (lastPlayedAt.present) {
+      map['last_played_at'] = Variable<DateTime>(lastPlayedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MediaItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('title: $title, ')
+          ..write('kind: $kind, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('speedPermille: $speedPermille, ')
+          ..write('favourite: $favourite, ')
+          ..write('playedCount: $playedCount, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastPlayedAt: $lastPlayedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6677,6 +7351,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TasbeehSessionsTable tasbeehSessions = $TasbeehSessionsTable(
     this,
   );
+  late final $MediaItemsTable mediaItems = $MediaItemsTable(this);
   late final Index idxTxnOccurredAt = Index(
     'idx_txn_occurred_at',
     'CREATE INDEX idx_txn_occurred_at ON transactions (occurred_at)',
@@ -6734,6 +7409,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     adhkarFavourites,
     tasbeehStates,
     tasbeehSessions,
+    mediaItems,
     idxTxnOccurredAt,
     idxTxnAccount,
     idxTxnCategory,
@@ -11919,6 +12595,338 @@ typedef $$TasbeehSessionsTableProcessedTableManager =
       TasbeehSessionRow,
       PrefetchHooks Function()
     >;
+typedef $$MediaItemsTableCreateCompanionBuilder = MediaItemsCompanion Function({
+  required String id,
+  required String path,
+  required String title,
+  required MediaKind kind,
+  Value<int> durationMs,
+  Value<int> positionMs,
+  Value<int> speedPermille,
+  Value<bool> favourite,
+  Value<int> playedCount,
+  required DateTime addedAt,
+  Value<DateTime?> lastPlayedAt,
+  Value<int> rowid,
+});
+typedef $$MediaItemsTableUpdateCompanionBuilder = MediaItemsCompanion Function({
+  Value<String> id,
+  Value<String> path,
+  Value<String> title,
+  Value<MediaKind> kind,
+  Value<int> durationMs,
+  Value<int> positionMs,
+  Value<int> speedPermille,
+  Value<bool> favourite,
+  Value<int> playedCount,
+  Value<DateTime> addedAt,
+  Value<DateTime?> lastPlayedAt,
+  Value<int> rowid,
+});
+
+class $$MediaItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $MediaItemsTable> {
+  $$MediaItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MediaKind, MediaKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get positionMs => $composableBuilder(
+    column: $table.positionMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get speedPermille => $composableBuilder(
+    column: $table.speedPermille,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get playedCount => $composableBuilder(
+    column: $table.playedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastPlayedAt => $composableBuilder(
+    column: $table.lastPlayedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MediaItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MediaItemsTable> {
+  $$MediaItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get positionMs => $composableBuilder(
+    column: $table.positionMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get speedPermille => $composableBuilder(
+    column: $table.speedPermille,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get playedCount => $composableBuilder(
+    column: $table.playedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastPlayedAt => $composableBuilder(
+    column: $table.lastPlayedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MediaItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MediaItemsTable> {
+  $$MediaItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MediaKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get positionMs => $composableBuilder(
+    column: $table.positionMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get speedPermille => $composableBuilder(
+    column: $table.speedPermille,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get favourite =>
+      $composableBuilder(column: $table.favourite, builder: (column) => column);
+
+  GeneratedColumn<int> get playedCount => $composableBuilder(
+    column: $table.playedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastPlayedAt => $composableBuilder(
+    column: $table.lastPlayedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$MediaItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MediaItemsTable,
+          MediaItemRow,
+          $$MediaItemsTableFilterComposer,
+          $$MediaItemsTableOrderingComposer,
+          $$MediaItemsTableAnnotationComposer,
+          $$MediaItemsTableCreateCompanionBuilder,
+          $$MediaItemsTableUpdateCompanionBuilder,
+          (
+            MediaItemRow,
+            BaseReferences<_$AppDatabase, $MediaItemsTable, MediaItemRow>,
+          ),
+          MediaItemRow,
+          PrefetchHooks Function()
+        > {
+  $$MediaItemsTableTableManager(_$AppDatabase db, $MediaItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MediaItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MediaItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MediaItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<MediaKind> kind = const Value.absent(),
+                Value<int> durationMs = const Value.absent(),
+                Value<int> positionMs = const Value.absent(),
+                Value<int> speedPermille = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                Value<int> playedCount = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime?> lastPlayedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MediaItemsCompanion(
+                id: id,
+                path: path,
+                title: title,
+                kind: kind,
+                durationMs: durationMs,
+                positionMs: positionMs,
+                speedPermille: speedPermille,
+                favourite: favourite,
+                playedCount: playedCount,
+                addedAt: addedAt,
+                lastPlayedAt: lastPlayedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String path,
+                required String title,
+                required MediaKind kind,
+                Value<int> durationMs = const Value.absent(),
+                Value<int> positionMs = const Value.absent(),
+                Value<int> speedPermille = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                Value<int> playedCount = const Value.absent(),
+                required DateTime addedAt,
+                Value<DateTime?> lastPlayedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MediaItemsCompanion.insert(
+                id: id,
+                path: path,
+                title: title,
+                kind: kind,
+                durationMs: durationMs,
+                positionMs: positionMs,
+                speedPermille: speedPermille,
+                favourite: favourite,
+                playedCount: playedCount,
+                addedAt: addedAt,
+                lastPlayedAt: lastPlayedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MediaItemsTable, MediaItemRow>(table),
+                  BaseReferences<_$AppDatabase, $MediaItemsTable, MediaItemRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MediaItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MediaItemsTable,
+      MediaItemRow,
+      $$MediaItemsTableFilterComposer,
+      $$MediaItemsTableOrderingComposer,
+      $$MediaItemsTableAnnotationComposer,
+      $$MediaItemsTableCreateCompanionBuilder,
+      $$MediaItemsTableUpdateCompanionBuilder,
+      (
+        MediaItemRow,
+        BaseReferences<_$AppDatabase, $MediaItemsTable, MediaItemRow>,
+      ),
+      MediaItemRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11954,4 +12962,6 @@ class $AppDatabaseManager {
       $$TasbeehStatesTableTableManager(_db, _db.tasbeehStates);
   $$TasbeehSessionsTableTableManager get tasbeehSessions =>
       $$TasbeehSessionsTableTableManager(_db, _db.tasbeehSessions);
+  $$MediaItemsTableTableManager get mediaItems =>
+      $$MediaItemsTableTableManager(_db, _db.mediaItems);
 }

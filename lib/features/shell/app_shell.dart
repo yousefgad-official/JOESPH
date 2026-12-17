@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../dashboard/dashboard_page.dart';
 import '../finance/finance_page.dart';
 import '../calendar/calendar_page.dart';
+import '../media/media_page.dart';
 import '../worship/worship_page.dart';
 import '../notes/notes_tasks_section.dart';
 import '../settings/settings_page.dart';
@@ -40,6 +41,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.notes => const NotesTasksSection(),
       AppSection.calendar => const CalendarPage(),
       AppSection.adhkar => const WorshipPage(),
+      AppSection.media => const MediaPage(),
       AppSection.settings => const SettingsPage(),
       _ => UpcomingPage(section: section),
     };
