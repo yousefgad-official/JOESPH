@@ -15,7 +15,6 @@ Future<void> showMoreSheet(
     context: context,
     showDragHandle: true,
     builder: (sheetContext) {
-      final theme = Theme.of(sheetContext);
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -36,14 +35,6 @@ Future<void> showMoreSheet(
                     ),
                     leading: Icon(section.icon),
                     title: Text(strings.t(section.labelKey)),
-                    subtitle: section.phase > 1
-                        ? Text(
-                            '${strings.t('comingInPhase')} ${section.phase}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          )
-                        : null,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       onSelect(section);

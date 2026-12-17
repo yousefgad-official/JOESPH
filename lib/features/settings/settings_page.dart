@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../app/sections.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
@@ -223,42 +222,7 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.l),
-          SectionCard(
-            title: strings.t('roadmap'),
-            child: Column(
-              children: [
-                for (final section in AppSection.values)
-                  if (section.phase > 1)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Icon(
-                            section.icon,
-                            size: 18,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: Space.m),
-                          Expanded(
-                            child: Text(
-                              strings.t(section.labelKey),
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ),
-                          Chip(
-                            label: Text(
-                              '${strings.t('comingInPhase')} ${section.phase}',
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                          ),
-                        ],
-                      ),
-                    ),
-              ],
-            ),
-          ),
+
         ],
       ),
     );
