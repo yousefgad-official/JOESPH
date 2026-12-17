@@ -59,8 +59,7 @@ class CategoryPieChart extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    currency,
-                    textDirection: TextDirection.ltr,
+                    Money.currencySymbols[currency] ?? currency,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 10,
                       color: theme.colorScheme.onSurfaceVariant,

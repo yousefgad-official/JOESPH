@@ -252,7 +252,7 @@ class TasksPage extends ConsumerWidget {
     TaskView.today => strings.t('today'),
     TaskView.upcoming => strings.t('upcoming'),
     TaskView.overdue => strings.t('overdue'),
-    TaskView.all => strings.t('allOpen'),
+    TaskView.all => strings.t('allShort'),
     TaskView.completed => strings.t('completed'),
   };
 }

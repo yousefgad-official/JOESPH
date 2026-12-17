@@ -203,6 +203,7 @@ class L {
   static const overdue = 'overdue';
   static const upcoming = 'upcoming';
   static const allOpen = 'allOpen';
+  static const allShort = 'allShort';
   static const markDone = 'markDone';
   static const reopen = 'reopen';
   static const taskSaved = 'taskSaved';
