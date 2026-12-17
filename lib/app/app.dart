@@ -39,13 +39,13 @@ class JoesphApp extends ConsumerWidget {
       builder: (context, child) {
         // Respect the system text size, within the range the layouts handle.
         final media = MediaQuery.of(context);
+        // The system setting and the in-app control multiply, so a user who
+        // already enlarged text on the phone still gets the size they picked
+        // here. The product is capped where the layouts are tested.
+        final systemFactor = media.textScaler.scale(14) / 14;
+        final factor = (systemFactor * settings.textScale).clamp(0.85, 1.8);
         return MediaQuery(
-          data: media.copyWith(
-            textScaler: media.textScaler.clamp(
-              minScaleFactor: 0.9,
-              maxScaleFactor: 1.5,
-            ),
-          ),
+          data: media.copyWith(textScaler: TextScaler.linear(factor)),
           child: child ?? const SizedBox.shrink(),
         );
       },

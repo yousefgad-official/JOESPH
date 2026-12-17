@@ -21,6 +21,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyPrayerMethod = 'prayer_method';
   static const _keyPinHash = 'lock_pin_hash';
   static const _keyPinSalt = 'lock_pin_salt';
+  static const _keyTextScale = 'text_scale';
 
   @override
   Stream<AppSettings> watch() {
@@ -70,6 +71,10 @@ class DriftSettingsRepository implements SettingsRepository {
           key: _keyPrayerMethod,
           value: settings.prayerMethodIndex.toString(),
         ),
+        SettingsEntriesCompanion.insert(
+          key: _keyTextScale,
+          value: settings.textScale.toString(),
+        ),
         if (settings.pinHash != null && settings.pinSalt != null) ...[
           SettingsEntriesCompanion.insert(
             key: _keyPinHash,
@@ -114,6 +119,10 @@ class DriftSettingsRepository implements SettingsRepository {
       prayerMethodIndex: int.tryParse(map[_keyPrayerMethod] ?? '') ?? 0,
       pinHash: map[_keyPinHash],
       pinSalt: map[_keyPinSalt],
+      textScale: (double.tryParse(map[_keyTextScale] ?? '') ?? 1.0).clamp(
+        0.85,
+        1.45,
+      ),
     );
   }
 }

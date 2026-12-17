@@ -14,6 +14,7 @@ class AppSettings {
     this.prayerMethodIndex = 0,
     this.pinHash,
     this.pinSalt,
+    this.textScale = 1.0,
   });
 
   final String languageCode;
@@ -30,6 +31,10 @@ class AppSettings {
 
   /// Index into [PrayerMethod.all].
   final int prayerMethodIndex;
+
+  /// How much the user enlarges or shrinks the interface text. 1.0 is the
+  /// designed size; the range the layouts are tested at is 0.85 to 1.45.
+  final double textScale;
 
   /// The app lock, stored as a salted hash only. Null means no lock is set.
   final String? pinHash;
@@ -51,6 +56,7 @@ class AppSettings {
     String? pinHash,
     String? pinSalt,
     bool clearLock = false,
+    double? textScale,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -63,6 +69,7 @@ class AppSettings {
       prayerMethodIndex: prayerMethodIndex ?? this.prayerMethodIndex,
       pinHash: clearLock ? null : (pinHash ?? this.pinHash),
       pinSalt: clearLock ? null : (pinSalt ?? this.pinSalt),
+      textScale: textScale ?? this.textScale,
     );
   }
 }

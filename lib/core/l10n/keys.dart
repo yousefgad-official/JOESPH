@@ -455,4 +455,6 @@ class L {
   static const videoForward10 = 'videoForward10';
   static const videoSpeed = 'videoSpeed';
   static const videoFullscreen = 'videoFullscreen';
+  static const fontSize = 'fontSize';
+  static const fontSizeSample = 'fontSizeSample';
 }
