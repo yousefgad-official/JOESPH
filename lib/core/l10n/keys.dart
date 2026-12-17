@@ -311,4 +311,37 @@ class L {
   static const assistantError = 'assistantError';
   static const assistantSending = 'assistantSending';
   static const assistantPrivacy = 'assistantPrivacy';
+
+  static const newDebt = 'newDebt';
+  static const debtName = 'debtName';
+  static const iOwe = 'iOwe';
+  static const owedToMe = 'owedToMe';
+  static const emptyDebts = 'emptyDebts';
+  static const newGoal = 'newGoal';
+  static const goalName = 'goalName';
+  static const goalTarget = 'goalTarget';
+  static const emptyGoals = 'emptyGoals';
+  static const addToGoal = 'addToGoal';
+  static const goalReached = 'goalReached';
+  static const recurringNote = 'recurringNote';
+  static const runDue = 'runDue';
+  static const nothingDue = 'nothingDue';
+  static const emptyRecurring = 'emptyRecurring';
+  static const recurringEntry = 'recurringEntry';
+  static const debtsTab = 'debtsTab';
+  static const goalsTab = 'goalsTab';
+  static const recurringTab = 'recurringTab';
+  static const exportData = 'exportData';
+  static const exportXlsx = 'exportXlsx';
+  static const weekly = 'weekly';
+  static const monthly = 'monthly';
+  static const yearly = 'yearly';
+  static const splitAcross = 'splitAcross';
+  static const splitRemaining = 'splitRemaining';
+  static const addPart = 'addPart';
+  static const splitAction = 'splitAction';
+  static const netWorth = 'netWorth';
+  static const netWorthAssets = 'netWorthAssets';
+  static const netWorthLiabilities = 'netWorthLiabilities';
+  static const netWorthSavings = 'netWorthSavings';
 }

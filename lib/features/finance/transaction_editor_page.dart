@@ -6,10 +6,13 @@ import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
+import '../../domain/models/finance_extras.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/txn.dart';
 import '../common/toast.dart';
+import 'widgets/split_editor.dart';
 
 Future<void> openTransactionEditor(
   BuildContext context, {
@@ -54,6 +57,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
   String? _accountError;
   String? _categoryError;
   String? _transferError;
+  List<TxnSplit> _splits = const [];
 
   @override
   void initState() {
@@ -73,6 +77,37 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     );
     _payeeController = TextEditingController(text: existing?.payee ?? '');
     _noteController = TextEditingController(text: existing?.note ?? '');
+    if (existing != null) {
+      _loadSplits(existing.id);
+    }
+  }
+
+  Future<void> _loadSplits(String txnId) async {
+    final splits = await ref
+        .read(financeExtrasRepositoryProvider)
+        .splitsFor(txnId);
+    if (!mounted) return;
+    setState(() => _splits = splits);
+  }
+
+  Future<void> _editSplits(List<Category> categories) async {
+    final strings = context.strings;
+    final currency = ref.read(currencyProvider);
+    final parsed = Money.tryParse(_amountController.text, currency);
+    if (parsed == null || parsed.minor <= 0) {
+      showToast(context, strings.t('invalidAmount'));
+      return;
+    }
+    final result = await showSplitEditor(
+      context,
+      txnId: widget.existing?.id ?? 'pending',
+      totalMinor: parsed.minor,
+      currency: currency,
+      categories: categories,
+      initial: _splits,
+    );
+    if (result == null) return;
+    if (mounted) setState(() => _splits = result);
   }
 
   @override
@@ -266,6 +301,18 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                       alignLabelWithHint: true,
                     ),
                   ),
+                  if (_type != TxnType.transfer) ...[
+                    const SizedBox(height: Space.l),
+                    OutlinedButton.icon(
+                      onPressed: () => _editSplits(usableCategories),
+                      icon: const Icon(Icons.call_split, size: 18),
+                      label: Text(
+                        _splits.isEmpty
+                            ? strings.t(L.splitAction)
+                            : '${strings.t(L.splitAction)} · ${_splits.length}',
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: Space.xl),
                   FilledButton(
                     onPressed: _save,
@@ -364,6 +411,20 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     );
 
     await ref.read(transactionRepositoryProvider).save(txn);
+    if (_type != TxnType.transfer) {
+      final splits = [
+        for (final split in _splits)
+          TxnSplit(
+            id: split.txnId == txn.id ? split.id : const Uuid().v4(),
+            txnId: txn.id,
+            categoryId: split.categoryId,
+            amountMinor: split.amountMinor,
+          ),
+      ];
+      await ref
+          .read(financeExtrasRepositoryProvider)
+          .saveSplits(txn.id, splits);
+    }
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('transactionSaved'));

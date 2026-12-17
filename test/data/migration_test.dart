@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
 import 'package:joesph/domain/models/account.dart';
+import 'package:joesph/domain/models/finance_extras.dart';
+import 'package:joesph/data/repositories/drift_finance_extras_repository.dart';
 
 /// The app shipped v1 with finance only. v2 adds notes, tasks and the calendar.
 /// This test proves the upgrade path keeps the user's money data and adds the
@@ -88,6 +90,23 @@ void main() {
     );
     final progress = await upgraded.select(upgraded.adhkarProgress).get();
     expect(progress.single.dhikrId, 'm-asbahna');
-    expect(upgraded.schemaVersion, 7);
+
+    // The v8 tables (debts, goals, recurring rules and splits) exist too.
+    final extras = DriftFinanceExtrasRepository(upgraded);
+    await extras.saveDebt(
+      Debt(
+        id: 'debt-1',
+        name: 'Laptop',
+        amountMinor: 500000,
+        currency: 'EGP',
+        direction: DebtDirection.owedByMe,
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    final debts = await extras.watchDebts().first;
+    expect(debts.single.name, 'Laptop');
+
+    expect(upgraded.schemaVersion, 8);
   });
 }

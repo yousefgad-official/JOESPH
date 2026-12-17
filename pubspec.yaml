@@ -9,6 +9,7 @@ environment:
   sdk: ^3.14.3
 
 dependencies:
+  archive: ^4.0.2
   flutter:
     sdk: flutter
   flutter_localizations:

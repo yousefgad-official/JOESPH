@@ -317,3 +317,73 @@ class AssistantConfigs extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// A debt or a loan the user is tracking. The app never judges it; it only
+/// records what is owed, in which direction, and when it is due.
+@DataClassName('DebtRow')
+class Debts extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  TextColumn get counterparty => text().nullable().withLength(max: 120)();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  /// "owedByMe" when the user owes it, "owedToMe" when it is owed to them.
+  TextColumn get direction => text()();
+  DateTimeColumn get dueDate => dateTime().nullable()();
+  BoolColumn get settled => boolean().withDefault(const Constant(false))();
+  TextColumn get note => text().nullable().withLength(max: 500)();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A savings goal with a target and what has been put aside so far.
+@DataClassName('SavingsGoalRow')
+class SavingsGoals extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  IntColumn get targetMinor => integer()();
+  IntColumn get savedMinor => integer().withDefault(const Constant(0))();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  DateTimeColumn get targetDate => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A rule that records a transaction again on a schedule.
+@DataClassName('RecurringRuleRow')
+class RecurringRules extends Table {
+  TextColumn get id => text()();
+  TextColumn get type => textEnum<TxnType>()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  TextColumn get accountId => text().references(Accounts, #id)();
+  TextColumn get categoryId => text().nullable().references(Categories, #id)();
+  TextColumn get payee => text().nullable().withLength(max: 120)();
+  /// weekly, monthly or yearly.
+  TextColumn get frequency => text()();
+  DateTimeColumn get nextRunAt => dateTime()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One line of a split transaction: how much of it belongs to a category.
+@DataClassName('TxnSplitRow')
+@TableIndex(name: 'idx_split_txn', columns: {#txnId})
+class TxnSplits extends Table {
+  TextColumn get id => text()();
+  TextColumn get txnId => text().references(TxnEntries, #id)();
+  TextColumn get categoryId => text().references(Categories, #id)();
+  IntColumn get amountMinor => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

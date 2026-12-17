@@ -11,6 +11,7 @@ import '../data/repositories/drift_task_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_transaction_repository.dart';
 import '../data/repositories/drift_assistant_repository.dart';
+import '../data/repositories/drift_finance_extras_repository.dart';
 import '../data/repositories/drift_document_repository.dart';
 import '../data/repositories/drift_qr_repository.dart';
 import '../data/repositories/drift_media_repository.dart';
@@ -24,6 +25,7 @@ import '../domain/models/category.dart';
 import '../domain/models/note.dart';
 import '../domain/models/task_item.dart';
 import '../domain/models/assistant.dart';
+import '../domain/models/finance_extras.dart';
 import '../domain/models/document_item.dart';
 import '../domain/models/qr_scan.dart';
 import '../domain/models/media_item.dart';
@@ -38,6 +40,7 @@ import '../domain/repositories/task_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/transaction_repository.dart';
 import '../domain/repositories/assistant_repository.dart';
+import '../domain/repositories/finance_extras_repository.dart';
 import '../domain/repositories/document_repository.dart';
 import '../domain/repositories/qr_repository.dart';
 import '../domain/repositories/media_repository.dart';
@@ -435,4 +438,29 @@ final assistantMessagesProvider = StreamProvider<List<AssistantMessage>>(
 
 final assistantConfigProvider = StreamProvider<AssistantConfig>(
   (ref) => ref.watch(assistantRepositoryProvider).watchConfig(),
+);
+
+
+// ---------------------------------------------------------------------------
+// Finance extras: debts, savings goals, recurring rules, splits, net worth
+// ---------------------------------------------------------------------------
+
+final financeExtrasRepositoryProvider = Provider<FinanceExtrasRepository>(
+  (ref) => DriftFinanceExtrasRepository(ref.watch(databaseProvider)),
+);
+
+final debtsProvider = StreamProvider<List<Debt>>(
+  (ref) => ref.watch(financeExtrasRepositoryProvider).watchDebts(),
+);
+
+final savingsGoalsProvider = StreamProvider<List<SavingsGoal>>(
+  (ref) => ref.watch(financeExtrasRepositoryProvider).watchGoals(),
+);
+
+final recurringRulesProvider = StreamProvider<List<RecurringRule>>(
+  (ref) => ref.watch(financeExtrasRepositoryProvider).watchRecurring(),
+);
+
+final netWorthProvider = FutureProvider<NetWorth>(
+  (ref) => ref.watch(financeExtrasRepositoryProvider).netWorth(),
 );

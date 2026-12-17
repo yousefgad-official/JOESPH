@@ -6,6 +6,7 @@ import '../../app/sections.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/txn.dart';
@@ -37,6 +38,7 @@ class DashboardPage extends ConsumerWidget {
     final categories = ref.watch(categoriesByIdProvider);
     final now = ref.watch(todayProvider);
     final locale = strings.locale.languageCode;
+    final netWorth = ref.watch(netWorthProvider).value;
 
     return PageScaffold(
       title: _greetingKey(now, strings),
@@ -139,6 +141,49 @@ class DashboardPage extends ConsumerWidget {
                 ],
               );
             },
+          ),
+          const SizedBox(height: Space.l),
+          SectionCard(
+            title: strings.t(L.netWorth),
+            trailing: Icon(
+              Icons.account_balance_outlined,
+              size: 18,
+              color: theme.colorScheme.secondary,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: MoneyText(
+                    minor: netWorth?.totalMinor ?? 0,
+                    currency: currency,
+                    signed: true,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    _NetWorthLine(
+                      label: strings.t(L.netWorthAssets),
+                      value: netWorth?.assetsMinor ?? 0,
+                      currency: currency,
+                    ),
+                    _NetWorthLine(
+                      label: strings.t(L.netWorthSavings),
+                      value: netWorth?.savingsMinor ?? 0,
+                      currency: currency,
+                    ),
+                    _NetWorthLine(
+                      label: strings.t(L.netWorthLiabilities),
+                      value: -(netWorth?.liabilitiesMinor ?? 0),
+                      currency: currency,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: Space.l),
           SectionCard(
@@ -349,6 +394,47 @@ class _QuickAction extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _NetWorthLine extends StatelessWidget {
+  const _NetWorthLine({
+    required this.label,
+    required this.value,
+    required this.currency,
+  });
+
+  final String label;
+  final int value;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$label ',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 11,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          MoneyText(
+            minor: value,
+            currency: currency,
+            signed: true,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
