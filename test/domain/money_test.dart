@@ -38,6 +38,29 @@ void main() {
       expect(Money.tryParse('10.005', 'EGP')!.minor, 1001);
     });
 
+    test('rounds a third decimal without floating point drift', () {
+      // Every one of these is a case where 1.005 * 100 in binary floating point
+      // lands just under the half, and the old parser stored a piastre short.
+      expect(Money.tryParse('1.005', 'EGP')!.minor, 101);
+      expect(Money.tryParse('8.165', 'EGP')!.minor, 817);
+      expect(Money.tryParse('0.145', 'EGP')!.minor, 15);
+      expect(Money.tryParse('1.999', 'EGP')!.minor, 200);
+      expect(Money.tryParse('0.004', 'EGP')!.minor, 0);
+    });
+
+    test('reads a long amount exactly', () {
+      expect(Money.tryParse('12345678901.23', 'EGP')!.minor, 1234567890123);
+    });
+
+    test('keeps the sign of a negative amount', () {
+      expect(Money.tryParse('-45.50', 'EGP')!.minor, -4550);
+      expect(Money.tryParse('+45.50', 'EGP')!.minor, 4550);
+    });
+
+    test('rejects two decimal points', () {
+      expect(Money.tryParse('1.2.3', 'EGP'), isNull);
+    });
+
     test('rejects nonsense', () {
       expect(Money.tryParse('abc', 'EGP'), isNull);
       expect(Money.tryParse('', 'EGP'), isNull);

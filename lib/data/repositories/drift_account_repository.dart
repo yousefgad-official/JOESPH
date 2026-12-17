@@ -122,6 +122,20 @@ ORDER BY a.archived ASC, a.created_at ASC
 
   @override
   Future<void> delete(String id) async {
+    // An account with movements cannot go: the foreign key would reject the
+    // delete, and the old bare delete left the caller with a raw database error
+    // and no idea what happened. Count first, refuse with a reason, and let the
+    // screen offer archiving instead.
+    final table = _db.txnEntries.actualTableName;
+    final counted = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM "$table" '
+          'WHERE account_id = ? OR transfer_account_id = ?',
+          variables: [Variable.withString(id), Variable.withString(id)],
+        )
+        .getSingle();
+    final movements = counted.read<int>('c');
+    if (movements > 0) throw AccountInUseException(movements);
     await (_db.delete(_db.accounts)..where((t) => t.id.equals(id))).go();
   }
 

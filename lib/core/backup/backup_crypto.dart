@@ -35,6 +35,10 @@ class BackupFormatException implements Exception {
 const _magic = [0x4A, 0x4F, 0x45, 0x53, 0x50, 0x48, 0x42, 0x4B]; // JOESPHBK
 const _formatVersion = 1;
 
+/// The work factor range this version accepts from a backup file.
+const int minIterations = 1000;
+const int maxIterations = 5000000;
+
 /// 150k iterations of PBKDF2-HMAC-SHA256. Slow enough to matter on a phone,
 /// fast enough that a restore does not feel broken.
 const defaultIterations = 150000;
@@ -97,6 +101,14 @@ Uint8List decryptBackup(Uint8List bytes, String password) {
   var offset = _magic.length + 1;
   final iterations =
       ByteData.sublistView(bytes, offset, offset + 4).getUint32(0, Endian.little);
+  // The work factor comes from the file, so it is bounded before it is used:
+  // a file claiming four billion iterations would otherwise freeze the app
+  // while PBKDF2 runs.
+  if (iterations < minIterations || iterations > maxIterations) {
+    throw BackupFormatException(
+      'This backup asks for an unsupported amount of work ($iterations).',
+    );
+  }
   offset += 4;
   final salt = Uint8List.sublistView(bytes, offset, offset + 16);
   offset += 16;

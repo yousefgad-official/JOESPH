@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/format/dates.dart';
+import '../../domain/models/finance_extras.dart';
 import '../../domain/models/txn.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../db/app_database.dart';
@@ -78,47 +79,6 @@ class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Stream<List<CategorySpend>> watchCategorySpend(DateTime month) {
-    final from = Dates.startOfMonth(month);
-    final to = DateTime(month.year, month.month + 1);
-    final query =
-        _db.select(_db.txnEntries).join([
-            innerJoin(
-              _db.categories,
-              _db.categories.id.equalsExp(_db.txnEntries.categoryId),
-            ),
-          ])
-          ..where(_db.txnEntries.type.equalsValue(TxnType.expense))
-          ..where(_db.txnEntries.occurredAt.isBiggerOrEqualValue(from))
-          ..where(_db.txnEntries.occurredAt.isSmallerThanValue(to));
-
-    return query.watch().map((rows) {
-      final totals = <String, int>{};
-      final labels = <String, String>{};
-      final colors = <String, String>{};
-      for (final row in rows) {
-        final txn = row.readTable(_db.txnEntries);
-        final category = row.readTable(_db.categories);
-        totals[category.id] = (totals[category.id] ?? 0) + txn.amountMinor;
-        labels[category.id] = category.name;
-        colors[category.id] = category.colorHex;
-      }
-      final result = totals.entries
-          .map(
-            (entry) => CategorySpend(
-              categoryId: entry.key,
-              label: labels[entry.key] ?? '',
-              colorHex: colors[entry.key] ?? '#D9A441',
-              totalMinor: entry.value,
-            ),
-          )
-          .toList();
-      result.sort((a, b) => b.totalMinor.compareTo(a.totalMinor));
-      return result;
-    });
-  }
-
-  @override
   Future<List<Txn>> listBetween(DateTime from, DateTime to) async {
     final query = _db.select(_db.txnEntries)
       ..where((t) => t.occurredAt.isBiggerOrEqualValue(from))
@@ -159,13 +119,42 @@ class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<void> saveWithSplits(Txn txn, List<TxnSplit> splits) async {
+    await _db.transaction(() async {
+      await save(txn);
+      await (_db.delete(_db.txnSplits)..where((s) => s.txnId.equals(txn.id)))
+          .go();
+      for (final split in splits) {
+        await _db
+            .into(_db.txnSplits)
+            .insert(
+              TxnSplitsCompanion.insert(
+                id: split.id,
+                txnId: txn.id,
+                categoryId: split.categoryId,
+                amountMinor: split.amountMinor,
+              ),
+            );
+      }
+    });
+  }
+
+  @override
   Future<void> delete(String id) async {
-    await (_db.delete(_db.txnEntries)..where((t) => t.id.equals(id))).go();
+    // The split lines reference the transaction, so they go first, in the same
+    // transaction: a bare delete hit the foreign key and failed silently.
+    await _db.transaction(() async {
+      await (_db.delete(_db.txnSplits)..where((s) => s.txnId.equals(id))).go();
+      await (_db.delete(_db.txnEntries)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   @override
   Future<void> deleteAll() async {
-    await _db.delete(_db.txnEntries).go();
+    await _db.transaction(() async {
+      await _db.delete(_db.txnSplits).go();
+      await _db.delete(_db.txnEntries).go();
+    });
   }
 
   Txn _toDomain(TxnRow row) => Txn(

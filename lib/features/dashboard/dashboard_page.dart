@@ -341,7 +341,7 @@ class DashboardPage extends ConsumerWidget {
     final strings = context.strings;
     final theme = Theme.of(context);
     final currency = ref.watch(currencyProvider);
-    final spend = ref.watch(categorySpendProvider).value ?? const [];
+    final spend = ref.watch(categorySpendProvider);
     return SectionCard(
       title: strings.t('expensesByCategory'),
       trailing: Text(

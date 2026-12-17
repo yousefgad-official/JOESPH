@@ -113,6 +113,7 @@ class L {
   static const transfersNotCounted = 'transfersNotCounted';
   static const incomeVsExpense = 'incomeVsExpense';
   static const categoryBreakdown = 'categoryBreakdown';
+  static const uncategorised = 'uncategorised';
   static const monthlyBudget = 'monthlyBudget';
   static const alertLevel50 = 'alertLevel50';
   static const alertLevel75 = 'alertLevel75';
@@ -141,6 +142,8 @@ class L {
   static const sameAccountError = 'sameAccountError';
   static const categoryRequired = 'categoryRequired';
   static const accountRequired = 'accountRequired';
+  static const accountHasMovements = 'accountHasMovements';
+  static const accountArchiveHint = 'accountArchiveHint';
   static const transactionSaved = 'transactionSaved';
 
   // Settings and About.

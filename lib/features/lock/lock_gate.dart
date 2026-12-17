@@ -99,7 +99,7 @@ class _LockScreenState extends State<LockScreen> {
   }
 
   void _press(String digit) {
-    if (_entered.length >= 8) return;
+    if (_entered.length >= PinLock.maxLength) return;
     setState(() {
       _entered += digit;
       _wrong = false;

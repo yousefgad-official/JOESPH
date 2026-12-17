@@ -26,10 +26,19 @@ void main() {
     expect(b.matches('4321'), isTrue);
   });
 
-  test('a PIN has to be digits and at least four long', () {
+  test('a PIN has to be digits, four to eight long', () {
     expect(PinLock.isAcceptable('1234'), isTrue);
-    expect(PinLock.isAcceptable('123456'), isTrue);
+    expect(PinLock.isAcceptable('12345678'), isTrue);
     expect(PinLock.isAcceptable('123'), isFalse);
     expect(PinLock.isAcceptable('12a4'), isFalse);
+    // Nine digits could never be typed on the pad, which caps at maxLength:
+    // accepting one would lock the user out of their own data for good.
+    expect(PinLock.isAcceptable('123456789'), isFalse);
+  });
+
+  test('the pad cap and the setter agree', () {
+    expect(PinLock.isAcceptable('1' * PinLock.maxLength), isTrue);
+    expect(PinLock.isAcceptable('1' * (PinLock.maxLength + 1)), isFalse);
+    expect(PinLock.isAcceptable('1' * (PinLock.minLength - 1)), isFalse);
   });
 }

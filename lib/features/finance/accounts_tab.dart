@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../domain/repositories/account_repository.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
 import '../common/money_text.dart';
 import '../common/section_card.dart';
 import '../common/async_view.dart';
+import '../common/toast.dart';
 import 'account_editor_page.dart';
 
 class AccountsTab extends ConsumerStatefulWidget {
@@ -112,7 +115,15 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(accountRepositoryProvider).delete(account.id);
+    try {
+      await ref.read(accountRepositoryProvider).delete(account.id);
+    } on AccountInUseException {
+      if (!mounted) return;
+      showToast(
+        context,
+        '${strings.t(L.accountHasMovements)} ${strings.t(L.accountArchiveHint)}',
+      );
+    }
   }
 }
 

@@ -225,6 +225,24 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
   }
 
   @override
+  @override
+  Stream<List<TxnSplit>> watchSplits() {
+    final query = _db.select(_db.txnSplits);
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => TxnSplit(
+              id: row.id,
+              txnId: row.txnId,
+              categoryId: row.categoryId,
+              amountMinor: row.amountMinor,
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+
+  @override
   Future<List<TxnSplit>> splitsFor(String txnId) async {
     final rows = await (_db.select(_db.txnSplits)
           ..where((t) => t.txnId.equals(txnId)))

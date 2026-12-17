@@ -1,5 +1,7 @@
+import 'finance/category_spend.dart';
 import 'models/budget.dart';
 import 'models/category.dart';
+import 'models/finance_extras.dart';
 import 'models/txn.dart';
 
 /// Pure budget arithmetic, kept out of the widgets so it can be tested on its
@@ -12,20 +14,13 @@ class BudgetEngine {
     required List<Budget> budgets,
     required List<Txn> monthTransactions,
     required Map<String, Category> categoriesById,
+    Map<String, List<TxnSplit>> splitsByTxn = const {},
   }) {
-    final expenses = monthTransactions
-        .where((txn) => txn.type == TxnType.expense)
-        .toList(growable: false);
-
-    final totalSpent = expenses.fold<int>(0, (sum, txn) => sum + txn.amountMinor);
-
-    final spentByCategory = <String, int>{};
-    for (final txn in expenses) {
-      final categoryId = txn.categoryId;
-      if (categoryId == null) continue;
-      spentByCategory[categoryId] =
-          (spentByCategory[categoryId] ?? 0) + txn.amountMinor;
-    }
+    // One rule for what a category spent: a split transaction charges each of
+    // its lines, not its own category. See [spendBreakdown].
+    final spend = spendBreakdown(monthTransactions, splitsByTxn);
+    final totalSpent = spend.totalMinor;
+    final spentByCategory = spend.byCategory;
 
     final result = budgets.map((budget) {
       final categoryId = budget.categoryId;

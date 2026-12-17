@@ -32,6 +32,10 @@ abstract class FinanceExtrasRepository {
 
   Future<List<TxnSplit>> splitsFor(String txnId);
 
+  /// Every split line in the database, newest transactions included, so a
+  /// screen can allocate a month's spending without a query per transaction.
+  Stream<List<TxnSplit>> watchSplits();
+
   /// Replaces the split of a transaction. The parts must add up to the total.
   Future<void> saveSplits(String txnId, List<TxnSplit> splits);
 

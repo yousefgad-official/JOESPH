@@ -77,6 +77,10 @@ class Money implements Comparable<Money> {
   /// Parses user input, accepting Arabic-Indic digits, spaces, thousands
   /// separators and the currency symbol. Returns null when the input is not a
   /// number.
+  ///
+  /// The digits are read as integers, never as a double: `1.005 * 100` is
+  /// 100.49999999999999 in binary floating point, which would store one piastre
+  /// less than the user typed. A third decimal rounds away from zero.
   static Money? tryParse(String input, String currency) {
     var text = input.trim();
     if (text.isEmpty) return null;
@@ -86,10 +90,24 @@ class Money implements Comparable<Money> {
     text = text.replaceAll('\u066B', '.');
     text = text.replaceAll(RegExp('[\u066C,\u00A0\u202F ]'), '');
     text = text.replaceAll(RegExp(r'[^\d.\-+]'), '');
-    if (text.isEmpty || text == '-' || text == '.') return null;
-    final parsed = double.tryParse(text);
-    if (parsed == null) return null;
-    return Money((parsed * 100).round(), currency);
+    final negative = text.startsWith('-');
+    final body = text.replaceFirst(RegExp(r'^[+-]'), '');
+    if (body.isEmpty) return null;
+    final parts = body.split('.');
+    if (parts.length > 2) return null;
+    final wholeText = parts.first.isEmpty ? '0' : parts.first;
+    final fraction = parts.length == 2 ? parts[1] : '';
+    final whole = int.tryParse(wholeText);
+    if (whole == null) return null;
+    var piastres = 0;
+    if (fraction.isNotEmpty) {
+      final two = fraction.padRight(2, '0').substring(0, 2);
+      piastres = int.tryParse(two) ?? -1;
+      if (piastres < 0) return null;
+      if (fraction.length > 2 && int.parse(fraction[2]) >= 5) piastres += 1;
+    }
+    final minor = whole * 100 + piastres;
+    return Money(negative ? -minor : minor, currency);
   }
 
   static String _toLatinDigits(String input) {

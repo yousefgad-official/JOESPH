@@ -33,6 +33,7 @@ import '../domain/models/document_item.dart';
 import '../domain/models/qr_scan.dart';
 import '../domain/models/media_item.dart';
 import '../domain/models/tasbeeh.dart';
+import '../domain/finance/category_spend.dart';
 import '../domain/finance/totals.dart';
 import '../domain/models/txn.dart';
 import '../domain/repositories/account_repository.dart';
@@ -189,11 +190,53 @@ final trendProvider = StreamProvider<List<MonthlyTotals>>(
       .watchTrend(endMonth: ref.watch(monthProvider)),
 );
 
-final categorySpendProvider = StreamProvider<List<CategorySpend>>(
-  (ref) => ref
-      .watch(transactionRepositoryProvider)
-      .watchCategorySpend(ref.watch(monthProvider)),
+/// Every split line, grouped by the transaction it belongs to. Small: only the
+/// transactions the user chose to split have lines.
+final splitsByTxnProvider = Provider<Map<String, List<TxnSplit>>>((ref) {
+  final splits = ref.watch(splitsProvider).value ?? const <TxnSplit>[];
+  final grouped = <String, List<TxnSplit>>{};
+  for (final split in splits) {
+    (grouped[split.txnId] ??= <TxnSplit>[]).add(split);
+  }
+  return grouped;
+});
+
+final splitsProvider = StreamProvider<List<TxnSplit>>(
+  (ref) => ref.watch(financeExtrasRepositoryProvider).watchSplits(),
 );
+
+/// Where this month's money went, by category. A split transaction is counted
+/// by its lines; [spendBreakdown] is the only place that rule lives, and the
+/// budget engine reads the same function.
+final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
+  final transactions =
+      ref.watch(monthTransactionsProvider).value ?? const <Txn>[];
+  final breakdown = spendBreakdown(
+    transactions,
+    ref.watch(splitsByTxnProvider),
+  );
+  final categories = ref.watch(categoriesByIdProvider);
+  final spend = [
+    for (final entry in breakdown.byCategory.entries)
+      CategorySpend(
+        categoryId: entry.key,
+        label: categories[entry.key]?.name ?? '',
+        colorHex: categories[entry.key]?.colorHex ?? '#D9A441',
+        totalMinor: entry.value,
+      ),
+    // Spending that has no category yet is still spending: it gets its own
+    // slice instead of disappearing from the chart.
+    if (breakdown.uncategorisedMinor > 0)
+      CategorySpend(
+        categoryId: '',
+        label: '',
+        colorHex: '#6B7A90',
+        totalMinor: breakdown.uncategorisedMinor,
+      ),
+  ];
+  spend.sort((a, b) => b.totalMinor.compareTo(a.totalMinor));
+  return spend;
+});
 
 final budgetAlertRepositoryProvider = Provider<BudgetAlertRepository>(
   (ref) => DriftBudgetAlertRepository(ref.watch(databaseProvider)),
@@ -213,6 +256,7 @@ final budgetProgressProvider = Provider<List<BudgetProgress>>((ref) {
     budgets: budgets,
     monthTransactions: transactions,
     categoriesById: ref.watch(categoriesByIdProvider),
+    splitsByTxn: ref.watch(splitsByTxnProvider),
   );
 });
 

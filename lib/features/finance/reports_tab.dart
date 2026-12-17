@@ -178,7 +178,7 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
     final currency = ref.watch(currencyProvider);
     final totals = ref.watch(monthTotalsProvider);
     final trend = ref.watch(trendProvider).value ?? const <MonthlyTotals>[];
-    final spend = ref.watch(categorySpendProvider).value ?? const [];
+    final spend = ref.watch(categorySpendProvider);
     final locale = strings.locale.languageCode;
 
     return ListView(

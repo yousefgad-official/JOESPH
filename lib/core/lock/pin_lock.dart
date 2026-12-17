@@ -38,8 +38,16 @@ class PinLock {
 
   bool matches(String pin) => derive(pin, salt) == hash;
 
-  /// A PIN has to be at least four digits: shorter is a lock that only looks
-  /// like one.
+  /// The pad and the setter read the same two numbers. A PIN longer than
+  /// [maxLength] could never be typed in full, which would lock the user out of
+  /// their own data: the only way back is wiping the app.
+  static const int minLength = 4;
+  static const int maxLength = 8;
+
+  /// A PIN has to be four to eight digits: shorter is a lock that only looks
+  /// like one, longer cannot be entered.
   static bool isAcceptable(String pin) =>
-      pin.length >= 4 && RegExp(r'^\d+$').hasMatch(pin);
+      pin.length >= minLength &&
+      pin.length <= maxLength &&
+      RegExp(r'^\d+$').hasMatch(pin);
 }

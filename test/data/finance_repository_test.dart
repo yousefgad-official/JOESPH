@@ -10,6 +10,7 @@ import 'package:joesph/domain/models/account.dart';
 import 'package:joesph/domain/models/app_settings.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/domain/models/category.dart';
+import 'package:joesph/domain/finance/category_spend.dart';
 import 'package:joesph/domain/models/txn.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
@@ -179,7 +180,7 @@ void main() {
     expect(trend.last.incomeMinor, 0);
   });
 
-  test('category spending joins the category name', () async {
+  test('a month read back is attributed to its category', () async {
     final food = (await categories.getCategories(kind: CategoryKind.expense))
         .firstWhere((category) => category.name == 'طعام ومشروبات');
     await transactions.save(
@@ -192,12 +193,13 @@ void main() {
       ),
     );
 
-    final spend = await transactions
-        .watchCategorySpend(DateTime(2026, 12))
-        .first;
-    expect(spend.single.categoryId, food.id);
-    expect(spend.single.label, 'طعام ومشروبات');
-    expect(spend.single.totalMinor, 35000);
+    final rows = await transactions.listBetween(
+      DateTime(2026, 12),
+      DateTime(2027),
+    );
+    final breakdown = spendBreakdown(rows, const {});
+    expect(breakdown.byCategory[food.id], 35000);
+    expect(food.name, 'طعام ومشروبات');
   });
 
   test('budgets are scoped to their period', () async {

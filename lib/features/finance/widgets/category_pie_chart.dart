@@ -2,6 +2,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/colors.dart';
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/l10n/keys.dart';
 import '../../../core/format/money.dart';
 import '../../../domain/models/txn.dart';
 
@@ -91,7 +93,11 @@ class CategoryPieChart extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          item.label,
+                          // The slice for spending with no category carries an
+                          // empty label; it still needs a name on screen.
+                          item.categoryId.isEmpty
+                              ? context.strings.t(L.uncategorised)
+                              : item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall,

@@ -1,5 +1,18 @@
 import '../models/account.dart';
 
+/// Thrown when an account cannot be deleted because movements still point at
+/// it. Deleting it anyway would either fail on the foreign key or take the
+/// user's transactions with it, so the repository refuses and says why.
+class AccountInUseException implements Exception {
+  const AccountInUseException(this.movementCount);
+
+  final int movementCount;
+
+  @override
+  String toString() =>
+      'AccountInUseException: $movementCount movements still use this account';
+}
+
 /// Storage contract for accounts.
 ///
 /// The UI and the domain never see drift. A future sync engine can add a

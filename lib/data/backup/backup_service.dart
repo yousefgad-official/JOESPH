@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:drift/drift.dart' show TableUpdate, UpdateKind;
+import 'package:pointycastle/export.dart';
 
 import '../../core/backup/backup_crypto.dart';
 import '../db/app_database.dart';
@@ -123,6 +125,24 @@ class BackupService {
         '${unknown.join(', ')}.',
       );
     }
+    // Columns too: an unknown column would fail halfway through the restore
+    // with a raw SQL error instead of a sentence the user can act on.
+    final columns = {
+      for (final table in _db.allTables)
+        table.actualTableName: {for (final column in table.$columns) column.name},
+    };
+    for (final entry in data.rows.entries) {
+      final allowed = columns[entry.key]!;
+      for (final row in entry.value) {
+        final extra = row.keys.where((name) => !allowed.contains(name));
+        if (extra.isNotEmpty) {
+          throw BackupFormatException(
+            'This backup has a column this version of the app does not know: '
+            '${entry.key}.${extra.join(', ')}.',
+          );
+        }
+      }
+    }
 
     await _db.customStatement('PRAGMA foreign_keys = OFF');
     try {
@@ -146,6 +166,14 @@ class BackupService {
     } finally {
       await _db.customStatement('PRAGMA foreign_keys = ON');
     }
+    // customStatement writes straight to SQLite, so drift does not know the
+    // tables changed and every screen keeps the rows it already had. Tell it,
+    // once, for every table: the watchers re-read and the app shows the
+    // restored data instead of the data it was showing before.
+    _db.notifyUpdates({
+      for (final table in _db.allTables)
+        TableUpdate(table.actualTableName, kind: UpdateKind.update),
+    });
 
     return _preview(data);
   }
@@ -179,15 +207,35 @@ class BackupService {
     if (tables is! Map) {
       throw BackupFormatException('The export is missing its contents.');
     }
+    final rows = <String, List<Map<String, Object?>>>{};
+    for (final entry in tables.entries) {
+      final name = entry.key;
+      final value = entry.value;
+      if (name is! String || value is! List) {
+        throw BackupFormatException(
+          'The export has a table this app cannot read.',
+        );
+      }
+      final tableRows = <Map<String, Object?>>[];
+      for (final row in value) {
+        if (row is! Map) {
+          throw BackupFormatException(
+            'The export has a row this app cannot read in $name.',
+          );
+        }
+        try {
+          tableRows.add(Map<String, Object?>.from(row));
+        } on TypeError {
+          throw BackupFormatException(
+            'The export has a row this app cannot read in $name.',
+          );
+        }
+      }
+      rows[name] = tableRows;
+    }
     return _BackupData(
-      manifest: manifest.cast<String, dynamic>(),
-      rows: {
-        for (final entry in tables.entries)
-          entry.key as String: [
-            for (final row in (entry.value as List))
-              (row as Map).cast<String, Object?>(),
-          ],
-      },
+      manifest: Map<String, dynamic>.from(manifest),
+      rows: rows,
     );
   }
 
@@ -195,10 +243,16 @@ class BackupService {
     final Uint8List payload;
     try {
       payload = decryptBackup(bytes, password);
-    } catch (_) {
-      // A wrong password fails the authentication tag. The screen shows this
-      // as a wrong password, not as a crash.
+    } on BackupFormatException {
+      // The file itself is wrong: wrong magic, a newer format, an impossible
+      // work factor. Saying "wrong password" here would send the user looking
+      // for a password that was never the problem.
+      rethrow;
+    } on InvalidCipherTextException {
+      // The authentication tag did not open: that is a wrong password.
       throw BackupFormatException('wrong-password');
+    } catch (error) {
+      throw BackupFormatException('That backup could not be read: $error');
     }
     final archive = ZipDecoder().decodeBytes(payload);
     String? manifestText;

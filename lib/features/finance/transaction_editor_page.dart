@@ -417,13 +417,11 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
       updatedAt: now,
     );
 
-    await ref.read(transactionRepositoryProvider).save(txn);
-    await ref.read(auditRepositoryProvider).record(
-      'txn.save',
-      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',
-    );
-    if (_type != TxnType.transfer) {
-      final splits = [
+    // One write for the row and its split lines: the old two-step save could
+    // leave a transaction whose lines did not match it. A transfer has no
+    // lines, so its list is empty and any it had are cleared.
+    final splits = [
+      if (_type != TxnType.transfer)
         for (final split in _splits)
           TxnSplit(
             id: split.txnId == txn.id ? split.id : const Uuid().v4(),
@@ -431,11 +429,12 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
             categoryId: split.categoryId,
             amountMinor: split.amountMinor,
           ),
-      ];
-      await ref
-          .read(financeExtrasRepositoryProvider)
-          .saveSplits(txn.id, splits);
-    }
+    ];
+    await ref.read(transactionRepositoryProvider).saveWithSplits(txn, splits);
+    await ref.read(auditRepositoryProvider).record(
+      'txn.save',
+      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',
+    );
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('transactionSaved'));

@@ -121,12 +121,33 @@ class DriftSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> deleteAllData() async {
-    await _db.transaction(() async {
-      await _db.delete(_db.txnEntries).go();
-      await _db.delete(_db.budgets).go();
-      await _db.delete(_db.accounts).go();
-      await _db.delete(_db.categories).go();
-    });
+    // Everything the user recorded, not the four tables the finance screen
+    // happens to use: notes, tasks, calendar, media, documents, QR history, the
+    // assistant, habits, medications, debts, goals, rules, worship progress and
+    // the audit log all go, and so does the assistant's key.
+    //
+    // Settings rows survive because language, theme and currency are
+    // preferences, not records - except the PIN, which is a credential and is
+    // removed with the data it protects.
+    final settingsTable = _db.settingsEntries.actualTableName;
+    final tables = [
+      for (final table in _db.allTables)
+        if (table.actualTableName != settingsTable) table.actualTableName,
+    ];
+    await _db.customStatement('PRAGMA foreign_keys = OFF');
+    try {
+      await _db.transaction(() async {
+        for (final name in tables) {
+          await _db.customStatement('DELETE FROM "$name"');
+        }
+        await (_db.delete(_db.settingsEntries)..where(
+              (row) => row.key.isIn([_keyPinHash, _keyPinSalt]),
+            ))
+            .go();
+      });
+    } finally {
+      await _db.customStatement('PRAGMA foreign_keys = ON');
+    }
   }
 
   AppSettings _fromRows(List<SettingRow> rows) {

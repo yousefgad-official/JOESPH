@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
@@ -82,7 +83,13 @@ void main() {
 
     await expectLater(
       service.restore(bytes: bytes, password: 'wrong horse'),
-      throwsA(anything),
+      throwsA(
+        isA<BackupFormatException>().having(
+          (error) => error.message,
+          'message',
+          'wrong-password',
+        ),
+      ),
     );
     expect((await DriftAccountRepository(db).getAccounts()).length, 1);
   });
@@ -144,6 +151,56 @@ void main() {
     );
     await expectLater(
       service.inspectJson(bytes: Uint8List.fromList('not json'.codeUnits)),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
+
+  test('a restore tells every watcher to read again', () async {
+    await seed(db);
+    final service = BackupService(db);
+    final bytes = await service.exportJson(appVersion: '0.2.0');
+
+    final emitted = <int>[];
+    final subscription = DriftAccountRepository(
+      db,
+    ).watchAccounts().listen((rows) => emitted.add(rows.length));
+    addTearDown(subscription.cancel);
+    await pumpEventQueue();
+    final before = emitted.length;
+
+    await service.restoreJson(bytes: bytes);
+    await pumpEventQueue();
+
+    expect(emitted.length, greaterThan(before));
+  });
+
+  test('a backup asking for an impossible work factor is refused', () async {
+    await seed(db);
+    final service = BackupService(db);
+    final bytes = await service.createBackup(
+      password: 'x',
+      appVersion: '0.2.0',
+      iterations: 1000,
+    );
+    // Claim four billion iterations, which would hang the app if it were used.
+    ByteData.sublistView(bytes, 9, 13).setUint32(0, 0xFFFFFFFF, Endian.little);
+    await expectLater(
+      service.restore(bytes: bytes, password: 'x'),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
+
+  test('a JSON export with a row this app cannot read is refused', () async {
+    await seed(db);
+    final service = BackupService(db);
+    final exported = await service.exportJson(appVersion: '0.2.0');
+    final decoded = jsonDecode(utf8.decode(exported)) as Map<String, dynamic>;
+    final tables = decoded['tables'] as Map<String, dynamic>;
+    tables['accounts'] = <Object?>['not a row'];
+    final broken = Uint8List.fromList(utf8.encode(jsonEncode(decoded)));
+
+    await expectLater(
+      service.restoreJson(bytes: broken),
       throwsA(isA<BackupFormatException>()),
     );
   });
