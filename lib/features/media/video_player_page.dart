@@ -105,6 +105,25 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       // Open does not always start playback on every platform, so start it
       // explicitly and then take the state the player actually reports.
       await _player.play();
+      debugPrint(
+        'JOESPH player: playing=${_player.state.playing} '
+        'position=${_player.state.position} '
+        'duration=${_player.state.duration} '
+        'completed=${_player.state.completed} '
+        'buffering=${_player.state.buffering}',
+      );
+      if (!_player.state.playing) {
+        // One retry, then report the state so the failure is diagnosable
+        // instead of looking like a black screen.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await _player.play();
+        debugPrint(
+          'JOESPH player retry: playing=${_player.state.playing} '
+          'position=${_player.state.position} '
+          'completed=${_player.state.completed} '
+          'buffering=${_player.state.buffering}',
+        );
+      }
       if (mounted) {
         setState(() {
           _opened = true;

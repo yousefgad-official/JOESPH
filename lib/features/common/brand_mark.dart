@@ -97,7 +97,9 @@ class BrandWordmark extends StatelessWidget {
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
               fontFamily: 'Cairo',
-              fontSize: descriptorSize * 1.05,
+              // A shade larger in Arabic: at 11 points the shadda over the ط
+              // reads as two dots, which makes «خطّط» look like «خطّق».
+              fontSize: descriptorSize * (isArabic ? 1.35 : 1.05),
               fontWeight: FontWeight.w500,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
