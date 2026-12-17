@@ -1,0 +1,62 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/domain/models/account.dart';
+
+/// The app shipped v1 with finance only. v2 adds notes, tasks and the calendar.
+/// This test proves the upgrade path keeps the user's money data and adds the
+/// new tables, which is the thing a real user would lose if it were wrong.
+void main() {
+  test('upgrading a v1 database keeps finance rows and adds the v2 tables',
+      () async {
+    final directory = Directory.systemTemp.createTempSync('joesph_migration');
+    final file = File('${directory.path}${Platform.pathSeparator}v1.sqlite');
+
+    final created = DateTime(2026, 12, 1);
+    final v2Tables = ['note_tags', 'notes', 'tags', 'folders', 'tasks', 'projects', 'events'];
+
+    // Build a database shaped like v1: finance tables only, marked version 1.
+    final v1 = AppDatabase(NativeDatabase(file));
+    await DriftAccountRepository(v1).save(
+      Account(
+        id: 'acc-1',
+        name: 'نقدي',
+        type: AccountType.cash,
+        openingBalanceMinor: 123456,
+        currency: 'EGP',
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    for (final table in v2Tables) {
+      await v1.customStatement('DROP TABLE IF EXISTS $table');
+    }
+    await v1.customStatement('PRAGMA user_version = 1');
+    await v1.close();
+
+    // Reopen: drift sees version 1, runs the migration to 2.
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(() async {
+      await upgraded.close();
+      directory.deleteSync(recursive: true);
+    });
+
+    final accounts = await DriftAccountRepository(upgraded).getAccounts();
+    expect(accounts.single.id, 'acc-1');
+    expect(accounts.single.openingBalanceMinor, 123456);
+
+    // The v2 tables are usable after the upgrade.
+    await upgraded.into(upgraded.notes).insert(
+      NotesCompanion.insert(
+        id: 'note-1',
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    final notes = await upgraded.select(upgraded.notes).get();
+    expect(notes.single.id, 'note-1');
+  });
+}

@@ -6,6 +6,13 @@ import 'package:material_ui/material_ui.dart';
 /// Drives the real app on a real device: creates an account, records an
 /// expense, checks it reaches the ledger, and captures screenshots of the app
 /// itself rather than of the device.
+/// Waits long enough for the emulator's tap indicator to disappear, so the
+/// capture contains the app only.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -39,11 +46,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('طعام ومشروبات').last);
     await tester.pumpAndSettle();
+    await _settle(tester);
     await binding.takeScreenshot('android-02-transaction-form');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('250'), findsWidgets);
+    await _settle(tester);
     await binding.takeScreenshot('android-03-transactions');
 
     await tester.tap(find.text('الميزانيات').first);
@@ -55,16 +64,19 @@ void main() {
       await tester.tap(find.text('حفظ'));
       await tester.pumpAndSettle();
     }
+    await _settle(tester);
     await binding.takeScreenshot('android-04-budgets');
 
     await tester.tap(find.text('الرئيسية').first);
     await tester.pumpAndSettle();
+    await _settle(tester);
     await binding.takeScreenshot('android-01-dashboard');
 
     await tester.tap(find.text('المالية').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('التقارير').first);
     await tester.pumpAndSettle();
+    await _settle(tester);
     await binding.takeScreenshot('android-05-reports');
   });
 }
