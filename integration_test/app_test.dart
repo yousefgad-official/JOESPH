@@ -202,6 +202,23 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
     await _settle(tester);
     await binding.takeScreenshot('android-15-documents');
+
+    // QR: create a code from text through the UI, then save it to the history.
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ماسح QR').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إنشاء').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField).first,
+      'https://github.com/yousefgad-official/JOESPH',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ في السجل').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-16-qr');
   });
 }
 

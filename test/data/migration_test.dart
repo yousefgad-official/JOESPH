@@ -18,6 +18,7 @@ void main() {
 
     final created = DateTime(2026, 12, 1);
     final v2Tables = ['note_tags', 'notes', 'tags', 'folders', 'tasks', 'projects', 'events'];
+    final v6Tables = ['qr_scans'];
     final v5Tables = ['documents'];
     final v4Tables = ['media_items'];
     final v3Tables = [
@@ -40,7 +41,13 @@ void main() {
         updatedAt: created,
       ),
     );
-    for (final table in [...v5Tables, ...v4Tables, ...v3Tables, ...v2Tables]) {
+    for (final table in [
+      ...v6Tables,
+      ...v5Tables,
+      ...v4Tables,
+      ...v3Tables,
+      ...v2Tables,
+    ]) {
       await v1.customStatement('DROP TABLE IF EXISTS $table');
     }
     await v1.customStatement('PRAGMA user_version = 1');
@@ -79,6 +86,6 @@ void main() {
     );
     final progress = await upgraded.select(upgraded.adhkarProgress).get();
     expect(progress.single.dhikrId, 'm-asbahna');
-    expect(upgraded.schemaVersion, 5);
+    expect(upgraded.schemaVersion, 6);
   });
 }

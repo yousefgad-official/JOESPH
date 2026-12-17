@@ -285,4 +285,17 @@ class L {
 
   static const monthlySummary = 'monthlySummary';
   static const netBalance = 'netBalance';
+
+  static const qrScanTab = 'qrScanTab';
+  static const qrCreateTab = 'qrCreateTab';
+  static const qrHistory = 'qrHistory';
+  static const qrManualHint = 'qrManualHint';
+  static const qrRecord = 'qrRecord';
+  static const qrGenerate = 'qrGenerate';
+  static const qrEmptyHistory = 'qrEmptyHistory';
+  static const qrClearHistory = 'qrClearHistory';
+  static const qrCameraNote = 'qrCameraNote';
+  static const qrCopied = 'qrCopied';
+  static const qrSaveImage = 'qrSaveImage';
+  static const qrPayloadHint = 'qrPayloadHint';
 }

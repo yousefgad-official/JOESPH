@@ -7843,6 +7843,311 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   }
 }
 
+class $QrScansTable extends QrScans with TableInfo<$QrScansTable, QrScanRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QrScansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _formatMeta = const VerificationMeta('format');
+  @override
+  late final GeneratedColumn<String> format = GeneratedColumn<String>(
+    'format',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('qr'),
+  );
+  static const VerificationMeta _scannedAtMeta = const VerificationMeta(
+    'scannedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scannedAt = GeneratedColumn<DateTime>(
+    'scanned_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, payload, format, scannedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'qr_scans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QrScanRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('format')) {
+      context.handle(
+        _formatMeta,
+        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
+      );
+    }
+    if (data.containsKey('scanned_at')) {
+      context.handle(
+        _scannedAtMeta,
+        scannedAt.isAcceptableOrUnknown(data['scanned_at']!, _scannedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scannedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QrScanRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QrScanRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      format: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}format'],
+      )!,
+      scannedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scanned_at'],
+      )!,
+    );
+  }
+
+  @override
+  $QrScansTable createAlias(String alias) {
+    return $QrScansTable(attachedDatabase, alias);
+  }
+}
+
+class QrScanRow extends DataClass implements Insertable<QrScanRow> {
+  final String id;
+  final String payload;
+  final String format;
+  final DateTime scannedAt;
+  const QrScanRow({
+    required this.id,
+    required this.payload,
+    required this.format,
+    required this.scannedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<String>(payload);
+    map['format'] = Variable<String>(format);
+    map['scanned_at'] = Variable<DateTime>(scannedAt);
+    return map;
+  }
+
+  QrScansCompanion toCompanion(bool nullToAbsent) {
+    return QrScansCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      format: Value(format),
+      scannedAt: Value(scannedAt),
+    );
+  }
+
+  factory QrScanRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QrScanRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<String>(json['payload']),
+      format: serializer.fromJson<String>(json['format']),
+      scannedAt: serializer.fromJson<DateTime>(json['scannedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<String>(payload),
+      'format': serializer.toJson<String>(format),
+      'scannedAt': serializer.toJson<DateTime>(scannedAt),
+    };
+  }
+
+  QrScanRow copyWith({
+    String? id,
+    String? payload,
+    String? format,
+    DateTime? scannedAt,
+  }) => QrScanRow(
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    format: format ?? this.format,
+    scannedAt: scannedAt ?? this.scannedAt,
+  );
+  QrScanRow copyWithCompanion(QrScansCompanion data) {
+    return QrScanRow(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      format: data.format.present ? data.format.value : this.format,
+      scannedAt: data.scannedAt.present ? data.scannedAt.value : this.scannedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QrScanRow(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('format: $format, ')
+          ..write('scannedAt: $scannedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, payload, format, scannedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QrScanRow &&
+          other.id == this.id &&
+          other.payload == this.payload &&
+          other.format == this.format &&
+          other.scannedAt == this.scannedAt);
+}
+
+class QrScansCompanion extends UpdateCompanion<QrScanRow> {
+  final Value<String> id;
+  final Value<String> payload;
+  final Value<String> format;
+  final Value<DateTime> scannedAt;
+  final Value<int> rowid;
+  const QrScansCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.format = const Value.absent(),
+    this.scannedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QrScansCompanion.insert({
+    required String id,
+    required String payload,
+    this.format = const Value.absent(),
+    required DateTime scannedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload),
+       scannedAt = Value(scannedAt);
+  static Insertable<QrScanRow> custom({
+    Expression<String>? id,
+    Expression<String>? payload,
+    Expression<String>? format,
+    Expression<DateTime>? scannedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (format != null) 'format': format,
+      if (scannedAt != null) 'scanned_at': scannedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QrScansCompanion copyWith({
+    Value<String>? id,
+    Value<String>? payload,
+    Value<String>? format,
+    Value<DateTime>? scannedAt,
+    Value<int>? rowid,
+  }) {
+    return QrScansCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      format: format ?? this.format,
+      scannedAt: scannedAt ?? this.scannedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (format.present) {
+      map['format'] = Variable<String>(format.value);
+    }
+    if (scannedAt.present) {
+      map['scanned_at'] = Variable<DateTime>(scannedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QrScansCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('format: $format, ')
+          ..write('scannedAt: $scannedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7870,6 +8175,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $MediaItemsTable mediaItems = $MediaItemsTable(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
+  late final $QrScansTable qrScans = $QrScansTable(this);
   late final Index idxTxnOccurredAt = Index(
     'idx_txn_occurred_at',
     'CREATE INDEX idx_txn_occurred_at ON transactions (occurred_at)',
@@ -7929,6 +8235,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tasbeehSessions,
     mediaItems,
     documents,
+    qrScans,
     idxTxnOccurredAt,
     idxTxnAccount,
     idxTxnCategory,
@@ -13711,6 +14018,188 @@ typedef $$DocumentsTableProcessedTableManager =
       DocumentRow,
       PrefetchHooks Function()
     >;
+typedef $$QrScansTableCreateCompanionBuilder = QrScansCompanion Function({
+  required String id,
+  required String payload,
+  Value<String> format,
+  required DateTime scannedAt,
+  Value<int> rowid,
+});
+typedef $$QrScansTableUpdateCompanionBuilder = QrScansCompanion Function({
+  Value<String> id,
+  Value<String> payload,
+  Value<String> format,
+  Value<DateTime> scannedAt,
+  Value<int> rowid,
+});
+
+class $$QrScansTableFilterComposer
+    extends Composer<_$AppDatabase, $QrScansTable> {
+  $$QrScansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QrScansTableOrderingComposer
+    extends Composer<_$AppDatabase, $QrScansTable> {
+  $$QrScansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scannedAt => $composableBuilder(
+    column: $table.scannedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QrScansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QrScansTable> {
+  $$QrScansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scannedAt =>
+      $composableBuilder(column: $table.scannedAt, builder: (column) => column);
+}
+
+class $$QrScansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QrScansTable,
+          QrScanRow,
+          $$QrScansTableFilterComposer,
+          $$QrScansTableOrderingComposer,
+          $$QrScansTableAnnotationComposer,
+          $$QrScansTableCreateCompanionBuilder,
+          $$QrScansTableUpdateCompanionBuilder,
+          (QrScanRow, BaseReferences<_$AppDatabase, $QrScansTable, QrScanRow>),
+          QrScanRow,
+          PrefetchHooks Function()
+        > {
+  $$QrScansTableTableManager(_$AppDatabase db, $QrScansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QrScansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QrScansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QrScansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<String> format = const Value.absent(),
+                Value<DateTime> scannedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QrScansCompanion(
+                id: id,
+                payload: payload,
+                format: format,
+                scannedAt: scannedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String payload,
+                Value<String> format = const Value.absent(),
+                required DateTime scannedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => QrScansCompanion.insert(
+                id: id,
+                payload: payload,
+                format: format,
+                scannedAt: scannedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QrScansTable, QrScanRow>(table),
+                  BaseReferences<_$AppDatabase, $QrScansTable, QrScanRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QrScansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QrScansTable,
+      QrScanRow,
+      $$QrScansTableFilterComposer,
+      $$QrScansTableOrderingComposer,
+      $$QrScansTableAnnotationComposer,
+      $$QrScansTableCreateCompanionBuilder,
+      $$QrScansTableUpdateCompanionBuilder,
+      (QrScanRow, BaseReferences<_$AppDatabase, $QrScansTable, QrScanRow>),
+      QrScanRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13750,4 +14239,6 @@ class $AppDatabaseManager {
       $$MediaItemsTableTableManager(_db, _db.mediaItems);
   $$DocumentsTableTableManager get documents =>
       $$DocumentsTableTableManager(_db, _db.documents);
+  $$QrScansTableTableManager get qrScans =>
+      $$QrScansTableTableManager(_db, _db.qrScans);
 }

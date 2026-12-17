@@ -278,3 +278,16 @@ class Documents extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// One code the user scanned or typed in. Kept locally so a code can be found
+/// again without rescanning it.
+@DataClassName('QrScanRow')
+class QrScans extends Table {
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  TextColumn get format => text().withDefault(const Constant('qr'))();
+  DateTimeColumn get scannedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
