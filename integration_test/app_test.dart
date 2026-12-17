@@ -104,7 +104,7 @@ void main() {
     // through the UI, then the net worth card on the dashboard.
     await tester.tap(find.text('الالتزامات').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'التزام جديد').first);
+    await tester.tap(find.text('التزام جديد').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'الاسم').first, 'لابتوب');
     await tester.enterText(find.widgetWithText(TextField, 'المبلغ').first, '12000');
@@ -117,7 +117,7 @@ void main() {
 
     await tester.tap(find.text('الأهداف').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'هدف ادخار جديد').first);
+    await tester.tap(find.text('هدف ادخار جديد').first);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'اسم الهدف').first,
@@ -136,7 +136,7 @@ void main() {
 
     await tester.tap(find.text('المتكررة').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'قيد متكرر').first);
+    await tester.tap(find.text('قيد متكرر').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'إيجار الشقة');
     await tester.enterText(find.byType(TextField).at(1), '4500');
@@ -277,10 +277,10 @@ void main() {
     // button is on screen before tapping.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    final saveQr = find.widgetWithText(FilledButton, 'حفظ في السجل');
-    await tester.ensureVisible(saveQr.first);
+    final saveQr = find.text('حفظ في السجل');
+    await tester.ensureVisible(saveQr.last);
     await tester.pumpAndSettle();
-    await tester.tap(saveQr.first);
+    await tester.tap(saveQr.last);
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-16-qr');
