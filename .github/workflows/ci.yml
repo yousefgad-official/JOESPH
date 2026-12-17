@@ -98,6 +98,17 @@ jobs:
             adb shell am start -W -n com.joesph.joesph/.MainActivity || true
             sleep 10
             adb exec-out screencap -p > screenshots/android-07-dashboard-adb.png
+            # 2b. Prove a reminder actually fires: grant what the device asks for,
+            #     schedule one seconds out from inside the app, then photograph the
+            #     notification shade.
+            adb shell pm grant com.joesph.joesph android.permission.POST_NOTIFICATIONS || true
+            adb shell appops set com.joesph.joesph SCHEDULE_EXACT_ALARM allow || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/reminder_test.dart -d emulator-5554
+            adb shell cmd statusbar expand-notifications || true
+            sleep 4
+            adb exec-out screencap -p > screenshots/android-11-reminder-shade.png
+            adb shell cmd statusbar collapse || true
+            ls -l screenshots
             # 3. Prove the signed release APK itself installs and comes to the front.
             adb uninstall com.joesph.joesph || true
             adb install -r build/app/outputs/flutter-apk/app-release.apk
@@ -118,6 +129,9 @@ jobs:
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
             ls -l screenshots
       - uses: actions/upload-artifact@v4
+        # Keep the screenshots even when a later proof step fails: they are how
+        # the failure gets diagnosed.
+        if: always()
         with:
           name: joesph-android
           path: |
