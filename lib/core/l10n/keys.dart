@@ -511,6 +511,14 @@ class L {
   static const sortSize = 'sortSize';
   static const recentFiles = 'recentFiles';
   static const fileActions = 'fileActions';
+  static const pdfPassword = 'pdfPassword';
+  static const pdfPasswordHint = 'pdfPasswordHint';
+  static const pdfSearch = 'pdfSearch';
+  static const pdfNextMatch = 'pdfNextMatch';
+  static const pdfPrevMatch = 'pdfPrevMatch';
+  static const pdfZoom = 'pdfZoom';
+  static const pdfZoomIn = 'pdfZoomIn';
+  static const pdfZoomOut = 'pdfZoomOut';
   static const pdfNight = 'pdfNight';
   static const pdfRotate = 'pdfRotate';
   static const pdfFitWidth = 'pdfFitWidth';

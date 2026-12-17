@@ -9,10 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/domain/models/media_item.dart';
+import 'sample_locked_pdf.dart';
 import 'sample_video.dart';
 import 'package:joesph/features/documents/pdf_reader_page.dart';
+import 'package:joesph/domain/models/document_item.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:joesph/features/documents/scanner_page.dart';
-import 'package:pdfx/pdfx.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
@@ -484,15 +487,90 @@ void main() {
       await tester.tap(find.byTooltip('فتح').first);
       for (var i = 0; i < 60; i++) {
         await tester.pump(const Duration(milliseconds: 500));
-        if (find.byType(PdfViewPinch).evaluate().isNotEmpty) break;
+        if (find.byType(PdfViewer).evaluate().isNotEmpty) break;
       }
       await _settle(tester);
       await binding.takeScreenshot('android-32-pdf-reader');
+
+      // Text search inside the file: the footer of every page carries the app
+      // name, so a search for it has to come back with results.
+      if (find.byTooltip('دوّر في النص').evaluate().isNotEmpty) {
+        await tester.tap(find.byTooltip('دوّر في النص').first);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'JOESPH');
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+          if (find.textContaining('/').evaluate().isNotEmpty) break;
+        }
+        await _settle(tester);
+        await binding.takeScreenshot('android-33-pdf-search');
+      }
+
       if (find.byType(PdfReaderPage).evaluate().isNotEmpty) {
         await tester.pageBack();
         await tester.pumpAndSettle();
       }
     }
+
+    // A PDF locked with a password, carried inside the test so nothing
+    // encrypted ships in the app. First it must refuse without the password,
+    // then open with it.
+    final lockedFile = File(
+      '${(await getApplicationDocumentsDirectory()).path}/locked-proof.pdf',
+    );
+    await lockedFile.writeAsBytes(lockedPdfBytes(), flush: true);
+    await container
+        .read(documentRepositoryProvider)
+        .add(
+          path: lockedFile.path,
+          title: 'ملف مقفول.pdf',
+          kind: DocumentKind.pdf,
+        );
+    await tester.pumpAndSettle();
+    await openPdf(
+      tester.element(find.byType(Scaffold).first),
+      path: lockedFile.path,
+      title: 'ملف مقفول.pdf',
+    );
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      if (find.text('الملف ده محمي بكلمة سر').evaluate().isNotEmpty) break;
+    }
+    await _settle(tester);
+    await binding.takeScreenshot('android-34-pdf-locked-prompt');
+    if (find.text('إلغاء').evaluate().isNotEmpty) {
+      await tester.tap(find.text('إلغاء').last);
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+        if (find.byType(PdfViewer).evaluate().isNotEmpty) break;
+      }
+      await _settle(tester);
+      await binding.takeScreenshot('android-34b-pdf-locked-refused');
+    }
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await openPdf(
+      tester.element(find.byType(Scaffold).first),
+      path: lockedFile.path,
+      title: 'ملف مقفول.pdf',
+    );
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      if (find.text('الملف ده محمي بكلمة سر').evaluate().isNotEmpty) break;
+    }
+    await tester.enterText(find.byType(TextField).first, lockedPdfPassword);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فتح').last);
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      if (find.byType(PdfViewer).evaluate().isNotEmpty) break;
+    }
+    await _settle(tester);
+    await binding.takeScreenshot('android-35-pdf-locked-open');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // The scanner: a page in the list, the corner screen over it, and the
     // straightened page that comes back.

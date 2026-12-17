@@ -2,7 +2,7 @@ name: JOESPH CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, pdfrx]
     tags: ['v*']
   workflow_dispatch:
 
