@@ -60,4 +60,38 @@ void main() {
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     expect(ScanPdf.pageCount(bytes), 3);
   });
+
+  test('a square-on page keeps its size when rectified', () {
+    final source = samplePage(width: 60, height: 90);
+    final straight = PageImage.rectify(source, [
+      (x: 0, y: 0),
+      (x: 59, y: 0),
+      (x: 59, y: 89),
+      (x: 0, y: 89),
+    ]);
+    final (width, height) = PageImage.sizeOf(straight);
+    expect(width, closeTo(59, 2));
+    expect(height, closeTo(89, 2));
+  });
+
+  test('a page shot at an angle comes out as a rectangle', () {
+    final source = samplePage(width: 120, height: 160);
+    final skewed = PageImage.rectify(source, [
+      (x: 20, y: 10),
+      (x: 110, y: 30),
+      (x: 100, y: 150),
+      (x: 10, y: 130),
+    ]);
+    final (width, height) = PageImage.sizeOf(skewed);
+    // The output is the page itself, not the whole frame.
+    expect(width, lessThan(120));
+    expect(height, lessThan(160));
+    expect(width, greaterThan(60));
+    expect(height, greaterThan(90));
+  });
+
+  test('rectify refuses anything that is not four corners', () {
+    final source = samplePage();
+    expect(PageImage.rectify(source, [(x: 0, y: 0)]), source);
+  });
 }

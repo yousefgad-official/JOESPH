@@ -54,6 +54,14 @@ android {
         }
     }
 
+    // AGP 9.3's release lint crashes inside its own JavaDoc parser on the
+    // image_picker plugin (NoSuchMethodError in CommentDetector), which fails
+    // assembleRelease before the APK is ever built. The analyzer still runs
+    // separately in CI, so the release build does not need lintVital.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

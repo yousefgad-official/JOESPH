@@ -35,6 +35,41 @@ Future<void> _waitFor(
   }
 }
 
+/// Scrolls the visible list until [target] is on screen.
+///
+/// The settings list builds lazily, so a finder for a row far down matches
+/// nothing until the list is dragged. `scrollUntilVisible` is no help here: its
+/// scrollable finder resolves to nothing while a dialog route sits on top, and
+/// it then throws "Bad state: No element" instead of scrolling. Dragging by
+/// hand also lets a miss be reported with a screenshot rather than a trace.
+Future<bool> _scrollTo(
+  WidgetTester tester,
+  Finder target, {
+  double step = 260,
+}) async {
+  for (var attempt = 0; attempt < 16; attempt++) {
+    if (target.evaluate().isNotEmpty) return true;
+    final list = find.byType(ListView);
+    if (list.evaluate().isEmpty) return false;
+    await tester.drag(list.first, Offset(0, -step));
+    await tester.pumpAndSettle();
+  }
+  return target.evaluate().isNotEmpty;
+}
+
+/// Puts the settings screen back if a dialog left the app somewhere else.
+Future<void> _ensureSettings(WidgetTester tester) async {
+  if (find.byType(ListView).evaluate().isNotEmpty) return;
+  if (find.text('المزيد').evaluate().isNotEmpty) {
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+  }
+  if (find.text('الإعدادات').evaluate().isNotEmpty) {
+    await tester.tap(find.text('الإعدادات').last);
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -169,11 +204,8 @@ void main() {
     // No .first here: the settings list builds lazily, so the button is not in
     // the tree yet, and a .first finder throws instead of returning nothing.
     final backupButton = find.text('أنشئ نسخة احتياطية');
-    await tester.scrollUntilVisible(
-      backupButton,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(await _scrollTo(tester, backupButton), isTrue,
+        reason: 'the settings list should reach the backup button');
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-22-settings-backup');
@@ -189,15 +221,20 @@ void main() {
     // Close the password dialog before moving on, or it blocks the next taps.
     await tester.tap(find.text('إلغاء').last);
     await tester.pumpAndSettle();
+    // Where the app lands after the dialog is worth a picture: it used to lose
+    // the settings list here and the next step failed with a bare stack trace.
+    await _settle(tester);
+    await binding.takeScreenshot('android-23b-after-cancel');
+    await _ensureSettings(tester);
 
     // App lock: setting a PIN locks the app straight away, so this is a real
     // lock screen and not a mock. Unlock it with the same PIN.
     final setPinButton = find.text('ضع رمز قفل');
-    await tester.scrollUntilVisible(
-      setPinButton,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    final reachedPin = await _scrollTo(tester, setPinButton);
+    await _settle(tester);
+    await binding.takeScreenshot('android-23c-pin-row');
+    expect(reachedPin, isTrue,
+        reason: 'the settings list should reach the PIN row');
     await tester.tap(setPinButton);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '2580');
@@ -229,11 +266,8 @@ void main() {
     }
 
     final auditCard = find.text('سجل التغييرات');
-    await tester.scrollUntilVisible(
-      auditCard,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(await _scrollTo(tester, auditCard), isTrue,
+        reason: 'the settings list should reach the audit log');
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-26-audit-log');
@@ -244,11 +278,8 @@ void main() {
       (await settingsRepository.read()).copyWith(textScale: 1.45),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('حجم الخط'),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(await _scrollTo(tester, find.text('حجم الخط'), step: -300), isTrue,
+        reason: 'the settings list should reach the text size slider');
     await tester.pumpAndSettle();
     // The number beside the slider has to be the slider's own value.
     expect(find.text('145%'), findsOneWidget);
@@ -261,11 +292,8 @@ void main() {
 
     // The backup options: automatic schedule and the JSON door.
     final autoBackupRow = find.text('نسخة احتياطية تلقائية');
-    await tester.scrollUntilVisible(
-      autoBackupRow,
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(await _scrollTo(tester, autoBackupRow), isTrue,
+        reason: 'the settings list should reach the automatic backup row');
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-28-auto-backup');
