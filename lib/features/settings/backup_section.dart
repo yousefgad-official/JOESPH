@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,6 +35,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   Future<String?> _askPassword({
     required String title,
     required bool confirm,
+    int minLength = 8,
   }) async {
     final strings = context.strings;
     final password = TextEditingController();
@@ -96,8 +97,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             ),
             FilledButton(
               onPressed: () {
-                if (password.text.length < 8) {
-                  setState(() => error = strings.t(L.backupPasswordShort));
+                if (password.text.length < minLength) {
+                  setState(
+                    () => error = minLength > 8
+                        ? strings.t(L.autoBackupPasswordShort)
+                        : strings.t(L.backupPasswordShort),
+                  );
                   return;
                 }
                 if (confirm && password.text != again.text) {
@@ -151,6 +156,26 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     }
   }
 
+  Future<Directory> _autoBackupFolder() async {
+    // External storage first: the user can reach it with a cable or a file
+    // manager. The private app folder is the fallback, and the screen says
+    // which one is in use.
+    try {
+      final external = await getExternalStorageDirectory();
+      if (external != null) {
+        final folder = Directory('${external.path}/backups');
+        await folder.create(recursive: true);
+        return folder;
+      }
+    } catch (_) {
+      // Fall through to the documents folder.
+    }
+    final documents = await getApplicationDocumentsDirectory();
+    final folder = Directory('${documents.path}/backups');
+    await folder.create(recursive: true);
+    return folder;
+  }
+
   Future<void> _toggleAutoBackup(bool enable) async {
     final strings = context.strings;
     final settings = ref.read(settingsProvider).value;
@@ -164,31 +189,126 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     final password = await _askPassword(
       title: strings.t(L.autoBackupPassword),
       confirm: true,
+      minLength: AutoBackup.minPasswordLength,
     );
     if (password == null || !mounted) return;
     await AutoBackup.rememberPassword(password);
-    await repository.write(settings.copyWith(autoBackupEnabled: true));
     setState(() => _busy = true);
     try {
-      final directory = await getApplicationDocumentsDirectory();
+      final folder = await _autoBackupFolder();
+      await repository.write(
+        settings.copyWith(
+          autoBackupEnabled: true,
+          autoBackupPath: folder.path,
+        ),
+      );
       final file = await AutoBackupRunner.runIfDue(
         db: ref.read(databaseProvider),
         settingsRepository: repository,
-        directory: directory,
+        directory: folder.parent,
         appVersion: ref.read(appVersionProvider),
+        password: password,
       );
       if (!mounted) return;
-      showToast(
-        context,
-        file == null
-            ? strings.t(L.autoBackupOn)
-            : '${strings.t(L.autoBackupOn)} ${file.path}',
-      );
+      await _showPasswordOnce(password, file?.path ?? folder.path);
     } catch (_) {
       if (mounted) showToast(context, strings.t(L.backupFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// The password is shown once, with a copy button, because a backup nobody
+  /// can open is worse than no backup.
+  Future<void> _showPasswordOnce(String password, String path) async {
+    final strings = context.strings;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(L.autoBackupSavePassword)),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 420),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(Space.m),
+                  decoration: BoxDecoration(
+                    color: Theme.of(dialogContext)
+                        .colorScheme
+                        .secondaryContainer,
+                    borderRadius: Radii.cardBorder,
+                  ),
+                  child: SelectableText(
+                    password,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Space.s),
+                Text(
+                  strings.t(L.autoBackupPasswordWarning),
+                  style: TextStyle(
+                    color: Theme.of(dialogContext).colorScheme.error,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: Space.s),
+                Text(
+                  '${strings.t(L.autoBackupPath)} $path',
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: password));
+              if (dialogContext.mounted) {
+                showToast(dialogContext, strings.t(L.copy));
+              }
+            },
+            icon: const Icon(Icons.copy_all_outlined, size: 16),
+            label: Text(strings.t(L.copy)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(strings.t(L.save)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _shareLatestBackup() async {
+    final strings = context.strings;
+    final path = ref.read(settingsProvider).value?.autoBackupPath;
+    if (path == null) return;
+    final folder = Directory(path);
+    if (!await folder.exists()) return;
+    final files = await folder
+        .list()
+        .where((entity) => entity.path.endsWith('.joesph'))
+        .cast<File>()
+        .toList();
+    if (files.isEmpty) return;
+    files.sort((a, b) => b.path.compareTo(a.path));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(files.first.path)],
+        subject: files.first.uri.pathSegments.last,
+      ),
+    );
+    if (!mounted) return;
+    showToast(context, strings.t(L.autoBackupShare));
   }
 
   Future<void> _exportJson() async {
@@ -274,6 +394,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                 children: [
                   Text('${strings.t(L.backupMadeOn)} ${preview.createdAt}'),
                   Text('${strings.t(L.backupRows)} ${preview.totalRows}'),
+                  const SizedBox(height: Space.s),
+                  const SizedBox(height: Space.s),
+                  Text(
+                    strings.t(L.backupRestoreNote),
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   const SizedBox(height: Space.s),
                   Text(
                     strings.t(L.backupRestoreWarning),
@@ -474,6 +600,23 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                         .write(settings.copyWith(autoBackupEveryDays: days)),
                   ),
               ],
+            ),
+          if (settings.autoBackupPath != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs),
+              child: SelectableText(
+                '${strings.t(L.autoBackupPath)} ${settings.autoBackupPath}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          if (settings.autoBackupEnabled)
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _shareLatestBackup,
+              icon: const Icon(Icons.ios_share, size: 18),
+              label: Text(strings.t(L.autoBackupShare)),
             ),
           if (settings.lastAutoBackupAt != null)
             Padding(

@@ -192,7 +192,14 @@ class BackupService {
   }
 
   _BackupData _decode(Uint8List bytes, String password) {
-    final payload = decryptBackup(bytes, password);
+    final Uint8List payload;
+    try {
+      payload = decryptBackup(bytes, password);
+    } catch (_) {
+      // A wrong password fails the authentication tag. The screen shows this
+      // as a wrong password, not as a crash.
+      throw BackupFormatException('wrong-password');
+    }
     final archive = ZipDecoder().decodeBytes(payload);
     String? manifestText;
     String? dataText;

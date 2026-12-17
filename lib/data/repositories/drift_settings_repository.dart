@@ -27,6 +27,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyAutoBackup = 'auto_backup_enabled';
   static const _keyAutoBackupDays = 'auto_backup_days';
   static const _keyAutoBackupLast = 'auto_backup_last';
+  static const _keyAutoBackupPath = 'auto_backup_path';
 
   @override
   Stream<AppSettings> watch() {
@@ -100,6 +101,10 @@ class DriftSettingsRepository implements SettingsRepository {
           key: _keyAutoBackupLast,
           value: settings.lastAutoBackupAt?.toIso8601String() ?? '',
         ),
+        SettingsEntriesCompanion.insert(
+          key: _keyAutoBackupPath,
+          value: settings.autoBackupPath ?? '',
+        ),
         if (settings.pinHash != null && settings.pinSalt != null) ...[
           SettingsEntriesCompanion.insert(
             key: _keyPinHash,
@@ -154,6 +159,9 @@ class DriftSettingsRepository implements SettingsRepository {
       autoBackupEveryDays:
           int.tryParse(map[_keyAutoBackupDays] ?? '') ?? 3,
       lastAutoBackupAt: DateTime.tryParse(map[_keyAutoBackupLast] ?? ''),
+      autoBackupPath: (map[_keyAutoBackupPath] ?? '').isEmpty
+          ? null
+          : map[_keyAutoBackupPath],
     );
   }
 }

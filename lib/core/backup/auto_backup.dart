@@ -11,6 +11,10 @@ class AutoBackup {
   const AutoBackup._();
 
   static const String _passwordKey = 'joesph_auto_backup_password';
+
+  /// A backup password has to survive being written down and typed again on a
+  /// new device, so it is long on purpose.
+  static const int minPasswordLength = 12;
   static const int keepFiles = 5;
 
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
@@ -41,11 +45,13 @@ class AutoBackup {
     required BackupService service,
     required Directory directory,
     required String appVersion,
+    String? password,
   }) async {
-    final password = await readPassword();
-    if (password == null || password.isEmpty) return null;
+    final secret = password ?? await readPassword();
+    if (secret == null || secret.isEmpty) return null;
+    final passphrase = secret;
     final bytes = await service.createBackup(
-      password: password,
+      password: passphrase,
       appVersion: appVersion,
     );
     final folder = Directory('${directory.path}/backups');

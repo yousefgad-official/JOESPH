@@ -475,4 +475,10 @@ class L {
   static const autoBackupPassword = 'autoBackupPassword';
   static const autoBackupOn = 'autoBackupOn';
   static const autoBackupLast = 'autoBackupLast';
+  static const autoBackupPath = 'autoBackupPath';
+  static const autoBackupShare = 'autoBackupShare';
+  static const autoBackupSavePassword = 'autoBackupSavePassword';
+  static const autoBackupPasswordWarning = 'autoBackupPasswordWarning';
+  static const autoBackupPasswordShort = 'autoBackupPasswordShort';
+  static const backupRestoreNote = 'backupRestoreNote';
 }

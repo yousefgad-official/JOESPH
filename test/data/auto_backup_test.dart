@@ -1,7 +1,15 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/core/backup/auto_backup.dart';
+import 'package:joesph/core/backup/backup_crypto.dart';
+import 'package:joesph/data/backup/backup_service.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/domain/models/account.dart';
 
 void main() {
   test('a schedule that was never run is due', () {
@@ -79,5 +87,49 @@ void main() {
       isFalse,
     );
     expect(await File('${directory.path}/keep-me.txt').exists(), isTrue);
+  });
+
+  test('a scheduled backup opens with its password after the data is gone', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await DriftCategoryRepository(db).ensureDefaults();
+    final now = DateTime(2026, 12, 17, 10);
+    await DriftAccountRepository(db).save(
+      Account(
+        id: 'acc-1',
+        name: 'المحفظة',
+        type: AccountType.cash,
+        currency: 'EGP',
+        openingBalanceMinor: 500000,
+        archived: false,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final directory = await Directory.systemTemp.createTemp('joesph_auto_run');
+    addTearDown(() => directory.delete(recursive: true));
+
+    const password = 'joesph-backup-2026';
+    final file = await AutoBackup.run(
+      service: BackupService(db),
+      directory: directory,
+      appVersion: '0.2.0',
+      password: password,
+    );
+    expect(file, isNotNull);
+    expect(await file!.exists(), isTrue);
+
+    await db.customStatement('DELETE FROM "accounts"');
+    final service = BackupService(db);
+    final bytes = Uint8List.fromList(await file.readAsBytes());
+    await service.restore(bytes: bytes, password: password);
+    final rows = await db.customSelect('SELECT name FROM accounts').get();
+    expect(rows.single.data['name'], 'المحفظة');
+
+    await expectLater(
+      service.inspect(bytes: bytes, password: 'not-the-password'),
+      throwsA(isA<BackupFormatException>()),
+    );
   });
 }

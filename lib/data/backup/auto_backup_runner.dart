@@ -15,6 +15,7 @@ class AutoBackupRunner {
     required Directory directory,
     required String appVersion,
     DateTime? now,
+    String? password,
   }) async {
     final settings = await settingsRepository.read();
     if (!settings.autoBackupEnabled) return null;
@@ -30,6 +31,7 @@ class AutoBackupRunner {
       service: BackupService(db),
       directory: directory,
       appVersion: appVersion,
+      password: password,
     );
     if (file == null) return null;
     await settingsRepository.write(

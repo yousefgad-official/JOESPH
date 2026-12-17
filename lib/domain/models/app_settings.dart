@@ -20,6 +20,7 @@ class AppSettings {
     this.autoBackupEnabled = false,
     this.autoBackupEveryDays = 3,
     this.lastAutoBackupAt,
+    this.autoBackupPath,
   });
 
   final String languageCode;
@@ -45,6 +46,9 @@ class AppSettings {
   final bool autoBackupEnabled;
   final int autoBackupEveryDays;
   final DateTime? lastAutoBackupAt;
+
+  /// Where the automatic backups are written, so the user can find them.
+  final String? autoBackupPath;
 
   /// Lets the device's fingerprint unlock the app as well as the PIN.
   final bool biometricEnabled;
@@ -78,6 +82,7 @@ class AppSettings {
     bool? autoBackupEnabled,
     int? autoBackupEveryDays,
     DateTime? lastAutoBackupAt,
+    String? autoBackupPath,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -96,6 +101,7 @@ class AppSettings {
       autoBackupEnabled: autoBackupEnabled ?? this.autoBackupEnabled,
       autoBackupEveryDays: autoBackupEveryDays ?? this.autoBackupEveryDays,
       lastAutoBackupAt: lastAutoBackupAt ?? this.lastAutoBackupAt,
+      autoBackupPath: autoBackupPath ?? this.autoBackupPath,
     );
   }
 }
