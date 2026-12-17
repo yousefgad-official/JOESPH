@@ -76,8 +76,8 @@ jobs:
       - name: Run on the emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: 33
+          target: default
           arch: x86_64
           profile: pixel_6
           disable-animations: true
@@ -93,10 +93,21 @@ jobs:
             ls -l screenshots
             # 2. Prove the release APK itself installs and comes to the front.
             adb install -r build/app/outputs/flutter-apk/app-release.apk
-            adb shell am start -W -n com.joesph.joesph/.MainActivity
-            sleep 12
+            # The launcher occasionally shows an ANR dialog over the app; dismiss
+            # anything on top and retry the launch before believing the capture.
+            adb shell input keyevent 4 || true
+            launched=no
+            for i in 1 2 3; do
+              adb shell am start -W -n com.joesph.joesph/.MainActivity || true
+              sleep 8
+              if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then
+                launched=yes
+                break
+              fi
+              adb shell input keyevent 4 || true
+            done
             adb shell dumpsys window | grep mCurrentFocus | tee focus.txt
-            grep -q joesph focus.txt
+            if [ "$launched" != "yes" ]; then echo "the app did not come to the front"; exit 1; fi
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
             # 3. Capture the dashboard of the debug build (which holds the data the
             #    test entered) from a plain adb session, so no drive overlay is in it.
