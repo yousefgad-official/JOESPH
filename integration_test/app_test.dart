@@ -1,5 +1,11 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:joesph/app/providers.dart';
+import 'package:joesph/domain/models/media_item.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
@@ -158,5 +164,67 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-13-tasbeeh');
+
+    // Media: the test writes a real audio file, adds it through the app's own
+    // repository, then plays it from the library so the screenshot shows the
+    // player with a live position.
+    final wav = await _writeTone();
+    // The app's own provider container, so the test adds the file the same way
+    // the picker would.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
+    await container
+        .read(mediaRepositoryProvider)
+        .add(
+          path: wav.path,
+          title: 'نغمة تجريبية.wav',
+          kind: MediaKind.audio,
+          durationMs: 60000,
+        );
+
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مكتبة الوسائط').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نغمة تجريبية.wav').first);
+    await tester.pump(const Duration(seconds: 3));
+    await _settle(tester);
+    await binding.takeScreenshot('android-14-media');
   });
+}
+
+/// Writes a one-minute mono 8-bit silence WAV so the media test has a real file
+/// to play. The app never ships audio of its own.
+Future<File> _writeTone() async {
+  const sampleRate = 8000;
+  const seconds = 60;
+  const dataSize = sampleRate * seconds;
+  final header = BytesBuilder();
+  void ascii(String value) => header.add(value.codeUnits);
+  void u32(int value) => header.add(
+    Uint8List(4)..buffer.asByteData().setUint32(0, value, Endian.little),
+  );
+  void u16(int value) => header.add(
+    Uint8List(2)..buffer.asByteData().setUint16(0, value, Endian.little),
+  );
+
+  ascii('RIFF');
+  u32(36 + dataSize);
+  ascii('WAVEfmt ');
+  u32(16);
+  u16(1); // PCM
+  u16(1); // mono
+  u32(sampleRate);
+  u32(sampleRate); // byte rate
+  u16(1); // block align
+  u16(8); // bits per sample
+  ascii('data');
+  u32(dataSize);
+  header.add(Uint8List(dataSize)..fillRange(0, dataSize, 128));
+
+  final directory = await Directory.systemTemp.createTemp('joesph_media');
+  final file = File('${directory.path}/tone.wav');
+  await file.writeAsBytes(header.takeBytes());
+  return file;
 }
