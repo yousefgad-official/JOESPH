@@ -135,6 +135,31 @@ class NotificationService {
     );
   }
 
+  /// Posts an alert right away. Used by the on-device proof, and useful for
+  /// anything the app needs to tell the user while it is open.
+  static Future<void> showNow({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription: _channelDescription,
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+        windows: WindowsNotificationDetails(),
+      ),
+    );
+  }
+
   static Future<void> cancel(int id) async {
     await initialize();
     await _plugin.cancel(id: id);

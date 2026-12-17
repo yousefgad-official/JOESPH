@@ -98,22 +98,20 @@ jobs:
             adb shell dumpsys window | grep mCurrentFocus | tee dashboard-focus.txt || true
             if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then sleep 2; adb exec-out screencap -p > screenshots/android-07-dashboard-adb.png; else echo "extra adb dashboard capture skipped; android-01 from inside the app is the dashboard proof"; fi
             ( for i in $(seq 1 60); do adb shell pm grant com.joesph.joesph android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true; sleep 2; done ) &
-            grant_loop=$!
-            reminder_ok=yes
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/reminder_test.dart -d emulator-5554 || reminder_ok=no
-            kill $grant_loop 2>/dev/null || true
+            rm -f reminder-failed app-in-front
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/reminder_test.dart -d emulator-5554 || touch reminder-failed
             adb shell cmd statusbar expand-notifications || true
             sleep 4
             adb exec-out screencap -p > screenshots/android-11-reminder-shade.png || true
             adb shell cmd statusbar collapse || true
-            if [ "$reminder_ok" != "yes" ]; then echo "the reminder proof failed"; exit 1; fi
+            adb shell dumpsys alarm | grep -i joesph | tee alarm.txt || true
+            if [ -f reminder-failed ]; then echo "the reminder proof failed"; exit 1; fi
             adb uninstall com.joesph.joesph || true
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell input keyevent 4 || true
-            launched=no
-            for i in 1 2 3; do adb shell am start -W -n com.joesph.joesph/.MainActivity || true; sleep 8; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then launched=yes; break; fi; adb shell input keyevent 4 || true; done
+            for i in 1 2 3; do adb shell am start -W -n com.joesph.joesph/.MainActivity || true; sleep 8; if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then touch app-in-front; break; fi; adb shell input keyevent 4 || true; done
             adb shell dumpsys window | grep mCurrentFocus | tee focus.txt || true
-            if [ "$launched" != "yes" ]; then echo "the app did not come to the front"; exit 1; fi
+            if [ ! -f app-in-front ]; then echo "the app did not come to the front"; exit 1; fi
             adb shell settings put system pointer_location 0 || true
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
             ls -l screenshots

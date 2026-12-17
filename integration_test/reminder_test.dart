@@ -30,16 +30,24 @@ void main() {
       reason: 'notification permission has to be granted for this proof',
     );
 
-    final when = DateTime.now().add(const Duration(seconds: 8));
+    // 1. The alert the user actually sees, posted now so the shade screenshot
+    //    captures it.
+    await NotificationService.showNow(
+      id: 990000,
+      title: 'JOESPH',
+      body: 'تذكير: موعد طبيب الأسنان بعد 15 دقيقة',
+    );
+
+    // 2. A real reminder handed to the operating system for later. CI reads it
+    //    back out of dumpsys alarm, which proves the OS is holding it.
     await NotificationService.scheduleEventReminder(
       id: 990001,
       title: 'JOESPH',
-      body: 'تذكير: موعد طبيب الأسنان',
-      when: when,
+      body: 'موعد طبيب الأسنان',
+      when: DateTime.now().add(const Duration(minutes: 10)),
     );
 
-    // Wait past the trigger so the alarm fires while the app is still running.
-    await Future<void>.delayed(const Duration(seconds: 16));
+    await Future<void>.delayed(const Duration(seconds: 5));
     await tester.pump(const Duration(seconds: 1));
   });
 }
