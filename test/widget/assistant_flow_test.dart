@@ -48,6 +48,21 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(strings.t('assistantNotConfigured')), findsOneWidget);
+
+    // Sending with no provider must answer honestly and keep the list laid out.
+    await tester.enterText(
+      find.widgetWithText(TextField, strings.t('assistantHint')).first,
+      'ما هي مهامي اليوم؟',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(strings.t('assistantSend')).first);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.textContaining(strings.t('assistantNotConfigured')),
+      findsWidgets,
+    );
   });
 
   testWidgets('the QR create tab lays out on a phone and keeps its actions', (
@@ -87,5 +102,41 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(strings.t('qrRecord')), findsOneWidget);
+  });
+
+  testWidgets('the assistant settings dialog lays out on a phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          splashDurationProvider.overrideWithValue(Duration.zero),
+        ],
+        child: const JoesphApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final strings = tester.element(find.byType(Scaffold).first).strings;
+    await tester.tap(find.text(strings.t('more')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(strings.t('assistant')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune).first);
+    await tester.pumpAndSettle();
+
+    // A scrolling dialog body needs a bounded height; without one the emulator
+    // run threw "Vertical viewport was given unbounded height".
+    expect(tester.takeException(), isNull);
+    expect(find.text(strings.t('assistantBaseUrl')), findsWidgets);
   });
 }

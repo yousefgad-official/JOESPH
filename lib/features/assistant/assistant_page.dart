@@ -107,7 +107,9 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(strings.t(L.assistantConfigure)),
-        content: SingleChildScrollView(
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 420),
+          child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,6 +146,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               ),
             ],
           ),
+        ),
         ),
         actions: [
           TextButton(

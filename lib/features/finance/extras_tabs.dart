@@ -429,7 +429,9 @@ class RecurringTab extends ConsumerWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           title: Text(strings.t(L.recurringEntry)),
-          content: SingleChildScrollView(
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 420),
+            child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -496,6 +498,7 @@ class RecurringTab extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
           ),
           actions: [
             TextButton(
