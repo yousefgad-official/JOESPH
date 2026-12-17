@@ -11,7 +11,7 @@ import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_qr_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every section has to open on a phone without a framework exception.
+/// Every section has to open on a phone, laid out, with no framework exception.
 ///
 /// The emulator run found a card that held a scrolling list but sized itself to
 /// its child: the list was handed unbounded height and the whole run failed
@@ -42,9 +42,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('every section opens on a phone with no framework exception', (
-    tester,
-  ) async {
+  Future<AppStrings> pumpPhone(WidgetTester tester) async {
     tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -64,21 +62,35 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return tester.element(find.byType(Scaffold).first).strings;
+  }
 
-    final strings = tester.element(find.byType(Scaffold).first).strings;
+  /// Opens one section the way a thumb does: the bottom bar for the four
+  /// primary destinations, the المزيد sheet for the rest.
+  Future<void> openSection(
+    WidgetTester tester,
+    AppStrings strings,
+    AppSection section,
+  ) async {
+    final bottomLabel = bottomBar[section];
+    if (bottomLabel != null) {
+      // The bar sits after the page in the tree, so its label is the last one.
+      await tester.tap(find.text(strings.t(bottomLabel)).last);
+    } else {
+      await tester.tap(find.text(strings.t(L.more)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.t(section.labelKey)).last);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('every section opens on a phone with no framework exception', (
+    tester,
+  ) async {
+    final strings = await pumpPhone(tester);
 
     for (final section in AppSection.values) {
-      final label = strings.t(section.labelKey);
-      final bottomLabel = bottomBar[section];
-      if (bottomLabel != null) {
-        // The bar sits after the page in the tree, so its label is the last one.
-        await tester.tap(find.text(strings.t(bottomLabel)).last);
-      } else {
-        await tester.tap(find.text(strings.t(L.more)).last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(label).last);
-      }
-      await tester.pumpAndSettle();
+      await openSection(tester, strings, section);
       expect(
         tester.takeException(),
         isNull,
@@ -88,14 +100,37 @@ void main() {
 
     // The QR screen's history list is the one that threw: it has to show the
     // saved code, inside the card, on a phone.
-    await tester.tap(find.text(strings.t(L.more)).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(strings.t(AppSection.qr.labelKey)).last);
-    await tester.pumpAndSettle();
+    await openSection(tester, strings, AppSection.qr);
     expect(
       find.text('https://github.com/yousefgad-official/JOESPH'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('no icon button on any section is smaller than a thumb', (
+    tester,
+  ) async {
+    final strings = await pumpPhone(tester);
+    // Material's own floor for a control a finger has to hit.
+    const smallest = 40.0;
+
+    for (final section in AppSection.values) {
+      await openSection(tester, strings, section);
+      for (final element in find.byType(IconButton).evaluate()) {
+        final size = element.size!;
+        final tooltip = (element.widget as IconButton).tooltip ?? 'بلا وصف';
+        expect(
+          size.width,
+          greaterThanOrEqualTo(smallest),
+          reason: 'icon button "$tooltip" in $section is ${size.width} wide',
+        );
+        expect(
+          size.height,
+          greaterThanOrEqualTo(smallest),
+          reason: 'icon button "$tooltip" in $section is ${size.height} tall',
+        );
+      }
+    }
   });
 }
