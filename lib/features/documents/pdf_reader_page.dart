@@ -96,6 +96,8 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
     }
   }
 
+  bool _isLatin(String text) => text.isNotEmpty && text.codeUnitAt(0) < 0x600;
+
   Future<void> _remember(int page) async {
     _page = page;
     await _positions?.setPage(widget.path, page);
@@ -128,7 +130,14 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
     final controller = _controller;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          // A file name is Latin even when the app is Arabic: inheriting the
+          // RTL direction cut the ellipsis into the middle of the name.
+          textDirection: _isLatin(widget.title) ? TextDirection.ltr : null,
+        ),
         actions: [
           IconButton(
             tooltip: strings.t(L.pdfBookmark),

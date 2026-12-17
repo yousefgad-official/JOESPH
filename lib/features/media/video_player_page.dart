@@ -13,6 +13,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/media_item.dart';
 import '../common/toast.dart';
+import '../../domain/repositories/media_repository.dart';
 
 /// The in-app video player.
 ///
@@ -35,6 +36,10 @@ class VideoPlayerPage extends ConsumerStatefulWidget {
 }
 
 class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
+  /// Held as a field because dispose() runs after the widget is deactivated,
+  /// and reading a provider through `ref` there throws.
+  late final MediaRepository _mediaRepository =
+      ref.read(mediaRepositoryProvider);
   late final Player _player;
   late final VideoController _controller;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
@@ -147,8 +152,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     final position = _position.inMilliseconds;
     final duration = _duration.inMilliseconds;
     if (duration <= 0) return;
-    ref
-        .read(mediaRepositoryProvider)
+    _mediaRepository
         .saveProgress(
           widget.item.id,
           positionMs: position,

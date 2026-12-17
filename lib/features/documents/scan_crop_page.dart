@@ -106,6 +106,8 @@ class _ScanCropPageState extends State<ScanCropPage> {
                         child: CustomPaint(
                           painter: _QuadPainter(
                             corners: _corners,
+                            imageWidth: width,
+                            imageHeight: height,
                             color: theme.colorScheme.primary,
                           ),
                         ),
@@ -240,24 +242,32 @@ Uint8List _rectifyInBackground(Map<String, dynamic> job) {
 /// Draws the outline the corners make, so the user sees which part of the
 /// photo is going to become the page.
 class _QuadPainter extends CustomPainter {
-  const _QuadPainter({required this.corners, required this.color});
+  const _QuadPainter({
+    required this.corners,
+    required this.imageWidth,
+    required this.imageHeight,
+    required this.color,
+  });
 
   final List<ScanCorner> corners;
+  final int imageWidth;
+  final int imageHeight;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (corners.length != 4 || size.isEmpty) return;
-    // The corners are in image pixels; the painter fills the image rect.
-    final xs = [for (final c in corners) c.x];
-    final ys = [for (final c in corners) c.y];
-    final maxX = xs.reduce((a, b) => a > b ? a : b);
-    final maxY = ys.reduce((a, b) => a > b ? a : b);
-    if (maxX <= 0 || maxY <= 0) return;
+    // The corners are in image pixels and the painter fills the image rect, so
+    // they scale by the image's own size. Scaling by the largest corner instead
+    // pushed the outline past the page, which is what the emulator showed.
+    if (imageWidth <= 0 || imageHeight <= 0) return;
     final path = Path()
       ..addPolygon([
         for (final corner in corners)
-          Offset(corner.x / maxX * size.width, corner.y / maxY * size.height),
+          Offset(
+            corner.x / imageWidth * size.width,
+            corner.y / imageHeight * size.height,
+          ),
       ], true);
     canvas.drawPath(
       path,
@@ -270,5 +280,8 @@ class _QuadPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_QuadPainter oldDelegate) =>
-      oldDelegate.corners != corners || oldDelegate.color != color;
+      oldDelegate.corners != corners ||
+      oldDelegate.color != color ||
+      oldDelegate.imageWidth != imageWidth ||
+      oldDelegate.imageHeight != imageHeight;
 }
