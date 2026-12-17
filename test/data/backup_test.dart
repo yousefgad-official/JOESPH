@@ -117,4 +117,34 @@ void main() {
     );
     expect(readBackupHeader(bytes).iterations, 1000);
   });
+
+  test('the JSON copy carries the same rows and restores them', () async {
+    await seed(db);
+    final service = BackupService(db);
+    final exported = await service.exportJson(appVersion: '0.2.0');
+    final preview = await service.inspectJson(bytes: exported);
+    expect(preview.manifest['format'], BackupService.jsonFormatName);
+    expect(preview.counts['accounts'], 1);
+
+    // Wipe, then bring it back from the JSON copy alone.
+    await db.customStatement('DELETE FROM "accounts"');
+    final restored = await service.restoreJson(bytes: exported);
+    expect(restored.counts['accounts'], 1);
+    final rows = await db.customSelect('SELECT name FROM accounts').get();
+    expect(rows.single.data['name'], 'المحفظة');
+  });
+
+  test('a JSON file that is not ours is refused', () async {
+    final service = BackupService(db);
+    await expectLater(
+      service.inspectJson(
+        bytes: Uint8List.fromList('{"hello": true}'.codeUnits),
+      ),
+      throwsA(isA<BackupFormatException>()),
+    );
+    await expectLater(
+      service.inspectJson(bytes: Uint8List.fromList('not json'.codeUnits)),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
 }

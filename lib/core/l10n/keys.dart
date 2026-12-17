@@ -463,4 +463,11 @@ class L {
   static const lockBiometricReason = 'lockBiometricReason';
   static const lockBiometricUnavailable = 'lockBiometricUnavailable';
   static const lockBiometricOn = 'lockBiometricOn';
+  static const jsonExport = 'jsonExport';
+  static const jsonImport = 'jsonImport';
+  static const jsonWarning = 'jsonWarning';
+  static const jsonImportConfirm = 'jsonImportConfirm';
+  static const jsonImportFailed = 'jsonImportFailed';
+  static const auditJsonExported = 'auditJsonExported';
+  static const auditJsonImported = 'auditJsonImported';
 }

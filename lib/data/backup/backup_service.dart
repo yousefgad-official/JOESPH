@@ -18,18 +18,14 @@ class BackupService {
   final AppDatabase _db;
 
   static const formatName = 'joesph-backup';
+  static const jsonFormatName = 'joesph-json';
 
   Future<Uint8List> createBackup({
     required String password,
     required String appVersion,
     int iterations = defaultIterations,
   }) async {
-    final tables = <String, List<Map<String, Object?>>>{};
-    for (final table in _db.allTables) {
-      final name = table.actualTableName;
-      final rows = await _db.customSelect('SELECT * FROM "$name"').get();
-      tables[name] = [for (final row in rows) row.data];
-    }
+    final tables = await _dumpTables();
 
     final manifest = {
       'format': formatName,
@@ -76,7 +72,48 @@ class BackupService {
     required Uint8List bytes,
     required String password,
   }) async {
-    final data = _decode(bytes, password);
+    return _replace(_decode(bytes, password));
+  }
+
+  /// A plain JSON copy of the same content, for moving data between installs
+  /// by hand. It is not encrypted, and the screen says so before writing it.
+  Future<Uint8List> exportJson({required String appVersion}) async {
+    final tables = await _dumpTables();
+    final payload = <String, Object?>{
+      'manifest': {
+        'format': jsonFormatName,
+        'formatVersion': 1,
+        'appVersion': appVersion,
+        'schemaVersion': _db.schemaVersion,
+        'createdAt': DateTime.now().toUtc().toIso8601String(),
+        'counts': {
+          for (final entry in tables.entries) entry.key: entry.value.length,
+        },
+      },
+      'tables': tables,
+    };
+    return Uint8List.fromList(utf8.encode(jsonEncode(payload)));
+  }
+
+  Future<BackupPreview> inspectJson({required Uint8List bytes}) async {
+    return _preview(_decodeJson(bytes));
+  }
+
+  Future<BackupPreview> restoreJson({required Uint8List bytes}) async {
+    return _replace(_decodeJson(bytes));
+  }
+
+  Future<Map<String, List<Map<String, Object?>>>> _dumpTables() async {
+    final tables = <String, List<Map<String, Object?>>>{};
+    for (final table in _db.allTables) {
+      final name = table.actualTableName;
+      final rows = await _db.customSelect('SELECT * FROM "$name"').get();
+      tables[name] = [for (final row in rows) row.data];
+    }
+    return tables;
+  }
+
+  Future<BackupPreview> _replace(_BackupData data) async {
     final known = {for (final table in _db.allTables) table.actualTableName};
     final unknown =
         data.rows.keys.where((name) => !known.contains(name)).toList();
@@ -121,6 +158,36 @@ class BackupService {
       manifest: data.manifest,
       counts: counts,
       totalRows: counts.values.fold<int>(0, (sum, count) => sum + count),
+    );
+  }
+
+  _BackupData _decodeJson(Uint8List bytes) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      throw BackupFormatException('That file is not valid JSON.');
+    }
+    if (decoded is! Map) {
+      throw BackupFormatException('That file is not a JOESPH export.');
+    }
+    final manifest = decoded['manifest'];
+    if (manifest is! Map || manifest['format'] != jsonFormatName) {
+      throw BackupFormatException('That file is not a JOESPH export.');
+    }
+    final tables = decoded['tables'];
+    if (tables is! Map) {
+      throw BackupFormatException('The export is missing its contents.');
+    }
+    return _BackupData(
+      manifest: manifest.cast<String, dynamic>(),
+      rows: {
+        for (final entry in tables.entries)
+          entry.key as String: [
+            for (final row in (entry.value as List))
+              (row as Map).cast<String, Object?>(),
+          ],
+      },
     );
   }
 

@@ -147,6 +147,128 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     }
   }
 
+  Future<void> _exportJson() async {
+    final strings = context.strings;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(L.jsonExport)),
+        content: Text(strings.t(L.jsonWarning)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.t(L.jsonExport)),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final bytes = await ref
+          .read(backupServiceProvider)
+          .exportJson(appVersion: ref.read(appVersionProvider));
+      final directory = await getApplicationDocumentsDirectory();
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .replaceAll(':', '-')
+          .split('.')
+          .first;
+      final file = File('${directory.path}/joesph-$stamp.json');
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/json')],
+          subject: file.uri.pathSegments.last,
+        ),
+      );
+      await ref.read(auditRepositoryProvider).record(
+        'backup.exportJson',
+        strings.t(L.auditJsonExported),
+      );
+      if (!mounted) return;
+      showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
+    } catch (_) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.backupFailed));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _importJson() async {
+    final strings = context.strings;
+    final picked = await FilePicker.pickFiles(
+      dialogTitle: strings.t(L.jsonImport),
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    if (picked.isEmpty || picked.first.path == null) return;
+    final bytes = Uint8List.fromList(
+      await File(picked.first.path!).readAsBytes(),
+    );
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      final service = ref.read(backupServiceProvider);
+      final preview = await service.inspectJson(bytes: bytes);
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.t(L.jsonImportConfirm)),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 380),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('${strings.t(L.backupMadeOn)} ${preview.createdAt}'),
+                  Text('${strings.t(L.backupRows)} ${preview.totalRows}'),
+                  const SizedBox(height: Space.s),
+                  Text(
+                    strings.t(L.backupRestoreWarning),
+                    style: TextStyle(
+                      color: Theme.of(dialogContext).colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(strings.t(L.cancel)),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(strings.t(L.jsonImport)),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      await service.restoreJson(bytes: bytes);
+      await ref.read(auditRepositoryProvider).record(
+        'backup.importJson',
+        strings.t(L.auditJsonImported),
+      );
+      if (!mounted) return;
+      showToast(context, strings.t(L.backupRestored));
+    } catch (_) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.jsonImportFailed));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _restore() async {
     final strings = context.strings;
     final picked =
@@ -268,6 +390,17 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             onPressed: _busy ? null : _restore,
             icon: const Icon(Icons.restore, size: 18),
             label: Text(strings.t(L.backupRestore)),
+          ),          const SizedBox(height: Space.s),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _exportJson,
+            icon: const Icon(Icons.data_object, size: 18),
+            label: Text(strings.t(L.jsonExport)),
+          ),
+          const SizedBox(height: Space.s),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _importJson,
+            icon: const Icon(Icons.file_open_outlined, size: 18),
+            label: Text(strings.t(L.jsonImport)),
           ),
         ],
       ),
