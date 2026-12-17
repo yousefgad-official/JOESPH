@@ -55,6 +55,8 @@ class BrandWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final isArabic = languageCode == 'ar';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: crossAxisAlignment,
@@ -77,13 +79,13 @@ class BrandWordmark extends StatelessWidget {
         ),
         SizedBox(height: descriptorSize * 0.3),
         Text(
-          Brand.descriptor,
-          textDirection: TextDirection.ltr,
+          Brand.descriptorFor(languageCode),
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           style: TextStyle(
             fontFamily: 'Cairo',
             fontSize: descriptorSize,
             fontWeight: FontWeight.w600,
-            letterSpacing: descriptorSize * 0.18,
+            letterSpacing: isArabic ? 0 : descriptorSize * 0.18,
             color: Brand.premiumGold,
             height: 1.2,
           ),
@@ -91,8 +93,8 @@ class BrandWordmark extends StatelessWidget {
         if (showTagline) ...[
           SizedBox(height: descriptorSize * 0.6),
           Text(
-            Brand.tagline,
-            textDirection: TextDirection.ltr,
+            Brand.taglineFor(languageCode),
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
               fontFamily: 'Cairo',
               fontSize: descriptorSize * 1.05,

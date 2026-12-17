@@ -1,0 +1,78 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
+
+/// The in-app text size control.
+///
+/// The slider, the number beside it and the stored value are the same number:
+/// [snap] is the only place a value is rounded, so the label can never say
+/// something the slider is not showing.
+class TextSizeControl extends StatelessWidget {
+  const TextSizeControl({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  static const double min = 0.85;
+  static const double max = 1.45;
+  static const int steps = 6;
+
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  /// Rounds a raw slider value onto one of the seven stops.
+  static double snap(double raw) {
+    final clamped = raw.clamp(min, max);
+    final step = (max - min) / steps;
+    final index = ((clamped - min) / step).round();
+    final snapped = min + index * step;
+    return double.parse(snapped.toStringAsFixed(2));
+  }
+
+  static String percentLabel(double value) => '${(value * 100).round()}%';
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final shown = snap(value);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                strings.t(L.fontSize),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Text(
+              percentLabel(shown),
+              textDirection: TextDirection.ltr,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        Slider(
+          value: shown,
+          min: min,
+          max: max,
+          divisions: steps,
+          label: percentLabel(shown),
+          onChanged: (raw) => onChanged(snap(raw)),
+        ),
+        Text(
+          strings.t(L.fontSizeSample),
+          style: theme.textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
+}

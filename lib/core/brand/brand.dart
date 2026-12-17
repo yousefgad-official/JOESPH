@@ -11,6 +11,17 @@ class Brand {
   static const String name = 'JOESPH';
   static const String descriptor = 'PERSONAL LIFE MANAGEMENT';
   static const String tagline = 'Organize • Plan • Achieve';
+
+  /// The same two lines in Arabic. The Arabic interface carries no Latin
+  /// wording other than the name itself.
+  static const String descriptorAr = 'إدارة حياة شخصية';
+  static const String taglineAr = 'رتّب • خطّط • حقّق';
+
+  static String descriptorFor(String languageCode) =>
+      languageCode == 'ar' ? descriptorAr : descriptor;
+
+  static String taglineFor(String languageCode) =>
+      languageCode == 'ar' ? taglineAr : tagline;
   static const String developerCredit = 'Programmed by Eng. Youssef Gad';
   static const String developerCreditAr = 'برمجة المهندس يوسف جاد';
 

@@ -244,6 +244,14 @@ void main() {
       (await settingsRepository.read()).copyWith(textScale: 1.45),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('حجم الخط'),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    // The number beside the slider has to be the slider's own value.
+    expect(find.text('145%'), findsOneWidget);
     await _settle(tester);
     await binding.takeScreenshot('android-27-text-largest');
     await settingsRepository.write(
@@ -369,13 +377,22 @@ void main() {
           path: clip.path,
           title: 'مقطع تجريبي.mp4',
           kind: MediaKind.video,
-          durationMs: 2000,
+          durationMs: 6000,
         );
     await tester.pumpAndSettle();
     await tester.tap(find.text('مقطع تجريبي.mp4').first);
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump();
+    // Real seconds, not pumped ones: the decoder runs on the platform, so a
+    // pumped clock would freeze the picture at the first frame.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 3));
+    });
     await tester.pumpAndSettle();
-    await _settle(tester);
+    expect(
+      find.byIcon(Icons.pause_circle),
+      findsOneWidget,
+      reason: 'the player should be running, not paused, at this point',
+    );
     await binding.takeScreenshot('android-14b-video-player');
 
     // Close the player before the run continues, or the shell is unreachable.

@@ -14,6 +14,7 @@ import '../common/brand_mark.dart';
 import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
+import 'text_size_control.dart';
 import 'audit_section.dart';
 import 'backup_section.dart';
 import '../common/toast.dart';
@@ -93,40 +94,11 @@ class SettingsPage extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        strings.t(L.fontSize),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${(settings.textScale * 100).round()}%',
-                      textDirection: TextDirection.ltr,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                Slider(
+                TextSizeControl(
                   value: settings.textScale,
-                  min: 0.85,
-                  max: 1.45,
-                  divisions: 6,
-                  label: '${(settings.textScale * 100).round()}%',
                   onChanged: (value) => repository.write(
-                    settings.copyWith(
-                      textScale: (value * 10).round() / 10,
-                    ),
+                    settings.copyWith(textScale: value),
                   ),
-                ),
-                Text(
-                  strings.t(L.fontSizeSample),
-                  style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: Space.l),
                 SwitchListTile(
