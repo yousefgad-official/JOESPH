@@ -25,8 +25,9 @@ class Brand {
   static const String developerCredit = 'Programmed by Eng. Youssef Gad';
   static const String developerCreditAr = 'برمجة المهندس يوسف جاد';
 
-  static const String appVersion = '0.1.0';
-  static const int buildNumber = 1;
+  // Kept equal to pubspec.yaml by test/brand/version_test.dart.
+  static const String appVersion = '0.2.0';
+  static const int buildNumber = 2;
   static const String releaseYear = '2026';
 
   // Brand palette, from the JOESPH brand guidelines v1.0.
