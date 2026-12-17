@@ -447,4 +447,12 @@ class L {
   static const viewWeek = 'viewWeek';
   static const viewMonth = 'viewMonth';
   static const viewYear = 'viewYear';
+  static const videoSubtitle = 'videoSubtitle';
+  static const videoAudioTrack = 'videoAudioTrack';
+  static const videoSubtitleLoaded = 'videoSubtitleLoaded';
+  static const videoUnsupported = 'videoUnsupported';
+  static const videoBack10 = 'videoBack10';
+  static const videoForward10 = 'videoForward10';
+  static const videoSpeed = 'videoSpeed';
+  static const videoFullscreen = 'videoFullscreen';
 }

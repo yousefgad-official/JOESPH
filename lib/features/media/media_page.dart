@@ -15,6 +15,7 @@ import '../../domain/repositories/media_repository.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
+import 'video_player_page.dart';
 
 /// The media library: the user's own local audio and video files, with resume
 /// positions and speed kept locally. Nothing is copied, uploaded or downloaded.
@@ -77,7 +78,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     });
 
     if (item.kind == MediaKind.video) {
-      showToast(context, context.strings.t(L.videoNote));
+      await VideoPlayerPage.open(context, item);
       return;
     }
     if (!File(item.path).existsSync()) {
