@@ -107,6 +107,9 @@ class _FinancePageState extends ConsumerState<FinancePage>
               unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
               indicatorColor: theme.colorScheme.secondary,
               indicatorSize: TabBarIndicatorSize.label,
+              // Seven tabs will not fit a phone; a tighter padding lets more of
+              // them show and keeps the cut at a tab edge instead of mid-word.
+              labelPadding: const EdgeInsets.symmetric(horizontal: 12),
               labelStyle: const TextStyle(
                 fontFamily: 'Cairo',
                 fontWeight: FontWeight.w700,

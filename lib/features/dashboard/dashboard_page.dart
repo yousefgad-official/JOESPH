@@ -139,10 +139,27 @@ class DashboardPage extends ConsumerWidget {
     final strings = context.strings;
     return SectionCard(
       title: strings.t('quickActions'),
-      child: Wrap(
-        spacing: Space.s,
-        runSpacing: Space.s,
-        children: [
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Four equal tiles in two columns: sized to their text they came out
+          // uneven, which read as a broken grid.
+          final tileWidth = (constraints.maxWidth - Space.s) / 2;
+          return Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final action in _quickActionsOf(context))
+                SizedBox(width: tileWidth, child: action),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _quickActionsOf(BuildContext context) {
+    final strings = context.strings;
+    return [
           _QuickAction(
             icon: Icons.remove_circle_outline,
             label: strings.t('addExpense'),
@@ -166,9 +183,7 @@ class DashboardPage extends ConsumerWidget {
             label: strings.t('addBudget'),
             onTap: () => openBudgetEditor(context),
           ),
-        ],
-      ),
-    );
+        ];
   }
 
   Widget _balanceCard(BuildContext context, WidgetRef ref) {
@@ -180,88 +195,93 @@ class DashboardPage extends ConsumerWidget {
     final budget = ref.watch(overallBudgetProvider);
     final accounts = ref.watch(accountsProvider).value ?? const [];
 
+    final tiles = <Widget>[
+      StatTile(
+        dense: true,
+        label: strings.t('totalBalance'),
+        icon: Icons.account_balance_wallet_outlined,
+        value: MoneyText(
+          minor: totalBalance,
+          currency: currency,
+          style: theme.textTheme.titleLarge,
+        ),
+        footnote: '${accounts.length} ${strings.t('accounts')}',
+      ),
+      StatTile(
+        dense: true,
+        label: strings.t('monthIncome'),
+        icon: Icons.south_west,
+        accent: context.colors.success,
+        value: MoneyText(
+          minor: totals.incomeMinor,
+          currency: currency,
+          style: theme.textTheme.titleLarge,
+        ),
+      ),
+      StatTile(
+        dense: true,
+        label: strings.t('monthExpense'),
+        icon: Icons.north_east,
+        accent: context.colors.danger,
+        value: MoneyText(
+          minor: totals.expenseMinor,
+          currency: currency,
+          style: theme.textTheme.titleLarge,
+        ),
+      ),
+      StatTile(
+        dense: true,
+        label: budget == null
+            ? strings.t('budgetRemaining')
+            : (budget.isOverBudget
+                  ? strings.t('budgetOver')
+                  : strings.t('budgetRemaining')),
+        icon: Icons.pie_chart_outline,
+        accent: budget == null
+            ? theme.colorScheme.onSurfaceVariant
+            : (budget.isOverBudget
+                  ? context.colors.danger
+                  : context.colors.success),
+        value: budget == null
+            ? Text('—', style: theme.textTheme.titleLarge)
+            : MoneyText(
+                minor: budget.remainingMinor,
+                currency: currency,
+                style: theme.textTheme.titleLarge,
+              ),
+        footnote: budget == null
+            ? strings.t('noBudgets')
+            : '${budget.percent}% ${strings.t('spent')}',
+      ),
+    ];
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Four across on a wide desktop, two on a phone: never one per row,
-        // which pushes everything else below the fold.
-        final columns = constraints.maxWidth >= 1040
-            ? 4
-            : (constraints.maxWidth >= 300 ? 2 : 1);
-        final width = (constraints.maxWidth - (columns - 1) * Space.m) / columns;
-        final dense = constraints.maxWidth < 600;
-        return Wrap(
-          spacing: Space.m,
-          runSpacing: Space.m,
+        // Two columns on a phone, four on a wide desktop, and every tile in a
+        // row stretched to the tallest one: sized to their own text they came
+        // out different heights and the grid looked broken.
+        final columns = constraints.maxWidth >= 1040 ? 4 : 2;
+        return Column(
           children: [
-            SizedBox(
-              width: width,
-              child: StatTile(
-                dense: dense,
-                label: strings.t('totalBalance'),
-                icon: Icons.account_balance_wallet_outlined,
-                value: MoneyText(
-                  minor: totalBalance,
-                  currency: currency,
-                  style: theme.textTheme.titleLarge,
+            for (var start = 0; start < tiles.length; start += columns)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: start + columns < tiles.length ? Space.m : 0,
                 ),
-                footnote: '${accounts.length} ${strings.t('accounts')}',
-              ),
-            ),
-            SizedBox(
-              width: width,
-              child: StatTile(
-                dense: dense,
-                label: strings.t('monthIncome'),
-                icon: Icons.south_west,
-                accent: context.colors.success,
-                value: MoneyText(
-                  minor: totals.incomeMinor,
-                  currency: currency,
-                  style: theme.textTheme.titleLarge,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = start;
+                          i < start + columns && i < tiles.length;
+                          i++) ...[
+                        if (i > start) const SizedBox(width: Space.m),
+                        Expanded(child: tiles[i]),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SizedBox(
-              width: width,
-              child: StatTile(
-                dense: dense,
-                label: strings.t('monthExpense'),
-                icon: Icons.north_east,
-                accent: context.colors.danger,
-                value: MoneyText(
-                  minor: totals.expenseMinor,
-                  currency: currency,
-                  style: theme.textTheme.titleLarge,
-                ),
-              ),
-            ),
-            SizedBox(
-              width: width,
-              child: StatTile(
-                dense: dense,
-                label: budget == null
-                    ? strings.t('budgetRemaining')
-                    : (budget.isOverBudget
-                          ? strings.t('budgetOver')
-                          : strings.t('budgetRemaining')),
-                icon: Icons.pie_chart_outline,
-                accent: budget == null
-                    ? theme.colorScheme.onSurfaceVariant
-                    : (budget.isOverBudget
-                          ? context.colors.danger
-                          : context.colors.success),
-                value: budget == null
-                    ? Text('—', style: theme.textTheme.titleLarge)
-                    : MoneyText(
-                        minor: budget.remainingMinor,
-                        currency: currency,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                footnote: budget == null
-                    ? strings.t('noBudgets')
-                    : '${budget.percent}% ${strings.t('spent')}',
-              ),
-            ),
           ],
         );
       },

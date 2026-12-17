@@ -248,6 +248,14 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     await ref.read(documentRepositoryProvider).remove(item.id);
   }
 
+  String _kindLabel(AppStrings strings, DocumentKind kind) => switch (kind) {
+    DocumentKind.pdf => 'PDF',
+    DocumentKind.word => strings.t(L.documentsWord),
+    DocumentKind.text => strings.t(L.documentsText),
+    DocumentKind.image => strings.t(L.documentsImage),
+    DocumentKind.other => strings.t(L.documentsOther),
+  };
+
   String _size(int bytes) {
     if (bytes <= 0) return '';
     if (bytes < 1024) return '$bytes B';
@@ -287,22 +295,24 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     return PageScaffold(
       title: strings.t(L.documents),
       actions: [
-        FilledButton.tonalIcon(
+        // One primary action per screen: opening the scanner. Adding files and
+        // exporting are outlined so the eye has one place to go first.
+        FilledButton.icon(
           onPressed: () => ScannerPage.open(context),
           icon: const Icon(Icons.document_scanner_outlined, size: 18),
           label: Text(strings.t(L.scanOpen)),
         ),
         const SizedBox(width: Space.s),
         OutlinedButton.icon(
-          onPressed: _exportSummary,
-          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-          label: Text(strings.t(L.exportPdf)),
-        ),
-        const SizedBox(width: Space.s),
-        FilledButton.icon(
           onPressed: _addDocuments,
           icon: const Icon(Icons.note_add_outlined, size: 18),
           label: Text(strings.t(L.addDocuments)),
+        ),
+        const SizedBox(width: Space.s),
+        OutlinedButton.icon(
+          onPressed: _exportSummary,
+          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          label: Text(strings.t(L.exportPdf)),
         ),
       ],
       child: Column(
@@ -342,11 +352,14 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                 DocumentKind.text,
                 DocumentKind.image,
               ])
-                FilterChip(
-                  label: Icon(_icon(kind), size: 16),
-                  selected: _kind == kind,
-                  onSelected: (selected) =>
-                      setState(() => _kind = selected ? kind : null),
+                Tooltip(
+                  message: _kindLabel(strings, kind),
+                  child: FilterChip(
+                    label: Icon(_icon(kind), size: 16),
+                    selected: _kind == kind,
+                    onSelected: (selected) =>
+                        setState(() => _kind = selected ? kind : null),
+                  ),
                 ),
               PopupMenuButton<_Sort>(
                 tooltip: strings.t(L.fileSort),
@@ -448,6 +461,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                         item.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
+                                        // A Latin file name in an Arabic row
+                                        // else loses its start to the ellipsis.
+                                        textDirection:
+                                            item.title.isNotEmpty &&
+                                                item.title.codeUnitAt(0) < 0x600
+                                            ? TextDirection.ltr
+                                            : null,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               fontWeight: FontWeight.w600,

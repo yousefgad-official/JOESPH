@@ -508,6 +508,10 @@ class L {
   static const fileMoveDone = 'fileMoveDone';
   static const fileMoveMessage = 'fileMoveMessage';
   static const chooseFolder = 'chooseFolder';
+  static const documentsWord = 'documentsWord';
+  static const documentsText = 'documentsText';
+  static const documentsImage = 'documentsImage';
+  static const documentsOther = 'documentsOther';
   static const taskBoard = 'taskBoard';
   static const taskStatusOpen = 'taskStatusOpen';
   static const taskStatusDone = 'taskStatusDone';

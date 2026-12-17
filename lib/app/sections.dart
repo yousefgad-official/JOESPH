@@ -33,7 +33,7 @@ extension AppSectionX on AppSection {
   };
 
   IconData get icon => switch (this) {
-    AppSection.home => Icons.dashboard_outlined,
+    AppSection.home => Icons.home_outlined,
     AppSection.finance => Icons.account_balance_wallet_outlined,
     AppSection.notes => Icons.edit_note_outlined,
     AppSection.calendar => Icons.calendar_month_outlined,
@@ -47,7 +47,7 @@ extension AppSectionX on AppSection {
   };
 
   IconData get selectedIcon => switch (this) {
-    AppSection.home => Icons.dashboard,
+    AppSection.home => Icons.home,
     AppSection.finance => Icons.account_balance_wallet,
     AppSection.notes => Icons.edit_note,
     AppSection.calendar => Icons.calendar_month,
