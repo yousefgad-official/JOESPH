@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfx/pdfx.dart';
+import 'package:printing/printing.dart';
 
 import '../../core/documents/reading_positions.dart';
 import '../../core/l10n/app_strings.dart';
@@ -79,6 +80,22 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
     }
   }
 
+  /// Hands the file to the system print dialog. The PDF is printed as it is,
+  /// so the paper matches what the user sees.
+  Future<void> _print() async {
+    final strings = context.strings;
+    try {
+      final bytes = await File(widget.path).readAsBytes();
+      await Printing.layoutPdf(
+        name: widget.title,
+        onLayout: (_) async => bytes,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.pdfPrintFailed));
+    }
+  }
+
   Future<void> _remember(int page) async {
     _page = page;
     await _positions?.setPage(widget.path, page);
@@ -126,6 +143,11 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
             tooltip: strings.t(L.pdfNight),
             onPressed: () => setState(() => _night = !_night),
             icon: Icon(_night ? Icons.dark_mode : Icons.dark_mode_outlined),
+          ),
+          IconButton(
+            tooltip: strings.t(L.pdfPrint),
+            onPressed: controller == null ? null : _print,
+            icon: const Icon(Icons.print_outlined),
           ),
           IconButton(
             tooltip: strings.t(L.pdfRotate),

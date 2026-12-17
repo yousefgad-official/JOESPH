@@ -160,6 +160,60 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     await ref.read(documentRepositoryProvider).rename(item.id, title);
   }
 
+  /// Saves a copy of the file where the user picks. On Android the picker
+  /// hands back a content location the app cannot write to directly, so the
+  /// bytes go through the platform's own save dialog; the library row stays as
+  /// it is. A move deletes the old copy only after the new one is written.
+  Future<void> _copyTo(DocumentItem item, {required bool move}) async {
+    final strings = context.strings;
+    final source = File(item.path);
+    if (!await source.exists()) {
+      if (mounted) showToast(context, strings.t(L.pdfOpenFailed));
+      return;
+    }
+    if (!mounted) return;
+    if (move) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.t(L.fileMove)),
+          content: Text(strings.t(L.fileMoveMessage)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(strings.t(L.cancel)),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(strings.t(L.fileMove)),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+
+    final bytes = await source.readAsBytes();
+    final name = item.path.split(Platform.pathSeparator).last;
+    final saved = await FilePicker.saveFile(
+      fileName: name,
+      bytes: bytes,
+      mimeType: 'application/octet-stream',
+      dialogTitle: strings.t(L.chooseFolder),
+    );
+    if (saved == null || !mounted) return;
+
+    if (move) {
+      await source.delete();
+      await ref.read(documentRepositoryProvider).remove(item.id);
+    }
+    if (!mounted) return;
+    showToast(
+      context,
+      '${strings.t(move ? L.fileMoveDone : L.fileCopyDone)} ${saved.path}',
+    );
+  }
+
   Future<void> _share(DocumentItem item) async {
     final strings = context.strings;
     if (!await File(item.path).exists()) {
@@ -448,6 +502,10 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                         _rename(item);
                                       case 'share':
                                         _share(item);
+                                      case 'copy':
+                                        _copyTo(item, move: false);
+                                      case 'move':
+                                        _copyTo(item, move: true);
                                       case 'delete':
                                         _confirmDelete(item);
                                     }
@@ -460,6 +518,14 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                     PopupMenuItem(
                                       value: 'share',
                                       child: Text(strings.t(L.fileShare)),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'copy',
+                                      child: Text(strings.t(L.fileCopy)),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'move',
+                                      child: Text(strings.t(L.fileMove)),
                                     ),
                                     PopupMenuItem(
                                       value: 'delete',

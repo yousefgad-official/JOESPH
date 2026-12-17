@@ -504,6 +504,12 @@ class L {
   static const fileDelete = 'fileDelete';
   static const fileDeleteMessage = 'fileDeleteMessage';
   static const fileShare = 'fileShare';
+  static const fileCopy = 'fileCopy';
+  static const fileMove = 'fileMove';
+  static const fileCopyDone = 'fileCopyDone';
+  static const fileMoveDone = 'fileMoveDone';
+  static const fileMoveMessage = 'fileMoveMessage';
+  static const chooseFolder = 'chooseFolder';
   static const fileSort = 'fileSort';
   static const sortNewest = 'sortNewest';
   static const sortOldest = 'sortOldest';
@@ -511,6 +517,8 @@ class L {
   static const sortSize = 'sortSize';
   static const recentFiles = 'recentFiles';
   static const fileActions = 'fileActions';
+  static const pdfPrint = 'pdfPrint';
+  static const pdfPrintFailed = 'pdfPrintFailed';
   static const pdfNight = 'pdfNight';
   static const pdfRotate = 'pdfRotate';
   static const pdfFitWidth = 'pdfFitWidth';
