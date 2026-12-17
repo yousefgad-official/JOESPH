@@ -82,6 +82,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
             height: 40,
             child: ListView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 2),
               children: [
                 for (final view in NoteView.values)
                   Padding(
@@ -103,6 +104,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
               height: 40,
               child: ListView(
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 2),
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: Space.s),

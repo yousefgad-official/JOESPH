@@ -36,6 +36,7 @@ class TasksPage extends ConsumerWidget {
             height: 40,
             child: ListView(
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 2),
               children: [
                 for (final view in TaskView.values)
                   Padding(
@@ -57,6 +58,7 @@ class TasksPage extends ConsumerWidget {
               height: 40,
               child: ListView(
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 2),
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: Space.s),
