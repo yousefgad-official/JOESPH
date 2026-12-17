@@ -212,6 +212,13 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-25-unlocked');
 
+    // Back into settings for the change log card, whether or not unlocking
+    // kept the section the user was on.
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات').first);
+    await tester.pumpAndSettle();
+
     final auditCard = find.text('سجل التغييرات');
     await tester.scrollUntilVisible(
       auditCard,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../app/sections.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -30,12 +31,10 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  AppSection _section = AppSection.home;
   bool _railExtended = true;
 
   void _select(AppSection section) {
-    if (section == _section) return;
-    setState(() => _section = section);
+    ref.read(appSectionProvider.notifier).set(section);
   }
 
   Widget _pageFor(AppSection section) {
@@ -56,23 +55,24 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final section = ref.watch(appSectionProvider);
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= Breakpoints.rail;
         final page = KeyedSubtree(
-          key: ValueKey(_section),
-          child: _pageFor(_section),
+          key: ValueKey(section),
+          child: _pageFor(section),
         );
         final shell = isDesktop
             ? _DesktopShell(
-                section: _section,
+                section: section,
                 extended: _railExtended,
                 onToggleRail: () =>
                     setState(() => _railExtended = !_railExtended),
                 onSelect: _select,
                 child: page,
               )
-            : _MobileShell(section: _section, onSelect: _select, child: page);
+            : _MobileShell(section: section, onSelect: _select, child: page);
         return BudgetAlertWatcher(child: shell);
       },
     );

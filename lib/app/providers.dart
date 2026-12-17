@@ -20,6 +20,7 @@ import '../data/repositories/drift_worship_repository.dart';
 import '../domain/budget_engine.dart';
 import '../domain/models/account.dart';
 import '../domain/models/app_settings.dart';
+import '../app/sections.dart';
 import '../domain/calendar_view.dart';
 import '../domain/models/budget.dart';
 import '../domain/models/calendar_event.dart';
@@ -118,6 +119,19 @@ final settingsProvider = StreamProvider<AppSettings>(
 
 /// Overridden in tests so dates are deterministic.
 final todayProvider = Provider<DateTime>((ref) => DateTime.now());
+
+/// Which section the shell is showing. Kept in a provider rather than in the
+/// shell's own state so the lock screen, which replaces the shell while it is
+/// up, cannot throw the user back to the dashboard when it unlocks.
+class AppSectionNotifier extends Notifier<AppSection> {
+  @override
+  AppSection build() => AppSection.home;
+
+  void set(AppSection section) => state = section;
+}
+
+final appSectionProvider =
+    NotifierProvider<AppSectionNotifier, AppSection>(AppSectionNotifier.new);
 
 final monthProvider = Provider<DateTime>(
   (ref) => Dates.startOfMonth(ref.watch(todayProvider)),

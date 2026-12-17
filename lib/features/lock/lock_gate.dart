@@ -170,39 +170,44 @@ class _LockScreenState extends State<LockScreen> {
                   ])
                     Padding(
                       padding: const EdgeInsets.only(bottom: Space.s),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final key in row)
-                            SizedBox(
-                              width: 84,
-                              height: 60,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                child: key.isEmpty
-                                    ? const SizedBox.shrink()
-                                    : key == '<'
-                                    ? IconButton(
-                                        onPressed: _backspace,
-                                        icon: const Icon(
-                                          Icons.backspace_outlined,
-                                        ),
-                                      )
-                                    : FilledButton.tonal(
-                                        onPressed: () => _press(key),
-                                        child: Text(
-                                          key,
-                                          style: const TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w700,
+                      // A number pad reads 1 2 3 left to right even in an
+                      // Arabic interface; mirroring it puts 3 where 1 belongs.
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final key in row)
+                              SizedBox(
+                                width: 84,
+                                height: 60,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: key.isEmpty
+                                      ? const SizedBox.shrink()
+                                      : key == '<'
+                                      ? IconButton(
+                                          onPressed: _backspace,
+                                          icon: const Icon(
+                                            Icons.backspace_outlined,
+                                          ),
+                                        )
+                                      : FilledButton.tonal(
+                                          onPressed: () => _press(key),
+                                          child: Text(
+                                            key,
+                                            style: const TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
                                         ),
-                                      ),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   TextButton(
