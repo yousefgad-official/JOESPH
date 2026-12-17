@@ -227,7 +227,13 @@ class _QrPageState extends ConsumerState<QrPage>
 
   Widget _createTab(AppStrings strings, ThemeData theme) {
     final payload = _create.text.trim();
-    return ListView(
+    // The action row sits outside the scroll view: on a short screen, or with
+    // the keyboard open, a save button that scrolls away is a button the user
+    // cannot find.
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
       children: [
         TextField(
           controller: _create,
@@ -276,6 +282,9 @@ class _QrPageState extends ConsumerState<QrPage>
           ),
         ),
         const SizedBox(height: Space.m),
+          ],
+          ),
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
