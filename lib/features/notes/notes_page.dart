@@ -78,57 +78,44 @@ class NotesPageState extends ConsumerState<NotesPage> {
             ),
           ),
           const SizedBox(height: Space.s),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              children: [
-                for (final view in NoteView.values)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.s),
-                    child: ChoiceChip(
-                      label: Text(_viewLabel(strings, view)),
-                      selected: query.view == view,
-                      onSelected: (_) => ref
-                          .read(notesQueryProvider.notifier)
-                          .set(query.copyWith(view: view)),
-                    ),
-                  ),
-              ],
-            ),
+          // Wrapped, not scrolled sideways: a chip cut at the screen edge reads
+          // as a defect on a phone.
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.xs,
+            children: [
+              for (final view in NoteView.values)
+                ChoiceChip(
+                  label: Text(_viewLabel(strings, view)),
+                  selected: query.view == view,
+                  onSelected: (_) => ref
+                      .read(notesQueryProvider.notifier)
+                      .set(query.copyWith(view: view)),
+                ),
+            ],
           ),
           if (folders.isNotEmpty) ...[
             const SizedBox(height: Space.s),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.s),
-                    child: FilterChip(
-                      label: Text(strings.t('allNotes')),
-                      selected: query.folderId == null,
-                      onSelected: (_) => ref
-                          .read(notesQueryProvider.notifier)
-                          .set(query.copyWith(clearFolder: true)),
-                    ),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.xs,
+              children: [
+                FilterChip(
+                  label: Text(strings.t('allNotes')),
+                  selected: query.folderId == null,
+                  onSelected: (_) => ref
+                      .read(notesQueryProvider.notifier)
+                      .set(query.copyWith(clearFolder: true)),
+                ),
+                for (final folder in folders)
+                  FilterChip(
+                    label: Text(folder.name),
+                    selected: query.folderId == folder.id,
+                    onSelected: (_) => ref
+                        .read(notesQueryProvider.notifier)
+                        .set(query.copyWith(folderId: folder.id)),
                   ),
-                  for (final folder in folders)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: Space.s),
-                      child: FilterChip(
-                        label: Text(folder.name),
-                        selected: query.folderId == folder.id,
-                        onSelected: (_) => ref
-                            .read(notesQueryProvider.notifier)
-                            .set(query.copyWith(folderId: folder.id)),
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ],
           const SizedBox(height: Space.m),
