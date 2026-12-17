@@ -81,10 +81,6 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          # The video surface needs a GL context the default emulator GPU
-          # refuses to create (EGL_BAD_ATTRIBUTE), which shows up as a black
-          # picture. Guest rendering gives the decoder a context that works.
-          emulator-options: -no-snapshot -no-boot-anim -gpu guest
           # NOTE: this runner feeds the script to sh one line at a time, so every
           # loop and conditional has to sit on a single line.
           script: |

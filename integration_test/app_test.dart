@@ -259,6 +259,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The backup options: automatic schedule and the JSON door.
+    final autoBackupRow = find.text('نسخة احتياطية تلقائية');
+    await tester.scrollUntilVisible(
+      autoBackupRow,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-28-auto-backup');
+
     await tester.tap(find.text('المالية').first);
     await tester.pumpAndSettle();
 
