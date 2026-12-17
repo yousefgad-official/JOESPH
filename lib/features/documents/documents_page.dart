@@ -14,6 +14,7 @@ import '../../core/pdf/branded_pdf.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
 import '../common/page_scaffold.dart';
+import 'scanner_page.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 
@@ -146,6 +147,12 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     return PageScaffold(
       title: strings.t(L.documents),
       actions: [
+        FilledButton.tonalIcon(
+          onPressed: () => ScannerPage.open(context),
+          icon: const Icon(Icons.document_scanner_outlined, size: 18),
+          label: Text(strings.t(L.scanOpen)),
+        ),
+        const SizedBox(width: Space.s),
         OutlinedButton.icon(
           onPressed: _exportSummary,
           icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),

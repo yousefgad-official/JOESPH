@@ -1,0 +1,314 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../app/providers.dart';
+import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
+import '../../core/scanner/page_image.dart';
+import '../../core/scanner/scan_pdf.dart';
+import '../../core/theme/tokens.dart';
+import '../../domain/models/document_item.dart';
+import '../common/section_card.dart';
+import '../common/toast.dart';
+
+/// One page on its way to a PDF: the bytes as they came off the camera, plus
+/// the quarter turns the user applied.
+class _ScanPage {
+  _ScanPage(this.original);
+
+  final Uint8List original;
+  int turns = 0;
+}
+
+/// The document scanner: capture pages with the camera or bring in photos,
+/// turn them the right way up, put them in order, and write one PDF into the
+/// document library. Nothing is uploaded anywhere.
+class ScannerPage extends ConsumerStatefulWidget {
+  const ScannerPage({super.key});
+
+  static Future<void> open(BuildContext context) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ScannerPage()),
+    );
+  }
+
+  @override
+  ConsumerState<ScannerPage> createState() => _ScannerPageState();
+}
+
+class _ScannerPageState extends ConsumerState<ScannerPage> {
+  final List<_ScanPage> _pages = <_ScanPage>[];
+  final TextEditingController _title = TextEditingController();
+  ScanFilter _filter = ScanFilter.grayscale;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addFromCamera() async {
+    final strings = context.strings;
+    try {
+      final shot = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        imageQuality: 92,
+      );
+      if (shot == null) return;
+      await _addPaths([shot.path]);
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(L.scanCameraUnavailable));
+    }
+  }
+
+  Future<void> _addFromFiles() async {
+    final picked = await FilePicker.pickFiles(
+      dialogTitle: context.strings.t(L.scanAddPages),
+      type: FileType.image,
+    );
+    final paths = [
+      for (final file in picked)
+        if (file.path != null) file.path!,
+    ];
+    if (paths.isEmpty) return;
+    await _addPaths(paths);
+  }
+
+  Future<void> _addPaths(List<String> paths) async {
+    for (final path in paths) {
+      final bytes = await File(path).readAsBytes();
+      if (bytes.isEmpty) continue;
+      setState(() => _pages.add(_ScanPage(bytes)));
+    }
+  }
+
+  Uint8List _render(_ScanPage page) {
+    final turned = PageImage.rotate(page.original, page.turns);
+    return PageImage.apply(turned, _filter);
+  }
+
+  Future<void> _save() async {
+    final strings = context.strings;
+    if (_pages.isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      final rendered = [for (final page in _pages) _render(page)];
+      final title = _title.text.trim().isEmpty
+          ? strings.t(L.scanDefaultTitle)
+          : _title.text.trim();
+      final pdf = await ScanPdf.build(rendered, title: title);
+      final documents = await getApplicationDocumentsDirectory();
+      final folder = Directory('${documents.path}/scans');
+      if (!await folder.exists()) await folder.create(recursive: true);
+      final stamp = DateTime.now()
+          .toIso8601String()
+          .replaceAll(':', '-')
+          .split('.')
+          .first;
+      final file = File('${folder.path}/scan-$stamp.pdf');
+      await file.writeAsBytes(pdf, flush: true);
+      await ref
+          .read(documentRepositoryProvider)
+          .add(
+            path: file.path,
+            title: '$title.pdf',
+            kind: DocumentKind.pdf,
+            sizeBytes: pdf.length,
+          );
+      await ref.read(auditRepositoryProvider).record(
+        'scan.save',
+        '${strings.t(L.scanSaved)} · ${rendered.length}',
+      );
+      if (!mounted) return;
+      showToast(context, strings.t(L.scanSaved));
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(L.scanFailed));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings.t(L.scanTitle)),
+        actions: [
+          TextButton(
+            onPressed: _pages.isEmpty || _busy ? null : _save,
+            child: Text(strings.t(L.scanSave)),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(Space.m),
+                children: [
+                  SectionCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: _title,
+                          decoration: InputDecoration(
+                            labelText: strings.t(L.scanName),
+                            prefixIcon: const Icon(Icons.description_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: Space.s),
+                        Wrap(
+                          spacing: Space.s,
+                          runSpacing: Space.s,
+                          children: [
+                            FilledButton.icon(
+                              onPressed: _busy ? null : _addFromCamera,
+                              icon: const Icon(Icons.photo_camera_outlined),
+                              label: Text(strings.t(L.scanCamera)),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: _busy ? null : _addFromFiles,
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: Text(strings.t(L.scanAddPages)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: Space.s),
+                        Text(
+                          strings.t(L.scanFilter),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: Space.xs),
+                        Wrap(
+                          spacing: Space.xs,
+                          children: [
+                            for (final filter in ScanFilter.values)
+                              ChoiceChip(
+                                label: Text(switch (filter) {
+                                  ScanFilter.original =>
+                                    strings.t(L.scanFilterOriginal),
+                                  ScanFilter.grayscale =>
+                                    strings.t(L.scanFilterGrey),
+                                  ScanFilter.contrast =>
+                                    strings.t(L.scanFilterContrast),
+                                }),
+                                selected: _filter == filter,
+                                onSelected: (_) =>
+                                    setState(() => _filter = filter),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Space.m),
+                  if (_pages.isEmpty)
+                    SizedBox(
+                      height: 180,
+                      child: EmptyState(
+                        icon: Icons.document_scanner_outlined,
+                        title: strings.t(L.scanEmpty),
+                        body: strings.t(L.scanEmptyHint),
+                        action: FilledButton.icon(
+                          onPressed: _addFromCamera,
+                          icon: const Icon(Icons.photo_camera_outlined),
+                          label: Text(strings.t(L.scanCamera)),
+                        ),
+                      ),
+                    )
+                  else
+                    ReorderableListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _pages.length,
+                      onReorderItem: (from, to) => setState(() {
+                        final page = _pages.removeAt(from);
+                        _pages.insert(to, page);
+                      }),
+                      itemBuilder: (context, index) {
+                        final page = _pages[index];
+                        return Padding(
+                          key: ValueKey(index),
+                          padding: const EdgeInsets.only(bottom: Space.s),
+                          child: SectionCard(
+                            padding: const EdgeInsets.all(Space.s),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: Radii.cardBorder,
+                                  child: SizedBox(
+                                    width: 56,
+                                    height: 72,
+                                    child: RotatedBox(
+                                      quarterTurns: page.turns % 4,
+                                      child: Image.memory(
+                                        page.original,
+                                        fit: BoxFit.cover,
+                                        gaplessPlayback: true,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: Space.s),
+                                Expanded(
+                                  child: Text(
+                                    '${strings.t(L.scanPage)} ${index + 1}',
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: strings.t(L.scanRotate),
+                                  onPressed: () => setState(
+                                    () => page.turns = (page.turns + 1) % 4,
+                                  ),
+                                  icon: const Icon(Icons.rotate_90_degrees_cw),
+                                ),
+                                IconButton(
+                                  tooltip: strings.t(L.delete),
+                                  onPressed: () =>
+                                      setState(() => _pages.removeAt(index)),
+                                  icon: const Icon(Icons.close, size: 18),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+            if (_pages.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _busy ? null : _save,
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(
+                      '${strings.t(L.scanSave)} · ${_pages.length}',
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

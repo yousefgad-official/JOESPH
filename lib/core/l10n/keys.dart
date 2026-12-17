@@ -481,4 +481,22 @@ class L {
   static const autoBackupPasswordWarning = 'autoBackupPasswordWarning';
   static const autoBackupPasswordShort = 'autoBackupPasswordShort';
   static const backupRestoreNote = 'backupRestoreNote';
+  static const scanTitle = 'scanTitle';
+  static const scanName = 'scanName';
+  static const scanCamera = 'scanCamera';
+  static const scanAddPages = 'scanAddPages';
+  static const scanFilter = 'scanFilter';
+  static const scanFilterOriginal = 'scanFilterOriginal';
+  static const scanFilterGrey = 'scanFilterGrey';
+  static const scanFilterContrast = 'scanFilterContrast';
+  static const scanEmpty = 'scanEmpty';
+  static const scanEmptyHint = 'scanEmptyHint';
+  static const scanPage = 'scanPage';
+  static const scanRotate = 'scanRotate';
+  static const scanSave = 'scanSave';
+  static const scanSaved = 'scanSaved';
+  static const scanFailed = 'scanFailed';
+  static const scanCameraUnavailable = 'scanCameraUnavailable';
+  static const scanDefaultTitle = 'scanDefaultTitle';
+  static const scanOpen = 'scanOpen';
 }

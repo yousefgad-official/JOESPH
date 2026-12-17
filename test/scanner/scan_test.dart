@@ -1,0 +1,63 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:joesph/core/scanner/page_image.dart';
+import 'package:joesph/core/scanner/scan_pdf.dart';
+
+Uint8List samplePage({int width = 60, int height = 90}) {
+  final page = img.Image(width: width, height: height);
+  img.fill(page, color: img.ColorRgb8(240, 220, 200));
+  img.fillRect(
+    page,
+    x1: 10,
+    y1: 10,
+    x2: 40,
+    y2: 30,
+    color: img.ColorRgb8(20, 20, 20),
+  );
+  return Uint8List.fromList(img.encodeJpg(page));
+}
+
+void main() {
+  test('a quarter turn swaps the page dimensions', () {
+    final source = samplePage();
+    final turned = PageImage.rotate(source, 1);
+    final (width, height) = PageImage.sizeOf(turned);
+    expect(width, 90);
+    expect(height, 60);
+
+    var back = source;
+    for (var i = 0; i < 4; i++) {
+      back = PageImage.rotate(back, 1);
+    }
+    final (backWidth, backHeight) = PageImage.sizeOf(back);
+    expect(backWidth, 60);
+    expect(backHeight, 90);
+  });
+
+  test('grey removes colour from the page', () {
+    final grey = PageImage.apply(samplePage(), ScanFilter.grayscale);
+    final decoded = img.decodeImage(grey)!;
+    final pixel = decoded.getPixel(5, 5);
+    expect(pixel.r, pixel.g);
+    expect(pixel.g, pixel.b);
+  });
+
+  test('a page that is not an image is returned untouched', () {
+    final junk = Uint8List.fromList([1, 2, 3, 4]);
+    expect(PageImage.rotate(junk, 1), junk);
+    expect(PageImage.apply(junk, ScanFilter.grayscale), junk);
+  });
+
+  test('the PDF has one page per scan, in order', () async {
+    final pages = [
+      PageImage.apply(samplePage(), ScanFilter.grayscale),
+      PageImage.apply(samplePage(width: 90, height: 60), ScanFilter.contrast),
+      samplePage(),
+    ];
+    final bytes = await ScanPdf.build(pages, title: 'عقد');
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+    expect(ScanPdf.pageCount(bytes), 3);
+  });
+}
