@@ -127,7 +127,9 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       if (mounted) {
         setState(() {
           _opened = true;
-          _playing = _player.state.playing;
+          // play() was called, so the intent is playing; the stream corrects
+          // this if the decoder refuses.
+          _playing = true;
         });
       }
     } catch (_) {
