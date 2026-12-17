@@ -52,8 +52,18 @@ import '../domain/repositories/medication_repository.dart';
 import '../domain/models/medication.dart';
 import '../data/repositories/drift_medication_repository.dart';
 import '../data/backup/backup_service.dart';
+import '../domain/repositories/audit_repository.dart';
+import '../data/repositories/drift_audit_repository.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
+final auditRepositoryProvider = Provider<AuditRepository>(
+  (ref) => DriftAuditRepository(ref.watch(databaseProvider)),
+);
+
+final auditEntriesProvider = StreamProvider<List<AuditEntry>>(
+  (ref) => ref.watch(auditRepositoryProvider).watchRecent(),
+);
+
 final backupServiceProvider = Provider<BackupService>(
   (ref) => BackupService(ref.watch(databaseProvider)),
 );

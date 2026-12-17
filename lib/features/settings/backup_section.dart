@@ -133,6 +133,10 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           subject: file.uri.pathSegments.last,
         ),
       );
+      await ref.read(auditRepositoryProvider).record(
+        'backup.create',
+        strings.t(L.auditBackupCreated),
+      );
       if (!mounted) return;
       showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
     } catch (error) {
@@ -210,6 +214,10 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       ref.invalidate(notesProvider);
       ref.invalidate(tasksProvider);
       ref.invalidate(settingsProvider);
+      await ref.read(auditRepositoryProvider).record(
+        'backup.restore',
+        strings.t(L.auditBackupRestored),
+      );
       if (!mounted) return;
       showToast(context, strings.t(L.backupRestored));
     } catch (error) {

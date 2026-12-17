@@ -1,0 +1,96 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
+import '../common/section_card.dart';
+
+/// What changed, newest first. The app records its own changes so the user can
+/// check them instead of taking them on trust.
+class AuditSection extends ConsumerWidget {
+  const AuditSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final entries = ref.watch(auditEntriesProvider).value ?? const [];
+
+    return SectionCard(
+      title: strings.t(L.auditSection),
+      trailing: entries.isEmpty
+          ? null
+          : TextButton(
+              onPressed: () => ref.read(auditRepositoryProvider).clear(),
+              child: Text(strings.t(L.auditClear)),
+            ),
+      child: entries.isEmpty
+          ? Text(
+              strings.t(L.auditEmpty),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            )
+          : Column(
+              children: [
+                for (final entry in entries.take(20))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _iconFor(entry.kind),
+                          size: 15,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            entry.detail,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _stamp(entry.at),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 10.5,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (entries.length > 20)
+                  Text(
+                    '${strings.t(L.auditShowing)} 20',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 10.5,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  static IconData _iconFor(String kind) {
+    if (kind.startsWith('backup')) return Icons.shield_outlined;
+    if (kind.startsWith('lock')) return Icons.lock_outline;
+    if (kind.startsWith('txn')) return Icons.receipt_long_outlined;
+    if (kind.startsWith('account')) {
+      return Icons.account_balance_wallet_outlined;
+    }
+    if (kind.startsWith('budget')) return Icons.pie_chart_outline;
+    if (kind.startsWith('data')) return Icons.delete_outline;
+    return Icons.history;
+  }
+
+  static String _stamp(DateTime at) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(at.day)}/${two(at.month)} ${two(at.hour)}:${two(at.minute)}';
+  }
+}

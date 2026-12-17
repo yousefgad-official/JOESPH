@@ -12876,6 +12876,309 @@ class MedicationLogsCompanion extends UpdateCompanion<MedicationLogRow> {
   }
 }
 
+class $AuditEntriesTable extends AuditEntries
+    with TableInfo<$AuditEntriesTable, AuditRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AuditEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 60),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+    'detail',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 200),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, at, kind, detail];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'audit_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AuditRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('detail')) {
+      context.handle(
+        _detailMeta,
+        detail.isAcceptableOrUnknown(data['detail']!, _detailMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_detailMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AuditRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AuditRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      detail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail'],
+      )!,
+    );
+  }
+
+  @override
+  $AuditEntriesTable createAlias(String alias) {
+    return $AuditEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class AuditRow extends DataClass implements Insertable<AuditRow> {
+  final String id;
+  final DateTime at;
+
+  /// A stable machine kind such as txn.create, backup.restore, lock.set.
+  final String kind;
+
+  /// A short human detail, already localised by the caller.
+  final String detail;
+  const AuditRow({
+    required this.id,
+    required this.at,
+    required this.kind,
+    required this.detail,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['kind'] = Variable<String>(kind);
+    map['detail'] = Variable<String>(detail);
+    return map;
+  }
+
+  AuditEntriesCompanion toCompanion(bool nullToAbsent) {
+    return AuditEntriesCompanion(
+      id: Value(id),
+      at: Value(at),
+      kind: Value(kind),
+      detail: Value(detail),
+    );
+  }
+
+  factory AuditRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AuditRow(
+      id: serializer.fromJson<String>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      kind: serializer.fromJson<String>(json['kind']),
+      detail: serializer.fromJson<String>(json['detail']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'kind': serializer.toJson<String>(kind),
+      'detail': serializer.toJson<String>(detail),
+    };
+  }
+
+  AuditRow copyWith({String? id, DateTime? at, String? kind, String? detail}) =>
+      AuditRow(
+        id: id ?? this.id,
+        at: at ?? this.at,
+        kind: kind ?? this.kind,
+        detail: detail ?? this.detail,
+      );
+  AuditRow copyWithCompanion(AuditEntriesCompanion data) {
+    return AuditRow(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      detail: data.detail.present ? data.detail.value : this.detail,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuditRow(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('kind: $kind, ')
+          ..write('detail: $detail')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, at, kind, detail);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AuditRow &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.kind == this.kind &&
+          other.detail == this.detail);
+}
+
+class AuditEntriesCompanion extends UpdateCompanion<AuditRow> {
+  final Value<String> id;
+  final Value<DateTime> at;
+  final Value<String> kind;
+  final Value<String> detail;
+  final Value<int> rowid;
+  const AuditEntriesCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AuditEntriesCompanion.insert({
+    required String id,
+    required DateTime at,
+    required String kind,
+    required String detail,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       at = Value(at),
+       kind = Value(kind),
+       detail = Value(detail);
+  static Insertable<AuditRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? at,
+    Expression<String>? kind,
+    Expression<String>? detail,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (kind != null) 'kind': kind,
+      if (detail != null) 'detail': detail,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AuditEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? at,
+    Value<String>? kind,
+    Value<String>? detail,
+    Value<int>? rowid,
+  }) {
+    return AuditEntriesCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      kind: kind ?? this.kind,
+      detail: detail ?? this.detail,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AuditEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('kind: $kind, ')
+          ..write('detail: $detail, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -12917,6 +13220,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitLogsTable habitLogs = $HabitLogsTable(this);
   late final $MedicationsTable medications = $MedicationsTable(this);
   late final $MedicationLogsTable medicationLogs = $MedicationLogsTable(this);
+  late final $AuditEntriesTable auditEntries = $AuditEntriesTable(this);
   late final Index idxTxnOccurredAt = Index(
     'idx_txn_occurred_at',
     'CREATE INDEX idx_txn_occurred_at ON transactions (occurred_at)',
@@ -13007,6 +13311,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitLogs,
     medications,
     medicationLogs,
+    auditEntries,
     idxTxnOccurredAt,
     idxTxnAccount,
     idxTxnCategory,
@@ -22666,6 +22971,193 @@ typedef $$MedicationLogsTableProcessedTableManager =
       MedicationLogRow,
       PrefetchHooks Function({bool medicationId})
     >;
+typedef $$AuditEntriesTableCreateCompanionBuilder =
+    AuditEntriesCompanion Function({
+      required String id,
+      required DateTime at,
+      required String kind,
+      required String detail,
+      Value<int> rowid,
+    });
+typedef $$AuditEntriesTableUpdateCompanionBuilder =
+    AuditEntriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> at,
+      Value<String> kind,
+      Value<String> detail,
+      Value<int> rowid,
+    });
+
+class $$AuditEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $AuditEntriesTable> {
+  $$AuditEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AuditEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AuditEntriesTable> {
+  $$AuditEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AuditEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AuditEntriesTable> {
+  $$AuditEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
+}
+
+class $$AuditEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AuditEntriesTable,
+          AuditRow,
+          $$AuditEntriesTableFilterComposer,
+          $$AuditEntriesTableOrderingComposer,
+          $$AuditEntriesTableAnnotationComposer,
+          $$AuditEntriesTableCreateCompanionBuilder,
+          $$AuditEntriesTableUpdateCompanionBuilder,
+          (
+            AuditRow,
+            BaseReferences<_$AppDatabase, $AuditEntriesTable, AuditRow>,
+          ),
+          AuditRow,
+          PrefetchHooks Function()
+        > {
+  $$AuditEntriesTableTableManager(_$AppDatabase db, $AuditEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AuditEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AuditEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AuditEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> detail = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AuditEntriesCompanion(
+                id: id,
+                at: at,
+                kind: kind,
+                detail: detail,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime at,
+                required String kind,
+                required String detail,
+                Value<int> rowid = const Value.absent(),
+              }) => AuditEntriesCompanion.insert(
+                id: id,
+                at: at,
+                kind: kind,
+                detail: detail,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AuditEntriesTable, AuditRow>(table),
+                  BaseReferences<_$AppDatabase, $AuditEntriesTable, AuditRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AuditEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AuditEntriesTable,
+      AuditRow,
+      $$AuditEntriesTableFilterComposer,
+      $$AuditEntriesTableOrderingComposer,
+      $$AuditEntriesTableAnnotationComposer,
+      $$AuditEntriesTableCreateCompanionBuilder,
+      $$AuditEntriesTableUpdateCompanionBuilder,
+      (AuditRow, BaseReferences<_$AppDatabase, $AuditEntriesTable, AuditRow>),
+      AuditRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -22727,4 +23219,6 @@ class $AppDatabaseManager {
       $$MedicationsTableTableManager(_db, _db.medications);
   $$MedicationLogsTableTableManager get medicationLogs =>
       $$MedicationLogsTableTableManager(_db, _db.medicationLogs);
+  $$AuditEntriesTableTableManager get auditEntries =>
+      $$AuditEntriesTableTableManager(_db, _db.auditEntries);
 }

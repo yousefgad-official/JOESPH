@@ -469,3 +469,22 @@ class MedicationLogs extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+// ---------------------------------------------------------------------------
+// Audit log: what changed, when, so the user can see it rather than trust it.
+// ---------------------------------------------------------------------------
+
+/// One recorded change. Kept small on purpose: a kind, a short detail and a
+/// timestamp. No amounts of money are duplicated here.
+@DataClassName('AuditRow')
+class AuditEntries extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get at => dateTime()();
+  /// A stable machine kind such as txn.create, backup.restore, lock.set.
+  TextColumn get kind => text().withLength(max: 60)();
+  /// A short human detail, already localised by the caller.
+  TextColumn get detail => text().withLength(max: 200)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

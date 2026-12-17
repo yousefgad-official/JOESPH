@@ -422,4 +422,18 @@ class L {
   static const lockPinWrong = 'lockPinWrong';
   static const lockEnabled = 'lockEnabled';
   static const lockDisabled = 'lockDisabled';
+  static const auditSection = 'auditSection';
+  static const auditClear = 'auditClear';
+  static const auditEmpty = 'auditEmpty';
+  static const auditShowing = 'auditShowing';
+  static const auditTxnSaved = 'auditTxnSaved';
+  static const auditTxnDeleted = 'auditTxnDeleted';
+  static const auditAccountSaved = 'auditAccountSaved';
+  static const auditAccountDeleted = 'auditAccountDeleted';
+  static const auditBudgetSaved = 'auditBudgetSaved';
+  static const auditBackupCreated = 'auditBackupCreated';
+  static const auditBackupRestored = 'auditBackupRestored';
+  static const auditLockSet = 'auditLockSet';
+  static const auditLockRemoved = 'auditLockRemoved';
+  static const auditAllDeleted = 'auditAllDeleted';
 }

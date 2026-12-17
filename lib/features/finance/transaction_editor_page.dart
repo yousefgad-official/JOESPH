@@ -411,6 +411,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     );
 
     await ref.read(transactionRepositoryProvider).save(txn);
+    await ref.read(auditRepositoryProvider).record(
+      'txn.save',
+      '${strings.t(L.auditTxnSaved)} · ${txn.type.name}',
+    );
     if (_type != TxnType.transfer) {
       final splits = [
         for (final split in _splits)
@@ -453,6 +457,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     );
     if (confirmed != true) return;
     await ref.read(transactionRepositoryProvider).delete(existing.id);
+    await ref.read(auditRepositoryProvider).record(
+      'txn.delete',
+      strings.t(L.auditTxnDeleted),
+    );
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('deletedItem'));
