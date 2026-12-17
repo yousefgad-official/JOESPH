@@ -470,4 +470,9 @@ class L {
   static const jsonImportFailed = 'jsonImportFailed';
   static const auditJsonExported = 'auditJsonExported';
   static const auditJsonImported = 'auditJsonImported';
+  static const autoBackup = 'autoBackup';
+  static const autoBackupNote = 'autoBackupNote';
+  static const autoBackupPassword = 'autoBackupPassword';
+  static const autoBackupOn = 'autoBackupOn';
+  static const autoBackupLast = 'autoBackupLast';
 }

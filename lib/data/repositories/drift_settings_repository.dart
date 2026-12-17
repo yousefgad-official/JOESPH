@@ -24,6 +24,9 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyTextScale = 'text_scale';
   static const _keyCalendarHijri = 'calendar_hijri';
   static const _keyBiometric = 'lock_biometric';
+  static const _keyAutoBackup = 'auto_backup_enabled';
+  static const _keyAutoBackupDays = 'auto_backup_days';
+  static const _keyAutoBackupLast = 'auto_backup_last';
 
   @override
   Stream<AppSettings> watch() {
@@ -85,6 +88,18 @@ class DriftSettingsRepository implements SettingsRepository {
           key: _keyBiometric,
           value: settings.biometricEnabled ? '1' : '0',
         ),
+        SettingsEntriesCompanion.insert(
+          key: _keyAutoBackup,
+          value: settings.autoBackupEnabled ? '1' : '0',
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyAutoBackupDays,
+          value: settings.autoBackupEveryDays.toString(),
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyAutoBackupLast,
+          value: settings.lastAutoBackupAt?.toIso8601String() ?? '',
+        ),
         if (settings.pinHash != null && settings.pinSalt != null) ...[
           SettingsEntriesCompanion.insert(
             key: _keyPinHash,
@@ -135,6 +150,10 @@ class DriftSettingsRepository implements SettingsRepository {
       ),
       calendarHijri: map[_keyCalendarHijri] == '1',
       biometricEnabled: map[_keyBiometric] == '1',
+      autoBackupEnabled: map[_keyAutoBackup] == '1',
+      autoBackupEveryDays:
+          int.tryParse(map[_keyAutoBackupDays] ?? '') ?? 3,
+      lastAutoBackupAt: DateTime.tryParse(map[_keyAutoBackupLast] ?? ''),
     );
   }
 }

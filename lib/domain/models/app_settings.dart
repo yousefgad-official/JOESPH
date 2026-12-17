@@ -17,6 +17,9 @@ class AppSettings {
     this.textScale = 1.0,
     this.calendarHijri = false,
     this.biometricEnabled = false,
+    this.autoBackupEnabled = false,
+    this.autoBackupEveryDays = 3,
+    this.lastAutoBackupAt,
   });
 
   final String languageCode;
@@ -37,6 +40,11 @@ class AppSettings {
   /// How much the user enlarges or shrinks the interface text. 1.0 is the
   /// designed size; the range the layouts are tested at is 0.85 to 1.45.
   final double textScale;
+
+  /// Writes an encrypted backup by itself every [autoBackupEveryDays] days.
+  final bool autoBackupEnabled;
+  final int autoBackupEveryDays;
+  final DateTime? lastAutoBackupAt;
 
   /// Lets the device's fingerprint unlock the app as well as the PIN.
   final bool biometricEnabled;
@@ -67,6 +75,9 @@ class AppSettings {
     double? textScale,
     bool? calendarHijri,
     bool? biometricEnabled,
+    bool? autoBackupEnabled,
+    int? autoBackupEveryDays,
+    DateTime? lastAutoBackupAt,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -82,6 +93,9 @@ class AppSettings {
       textScale: textScale ?? this.textScale,
       calendarHijri: calendarHijri ?? this.calendarHijri,
       biometricEnabled: biometricEnabled ?? this.biometricEnabled,
+      autoBackupEnabled: autoBackupEnabled ?? this.autoBackupEnabled,
+      autoBackupEveryDays: autoBackupEveryDays ?? this.autoBackupEveryDays,
+      lastAutoBackupAt: lastAutoBackupAt ?? this.lastAutoBackupAt,
     );
   }
 }

@@ -6,8 +6,12 @@ import 'package:media_kit/media_kit.dart';
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'data/db/app_database.dart';
+import 'core/brand/brand.dart';
 import 'core/notifications/notification_service.dart';
+import 'data/backup/auto_backup_runner.dart';
 import 'data/repositories/drift_category_repository.dart';
+import 'data/repositories/drift_settings_repository.dart';
+import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +24,21 @@ Future<void> main() async {
   final database = AppDatabase.file();
   // Starter categories so the first transaction can be recorded immediately.
   await DriftCategoryRepository(database).ensureDefaults();
+
+  // An automatic backup is written before the first frame, so it happens even
+  // if the user closes the app straight away. A failure here never stops the
+  // app from opening.
+  try {
+    final directory = await getApplicationDocumentsDirectory();
+    await AutoBackupRunner.runIfDue(
+      db: database,
+      settingsRepository: DriftSettingsRepository(database),
+      directory: directory,
+      appVersion: Brand.appVersion,
+    );
+  } catch (_) {
+    // The screen shows the backup state; the app still opens.
+  }
 
   runApp(
     ProviderScope(

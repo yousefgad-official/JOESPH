@@ -1,0 +1,81 @@
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../data/backup/backup_service.dart';
+
+/// The automatic backup: one encrypted file every few days, written by the app
+/// itself, with the password kept in the platform's secure store rather than in
+/// the database or in the source.
+class AutoBackup {
+  const AutoBackup._();
+
+  static const String _passwordKey = 'joesph_auto_backup_password';
+  static const int keepFiles = 5;
+
+  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+
+  static Future<void> rememberPassword(String password) =>
+      _storage.write(key: _passwordKey, value: password);
+
+  static Future<String?> readPassword() => _storage.read(key: _passwordKey);
+
+  static Future<void> forgetPassword() => _storage.delete(key: _passwordKey);
+
+  /// True when the last automatic backup is old enough, or when there has
+  /// never been one. A clock that moved backwards counts as due.
+  static bool isDue({
+    required DateTime now,
+    required DateTime? last,
+    required int everyDays,
+  }) {
+    if (everyDays <= 0) return false;
+    if (last == null) return true;
+    if (now.isBefore(last)) return true;
+    return now.difference(last).inDays >= everyDays;
+  }
+
+  /// Writes one encrypted backup and prunes the old ones. Returns the new file,
+  /// or null when the password is missing (the user turned it off).
+  static Future<File?> run({
+    required BackupService service,
+    required Directory directory,
+    required String appVersion,
+  }) async {
+    final password = await readPassword();
+    if (password == null || password.isEmpty) return null;
+    final bytes = await service.createBackup(
+      password: password,
+      appVersion: appVersion,
+    );
+    final folder = Directory('${directory.path}/backups');
+    if (!await folder.exists()) await folder.create(recursive: true);
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .replaceAll(':', '-')
+        .split('.')
+        .first;
+    final file = File('${folder.path}/auto-$stamp.joesph');
+    await file.writeAsBytes(bytes, flush: true);
+    await prune(folder);
+    return file;
+  }
+
+  /// Keeps the newest [keepFiles] automatic backups.
+  static Future<void> prune(Directory folder, {int keep = keepFiles}) async {
+    if (!await folder.exists()) return;
+    final files = await folder
+        .list()
+        .where((entity) => entity is File && entity.path.endsWith('.joesph'))
+        .cast<File>()
+        .toList();
+    files.sort((a, b) => b.path.compareTo(a.path));
+    for (final file in files.skip(keep)) {
+      try {
+        await file.delete();
+      } catch (_) {
+        // A file that cannot be deleted is not worth failing the backup over.
+      }
+    }
+  }
+}

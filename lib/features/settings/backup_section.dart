@@ -11,7 +11,11 @@ import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/backup/auto_backup.dart';
+import '../../core/format/dates.dart';
+import '../../data/backup/auto_backup_runner.dart';
 import '../../data/backup/backup_service.dart';
+import '../../domain/models/app_settings.dart';
 import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -142,6 +146,46 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     } catch (error) {
       if (!mounted) return;
       showToast(context, strings.t(L.backupFailed));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _toggleAutoBackup(bool enable) async {
+    final strings = context.strings;
+    final settings = ref.read(settingsProvider).value;
+    if (settings == null) return;
+    final repository = ref.read(settingsRepositoryProvider);
+    if (!enable) {
+      await AutoBackup.forgetPassword();
+      await repository.write(settings.copyWith(autoBackupEnabled: false));
+      return;
+    }
+    final password = await _askPassword(
+      title: strings.t(L.autoBackupPassword),
+      confirm: true,
+    );
+    if (password == null || !mounted) return;
+    await AutoBackup.rememberPassword(password);
+    await repository.write(settings.copyWith(autoBackupEnabled: true));
+    setState(() => _busy = true);
+    try {
+      final directory = await getApplicationDocumentsDirectory();
+      final file = await AutoBackupRunner.runIfDue(
+        db: ref.read(databaseProvider),
+        settingsRepository: repository,
+        directory: directory,
+        appVersion: ref.read(appVersionProvider),
+      );
+      if (!mounted) return;
+      showToast(
+        context,
+        file == null
+            ? strings.t(L.autoBackupOn)
+            : '${strings.t(L.autoBackupOn)} ${file.path}',
+      );
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(L.backupFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -354,6 +398,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     return SectionCard(
       title: strings.t(L.backupSection),
       child: Column(
@@ -402,6 +447,46 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             icon: const Icon(Icons.file_open_outlined, size: 18),
             label: Text(strings.t(L.jsonImport)),
           ),
+          const Divider(height: Space.l),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: settings.autoBackupEnabled,
+            onChanged: _busy ? null : _toggleAutoBackup,
+            title: Text(strings.t(L.autoBackup)),
+            subtitle: Text(
+              strings.t(L.autoBackupNote),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 11,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (settings.autoBackupEnabled)
+            Wrap(
+              spacing: Space.xs,
+              children: [
+                for (final days in const [1, 3, 7])
+                  ChoiceChip(
+                    label: Text('$days'),
+                    selected: settings.autoBackupEveryDays == days,
+                    onSelected: (_) => ref
+                        .read(settingsRepositoryProvider)
+                        .write(settings.copyWith(autoBackupEveryDays: days)),
+                  ),
+              ],
+            ),
+          if (settings.lastAutoBackupAt != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs),
+              child: Text(
+                '${strings.t(L.autoBackupLast)} '
+                '${Dates.fullDate(settings.lastAutoBackupAt!, strings.locale.languageCode)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
       ),
     );
