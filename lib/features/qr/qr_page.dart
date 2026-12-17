@@ -102,6 +102,9 @@ class _QrPageState extends ConsumerState<QrPage>
           Expanded(
             flex: 2,
             child: SectionCard(
+              // The history list scrolls, so the card gives it the height it
+              // has left instead of asking the list for its natural height.
+              expand: true,
               title: strings.t(L.qrHistory),
               trailing: history.isEmpty
                   ? null

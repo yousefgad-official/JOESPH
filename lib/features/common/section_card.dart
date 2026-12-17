@@ -11,6 +11,7 @@ class SectionCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(Space.l),
     this.onTap,
+    this.expand = false,
   });
 
   final String? title;
@@ -19,6 +20,13 @@ class SectionCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
 
+  /// Give the child the card's remaining height instead of its natural height.
+  ///
+  /// A card whose child scrolls needs this: a list laid out in a card that
+  /// sizes itself to its child is handed unbounded height, and the viewport
+  /// throws. Off by default, so the ordinary card still hugs its content.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -26,7 +34,7 @@ class SectionCard extends StatelessWidget {
       padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: [
           if (title != null) ...[
             Row(
@@ -39,7 +47,7 @@ class SectionCard extends StatelessWidget {
             ),
             const SizedBox(height: Space.m),
           ],
-          child,
+          if (expand) Expanded(child: child) else child,
         ],
       ),
     );
