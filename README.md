@@ -103,6 +103,38 @@ CI (`.github/workflows/ci.yml`) does all of the above on every push to `main`
 uploads the screenshots together with `screenshots/BUILD.txt`, which names the
 commit and the app version the pictures came from.
 
+## The end-to-end run
+
+`integration_test/app_test.dart` drives the installed app on a fresh install,
+in this order, and takes a screenshot at each named step:
+
+1. First launch on an empty database: the dashboard, with the greeting and the
+   cards a fresh install keeps.
+2. Create an account, record an expense, and check it reaches the ledger.
+3. Budgets: create one and see it counted.
+4. Transactions, reports, and the month stepper.
+5. Finance extras: a debt, a savings goal and a recurring entry through the UI,
+   then the net worth card on the dashboard.
+6. Notes and tasks: create one of each through the UI.
+7. Calendar: one event, then the week, day and year views.
+8. Adhkar: open the section and count one dhikr; then tasbeeh.
+9. Media: a real audio file played from the library; then a real video clip in
+   the in-app player.
+10. Documents: export a branded PDF through the UI and check it lands in the
+    library.
+11. The PDF reader on that file: the real renderer, the real page.
+12. The scanner: a page in the list, the corner screen over it, and the
+    straightened page that comes back.
+13. Settings: the encrypted backup screen and its password dialog.
+14. App lock: set a PIN, see the lock screen, unlock with the same PIN, and
+    check the section survives the lock.
+15. Audit log, text size at 145%, and the automatic backup row.
+16. Release build: install the release APK, launch it, and capture the running
+    app.
+
+A second run, `integration_test/reminder_test.dart`, schedules a real reminder
+and reads the alarm back from the device.
+
 ## Privacy
 
 All data stays in a local SQLite database on the device. Backups are files the user exports and keeps. There is no server, no account and no telemetry.
