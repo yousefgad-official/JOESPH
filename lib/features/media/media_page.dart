@@ -11,6 +11,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/media_item.dart';
+import '../../domain/repositories/media_repository.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -30,6 +31,10 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   StreamSubscription<void>? _completeSub;
   Timer? _sleepTimer;
   Timer? _saveTimer;
+
+  /// Kept as a field because the player writes the resume position while the
+  /// page is being disposed, and `ref` is unsafe at that point.
+  late final MediaRepository _repository = ref.read(mediaRepositoryProvider);
 
   MediaItem? _current;
   Duration _position = Duration.zero;
@@ -52,13 +57,11 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   void _saveProgressNow() {
     final item = _current;
     if (item == null) return;
-    ref
-        .read(mediaRepositoryProvider)
-        .saveProgress(
-          item.id,
-          positionMs: _position.inMilliseconds,
-          durationMs: _duration.inMilliseconds,
-        );
+    _repository.saveProgress(
+      item.id,
+      positionMs: _position.inMilliseconds,
+      durationMs: _duration.inMilliseconds,
+    );
   }
 
   Future<void> _open(MediaItem item) async {
@@ -101,14 +104,12 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       setState(() => _playing = false);
       final item = _current;
       if (item != null) {
-        ref
-            .read(mediaRepositoryProvider)
-            .saveProgress(
-              item.id,
-              positionMs: 0,
-              durationMs: _duration.inMilliseconds,
-              played: true,
-            );
+        _repository.saveProgress(
+          item.id,
+          positionMs: 0,
+          durationMs: _duration.inMilliseconds,
+          played: true,
+        );
       }
     });
   }
