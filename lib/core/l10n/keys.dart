@@ -297,6 +297,7 @@ class L {
   static const qrGenerate = 'qrGenerate';
   static const qrEmptyHistory = 'qrEmptyHistory';
   static const qrClearHistory = 'qrClearHistory';
+  static const qrClearHistoryMessage = 'qrClearHistoryMessage';
   static const qrCameraNote = 'qrCameraNote';
   static const qrCopied = 'qrCopied';
   static const qrSaveImage = 'qrSaveImage';

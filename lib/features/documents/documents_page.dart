@@ -21,6 +21,7 @@ import 'scanner_page.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
+import '../common/destructive.dart';
 
 /// The document library: the user's own files, plus PDFs JOESPH creates with the
 /// brand footer. Files are never copied into the app or uploaded.
@@ -249,6 +250,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             child: Text(strings.t(L.cancel)),
           ),
           FilledButton(
+            style: destructiveButtonStyle(dialogContext),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(strings.t(L.delete)),
           ),
@@ -570,7 +572,14 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                       ),
                                       PopupMenuItem(
                                         value: 'delete',
-                                        child: Text(strings.t(L.fileDelete)),
+                                        child: Text(
+                                          strings.t(L.fileDelete),
+                                          style: TextStyle(
+                                            color: destructiveTextColor(
+                                              context,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ],
                                     icon: const Icon(Icons.more_vert, size: 18),

@@ -13,6 +13,7 @@ import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
+import '../common/destructive.dart';
 
 /// Reading codes and making them. Everything stays on the device: the history is
 /// a local table, nothing is uploaded.
@@ -116,7 +117,7 @@ class _QrPageState extends ConsumerState<QrPage>
                 trailing: history.isEmpty
                     ? null
                     : TextButton(
-                        onPressed: () => ref.read(qrRepositoryProvider).clear(),
+                        onPressed: _confirmClearHistory,
                         child: Text(strings.t(L.qrClearHistory)),
                       ),
                 child: history.isEmpty
@@ -328,6 +329,32 @@ class _QrPageState extends ConsumerState<QrPage>
     );
   }
 
+  /// Clearing the whole history is not undoable from inside the app, so it asks
+  /// first, in the destructive colour, the way deleting a file does.
+  Future<void> _confirmClearHistory() async {
+    final strings = context.strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(L.qrClearHistory)),
+        content: Text(strings.t(L.qrClearHistoryMessage)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            style: destructiveButtonStyle(dialogContext),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.t(L.delete)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(qrRepositoryProvider).clear();
+  }
+
   Widget _historyRow(AppStrings strings, ThemeData theme, QrScan scan) {
     final icon = switch (scan.kind) {
       QrKind.link => Icons.link,
@@ -361,7 +388,11 @@ class _QrPageState extends ConsumerState<QrPage>
         IconButton(
           tooltip: strings.t(L.delete),
           onPressed: () => ref.read(qrRepositoryProvider).remove(scan.id),
-          icon: const Icon(Icons.close, size: 16),
+          icon: Icon(
+            Icons.delete_outline,
+            size: 16,
+            color: destructiveTextColor(context),
+          ),
         ),
       ],
     );
