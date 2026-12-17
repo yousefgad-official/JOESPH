@@ -9,6 +9,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../domain/models/dashboard_layout.dart';
 import '../../domain/models/txn.dart';
 import '../common/money_text.dart';
 import '../common/page_scaffold.dart';
@@ -19,6 +20,8 @@ import '../finance/budget_editor_page.dart';
 import '../finance/transaction_editor_page.dart';
 import '../finance/widgets/category_pie_chart.dart';
 
+/// The home screen: a greeting, the quick actions, and then whatever cards the
+/// user kept and put in their own order.
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key, required this.onNavigate});
 
@@ -28,23 +31,20 @@ class DashboardPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final currency = ref.watch(currencyProvider);
-    final totals = ref.watch(monthTotalsProvider);
-    final totalBalance = ref.watch(totalBalanceProvider);
-    final budget = ref.watch(overallBudgetProvider);
-    final spend = ref.watch(categorySpendProvider).value ?? const [];
-    final recent = ref.watch(recentTransactionsProvider).value ?? const [];
-    final accounts = ref.watch(accountsProvider).value ?? const [];
-    final categories = ref.watch(categoriesByIdProvider);
+    final layout =
+        ref.watch(dashboardLayoutProvider).value ?? DashboardLayout.defaults;
     final now = ref.watch(todayProvider);
     final locale = strings.locale.languageCode;
-    final netWorth = ref.watch(netWorthProvider);
 
     return PageScaffold(
       title: _greetingKey(now, strings),
-      subtitle:
-          '${Dates.fullDate(now, locale)} • ${strings.t('homeSubtitle')}',
+      subtitle: '${Dates.fullDate(now, locale)} • ${strings.t('homeSubtitle')}',
       actions: [
+        IconButton(
+          tooltip: strings.t(L.customizeHome),
+          onPressed: () => _customize(context, ref, layout),
+          icon: const Icon(Icons.dashboard_customize_outlined),
+        ),
         IconButton(
           tooltip: strings.t('settings'),
           onPressed: () => onNavigate(AppSection.settings),
@@ -55,259 +55,12 @@ class DashboardPage extends ConsumerWidget {
         // Room at the end of the list so a confirmation pill never lands on a card.
         padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              // Four across on a wide desktop, two on a phone: never one per
-              // row, which pushes everything else below the fold.
-              final columns = constraints.maxWidth >= 1040
-                  ? 4
-                  : (constraints.maxWidth >= 300 ? 2 : 1);
-              final width =
-                  (constraints.maxWidth - (columns - 1) * Space.m) / columns;
-              final dense = constraints.maxWidth < 600;
-              return Wrap(
-                spacing: Space.m,
-                runSpacing: Space.m,
-                children: [
-                  SizedBox(
-                    width: width,
-                    child: StatTile(
-                      dense: dense,
-                      label: strings.t('totalBalance'),
-                      icon: Icons.account_balance_wallet_outlined,
-                      value: MoneyText(
-                        minor: totalBalance,
-                        currency: currency,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      footnote: '${accounts.length} ${strings.t('accounts')}',
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: StatTile(
-                      dense: dense,
-                      label: strings.t('monthIncome'),
-                      icon: Icons.south_west,
-                      accent: context.colors.success,
-                      value: MoneyText(
-                        minor: totals.incomeMinor,
-                        currency: currency,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: StatTile(
-                      dense: dense,
-                      label: strings.t('monthExpense'),
-                      icon: Icons.north_east,
-                      accent: context.colors.danger,
-                      value: MoneyText(
-                        minor: totals.expenseMinor,
-                        currency: currency,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: StatTile(
-                      dense: dense,
-                      label: budget == null
-                          ? strings.t('budgetRemaining')
-                          : (budget.isOverBudget
-                                ? strings.t('budgetOver')
-                                : strings.t('budgetRemaining')),
-                      icon: Icons.pie_chart_outline,
-                      accent: budget == null
-                          ? theme.colorScheme.onSurfaceVariant
-                          : (budget.isOverBudget
-                                ? context.colors.danger
-                                : context.colors.success),
-                      value: budget == null
-                          ? Text('—', style: theme.textTheme.titleLarge)
-                          : MoneyText(
-                              minor: budget.remainingMinor,
-                              currency: currency,
-                              style: theme.textTheme.titleLarge,
-                            ),
-                      footnote: budget == null
-                          ? strings.t('noBudgets')
-                          : '${budget.percent}% ${strings.t('spent')}',
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+          _quickActions(context),
           const SizedBox(height: Space.l),
-          SectionCard(
-            title: strings.t(L.netWorth),
-            trailing: Icon(
-              Icons.account_balance_outlined,
-              size: 18,
-              color: theme.colorScheme.secondary,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: MoneyText(
-                    minor: netWorth.totalMinor,
-                    currency: currency,
-                    signed: true,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    _NetWorthLine(
-                      label: strings.t(L.netWorthAssets),
-                      value: netWorth.assetsMinor,
-                      currency: currency,
-                    ),
-                    _NetWorthLine(
-                      label: strings.t(L.netWorthSavings),
-                      value: netWorth.savingsMinor,
-                      currency: currency,
-                    ),
-                    _NetWorthLine(
-                      label: strings.t(L.netWorthLiabilities),
-                      value: -netWorth.liabilitiesMinor,
-                      currency: currency,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.l),
-          SectionCard(
-            title: strings.t('quickActions'),
-            child: Wrap(
-              spacing: Space.s,
-              runSpacing: Space.s,
-              children: [
-                _QuickAction(
-                  icon: Icons.remove_circle_outline,
-                  label: strings.t('addExpense'),
-                  onTap: () => openTransactionEditor(
-                    context,
-                    initialType: TxnType.expense,
-                  ),
-                ),
-                _QuickAction(
-                  icon: Icons.add_circle_outline,
-                  label: strings.t('addIncome'),
-                  onTap: () => openTransactionEditor(
-                    context,
-                    initialType: TxnType.income,
-                  ),
-                ),
-                _QuickAction(
-                  icon: Icons.swap_horiz,
-                  label: strings.t('transfer'),
-                  onTap: () => openTransactionEditor(
-                    context,
-                    initialType: TxnType.transfer,
-                  ),
-                ),
-                _QuickAction(
-                  icon: Icons.track_changes,
-                  label: strings.t('addBudget'),
-                  onTap: () => openBudgetEditor(context),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.l),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= 900;
-              final chart = SectionCard(
-                title: strings.t('expensesByCategory'),
-                trailing: Text(
-                  strings.t('thisMonth'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                child: spend.isEmpty
-                    ? SizedBox(
-                        height: 150,
-                        child: EmptyState(
-                          icon: Icons.pie_chart_outline,
-                          title: strings.t('noDataYet'),
-                          body: strings.t('noTransactionsHint'),
-                        ),
-                      )
-                    : CategoryPieChart(spend: spend, currency: currency),
-              );
-              final transactions = SectionCard(
-                title: strings.t('recentTransactions'),
-                trailing: TextButton(
-                  onPressed: () => onNavigate(AppSection.finance),
-                  child: Text(strings.t('viewAll')),
-                ),
-                child: recent.isEmpty
-                    ? SizedBox(
-                        height: 150,
-                        child: EmptyState(
-                          icon: Icons.receipt_long_outlined,
-                          title: strings.t('noTransactionsYet'),
-                          body: strings.t('noTransactionsHint'),
-                          action: FilledButton.icon(
-                            onPressed: () => openTransactionEditor(
-                              context,
-                              initialType: TxnType.expense,
-                            ),
-                            icon: const Icon(Icons.add, size: 18),
-                            label: Text(strings.t('addExpense')),
-                          ),
-                        ),
-                      )
-                    : Column(
-                        children: [
-                          for (final txn in recent)
-                            TransactionTile(
-                              txn: txn,
-                              category: txn.categoryId == null
-                                  ? null
-                                  : categories[txn.categoryId],
-                              account: accounts
-                                  .where((a) => a.id == txn.accountId)
-                                  .firstOrNull,
-                              currency: currency,
-                              onTap: () =>
-                                  openTransactionEditor(context, existing: txn),
-                            ),
-                        ],
-                      ),
-              );
-              if (!wide) {
-                return Column(
-                  children: [
-                    chart,
-                    const SizedBox(height: Space.l),
-                    transactions,
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: chart),
-                  const SizedBox(width: Space.l),
-                  Expanded(child: transactions),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: Space.l),
+          for (final card in layout.visible) ...[
+            _card(context, ref, card, onNavigate),
+            const SizedBox(height: Space.l),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -344,10 +97,949 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
+  Widget _card(
+    BuildContext context,
+    WidgetRef ref,
+    DashboardWidget card,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    return switch (card) {
+      DashboardWidget.balance => _balanceCard(context, ref),
+      DashboardWidget.monthFlow => _monthFlowCard(context, ref),
+      DashboardWidget.budgetLeft => _categoryChartCard(context, ref),
+      DashboardWidget.recentTransactions => _recentCard(
+        context,
+        ref,
+        onNavigate,
+      ),
+      DashboardWidget.tasksToday => _tasksCard(context, ref, onNavigate),
+      DashboardWidget.calendarToday => _calendarCard(context, ref, onNavigate),
+      DashboardWidget.upcomingBills => _billsCard(context, ref, onNavigate),
+      DashboardWidget.debts => _debtsCard(context, ref, onNavigate),
+      DashboardWidget.goals => _goalsCard(context, ref, onNavigate),
+      DashboardWidget.medications => _medicationsCard(context, ref, onNavigate),
+      DashboardWidget.adhkar => _adhkarCard(context, ref, onNavigate),
+      DashboardWidget.habits => _habitsCard(context, ref, onNavigate),
+      DashboardWidget.notes => _notesCard(context, ref, onNavigate),
+      DashboardWidget.files => _filesCard(context, ref, onNavigate),
+    };
+  }
+
   String _greetingKey(DateTime now, AppStrings strings) {
     if (now.hour < 12) return strings.t('greetingMorning');
     if (now.hour < 17) return strings.t('greetingAfternoon');
     return strings.t('greetingEvening');
+  }
+
+  // ---------------------------------------------------------------------
+  // Cards
+  // ---------------------------------------------------------------------
+
+  Widget _quickActions(BuildContext context) {
+    final strings = context.strings;
+    return SectionCard(
+      title: strings.t('quickActions'),
+      child: Wrap(
+        spacing: Space.s,
+        runSpacing: Space.s,
+        children: [
+          _QuickAction(
+            icon: Icons.remove_circle_outline,
+            label: strings.t('addExpense'),
+            onTap: () =>
+                openTransactionEditor(context, initialType: TxnType.expense),
+          ),
+          _QuickAction(
+            icon: Icons.add_circle_outline,
+            label: strings.t('addIncome'),
+            onTap: () =>
+                openTransactionEditor(context, initialType: TxnType.income),
+          ),
+          _QuickAction(
+            icon: Icons.swap_horiz,
+            label: strings.t('transfer'),
+            onTap: () =>
+                openTransactionEditor(context, initialType: TxnType.transfer),
+          ),
+          _QuickAction(
+            icon: Icons.track_changes,
+            label: strings.t('addBudget'),
+            onTap: () => openBudgetEditor(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _balanceCard(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final currency = ref.watch(currencyProvider);
+    final totals = ref.watch(monthTotalsProvider);
+    final totalBalance = ref.watch(totalBalanceProvider);
+    final budget = ref.watch(overallBudgetProvider);
+    final accounts = ref.watch(accountsProvider).value ?? const [];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Four across on a wide desktop, two on a phone: never one per row,
+        // which pushes everything else below the fold.
+        final columns = constraints.maxWidth >= 1040
+            ? 4
+            : (constraints.maxWidth >= 300 ? 2 : 1);
+        final width = (constraints.maxWidth - (columns - 1) * Space.m) / columns;
+        final dense = constraints.maxWidth < 600;
+        return Wrap(
+          spacing: Space.m,
+          runSpacing: Space.m,
+          children: [
+            SizedBox(
+              width: width,
+              child: StatTile(
+                dense: dense,
+                label: strings.t('totalBalance'),
+                icon: Icons.account_balance_wallet_outlined,
+                value: MoneyText(
+                  minor: totalBalance,
+                  currency: currency,
+                  style: theme.textTheme.titleLarge,
+                ),
+                footnote: '${accounts.length} ${strings.t('accounts')}',
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: StatTile(
+                dense: dense,
+                label: strings.t('monthIncome'),
+                icon: Icons.south_west,
+                accent: context.colors.success,
+                value: MoneyText(
+                  minor: totals.incomeMinor,
+                  currency: currency,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: StatTile(
+                dense: dense,
+                label: strings.t('monthExpense'),
+                icon: Icons.north_east,
+                accent: context.colors.danger,
+                value: MoneyText(
+                  minor: totals.expenseMinor,
+                  currency: currency,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: StatTile(
+                dense: dense,
+                label: budget == null
+                    ? strings.t('budgetRemaining')
+                    : (budget.isOverBudget
+                          ? strings.t('budgetOver')
+                          : strings.t('budgetRemaining')),
+                icon: Icons.pie_chart_outline,
+                accent: budget == null
+                    ? theme.colorScheme.onSurfaceVariant
+                    : (budget.isOverBudget
+                          ? context.colors.danger
+                          : context.colors.success),
+                value: budget == null
+                    ? Text('—', style: theme.textTheme.titleLarge)
+                    : MoneyText(
+                        minor: budget.remainingMinor,
+                        currency: currency,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                footnote: budget == null
+                    ? strings.t('noBudgets')
+                    : '${budget.percent}% ${strings.t('spent')}',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _monthFlowCard(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final currency = ref.watch(currencyProvider);
+    final netWorth = ref.watch(netWorthProvider);
+    return SectionCard(
+      title: strings.t(L.netWorth),
+      trailing: Icon(
+        Icons.account_balance_outlined,
+        size: 18,
+        color: theme.colorScheme.secondary,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: MoneyText(
+              minor: netWorth.totalMinor,
+              currency: currency,
+              signed: true,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _NetWorthLine(
+                label: strings.t(L.netWorthAssets),
+                value: netWorth.assetsMinor,
+                currency: currency,
+              ),
+              _NetWorthLine(
+                label: strings.t(L.netWorthSavings),
+                value: netWorth.savingsMinor,
+                currency: currency,
+              ),
+              _NetWorthLine(
+                label: strings.t(L.netWorthLiabilities),
+                value: -netWorth.liabilitiesMinor,
+                currency: currency,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _categoryChartCard(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final currency = ref.watch(currencyProvider);
+    final spend = ref.watch(categorySpendProvider).value ?? const [];
+    return SectionCard(
+      title: strings.t('expensesByCategory'),
+      trailing: Text(
+        strings.t('thisMonth'),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      child: spend.isEmpty
+          ? SizedBox(
+              height: 150,
+              child: EmptyState(
+                icon: Icons.pie_chart_outline,
+                title: strings.t('noDataYet'),
+                body: strings.t('noTransactionsHint'),
+              ),
+            )
+          : CategoryPieChart(spend: spend, currency: currency),
+    );
+  }
+
+  Widget _recentCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final currency = ref.watch(currencyProvider);
+    final recent = ref.watch(recentTransactionsProvider).value ?? const [];
+    final accounts = ref.watch(accountsProvider).value ?? const [];
+    final categories = ref.watch(categoriesByIdProvider);
+    return SectionCard(
+      title: strings.t('recentTransactions'),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.finance),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: recent.isEmpty
+          ? SizedBox(
+              height: 150,
+              child: EmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: strings.t('noTransactionsYet'),
+                body: strings.t('noTransactionsHint'),
+                action: FilledButton.icon(
+                  onPressed: () => openTransactionEditor(
+                    context,
+                    initialType: TxnType.expense,
+                  ),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(strings.t('addExpense')),
+                ),
+              ),
+            )
+          : Column(
+              children: [
+                for (final txn in recent)
+                  TransactionTile(
+                    txn: txn,
+                    category: txn.categoryId == null
+                        ? null
+                        : categories[txn.categoryId],
+                    account: accounts
+                        .where((a) => a.id == txn.accountId)
+                        .firstOrNull,
+                    currency: currency,
+                    onTap: () => openTransactionEditor(context, existing: txn),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _tasksCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final today = ref.watch(todayProvider);
+    final tasks = ref.watch(tasksProvider).value ?? const [];
+    final due = [
+      for (final task in tasks)
+        if (!task.isDone && (task.isDueOn(today) || task.isOverdue(today))) task,
+    ];
+    return SectionCard(
+      title: strings.t(L.dashTasksToday),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.notes),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: due.isEmpty
+          ? _EmptyLine(
+              icon: Icons.task_alt,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final task in due.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Icon(
+                          task.isOverdue(today)
+                              ? Icons.error_outline
+                              : Icons.radio_button_unchecked,
+                          size: 16,
+                          color: task.isOverdue(today)
+                              ? context.colors.danger
+                              : theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(
+                            task.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _calendarCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final today = ref.watch(todayProvider);
+    final events = ref.watch(monthEventsProvider).value ?? const [];
+    final todays = [
+      for (final event in events)
+        if (event.startsAt.year == today.year &&
+            event.startsAt.month == today.month &&
+            event.startsAt.day == today.day)
+          event,
+    ];
+    return SectionCard(
+      title: strings.t(L.dashCalendarToday),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.calendar),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: todays.isEmpty
+          ? _EmptyLine(
+              icon: Icons.event_available_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final event in todays.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Text(
+                          event.allDay
+                              ? strings.t(L.recurringEntry)
+                              : Dates.time(event.startsAt, strings.locale.languageCode),
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.secondary,
+                          ),
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(
+                            event.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _billsCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final currency = ref.watch(currencyProvider);
+    final rules = ref.watch(recurringRulesProvider).value ?? const [];
+    final active = [for (final rule in rules) if (rule.active) rule];
+    return SectionCard(
+      title: strings.t(L.dashUpcomingBills),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.finance),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: active.isEmpty
+          ? _EmptyLine(
+              icon: Icons.event_repeat_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final rule in active.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            rule.payee ?? strings.t(L.recurringEntry),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        MoneyText(
+                          minor: rule.amountMinor,
+                          currency: currency,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _debtsCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final debts = [
+      for (final debt in ref.watch(debtsProvider).value ?? const [])
+        if (!debt.settled) debt,
+    ];
+    return SectionCard(
+      title: strings.t(L.debtsTab),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.finance),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: debts.isEmpty
+          ? _EmptyLine(
+              icon: Icons.handshake_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final debt in debts.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            debt.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        MoneyText(
+                          minor: debt.amountMinor,
+                          currency: debt.currency,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _goalsCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final goals = ref.watch(savingsGoalsProvider).value ?? const [];
+    return SectionCard(
+      title: strings.t(L.goalsTab),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.finance),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: goals.isEmpty
+          ? _EmptyLine(
+              icon: Icons.flag_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final goal in goals.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.s),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                goal.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                            Text(
+                              '${((goal.savedMinor / goal.targetMinor) * 100).clamp(0, 100).round()}%',
+                              textDirection: TextDirection.ltr,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: Radii.chipBorder,
+                          child: LinearProgressIndicator(
+                            value: goal.targetMinor <= 0
+                                ? 0
+                                : (goal.savedMinor / goal.targetMinor).clamp(
+                                    0.0,
+                                    1.0,
+                                  ),
+                            minHeight: 6,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _medicationsCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final today = ref.watch(medicationTodayProvider);
+    return SectionCard(
+      title: strings.t(L.medication),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.health),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: today.isEmpty
+          ? _EmptyLine(
+              icon: Icons.medication_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final entry in today.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Icon(
+                          entry.taken.length >= entry.medication.times.length
+                              ? Icons.check_circle_outline
+                              : Icons.schedule,
+                          size: 16,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(
+                            entry.medication.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          '${entry.taken.length}/${entry.medication.times.length}',
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _adhkarCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final counts = ref.watch(adhkarDayProvider).value ?? const <String, int>{};
+    final total = counts.values.fold<int>(0, (sum, value) => sum + value);
+    return SectionCard(
+      title: strings.t(L.dashAdhkarToday),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.adhkar),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.auto_awesome_outlined,
+            size: 18,
+            color: theme.colorScheme.secondary,
+          ),
+          const SizedBox(width: Space.s),
+          Text(
+            '$total',
+            textDirection: TextDirection.ltr,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: Space.xs),
+          Text(
+            strings.t(L.tasbeehTab),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _habitsCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final summaries = ref.watch(habitSummariesProvider);
+    final done = [for (final s in summaries) if (s.doneToday) s];
+    return SectionCard(
+      title: strings.t(L.dashHabitsToday),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.health),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: summaries.isEmpty
+          ? _EmptyLine(
+              icon: Icons.repeat,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final summary in summaries.take(5))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Icon(
+                          summary.doneToday
+                              ? Icons.check_circle
+                              : Icons.circle_outlined,
+                          size: 16,
+                          color: summary.doneToday
+                              ? context.colors.success
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(
+                            summary.habit.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                        Text(
+                          '${summary.streak}',
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                if (summaries.isNotEmpty)
+                  Text(
+                    '${done.length}/${summaries.length}',
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _notesCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final notes = ref.watch(notesProvider).value ?? const [];
+    return SectionCard(
+      title: strings.t(L.dashNotesRecent),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.notes),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: notes.isEmpty
+          ? _EmptyLine(
+              icon: Icons.sticky_note_2_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final note in notes.take(4))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.sticky_note_2_outlined,
+                          size: 16,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(
+                            note.title.isEmpty ? note.body : note.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  Widget _filesCard(
+    BuildContext context,
+    WidgetRef ref,
+    ValueChanged<AppSection> onNavigate,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final documents = ref.watch(documentsProvider).value ?? const [];
+    return SectionCard(
+      title: strings.t(L.dashFilesRecent),
+      trailing: TextButton(
+        onPressed: () => onNavigate(AppSection.documents),
+        child: Text(strings.t('viewAll')),
+      ),
+      child: documents.isEmpty
+          ? _EmptyLine(
+              icon: Icons.folder_open_outlined,
+              text: strings.t(L.dashNothingYet),
+            )
+          : Column(
+              children: [
+                for (final document in documents.take(4))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.xs),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.insert_drive_file_outlined,
+                          size: 16,
+                          color: theme.colorScheme.secondary,
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(
+                            document.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Customizing
+  // ---------------------------------------------------------------------
+
+  Future<void> _customize(
+    BuildContext context,
+    WidgetRef ref,
+    DashboardLayout layout,
+  ) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final notifier = ref.read(dashboardLayoutProvider.notifier);
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.7,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              child: Text(
+                strings.t(L.customizeHomeHint),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.s),
+            Expanded(
+              child: ReorderableListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                itemCount: layout.order.length,
+                onReorderItem: notifier.move,
+                itemBuilder: (context, index) {
+                  final card = layout.order[index];
+                  return Card(
+                    key: ValueKey(card.name),
+                    child: SwitchListTile(
+                      value: layout.isVisible(card),
+                      onChanged: (_) => notifier.toggle(card),
+                      title: Text(_cardTitle(context, card)),
+                      secondary: const Icon(Icons.drag_handle),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Space.m),
+              child: TextButton.icon(
+                onPressed: () => notifier.reset(),
+                icon: const Icon(Icons.restart_alt),
+                label: Text(strings.t(L.customizeHomeReset)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _cardTitle(BuildContext context, DashboardWidget card) {
+    final strings = context.strings;
+    return switch (card) {
+      DashboardWidget.balance => strings.t('totalBalance'),
+      DashboardWidget.monthFlow => strings.t(L.netWorth),
+      DashboardWidget.budgetLeft => strings.t('expensesByCategory'),
+      DashboardWidget.recentTransactions => strings.t('recentTransactions'),
+      DashboardWidget.tasksToday => strings.t(L.dashTasksToday),
+      DashboardWidget.calendarToday => strings.t(L.dashCalendarToday),
+      DashboardWidget.upcomingBills => strings.t(L.dashUpcomingBills),
+      DashboardWidget.debts => strings.t(L.debtsTab),
+      DashboardWidget.goals => strings.t(L.goalsTab),
+      DashboardWidget.medications => strings.t(L.medication),
+      DashboardWidget.adhkar => strings.t(L.dashAdhkarToday),
+      DashboardWidget.habits => strings.t(L.dashHabitsToday),
+      DashboardWidget.notes => strings.t(L.dashNotesRecent),
+      DashboardWidget.files => strings.t(L.dashFilesRecent),
+    };
+  }
+}
+
+class _EmptyLine extends StatelessWidget {
+  const _EmptyLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: Space.s),
+        Text(
+          text,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
   }
 }
 

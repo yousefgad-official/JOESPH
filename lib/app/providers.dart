@@ -58,6 +58,8 @@ import '../data/repositories/drift_medication_repository.dart';
 import '../data/backup/backup_service.dart';
 import '../domain/repositories/audit_repository.dart';
 import '../data/repositories/drift_audit_repository.dart';
+import '../core/dashboard/dashboard_layout_store.dart';
+import '../domain/models/dashboard_layout.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
 final auditRepositoryProvider = Provider<AuditRepository>(
@@ -246,6 +248,38 @@ final overallBudgetProvider = Provider<BudgetProgress?>((ref) {
 });
 
 /// How long the splash screen holds before the shell appears.
+/// The home screen arrangement, read once and written when the user changes it.
+class DashboardLayoutNotifier extends AsyncNotifier<DashboardLayout> {
+  @override
+  Future<DashboardLayout> build() async {
+    final store = await DashboardLayoutStore.open();
+    return store.read();
+  }
+
+  Future<void> _save(DashboardLayout next) async {
+    state = AsyncData(next);
+    final store = await DashboardLayoutStore.open();
+    await store.write(next);
+  }
+
+  Future<void> toggle(DashboardWidget card) async {
+    final current = state.value ?? DashboardLayout.defaults;
+    await _save(current.toggle(card));
+  }
+
+  Future<void> move(int from, int to) async {
+    final current = state.value ?? DashboardLayout.defaults;
+    await _save(current.move(from, to));
+  }
+
+  Future<void> reset() async => _save(DashboardLayout.defaults);
+}
+
+final dashboardLayoutProvider =
+    AsyncNotifierProvider<DashboardLayoutNotifier, DashboardLayout>(
+      DashboardLayoutNotifier.new,
+    );
+
 final splashDurationProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 1100),
 );

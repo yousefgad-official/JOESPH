@@ -2,6 +2,7 @@
 enum DashboardWidget {
   balance,
   monthFlow,
+  recentTransactions,
   budgetLeft,
   upcomingBills,
   debts,
@@ -32,6 +33,7 @@ class DashboardLayout {
       DashboardWidget.balance,
       DashboardWidget.monthFlow,
       DashboardWidget.budgetLeft,
+      DashboardWidget.recentTransactions,
       DashboardWidget.tasksToday,
       DashboardWidget.calendarToday,
       DashboardWidget.upcomingBills,

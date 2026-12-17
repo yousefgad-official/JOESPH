@@ -510,6 +510,17 @@ class L {
   static const fileMoveDone = 'fileMoveDone';
   static const fileMoveMessage = 'fileMoveMessage';
   static const chooseFolder = 'chooseFolder';
+  static const dashTasksToday = 'dashTasksToday';
+  static const dashCalendarToday = 'dashCalendarToday';
+  static const dashUpcomingBills = 'dashUpcomingBills';
+  static const dashAdhkarToday = 'dashAdhkarToday';
+  static const dashHabitsToday = 'dashHabitsToday';
+  static const dashNotesRecent = 'dashNotesRecent';
+  static const dashFilesRecent = 'dashFilesRecent';
+  static const dashNothingYet = 'dashNothingYet';
+  static const customizeHome = 'customizeHome';
+  static const customizeHomeHint = 'customizeHomeHint';
+  static const customizeHomeReset = 'customizeHomeReset';
   static const fileSort = 'fileSort';
   static const sortNewest = 'sortNewest';
   static const sortOldest = 'sortOldest';
