@@ -134,7 +134,7 @@ jobs:
           name: joesph-android
           path: |
             build/app/outputs/flutter-apk/app-release.apk
-            screenshots/*.png
+            screenshots/
       - name: Checksum
         run: sha256sum build/app/outputs/flutter-apk/app-release.apk
 

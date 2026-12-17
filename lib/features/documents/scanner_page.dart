@@ -256,9 +256,14 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
                       ),
                     )
                   else
-                    ReorderableListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
+                    // A reorderable list needs a bounded height: nested inside
+                    // the page list with shrinkWrap it threw "vertical viewport
+                    // was given unbounded height" the moment a page came back
+                    // from the corner screen.
+                    SizedBox(
+                      height: (_pages.length * 100.0).clamp(100.0, 360.0),
+                      child: ReorderableListView.builder(
+                      physics: const ClampingScrollPhysics(),
                       itemCount: _pages.length,
                       onReorderItem: (from, to) => setState(() {
                         final page = _pages.removeAt(from);
@@ -318,6 +323,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
                           ),
                         );
                       },
+                      ),
                     ),
                 ],
               ),
