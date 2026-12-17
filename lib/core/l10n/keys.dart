@@ -499,6 +499,14 @@ class L {
   static const scanCameraUnavailable = 'scanCameraUnavailable';
   static const scanDefaultTitle = 'scanDefaultTitle';
   static const scanOpen = 'scanOpen';
+  static const pdfNight = 'pdfNight';
+  static const pdfRotate = 'pdfRotate';
+  static const pdfFitWidth = 'pdfFitWidth';
+  static const pdfFitPage = 'pdfFitPage';
+  static const pdfBookmark = 'pdfBookmark';
+  static const pdfPageOf = 'pdfPageOf';
+  static const pdfOpenFailed = 'pdfOpenFailed';
+  static const pdfResumed = 'pdfResumed';
   static const scanStraighten = 'scanStraighten';
   static const scanStraightenHint = 'scanStraightenHint';
   static const scanStraightenDone = 'scanStraightenDone';

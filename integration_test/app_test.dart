@@ -10,7 +10,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
+import 'package:joesph/features/documents/pdf_reader_page.dart';
 import 'package:joesph/features/documents/scanner_page.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
@@ -468,6 +470,23 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
     await _settle(tester);
     await binding.takeScreenshot('android-15-documents');
+
+    // The PDF reader on the summary PDF the app just wrote: the real renderer,
+    // the real file. If the renderer refuses on the emulator the screenshot
+    // shows that instead of failing the whole run.
+    if (find.byTooltip('فتح').evaluate().isNotEmpty) {
+      await tester.tap(find.byTooltip('فتح').first);
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+        if (find.byType(PdfViewPinch).evaluate().isNotEmpty) break;
+      }
+      await _settle(tester);
+      await binding.takeScreenshot('android-32-pdf-reader');
+      if (find.byType(PdfReaderPage).evaluate().isNotEmpty) {
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+    }
 
     // The scanner: a page in the list, the corner screen over it, and the
     // straightened page that comes back.

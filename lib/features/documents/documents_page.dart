@@ -14,6 +14,7 @@ import '../../core/pdf/branded_pdf.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
 import '../common/page_scaffold.dart';
+import 'pdf_reader_page.dart';
 import 'scanner_page.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -110,6 +111,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
 
   Future<void> _open(DocumentItem item) async {
     await ref.read(documentRepositoryProvider).markOpened(item.id);
+    // PDFs get the app's own reader: it keeps the page the user stopped at.
+    if (item.kind == DocumentKind.pdf &&
+        item.path.toLowerCase().endsWith('.pdf')) {
+      if (!mounted) return;
+      await openPdf(context, path: item.path, title: item.title);
+      return;
+    }
     final result = await OpenFilex.open(item.path);
     if (!mounted) return;
     if (result.type != ResultType.done) {
