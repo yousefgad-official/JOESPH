@@ -179,26 +179,6 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
                     ),
                     const SizedBox(height: Space.s),
                   ],
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.swap_horiz,
-                        size: 14,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          strings.t('transfersNotCounted'),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               );
             },

@@ -110,7 +110,9 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 720 ? 3 : 1;
+            final columns = constraints.maxWidth >= 720
+                ? 3
+                : (constraints.maxWidth >= 300 ? 2 : 1);
             final width =
                 (constraints.maxWidth - (columns - 1) * Space.m) / columns;
             return Wrap(
@@ -185,18 +187,6 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
                   ),
                 )
               : CategoryPieChart(spend: spend, currency: currency),
-        ),
-        const SizedBox(height: Space.l),
-        OutlinedButton.icon(
-          onPressed: _exporting ? null : exportCsv,
-          icon: _exporting
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.download_outlined, size: 18),
-          label: Text(strings.t('exportCsv')),
         ),
         const SizedBox(height: Space.l),
         Text(

@@ -105,7 +105,7 @@ class TrendBarChart extends StatelessWidget {
                   BarChartRodData(
                     toY: months[i].incomeMinor / 100,
                     color: colors.success,
-                    width: 7,
+                    width: 10,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(3),
                     ),
@@ -113,7 +113,7 @@ class TrendBarChart extends StatelessWidget {
                   BarChartRodData(
                     toY: months[i].expenseMinor / 100,
                     color: colors.danger,
-                    width: 7,
+                    width: 10,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(3),
                     ),
