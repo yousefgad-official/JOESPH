@@ -38,7 +38,7 @@ class DashboardPage extends ConsumerWidget {
     final categories = ref.watch(categoriesByIdProvider);
     final now = ref.watch(todayProvider);
     final locale = strings.locale.languageCode;
-    final netWorth = ref.watch(netWorthProvider).value;
+    final netWorth = ref.watch(netWorthProvider);
 
     return PageScaffold(
       title: _greetingKey(now, strings),
@@ -154,7 +154,7 @@ class DashboardPage extends ConsumerWidget {
               children: [
                 Expanded(
                   child: MoneyText(
-                    minor: netWorth?.totalMinor ?? 0,
+                    minor: netWorth.totalMinor,
                     currency: currency,
                     signed: true,
                     style: theme.textTheme.headlineSmall?.copyWith(
@@ -167,17 +167,17 @@ class DashboardPage extends ConsumerWidget {
                   children: [
                     _NetWorthLine(
                       label: strings.t(L.netWorthAssets),
-                      value: netWorth?.assetsMinor ?? 0,
+                      value: netWorth.assetsMinor,
                       currency: currency,
                     ),
                     _NetWorthLine(
                       label: strings.t(L.netWorthSavings),
-                      value: netWorth?.savingsMinor ?? 0,
+                      value: netWorth.savingsMinor,
                       currency: currency,
                     ),
                     _NetWorthLine(
                       label: strings.t(L.netWorthLiabilities),
-                      value: -(netWorth?.liabilitiesMinor ?? 0),
+                      value: -netWorth.liabilitiesMinor,
                       currency: currency,
                     ),
                   ],

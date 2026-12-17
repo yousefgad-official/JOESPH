@@ -464,9 +464,34 @@ final recurringRulesProvider = StreamProvider<List<RecurringRule>>(
   (ref) => ref.watch(financeExtrasRepositoryProvider).watchRecurring(),
 );
 
-final netWorthProvider = FutureProvider<NetWorth>(
-  (ref) => ref.watch(financeExtrasRepositoryProvider).netWorth(),
-);
+/// Net worth derived from the streams the rest of the app already watches, so
+/// the card updates the moment an account, a debt or a goal changes. A one-shot
+/// future was the reason the card sat at zero while the balance was not.
+final netWorthProvider = Provider<NetWorth>((ref) {
+  final balances =
+      ref.watch(accountBalancesProvider).value ?? const <AccountBalance>[];
+  final debts = ref.watch(debtsProvider).value ?? const <Debt>[];
+  final goals = ref.watch(savingsGoalsProvider).value ?? const <SavingsGoal>[];
+  var assets = 0;
+  for (final entry in balances) {
+    if (entry.account.archived) continue;
+    assets += entry.balanceMinor;
+  }
+  var liabilities = 0;
+  for (final debt in debts.where((debt) => !debt.settled)) {
+    if (debt.iOwe) {
+      liabilities += debt.amountMinor;
+    } else {
+      assets += debt.amountMinor;
+    }
+  }
+  final savings = goals.fold<int>(0, (sum, goal) => sum + goal.savedMinor);
+  return NetWorth(
+    assetsMinor: assets,
+    liabilitiesMinor: liabilities,
+    savingsMinor: savings,
+  );
+});
 
 /// Habits and their daily log.
 final habitRepositoryProvider = Provider<HabitRepository>(
