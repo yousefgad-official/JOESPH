@@ -23,22 +23,27 @@ class DriftAuditRepository implements AuditRepository {
 
   @override
   Stream<List<AuditEntry>> watchRecent({int limit = 100}) {
-    final query = _db.select(_db.auditEntries)
-      ..orderBy([
-        (t) => OrderingTerm(expression: t.at, mode: OrderingMode.desc),
-      ])
-      ..limit(limit);
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows)
-          AuditEntry(
-            id: row.id,
-            at: row.at,
-            kind: row.kind,
-            detail: row.detail,
-          ),
-      ],
-    );
+    // Timestamps only carry seconds here, so two changes in the same second
+    // are ordered by rowid: the later insert is the newer change.
+    return _db
+        .customSelect(
+          'SELECT id, at, kind, detail FROM audit_entries '
+          'ORDER BY at DESC, rowid DESC LIMIT ?',
+          variables: [Variable.withInt(limit)],
+          readsFrom: {_db.auditEntries},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              AuditEntry(
+                id: row.read<String>('id'),
+                at: row.read<DateTime>('at'),
+                kind: row.read<String>('kind'),
+                detail: row.read<String>('detail'),
+              ),
+          ],
+        );
   }
 
   @override
