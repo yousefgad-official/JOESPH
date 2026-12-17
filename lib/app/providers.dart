@@ -10,6 +10,7 @@ import '../data/repositories/drift_note_repository.dart';
 import '../data/repositories/drift_task_repository.dart';
 import '../data/repositories/drift_settings_repository.dart';
 import '../data/repositories/drift_transaction_repository.dart';
+import '../data/repositories/drift_worship_repository.dart';
 import '../domain/budget_engine.dart';
 import '../domain/models/account.dart';
 import '../domain/models/app_settings.dart';
@@ -18,6 +19,7 @@ import '../domain/models/calendar_event.dart';
 import '../domain/models/category.dart';
 import '../domain/models/note.dart';
 import '../domain/models/task_item.dart';
+import '../domain/models/tasbeeh.dart';
 import '../domain/models/txn.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/budget_repository.dart';
@@ -27,6 +29,7 @@ import '../domain/repositories/note_repository.dart';
 import '../domain/repositories/task_repository.dart';
 import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/transaction_repository.dart';
+import '../domain/repositories/worship_repository.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -337,3 +340,31 @@ final monthEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
       .watch(eventRepositoryProvider)
       .watchRange(month, DateTime(month.year, month.month + 1));
 });
+
+
+// ---------------------------------------------------------------------------
+// Adhkar and tasbeeh
+// ---------------------------------------------------------------------------
+
+final worshipRepositoryProvider = Provider<WorshipRepository>(
+  (ref) => DriftWorshipRepository(ref.watch(databaseProvider)),
+);
+
+/// How many times each dhikr was said today.
+final adhkarDayProvider = StreamProvider<Map<String, int>>(
+  (ref) => ref
+      .watch(worshipRepositoryProvider)
+      .watchDay(ref.watch(todayProvider)),
+);
+
+final adhkarFavouritesProvider = StreamProvider<Set<String>>(
+  (ref) => ref.watch(worshipRepositoryProvider).watchFavourites(),
+);
+
+final tasbeehProvider = StreamProvider<TasbeehState>(
+  (ref) => ref.watch(worshipRepositoryProvider).watchTasbeeh(),
+);
+
+final tasbeehSessionsProvider = StreamProvider<List<TasbeehSession>>(
+  (ref) => ref.watch(worshipRepositoryProvider).watchSessions(),
+);

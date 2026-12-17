@@ -192,3 +192,49 @@ class Events extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// How many times each dhikr was said on a given day, keyed by the day string so
+/// the daily routine resets without any background job.
+@DataClassName('AdhkarProgressRow')
+class AdhkarProgress extends Table {
+  TextColumn get dhikrId => text()();
+  TextColumn get day => text().withLength(min: 10, max: 10)();
+  IntColumn get count => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {dhikrId, day};
+}
+
+@DataClassName('AdhkarFavouriteRow')
+class AdhkarFavourites extends Table {
+  TextColumn get dhikrId => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {dhikrId};
+}
+
+/// The tasbeeh counter. One row, so the counter survives a restart.
+@DataClassName('TasbeehStateRow')
+class TasbeehStates extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get target => integer().withDefault(const Constant(33))();
+  IntColumn get count => integer().withDefault(const Constant(0))();
+  IntColumn get lifetime => integer().withDefault(const Constant(0))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('TasbeehSessionRow')
+class TasbeehSessions extends Table {
+  TextColumn get id => text()();
+  IntColumn get target => integer()();
+  IntColumn get count => integer()();
+  DateTimeColumn get finishedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

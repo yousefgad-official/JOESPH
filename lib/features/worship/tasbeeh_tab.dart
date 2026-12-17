@@ -1,0 +1,242 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../core/format/dates.dart';
+import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
+import '../../core/theme/tokens.dart';
+import '../../domain/models/tasbeeh.dart';
+import '../common/section_card.dart';
+import '../common/toast.dart';
+
+/// The tasbeeh counter: one big target you tap, with a target you choose and a
+/// lifetime total that survives restarts.
+class TasbeehTab extends ConsumerWidget {
+  const TasbeehTab({super.key});
+
+  static const _presets = [33, 100, 500, 1000];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final state = ref.watch(tasbeehProvider).value ?? const TasbeehState.initial();
+    final sessions = ref.watch(tasbeehSessionsProvider).value ?? const [];
+
+    Future<void> count() async {
+      // Not every platform has haptics; a missing one must not stop the count.
+      try {
+        await HapticFeedback.selectionClick();
+      } catch (_) {
+        // ignored on purpose
+      }
+      final next = await ref.read(worshipRepositoryProvider).incrementTasbeeh();
+      if (next.lifetime > state.lifetime && next.count == 0) {
+        if (context.mounted) {
+          showToast(context, strings.t(L.completedToday));
+        }
+      }
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
+      children: [
+        const SizedBox(height: Space.s),
+        Center(
+          child: GestureDetector(
+            onTap: count,
+            child: Container(
+              width: 260,
+              height: 260,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colorScheme.surfaceContainerLow,
+                border: Border.all(
+                  color: theme.colorScheme.secondary,
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.colorScheme.secondary.withValues(alpha: 0.12),
+                    blurRadius: 26,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${state.count}',
+                    style: theme.textTheme.displayMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 64,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(height: Space.xs),
+                  Text(
+                    '${strings.t(L.tasbeehTarget)} ${state.target}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: Space.s),
+                  Text(
+                    strings.t(L.tapToCount),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11.5,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Space.l),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: Space.s,
+          runSpacing: Space.xs,
+          children: [
+            for (final preset in _presets)
+              ChoiceChip(
+                label: Text('$preset'),
+                selected: state.target == preset,
+                onSelected: (_) => ref
+                    .read(worshipRepositoryProvider)
+                    .setTarget(preset),
+              ),
+            ActionChip(
+              avatar: const Icon(Icons.tune, size: 16),
+              label: Text(strings.t(L.customTarget)),
+              onPressed: () async {
+                final target = await _askTarget(context, strings, state.target);
+                if (target != null) {
+                  await ref.read(worshipRepositoryProvider).setTarget(target);
+                }
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.l),
+        SectionCard(
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.t(L.lifetimeTotal),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${state.lifetime}',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await ref.read(worshipRepositoryProvider).resetTasbeeh();
+                  if (context.mounted) {
+                    showToast(context, strings.t(L.tasbeehReset));
+                  }
+                },
+                icon: const Icon(Icons.restart_alt, size: 18),
+                label: Text(strings.t(L.tasbeehReset)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Space.m),
+        SectionCard(
+          title: strings.t(L.sessionsTitle),
+          child: sessions.isEmpty
+              ? Text(
+                  strings.t(L.noSessions),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (final session in sessions)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.s),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.check_circle_outline,
+                              size: 18,
+                              color: theme.colorScheme.secondary,
+                            ),
+                            const SizedBox(width: Space.s),
+                            Expanded(
+                              child: Text(
+                                '${strings.t(L.sessionTarget)} ${session.target}',
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                            Text(
+                              Dates.fullDate(session.finishedAt, 'ar'),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<int?> _askTarget(
+    BuildContext context,
+    AppStrings strings,
+    int current,
+  ) {
+    final controller = TextEditingController(text: '$current');
+    return showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.t(L.customTarget)),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          decoration: InputDecoration(labelText: strings.t(L.tasbeehTarget)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = int.tryParse(controller.text.trim());
+              Navigator.of(context).pop(
+                value == null || value <= 0 ? null : value.clamp(1, 100000),
+              );
+            },
+            child: Text(strings.t(L.save)),
+          ),
+        ],
+      ),
+    );
+  }
+}

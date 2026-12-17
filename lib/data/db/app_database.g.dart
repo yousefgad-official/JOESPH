@@ -5471,6 +5471,1187 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
   }
 }
 
+class $AdhkarProgressTable extends AdhkarProgress
+    with TableInfo<$AdhkarProgressTable, AdhkarProgressRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AdhkarProgressTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dhikrIdMeta = const VerificationMeta(
+    'dhikrId',
+  );
+  @override
+  late final GeneratedColumn<String> dhikrId = GeneratedColumn<String>(
+    'dhikr_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 10,
+      maxTextLength: 10,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [dhikrId, day, count, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'adhkar_progress';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AdhkarProgressRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('dhikr_id')) {
+      context.handle(
+        _dhikrIdMeta,
+        dhikrId.isAcceptableOrUnknown(data['dhikr_id']!, _dhikrIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dhikrIdMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dhikrId, day};
+  @override
+  AdhkarProgressRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AdhkarProgressRow(
+      dhikrId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dhikr_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AdhkarProgressTable createAlias(String alias) {
+    return $AdhkarProgressTable(attachedDatabase, alias);
+  }
+}
+
+class AdhkarProgressRow extends DataClass
+    implements Insertable<AdhkarProgressRow> {
+  final String dhikrId;
+  final String day;
+  final int count;
+  final DateTime updatedAt;
+  const AdhkarProgressRow({
+    required this.dhikrId,
+    required this.day,
+    required this.count,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['dhikr_id'] = Variable<String>(dhikrId);
+    map['day'] = Variable<String>(day);
+    map['count'] = Variable<int>(count);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AdhkarProgressCompanion toCompanion(bool nullToAbsent) {
+    return AdhkarProgressCompanion(
+      dhikrId: Value(dhikrId),
+      day: Value(day),
+      count: Value(count),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AdhkarProgressRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AdhkarProgressRow(
+      dhikrId: serializer.fromJson<String>(json['dhikrId']),
+      day: serializer.fromJson<String>(json['day']),
+      count: serializer.fromJson<int>(json['count']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dhikrId': serializer.toJson<String>(dhikrId),
+      'day': serializer.toJson<String>(day),
+      'count': serializer.toJson<int>(count),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AdhkarProgressRow copyWith({
+    String? dhikrId,
+    String? day,
+    int? count,
+    DateTime? updatedAt,
+  }) => AdhkarProgressRow(
+    dhikrId: dhikrId ?? this.dhikrId,
+    day: day ?? this.day,
+    count: count ?? this.count,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AdhkarProgressRow copyWithCompanion(AdhkarProgressCompanion data) {
+    return AdhkarProgressRow(
+      dhikrId: data.dhikrId.present ? data.dhikrId.value : this.dhikrId,
+      day: data.day.present ? data.day.value : this.day,
+      count: data.count.present ? data.count.value : this.count,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdhkarProgressRow(')
+          ..write('dhikrId: $dhikrId, ')
+          ..write('day: $day, ')
+          ..write('count: $count, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(dhikrId, day, count, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AdhkarProgressRow &&
+          other.dhikrId == this.dhikrId &&
+          other.day == this.day &&
+          other.count == this.count &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AdhkarProgressCompanion extends UpdateCompanion<AdhkarProgressRow> {
+  final Value<String> dhikrId;
+  final Value<String> day;
+  final Value<int> count;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const AdhkarProgressCompanion({
+    this.dhikrId = const Value.absent(),
+    this.day = const Value.absent(),
+    this.count = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AdhkarProgressCompanion.insert({
+    required String dhikrId,
+    required String day,
+    this.count = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : dhikrId = Value(dhikrId),
+       day = Value(day),
+       updatedAt = Value(updatedAt);
+  static Insertable<AdhkarProgressRow> custom({
+    Expression<String>? dhikrId,
+    Expression<String>? day,
+    Expression<int>? count,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (dhikrId != null) 'dhikr_id': dhikrId,
+      if (day != null) 'day': day,
+      if (count != null) 'count': count,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AdhkarProgressCompanion copyWith({
+    Value<String>? dhikrId,
+    Value<String>? day,
+    Value<int>? count,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AdhkarProgressCompanion(
+      dhikrId: dhikrId ?? this.dhikrId,
+      day: day ?? this.day,
+      count: count ?? this.count,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dhikrId.present) {
+      map['dhikr_id'] = Variable<String>(dhikrId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdhkarProgressCompanion(')
+          ..write('dhikrId: $dhikrId, ')
+          ..write('day: $day, ')
+          ..write('count: $count, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AdhkarFavouritesTable extends AdhkarFavourites
+    with TableInfo<$AdhkarFavouritesTable, AdhkarFavouriteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AdhkarFavouritesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dhikrIdMeta = const VerificationMeta(
+    'dhikrId',
+  );
+  @override
+  late final GeneratedColumn<String> dhikrId = GeneratedColumn<String>(
+    'dhikr_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [dhikrId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'adhkar_favourites';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AdhkarFavouriteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('dhikr_id')) {
+      context.handle(
+        _dhikrIdMeta,
+        dhikrId.isAcceptableOrUnknown(data['dhikr_id']!, _dhikrIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dhikrIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dhikrId};
+  @override
+  AdhkarFavouriteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AdhkarFavouriteRow(
+      dhikrId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dhikr_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AdhkarFavouritesTable createAlias(String alias) {
+    return $AdhkarFavouritesTable(attachedDatabase, alias);
+  }
+}
+
+class AdhkarFavouriteRow extends DataClass
+    implements Insertable<AdhkarFavouriteRow> {
+  final String dhikrId;
+  final DateTime createdAt;
+  const AdhkarFavouriteRow({required this.dhikrId, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['dhikr_id'] = Variable<String>(dhikrId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AdhkarFavouritesCompanion toCompanion(bool nullToAbsent) {
+    return AdhkarFavouritesCompanion(
+      dhikrId: Value(dhikrId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AdhkarFavouriteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AdhkarFavouriteRow(
+      dhikrId: serializer.fromJson<String>(json['dhikrId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dhikrId': serializer.toJson<String>(dhikrId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AdhkarFavouriteRow copyWith({String? dhikrId, DateTime? createdAt}) =>
+      AdhkarFavouriteRow(
+        dhikrId: dhikrId ?? this.dhikrId,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  AdhkarFavouriteRow copyWithCompanion(AdhkarFavouritesCompanion data) {
+    return AdhkarFavouriteRow(
+      dhikrId: data.dhikrId.present ? data.dhikrId.value : this.dhikrId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdhkarFavouriteRow(')
+          ..write('dhikrId: $dhikrId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(dhikrId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AdhkarFavouriteRow &&
+          other.dhikrId == this.dhikrId &&
+          other.createdAt == this.createdAt);
+}
+
+class AdhkarFavouritesCompanion extends UpdateCompanion<AdhkarFavouriteRow> {
+  final Value<String> dhikrId;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const AdhkarFavouritesCompanion({
+    this.dhikrId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AdhkarFavouritesCompanion.insert({
+    required String dhikrId,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : dhikrId = Value(dhikrId),
+       createdAt = Value(createdAt);
+  static Insertable<AdhkarFavouriteRow> custom({
+    Expression<String>? dhikrId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (dhikrId != null) 'dhikr_id': dhikrId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AdhkarFavouritesCompanion copyWith({
+    Value<String>? dhikrId,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return AdhkarFavouritesCompanion(
+      dhikrId: dhikrId ?? this.dhikrId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dhikrId.present) {
+      map['dhikr_id'] = Variable<String>(dhikrId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AdhkarFavouritesCompanion(')
+          ..write('dhikrId: $dhikrId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TasbeehStatesTable extends TasbeehStates
+    with TableInfo<$TasbeehStatesTable, TasbeehStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasbeehStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<int> target = GeneratedColumn<int>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(33),
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lifetimeMeta = const VerificationMeta(
+    'lifetime',
+  );
+  @override
+  late final GeneratedColumn<int> lifetime = GeneratedColumn<int>(
+    'lifetime',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    target,
+    count,
+    lifetime,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasbeeh_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TasbeehStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    }
+    if (data.containsKey('lifetime')) {
+      context.handle(
+        _lifetimeMeta,
+        lifetime.isAcceptableOrUnknown(data['lifetime']!, _lifetimeMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TasbeehStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TasbeehStateRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+      lifetime: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lifetime'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TasbeehStatesTable createAlias(String alias) {
+    return $TasbeehStatesTable(attachedDatabase, alias);
+  }
+}
+
+class TasbeehStateRow extends DataClass implements Insertable<TasbeehStateRow> {
+  final int id;
+  final int target;
+  final int count;
+  final int lifetime;
+  final DateTime updatedAt;
+  const TasbeehStateRow({
+    required this.id,
+    required this.target,
+    required this.count,
+    required this.lifetime,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['target'] = Variable<int>(target);
+    map['count'] = Variable<int>(count);
+    map['lifetime'] = Variable<int>(lifetime);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  TasbeehStatesCompanion toCompanion(bool nullToAbsent) {
+    return TasbeehStatesCompanion(
+      id: Value(id),
+      target: Value(target),
+      count: Value(count),
+      lifetime: Value(lifetime),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TasbeehStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TasbeehStateRow(
+      id: serializer.fromJson<int>(json['id']),
+      target: serializer.fromJson<int>(json['target']),
+      count: serializer.fromJson<int>(json['count']),
+      lifetime: serializer.fromJson<int>(json['lifetime']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'target': serializer.toJson<int>(target),
+      'count': serializer.toJson<int>(count),
+      'lifetime': serializer.toJson<int>(lifetime),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TasbeehStateRow copyWith({
+    int? id,
+    int? target,
+    int? count,
+    int? lifetime,
+    DateTime? updatedAt,
+  }) => TasbeehStateRow(
+    id: id ?? this.id,
+    target: target ?? this.target,
+    count: count ?? this.count,
+    lifetime: lifetime ?? this.lifetime,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TasbeehStateRow copyWithCompanion(TasbeehStatesCompanion data) {
+    return TasbeehStateRow(
+      id: data.id.present ? data.id.value : this.id,
+      target: data.target.present ? data.target.value : this.target,
+      count: data.count.present ? data.count.value : this.count,
+      lifetime: data.lifetime.present ? data.lifetime.value : this.lifetime,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasbeehStateRow(')
+          ..write('id: $id, ')
+          ..write('target: $target, ')
+          ..write('count: $count, ')
+          ..write('lifetime: $lifetime, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, target, count, lifetime, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TasbeehStateRow &&
+          other.id == this.id &&
+          other.target == this.target &&
+          other.count == this.count &&
+          other.lifetime == this.lifetime &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TasbeehStatesCompanion extends UpdateCompanion<TasbeehStateRow> {
+  final Value<int> id;
+  final Value<int> target;
+  final Value<int> count;
+  final Value<int> lifetime;
+  final Value<DateTime> updatedAt;
+  const TasbeehStatesCompanion({
+    this.id = const Value.absent(),
+    this.target = const Value.absent(),
+    this.count = const Value.absent(),
+    this.lifetime = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  TasbeehStatesCompanion.insert({
+    this.id = const Value.absent(),
+    this.target = const Value.absent(),
+    this.count = const Value.absent(),
+    this.lifetime = const Value.absent(),
+    required DateTime updatedAt,
+  }) : updatedAt = Value(updatedAt);
+  static Insertable<TasbeehStateRow> custom({
+    Expression<int>? id,
+    Expression<int>? target,
+    Expression<int>? count,
+    Expression<int>? lifetime,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (target != null) 'target': target,
+      if (count != null) 'count': count,
+      if (lifetime != null) 'lifetime': lifetime,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  TasbeehStatesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? target,
+    Value<int>? count,
+    Value<int>? lifetime,
+    Value<DateTime>? updatedAt,
+  }) {
+    return TasbeehStatesCompanion(
+      id: id ?? this.id,
+      target: target ?? this.target,
+      count: count ?? this.count,
+      lifetime: lifetime ?? this.lifetime,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<int>(target.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (lifetime.present) {
+      map['lifetime'] = Variable<int>(lifetime.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasbeehStatesCompanion(')
+          ..write('id: $id, ')
+          ..write('target: $target, ')
+          ..write('count: $count, ')
+          ..write('lifetime: $lifetime, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TasbeehSessionsTable extends TasbeehSessions
+    with TableInfo<$TasbeehSessionsTable, TasbeehSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasbeehSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<int> target = GeneratedColumn<int>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
+    'finishedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> finishedAt = GeneratedColumn<DateTime>(
+    'finished_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, target, count, finishedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasbeeh_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TasbeehSessionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countMeta);
+    }
+    if (data.containsKey('finished_at')) {
+      context.handle(
+        _finishedAtMeta,
+        finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finishedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TasbeehSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TasbeehSessionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+      finishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}finished_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TasbeehSessionsTable createAlias(String alias) {
+    return $TasbeehSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class TasbeehSessionRow extends DataClass
+    implements Insertable<TasbeehSessionRow> {
+  final String id;
+  final int target;
+  final int count;
+  final DateTime finishedAt;
+  const TasbeehSessionRow({
+    required this.id,
+    required this.target,
+    required this.count,
+    required this.finishedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['target'] = Variable<int>(target);
+    map['count'] = Variable<int>(count);
+    map['finished_at'] = Variable<DateTime>(finishedAt);
+    return map;
+  }
+
+  TasbeehSessionsCompanion toCompanion(bool nullToAbsent) {
+    return TasbeehSessionsCompanion(
+      id: Value(id),
+      target: Value(target),
+      count: Value(count),
+      finishedAt: Value(finishedAt),
+    );
+  }
+
+  factory TasbeehSessionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TasbeehSessionRow(
+      id: serializer.fromJson<String>(json['id']),
+      target: serializer.fromJson<int>(json['target']),
+      count: serializer.fromJson<int>(json['count']),
+      finishedAt: serializer.fromJson<DateTime>(json['finishedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'target': serializer.toJson<int>(target),
+      'count': serializer.toJson<int>(count),
+      'finishedAt': serializer.toJson<DateTime>(finishedAt),
+    };
+  }
+
+  TasbeehSessionRow copyWith({
+    String? id,
+    int? target,
+    int? count,
+    DateTime? finishedAt,
+  }) => TasbeehSessionRow(
+    id: id ?? this.id,
+    target: target ?? this.target,
+    count: count ?? this.count,
+    finishedAt: finishedAt ?? this.finishedAt,
+  );
+  TasbeehSessionRow copyWithCompanion(TasbeehSessionsCompanion data) {
+    return TasbeehSessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      target: data.target.present ? data.target.value : this.target,
+      count: data.count.present ? data.count.value : this.count,
+      finishedAt: data.finishedAt.present
+          ? data.finishedAt.value
+          : this.finishedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasbeehSessionRow(')
+          ..write('id: $id, ')
+          ..write('target: $target, ')
+          ..write('count: $count, ')
+          ..write('finishedAt: $finishedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, target, count, finishedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TasbeehSessionRow &&
+          other.id == this.id &&
+          other.target == this.target &&
+          other.count == this.count &&
+          other.finishedAt == this.finishedAt);
+}
+
+class TasbeehSessionsCompanion extends UpdateCompanion<TasbeehSessionRow> {
+  final Value<String> id;
+  final Value<int> target;
+  final Value<int> count;
+  final Value<DateTime> finishedAt;
+  final Value<int> rowid;
+  const TasbeehSessionsCompanion({
+    this.id = const Value.absent(),
+    this.target = const Value.absent(),
+    this.count = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TasbeehSessionsCompanion.insert({
+    required String id,
+    required int target,
+    required int count,
+    required DateTime finishedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       target = Value(target),
+       count = Value(count),
+       finishedAt = Value(finishedAt);
+  static Insertable<TasbeehSessionRow> custom({
+    Expression<String>? id,
+    Expression<int>? target,
+    Expression<int>? count,
+    Expression<DateTime>? finishedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (target != null) 'target': target,
+      if (count != null) 'count': count,
+      if (finishedAt != null) 'finished_at': finishedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TasbeehSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? target,
+    Value<int>? count,
+    Value<DateTime>? finishedAt,
+    Value<int>? rowid,
+  }) {
+    return TasbeehSessionsCompanion(
+      id: id ?? this.id,
+      target: target ?? this.target,
+      count: count ?? this.count,
+      finishedAt: finishedAt ?? this.finishedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<int>(target.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (finishedAt.present) {
+      map['finished_at'] = Variable<DateTime>(finishedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasbeehSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('target: $target, ')
+          ..write('count: $count, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5488,6 +6669,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $TaskEntriesTable taskEntries = $TaskEntriesTable(this);
   late final $EventsTable events = $EventsTable(this);
+  late final $AdhkarProgressTable adhkarProgress = $AdhkarProgressTable(this);
+  late final $AdhkarFavouritesTable adhkarFavourites = $AdhkarFavouritesTable(
+    this,
+  );
+  late final $TasbeehStatesTable tasbeehStates = $TasbeehStatesTable(this);
+  late final $TasbeehSessionsTable tasbeehSessions = $TasbeehSessionsTable(
+    this,
+  );
   late final Index idxTxnOccurredAt = Index(
     'idx_txn_occurred_at',
     'CREATE INDEX idx_txn_occurred_at ON transactions (occurred_at)',
@@ -5541,6 +6730,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     projects,
     taskEntries,
     events,
+    adhkarProgress,
+    adhkarFavourites,
+    tasbeehStates,
+    tasbeehSessions,
     idxTxnOccurredAt,
     idxTxnAccount,
     idxTxnCategory,
@@ -9965,6 +11158,767 @@ typedef $$EventsTableProcessedTableManager =
       EventRow,
       PrefetchHooks Function()
     >;
+typedef $$AdhkarProgressTableCreateCompanionBuilder =
+    AdhkarProgressCompanion Function({
+      required String dhikrId,
+      required String day,
+      Value<int> count,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$AdhkarProgressTableUpdateCompanionBuilder =
+    AdhkarProgressCompanion Function({
+      Value<String> dhikrId,
+      Value<String> day,
+      Value<int> count,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$AdhkarProgressTableFilterComposer
+    extends Composer<_$AppDatabase, $AdhkarProgressTable> {
+  $$AdhkarProgressTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get dhikrId => $composableBuilder(
+    column: $table.dhikrId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AdhkarProgressTableOrderingComposer
+    extends Composer<_$AppDatabase, $AdhkarProgressTable> {
+  $$AdhkarProgressTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get dhikrId => $composableBuilder(
+    column: $table.dhikrId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AdhkarProgressTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AdhkarProgressTable> {
+  $$AdhkarProgressTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get dhikrId =>
+      $composableBuilder(column: $table.dhikrId, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$AdhkarProgressTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AdhkarProgressTable,
+          AdhkarProgressRow,
+          $$AdhkarProgressTableFilterComposer,
+          $$AdhkarProgressTableOrderingComposer,
+          $$AdhkarProgressTableAnnotationComposer,
+          $$AdhkarProgressTableCreateCompanionBuilder,
+          $$AdhkarProgressTableUpdateCompanionBuilder,
+          (
+            AdhkarProgressRow,
+            BaseReferences<
+              _$AppDatabase,
+              $AdhkarProgressTable,
+              AdhkarProgressRow
+            >,
+          ),
+          AdhkarProgressRow,
+          PrefetchHooks Function()
+        > {
+  $$AdhkarProgressTableTableManager(
+    _$AppDatabase db,
+    $AdhkarProgressTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AdhkarProgressTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AdhkarProgressTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AdhkarProgressTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> dhikrId = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AdhkarProgressCompanion(
+                dhikrId: dhikrId,
+                day: day,
+                count: count,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String dhikrId,
+                required String day,
+                Value<int> count = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AdhkarProgressCompanion.insert(
+                dhikrId: dhikrId,
+                day: day,
+                count: count,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AdhkarProgressTable, AdhkarProgressRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AdhkarProgressTable,
+                    AdhkarProgressRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AdhkarProgressTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AdhkarProgressTable,
+      AdhkarProgressRow,
+      $$AdhkarProgressTableFilterComposer,
+      $$AdhkarProgressTableOrderingComposer,
+      $$AdhkarProgressTableAnnotationComposer,
+      $$AdhkarProgressTableCreateCompanionBuilder,
+      $$AdhkarProgressTableUpdateCompanionBuilder,
+      (
+        AdhkarProgressRow,
+        BaseReferences<_$AppDatabase, $AdhkarProgressTable, AdhkarProgressRow>,
+      ),
+      AdhkarProgressRow,
+      PrefetchHooks Function()
+    >;
+typedef $$AdhkarFavouritesTableCreateCompanionBuilder =
+    AdhkarFavouritesCompanion Function({
+      required String dhikrId,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$AdhkarFavouritesTableUpdateCompanionBuilder =
+    AdhkarFavouritesCompanion Function({
+      Value<String> dhikrId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$AdhkarFavouritesTableFilterComposer
+    extends Composer<_$AppDatabase, $AdhkarFavouritesTable> {
+  $$AdhkarFavouritesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get dhikrId => $composableBuilder(
+    column: $table.dhikrId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AdhkarFavouritesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AdhkarFavouritesTable> {
+  $$AdhkarFavouritesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get dhikrId => $composableBuilder(
+    column: $table.dhikrId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AdhkarFavouritesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AdhkarFavouritesTable> {
+  $$AdhkarFavouritesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get dhikrId =>
+      $composableBuilder(column: $table.dhikrId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$AdhkarFavouritesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AdhkarFavouritesTable,
+          AdhkarFavouriteRow,
+          $$AdhkarFavouritesTableFilterComposer,
+          $$AdhkarFavouritesTableOrderingComposer,
+          $$AdhkarFavouritesTableAnnotationComposer,
+          $$AdhkarFavouritesTableCreateCompanionBuilder,
+          $$AdhkarFavouritesTableUpdateCompanionBuilder,
+          (
+            AdhkarFavouriteRow,
+            BaseReferences<
+              _$AppDatabase,
+              $AdhkarFavouritesTable,
+              AdhkarFavouriteRow
+            >,
+          ),
+          AdhkarFavouriteRow,
+          PrefetchHooks Function()
+        > {
+  $$AdhkarFavouritesTableTableManager(
+    _$AppDatabase db,
+    $AdhkarFavouritesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AdhkarFavouritesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AdhkarFavouritesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AdhkarFavouritesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> dhikrId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AdhkarFavouritesCompanion(
+                dhikrId: dhikrId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String dhikrId,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AdhkarFavouritesCompanion.insert(
+                dhikrId: dhikrId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AdhkarFavouritesTable, AdhkarFavouriteRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AdhkarFavouritesTable,
+                    AdhkarFavouriteRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AdhkarFavouritesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AdhkarFavouritesTable,
+      AdhkarFavouriteRow,
+      $$AdhkarFavouritesTableFilterComposer,
+      $$AdhkarFavouritesTableOrderingComposer,
+      $$AdhkarFavouritesTableAnnotationComposer,
+      $$AdhkarFavouritesTableCreateCompanionBuilder,
+      $$AdhkarFavouritesTableUpdateCompanionBuilder,
+      (
+        AdhkarFavouriteRow,
+        BaseReferences<
+          _$AppDatabase,
+          $AdhkarFavouritesTable,
+          AdhkarFavouriteRow
+        >,
+      ),
+      AdhkarFavouriteRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TasbeehStatesTableCreateCompanionBuilder =
+    TasbeehStatesCompanion Function({
+      Value<int> id,
+      Value<int> target,
+      Value<int> count,
+      Value<int> lifetime,
+      required DateTime updatedAt,
+    });
+typedef $$TasbeehStatesTableUpdateCompanionBuilder =
+    TasbeehStatesCompanion Function({
+      Value<int> id,
+      Value<int> target,
+      Value<int> count,
+      Value<int> lifetime,
+      Value<DateTime> updatedAt,
+    });
+
+class $$TasbeehStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $TasbeehStatesTable> {
+  $$TasbeehStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lifetime => $composableBuilder(
+    column: $table.lifetime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TasbeehStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $TasbeehStatesTable> {
+  $$TasbeehStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lifetime => $composableBuilder(
+    column: $table.lifetime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TasbeehStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TasbeehStatesTable> {
+  $$TasbeehStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+
+  GeneratedColumn<int> get lifetime =>
+      $composableBuilder(column: $table.lifetime, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$TasbeehStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TasbeehStatesTable,
+          TasbeehStateRow,
+          $$TasbeehStatesTableFilterComposer,
+          $$TasbeehStatesTableOrderingComposer,
+          $$TasbeehStatesTableAnnotationComposer,
+          $$TasbeehStatesTableCreateCompanionBuilder,
+          $$TasbeehStatesTableUpdateCompanionBuilder,
+          (
+            TasbeehStateRow,
+            BaseReferences<_$AppDatabase, $TasbeehStatesTable, TasbeehStateRow>,
+          ),
+          TasbeehStateRow,
+          PrefetchHooks Function()
+        > {
+  $$TasbeehStatesTableTableManager(_$AppDatabase db, $TasbeehStatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TasbeehStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TasbeehStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TasbeehStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<int> lifetime = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => TasbeehStatesCompanion(
+                id: id,
+                target: target,
+                count: count,
+                lifetime: lifetime,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<int> lifetime = const Value.absent(),
+                required DateTime updatedAt,
+              }) => TasbeehStatesCompanion.insert(
+                id: id,
+                target: target,
+                count: count,
+                lifetime: lifetime,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TasbeehStatesTable, TasbeehStateRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TasbeehStatesTable,
+                    TasbeehStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TasbeehStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TasbeehStatesTable,
+      TasbeehStateRow,
+      $$TasbeehStatesTableFilterComposer,
+      $$TasbeehStatesTableOrderingComposer,
+      $$TasbeehStatesTableAnnotationComposer,
+      $$TasbeehStatesTableCreateCompanionBuilder,
+      $$TasbeehStatesTableUpdateCompanionBuilder,
+      (
+        TasbeehStateRow,
+        BaseReferences<_$AppDatabase, $TasbeehStatesTable, TasbeehStateRow>,
+      ),
+      TasbeehStateRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TasbeehSessionsTableCreateCompanionBuilder =
+    TasbeehSessionsCompanion Function({
+      required String id,
+      required int target,
+      required int count,
+      required DateTime finishedAt,
+      Value<int> rowid,
+    });
+typedef $$TasbeehSessionsTableUpdateCompanionBuilder =
+    TasbeehSessionsCompanion Function({
+      Value<String> id,
+      Value<int> target,
+      Value<int> count,
+      Value<DateTime> finishedAt,
+      Value<int> rowid,
+    });
+
+class $$TasbeehSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $TasbeehSessionsTable> {
+  $$TasbeehSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TasbeehSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TasbeehSessionsTable> {
+  $$TasbeehSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TasbeehSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TasbeehSessionsTable> {
+  $$TasbeehSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$TasbeehSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TasbeehSessionsTable,
+          TasbeehSessionRow,
+          $$TasbeehSessionsTableFilterComposer,
+          $$TasbeehSessionsTableOrderingComposer,
+          $$TasbeehSessionsTableAnnotationComposer,
+          $$TasbeehSessionsTableCreateCompanionBuilder,
+          $$TasbeehSessionsTableUpdateCompanionBuilder,
+          (
+            TasbeehSessionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $TasbeehSessionsTable,
+              TasbeehSessionRow
+            >,
+          ),
+          TasbeehSessionRow,
+          PrefetchHooks Function()
+        > {
+  $$TasbeehSessionsTableTableManager(
+    _$AppDatabase db,
+    $TasbeehSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TasbeehSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TasbeehSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TasbeehSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<DateTime> finishedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasbeehSessionsCompanion(
+                id: id,
+                target: target,
+                count: count,
+                finishedAt: finishedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int target,
+                required int count,
+                required DateTime finishedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TasbeehSessionsCompanion.insert(
+                id: id,
+                target: target,
+                count: count,
+                finishedAt: finishedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TasbeehSessionsTable, TasbeehSessionRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TasbeehSessionsTable,
+                    TasbeehSessionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TasbeehSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TasbeehSessionsTable,
+      TasbeehSessionRow,
+      $$TasbeehSessionsTableFilterComposer,
+      $$TasbeehSessionsTableOrderingComposer,
+      $$TasbeehSessionsTableAnnotationComposer,
+      $$TasbeehSessionsTableCreateCompanionBuilder,
+      $$TasbeehSessionsTableUpdateCompanionBuilder,
+      (
+        TasbeehSessionRow,
+        BaseReferences<_$AppDatabase, $TasbeehSessionsTable, TasbeehSessionRow>,
+      ),
+      TasbeehSessionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9992,4 +11946,12 @@ class $AppDatabaseManager {
       $$TaskEntriesTableTableManager(_db, _db.taskEntries);
   $$EventsTableTableManager get events =>
       $$EventsTableTableManager(_db, _db.events);
+  $$AdhkarProgressTableTableManager get adhkarProgress =>
+      $$AdhkarProgressTableTableManager(_db, _db.adhkarProgress);
+  $$AdhkarFavouritesTableTableManager get adhkarFavourites =>
+      $$AdhkarFavouritesTableTableManager(_db, _db.adhkarFavourites);
+  $$TasbeehStatesTableTableManager get tasbeehStates =>
+      $$TasbeehStatesTableTableManager(_db, _db.tasbeehStates);
+  $$TasbeehSessionsTableTableManager get tasbeehSessions =>
+      $$TasbeehSessionsTableTableManager(_db, _db.tasbeehSessions);
 }

@@ -227,4 +227,32 @@ class L {
   static const reminder15 = 'reminder15';
   static const reminder60 = 'reminder60';
   static const reminder1440 = 'reminder1440';
+
+  static const groupMorning = 'groupMorning';
+  static const groupEvening = 'groupEvening';
+  static const groupAfterPrayer = 'groupAfterPrayer';
+  static const groupSleep = 'groupSleep';
+  static const groupWaking = 'groupWaking';
+  static const adhkarTab = 'adhkarTab';
+  static const tasbeehTab = 'tasbeehTab';
+  static const searchAdhkar = 'searchAdhkar';
+  static const allGroups = 'allGroups';
+  static const favouritesOnly = 'favouritesOnly';
+  static const repetition = 'repetition';
+  static const remainingCount = 'remainingCount';
+  static const completedToday = 'completedToday';
+  static const resetToday = 'resetToday';
+  static const adhkarReviewNotice = 'adhkarReviewNotice';
+  static const tasbeehTarget = 'tasbeehTarget';
+  static const customTarget = 'customTarget';
+  static const lifetimeTotal = 'lifetimeTotal';
+  static const sessionsTitle = 'sessionsTitle';
+  static const noSessions = 'noSessions';
+  static const tapToCount = 'tapToCount';
+  static const tasbeehReset = 'tasbeehReset';
+  static const sessionTarget = 'sessionTarget';
+  static const completedOf = 'completedOf';
+  static const fontSmaller = 'fontSmaller';
+  static const fontBigger = 'fontBigger';
+  static const dayProgress = 'dayProgress';
 }

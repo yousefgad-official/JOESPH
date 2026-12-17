@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/data/db/app_database.dart';
@@ -17,6 +18,12 @@ void main() {
 
     final created = DateTime(2026, 12, 1);
     final v2Tables = ['note_tags', 'notes', 'tags', 'folders', 'tasks', 'projects', 'events'];
+    final v3Tables = [
+      'adhkar_progress',
+      'adhkar_favourites',
+      'tasbeeh_states',
+      'tasbeeh_sessions',
+    ];
 
     // Build a database shaped like v1: finance tables only, marked version 1.
     final v1 = AppDatabase(NativeDatabase(file));
@@ -31,7 +38,7 @@ void main() {
         updatedAt: created,
       ),
     );
-    for (final table in v2Tables) {
+    for (final table in [...v3Tables, ...v2Tables]) {
       await v1.customStatement('DROP TABLE IF EXISTS $table');
     }
     await v1.customStatement('PRAGMA user_version = 1');
@@ -58,5 +65,18 @@ void main() {
     );
     final notes = await upgraded.select(upgraded.notes).get();
     expect(notes.single.id, 'note-1');
+
+    // The v3 tables (adhkar and tasbeeh) are usable after the same upgrade.
+    await upgraded.into(upgraded.adhkarProgress).insert(
+      AdhkarProgressCompanion.insert(
+        dhikrId: 'm-asbahna',
+        day: '2026-12-17',
+        count: const Value(1),
+        updatedAt: created,
+      ),
+    );
+    final progress = await upgraded.select(upgraded.adhkarProgress).get();
+    expect(progress.single.dhikrId, 'm-asbahna');
+    expect(upgraded.schemaVersion, 3);
   });
 }

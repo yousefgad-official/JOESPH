@@ -13,6 +13,13 @@ class Dates {
   static DateTime startOfDay(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 
+  /// Stable key for a single day, for example "2026-12-17". Used as the key for
+  /// anything that resets daily.
+  static String dayKey(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-'
+      '${value.month.toString().padLeft(2, '0')}-'
+      '${value.day.toString().padLeft(2, '0')}';
+
   /// Stable key for a budget period, for example "2026-12".
   static String periodKey(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-'

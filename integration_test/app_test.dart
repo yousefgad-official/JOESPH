@@ -131,5 +131,28 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-10-calendar');
+
+    // Adhkar: open the section from the more sheet and count one dhikr.
+    await tester.tap(find.text('المزيد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الأذكار والتسبيح').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12-adhkar');
+    await tester.tap(find.textContaining('المتبقي').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12b-adhkar-counted');
+
+    // Tasbeeh: tap the circle a few times.
+    await tester.tap(find.text('المسبحة').first);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.text('اضغط للتسبيح'));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-13-tasbeeh');
   });
 }
