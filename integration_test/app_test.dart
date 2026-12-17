@@ -158,16 +158,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('الإعدادات').first);
     await tester.pumpAndSettle();
+    // No .first here: the settings list builds lazily, so the button is not in
+    // the tree yet, and a .first finder throws instead of returning nothing.
     final backupButton = find.text('أنشئ نسخة احتياطية');
     await tester.scrollUntilVisible(
-      backupButton.first,
+      backupButton,
       200,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-22-settings-backup');
-    await tester.tap(backupButton.first);
+    await tester.tap(backupButton);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'joesph-backup-2026');
     await tester.enterText(find.byType(TextField).at(1), 'joesph-backup-2026');
