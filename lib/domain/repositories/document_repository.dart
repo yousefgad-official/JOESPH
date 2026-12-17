@@ -16,4 +16,8 @@ abstract class DocumentRepository {
   Future<void> toggleFavourite(String id);
 
   Future<void> markOpened(String id);
+
+  /// Renames the library entry. The file on disk keeps its own name: the user
+  /// is labelling their copy, not moving anything.
+  Future<void> rename(String id, String title);
 }

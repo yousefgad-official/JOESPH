@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/money.dart';
@@ -28,9 +29,14 @@ class DocumentsPage extends ConsumerStatefulWidget {
   ConsumerState<DocumentsPage> createState() => _DocumentsPageState();
 }
 
+enum _Sort { newest, oldest, name, size }
+
 class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   final TextEditingController _search = TextEditingController();
   bool _favouritesOnly = false;
+  bool _recentOnly = false;
+  DocumentKind? _kind;
+  _Sort _sort = _Sort.newest;
   String _query = '';
 
   @override
@@ -125,6 +131,71 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     }
   }
 
+  Future<void> _rename(DocumentItem item) async {
+    final strings = context.strings;
+    final controller = TextEditingController(text: item.title);
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(L.fileRename)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(labelText: strings.t(L.fileRenameHint)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: Text(strings.t(L.save)),
+          ),
+        ],
+      ),
+    );
+    if (title == null || title.isEmpty || !mounted) return;
+    await ref.read(documentRepositoryProvider).rename(item.id, title);
+  }
+
+  Future<void> _share(DocumentItem item) async {
+    final strings = context.strings;
+    if (!await File(item.path).exists()) {
+      if (mounted) showToast(context, strings.t(L.pdfOpenFailed));
+      return;
+    }
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(item.path)], subject: item.title),
+    );
+  }
+
+  /// Deleting is the one action here that cannot be undone from the app, so it
+  /// asks first and says exactly what it will and will not remove.
+  Future<void> _confirmDelete(DocumentItem item) async {
+    final strings = context.strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(L.fileDelete)),
+        content: Text(strings.t(L.fileDeleteMessage)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.t(L.delete)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(documentRepositoryProvider).remove(item.id);
+  }
+
   String _size(int bytes) {
     if (bytes <= 0) return '';
     if (bytes < 1024) return '$bytes B';
@@ -148,9 +219,18 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     final query = _query.trim().toLowerCase();
     final visible = all.where((item) {
       if (_favouritesOnly && !item.favourite) return false;
+      if (_recentOnly && item.openedAt == null) return false;
+      if (_kind != null && item.kind != _kind) return false;
       if (query.isEmpty) return true;
       return item.title.toLowerCase().contains(query);
     }).toList();
+    visible.sort(switch (_sort) {
+      _Sort.newest => (a, b) => b.addedAt.compareTo(a.addedAt),
+      _Sort.oldest => (a, b) => a.addedAt.compareTo(b.addedAt),
+      _Sort.name => (a, b) =>
+          a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+      _Sort.size => (a, b) => b.sizeBytes.compareTo(a.sizeBytes),
+    });
 
     return PageScaffold(
       title: strings.t(L.documents),
@@ -198,6 +278,49 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                 label: Text(strings.t(L.favouritesOnly)),
                 selected: _favouritesOnly,
                 onSelected: (_) => setState(() => _favouritesOnly = true),
+              ),
+              ChoiceChip(
+                label: Text(strings.t(L.recentFiles)),
+                selected: _recentOnly,
+                onSelected: (value) => setState(() => _recentOnly = value),
+              ),
+              for (final kind in const [
+                DocumentKind.pdf,
+                DocumentKind.word,
+                DocumentKind.text,
+                DocumentKind.image,
+              ])
+                FilterChip(
+                  label: Icon(_icon(kind), size: 16),
+                  selected: _kind == kind,
+                  onSelected: (selected) =>
+                      setState(() => _kind = selected ? kind : null),
+                ),
+              PopupMenuButton<_Sort>(
+                tooltip: strings.t(L.fileSort),
+                initialValue: _sort,
+                onSelected: (value) => setState(() => _sort = value),
+                itemBuilder: (context) => [
+                  for (final option in _Sort.values)
+                    PopupMenuItem(
+                      value: option,
+                      child: Text(switch (option) {
+                        _Sort.newest => strings.t(L.sortNewest),
+                        _Sort.oldest => strings.t(L.sortOldest),
+                        _Sort.name => strings.t(L.sortName),
+                        _Sort.size => strings.t(L.sortSize),
+                      }),
+                    ),
+                ],
+                child: Chip(
+                  avatar: const Icon(Icons.sort, size: 16),
+                  label: Text(switch (_sort) {
+                    _Sort.newest => strings.t(L.sortNewest),
+                    _Sort.oldest => strings.t(L.sortOldest),
+                    _Sort.name => strings.t(L.sortName),
+                    _Sort.size => strings.t(L.sortSize),
+                  }),
+                ),
               ),
             ],
           ),
@@ -317,12 +440,33 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                   onPressed: () => _open(item),
                                   icon: const Icon(Icons.open_in_new, size: 18),
                                 ),
-                                IconButton(
-                                  tooltip: strings.t(L.removeItem),
-                                  onPressed: () => ref
-                                      .read(documentRepositoryProvider)
-                                      .remove(item.id),
-                                  icon: const Icon(Icons.close, size: 18),
+                                PopupMenuButton<String>(
+                                  tooltip: strings.t(L.fileActions),
+                                  onSelected: (action) {
+                                    switch (action) {
+                                      case 'rename':
+                                        _rename(item);
+                                      case 'share':
+                                        _share(item);
+                                      case 'delete':
+                                        _confirmDelete(item);
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    PopupMenuItem(
+                                      value: 'rename',
+                                      child: Text(strings.t(L.fileRename)),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'share',
+                                      child: Text(strings.t(L.fileShare)),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text(strings.t(L.fileDelete)),
+                                    ),
+                                  ],
+                                  icon: const Icon(Icons.more_vert, size: 18),
                                 ),
                               ],
                             ),

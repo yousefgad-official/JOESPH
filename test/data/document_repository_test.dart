@@ -74,4 +74,22 @@ void main() {
     // Every PDF starts with this signature; a failed build would not produce it.
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
+
+  test('renaming labels the entry and leaves the path alone', () async {
+    final item = await repository.add(
+      path: '/docs/lease.pdf',
+      title: 'lease.pdf',
+    );
+    await repository.rename(item.id, '  عقد الشقة  ');
+    var rows = await repository.watch().first;
+    var renamed = rows.firstWhere((row) => row.id == item.id);
+    expect(renamed.title, 'عقد الشقة');
+    expect(renamed.path, '/docs/lease.pdf');
+
+    // An empty name is not a name: the old one stays.
+    await repository.rename(item.id, '   ');
+    rows = await repository.watch().first;
+    renamed = rows.firstWhere((row) => row.id == item.id);
+    expect(renamed.title, 'عقد الشقة');
+  });
 }

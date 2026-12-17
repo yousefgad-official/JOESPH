@@ -87,6 +87,15 @@ class DriftDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<void> rename(String id, String title) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    await (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(
+      DocumentsCompanion(title: Value(trimmed)),
+    );
+  }
+
+  @override
   Future<void> markOpened(String id) async {
     await (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(
       DocumentsCompanion(openedAt: Value(DateTime.now())),
