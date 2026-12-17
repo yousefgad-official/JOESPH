@@ -15,6 +15,10 @@ class L {
   static const assistant = 'assistant';
   static const settings = 'settings';
   static const more = 'more';
+  static const navHome = 'navHome';
+  static const navFinance = 'navFinance';
+  static const navTasks = 'navTasks';
+  static const navCalendar = 'navCalendar';
 
   // Common actions and labels.
   static const save = 'save';

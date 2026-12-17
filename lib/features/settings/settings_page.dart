@@ -12,6 +12,7 @@ import '../../domain/models/app_settings.dart';
 import '../common/brand_mark.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
+import '../common/toast.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -286,8 +287,6 @@ class SettingsPage extends ConsumerWidget {
     await ref.read(settingsRepositoryProvider).deleteAllData();
     await ref.read(categoryRepositoryProvider).ensureDefaults();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(strings.t('deletedItem'))));
+    showToast(context, strings.t('deletedItem'));
   }
 }

@@ -27,7 +27,7 @@ class StatTile extends StatelessWidget {
     final color = accent ?? theme.colorScheme.secondary;
     return Card(
       child: Padding(
-        padding: EdgeInsets.all(dense ? Space.m : Space.l),
+        padding: EdgeInsets.all(dense ? Space.s : Space.m),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

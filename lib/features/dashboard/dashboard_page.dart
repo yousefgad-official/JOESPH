@@ -39,7 +39,7 @@ class DashboardPage extends ConsumerWidget {
     final locale = strings.locale.languageCode;
 
     return PageScaffold(
-      title: '${_greetingKey(now, strings)} 👋',
+      title: _greetingKey(now, strings),
       subtitle:
           '${Dates.fullDate(now, locale)} • ${strings.t('homeSubtitle')}',
       actions: [
@@ -54,11 +54,14 @@ class DashboardPage extends ConsumerWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
+              // Four across on a wide desktop, two on a phone: never one per
+              // row, which pushes everything else below the fold.
               final columns = constraints.maxWidth >= 1040
                   ? 4
-                  : (constraints.maxWidth >= 520 ? 2 : 1);
+                  : (constraints.maxWidth >= 300 ? 2 : 1);
               final width =
                   (constraints.maxWidth - (columns - 1) * Space.m) / columns;
+              final dense = constraints.maxWidth < 600;
               return Wrap(
                 spacing: Space.m,
                 runSpacing: Space.m,
@@ -66,6 +69,7 @@ class DashboardPage extends ConsumerWidget {
                   SizedBox(
                     width: width,
                     child: StatTile(
+                      dense: dense,
                       label: strings.t('totalBalance'),
                       icon: Icons.account_balance_wallet_outlined,
                       value: MoneyText(
@@ -79,6 +83,7 @@ class DashboardPage extends ConsumerWidget {
                   SizedBox(
                     width: width,
                     child: StatTile(
+                      dense: dense,
                       label: strings.t('monthIncome'),
                       icon: Icons.south_west,
                       accent: context.colors.success,
@@ -92,6 +97,7 @@ class DashboardPage extends ConsumerWidget {
                   SizedBox(
                     width: width,
                     child: StatTile(
+                      dense: dense,
                       label: strings.t('monthExpense'),
                       icon: Icons.north_east,
                       accent: context.colors.danger,
@@ -105,6 +111,7 @@ class DashboardPage extends ConsumerWidget {
                   SizedBox(
                     width: width,
                     child: StatTile(
+                      dense: dense,
                       label: budget == null
                           ? strings.t('budgetRemaining')
                           : (budget.isOverBudget

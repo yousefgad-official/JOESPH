@@ -17,6 +17,7 @@ import '../common/section_card.dart';
 import '../common/stat_tile.dart';
 import 'widgets/category_pie_chart.dart';
 import 'widgets/trend_bar_chart.dart';
+import '../common/toast.dart';
 
 class ReportsTab extends ConsumerStatefulWidget {
   const ReportsTab({super.key});
@@ -31,7 +32,6 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
   Future<void> exportCsv() async {
     if (_exporting) return;
     final strings = context.strings;
-    final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(transactionRepositoryProvider);
     final accounts = await ref.read(accountRepositoryProvider).getAccounts();
     final categories = await ref.read(categoryRepositoryProvider).getCategories();
@@ -43,9 +43,8 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
     );
 
     if (txns.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(strings.t('exportCsvEmpty'))),
-      );
+      if (!mounted) return;
+      showToast(context, strings.t('exportCsvEmpty'));
       return;
     }
 
@@ -82,9 +81,8 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
           subject: fileName,
         ),
       );
-      messenger.showSnackBar(
-        SnackBar(content: Text('${strings.t('exportCsvDone')} ${file.path}')),
-      );
+      if (!mounted) return;
+      showToast(context, '${strings.t('exportCsvDone')} ${file.path}');
     } finally {
       if (mounted) setState(() => _exporting = false);
     }

@@ -9,6 +9,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/txn.dart';
+import '../common/toast.dart';
 
 Future<void> openTransactionEditor(
   BuildContext context, {
@@ -364,11 +365,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
 
     await ref.read(transactionRepositoryProvider).save(txn);
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text(strings.t('transactionSaved'))),
-    );
+    showToast(context, strings.t('transactionSaved'));
   }
 
   Future<void> _delete() async {
@@ -395,8 +393,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     if (confirmed != true) return;
     await ref.read(transactionRepositoryProvider).delete(existing.id);
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(strings.t('deletedItem'))));
+    showToast(context, strings.t('deletedItem'));
   }
 }

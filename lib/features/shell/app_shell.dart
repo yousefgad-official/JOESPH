@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/sections.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../dashboard/dashboard_page.dart';
 import '../finance/finance_page.dart';
@@ -80,6 +81,15 @@ class _MobileShell extends StatelessWidget {
     AppSection.calendar,
   ];
 
+  /// The bottom bar uses short labels; the sidebar and the screen titles keep
+  /// the full names.
+  static const _shortLabels = <AppSection, String>{
+    AppSection.home: L.navHome,
+    AppSection.finance: L.navFinance,
+    AppSection.notes: L.navTasks,
+    AppSection.calendar: L.navCalendar,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
@@ -100,7 +110,7 @@ class _MobileShell extends StatelessWidget {
             NavigationDestination(
               icon: Icon(item.icon),
               selectedIcon: Icon(item.selectedIcon),
-              label: strings.t(item.labelKey),
+              label: strings.t(_shortLabels[item] ?? item.labelKey),
               tooltip: strings.t(item.labelKey),
             ),
           NavigationDestination(

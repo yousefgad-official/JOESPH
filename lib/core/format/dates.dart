@@ -36,17 +36,47 @@ class Dates {
     return months;
   }
 
-  static String monthYear(DateTime value, String locale) =>
-      DateFormat.yMMMM(locale).format(value);
+  /// Arabic month names with Latin digits, so numbers read the same way
+  /// everywhere in the app (amounts are Latin too).
+  static const List<String> arabicMonths = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  static const List<String> arabicWeekdays = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+
+  static String monthYear(DateTime value, String locale) => locale == 'ar'
+      ? '${arabicMonths[value.month - 1]} ${value.year}'
+      : DateFormat.yMMMM('en').format(value);
 
   static String monthShort(DateTime value, String locale) =>
-      DateFormat.MMM(locale).format(value);
+      locale == 'ar' ? arabicMonths[value.month - 1] : DateFormat.MMM('en').format(value);
 
-  static String dayMonth(DateTime value, String locale) =>
-      DateFormat('d MMM', locale).format(value);
+  static String dayMonth(DateTime value, String locale) => locale == 'ar'
+      ? '${value.day} ${arabicMonths[value.month - 1]}'
+      : DateFormat('d MMM', 'en').format(value);
 
-  static String fullDate(DateTime value, String locale) =>
-      DateFormat.yMMMEd(locale).format(value);
+  static String fullDate(DateTime value, String locale) => locale == 'ar'
+      ? '${arabicWeekdays[value.weekday - 1]}، ${value.day} ${arabicMonths[value.month - 1]} ${value.year}'
+      : DateFormat.yMMMEd('en').format(value);
 
   static String time(DateTime value, String locale) =>
       DateFormat.Hm(locale).format(value);

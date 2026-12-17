@@ -8,6 +8,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/budget.dart';
 import '../../domain/models/category.dart';
+import '../common/toast.dart';
 
 Future<void> openBudgetEditor(BuildContext context, {Budget? existing}) {
   return Navigator.of(context).push(
@@ -172,8 +173,7 @@ class _BudgetEditorPageState extends ConsumerState<BudgetEditorPage> {
     );
     await ref.read(budgetRepositoryProvider).save(budget);
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(strings.t('budgetSaved'))));
+    showToast(context, strings.t('budgetSaved'));
   }
 }

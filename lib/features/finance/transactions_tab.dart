@@ -9,6 +9,7 @@ import '../../domain/models/txn.dart';
 import '../common/section_card.dart';
 import '../common/transaction_tile.dart';
 import 'transaction_editor_page.dart';
+import '../common/toast.dart';
 
 class TransactionsTab extends ConsumerStatefulWidget {
   const TransactionsTab({super.key});
@@ -236,8 +237,6 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
     if (confirmed != true) return;
     await ref.read(transactionRepositoryProvider).delete(txn.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(strings.t('deletedItem'))));
+    showToast(context, strings.t('deletedItem'));
   }
 }

@@ -7,6 +7,7 @@ import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
+import '../common/toast.dart';
 
 Future<void> openAccountEditor(BuildContext context, {Account? existing}) {
   return Navigator.of(context).push(
@@ -181,8 +182,7 @@ class _AccountEditorPageState extends ConsumerState<AccountEditorPage> {
 
     await ref.read(accountRepositoryProvider).save(account);
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text(strings.t('accountSaved'))));
+    showToast(context, strings.t('accountSaved'));
   }
 }
