@@ -100,6 +100,61 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-05-reports');
 
+    // Finance extras: a debt, a savings goal and a recurring entry written
+    // through the UI, then the net worth card on the dashboard.
+    await tester.tap(find.text('الالتزامات').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'التزام جديد').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'الاسم').first, 'لابتوب');
+    await tester.enterText(find.widgetWithText(TextField, 'المبلغ').first, '12000');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('لابتوب'));
+    await _settle(tester);
+    await binding.takeScreenshot('android-18-debts');
+
+    await tester.tap(find.text('الأهداف').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'هدف ادخار جديد').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'اسم الهدف').first,
+      'رحلة عمرة',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'المبلغ المستهدف').first,
+      '30000',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('رحلة عمرة'));
+    await _settle(tester);
+    await binding.takeScreenshot('android-19-goals');
+
+    await tester.tap(find.text('المتكررة').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'قيد متكرر').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'إيجار الشقة');
+    await tester.enterText(find.byType(TextField).at(1), '4500');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ').last);
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.text('إيجار الشقة'));
+    await _settle(tester);
+    await binding.takeScreenshot('android-20-recurring');
+
+    await tester.tap(find.text('الرئيسية').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-21-net-worth');
+
+    await tester.tap(find.text('المالية').first);
+    await tester.pumpAndSettle();
+
     // Notes and tasks: create one of each through the UI.
     await tester.tap(find.text('المهام').first);
     await tester.pumpAndSettle();
