@@ -97,12 +97,20 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
       return;
     }
     try {
-      await _player.open(Media(widget.item.path), play: true);
+      await _player.open(Media(widget.item.path));
       await _player.setRate(_speed);
       if (widget.item.positionMs > 0) {
         await _player.seek(Duration(milliseconds: widget.item.positionMs));
       }
-      if (mounted) setState(() => _opened = true);
+      // Open does not always start playback on every platform, so start it
+      // explicitly and then take the state the player actually reports.
+      await _player.play();
+      if (mounted) {
+        setState(() {
+          _opened = true;
+          _playing = _player.state.playing;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
