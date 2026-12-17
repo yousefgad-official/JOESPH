@@ -13,6 +13,13 @@ class Dates {
   static DateTime startOfDay(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 
+  /// Weeks start on Saturday here, which is how the calendar reads in Egypt.
+  static DateTime startOfWeek(DateTime value) {
+    final day = startOfDay(value);
+    final delta = (day.weekday - DateTime.saturday) % 7;
+    return day.subtract(Duration(days: delta));
+  }
+
   /// Stable key for a single day, for example "2026-12-17". Used as the key for
   /// anything that resets daily.
   static String dayKey(DateTime value) =>

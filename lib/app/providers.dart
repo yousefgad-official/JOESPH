@@ -20,6 +20,7 @@ import '../data/repositories/drift_worship_repository.dart';
 import '../domain/budget_engine.dart';
 import '../domain/models/account.dart';
 import '../domain/models/app_settings.dart';
+import '../domain/calendar_view.dart';
 import '../domain/models/budget.dart';
 import '../domain/models/calendar_event.dart';
 import '../domain/models/category.dart';
@@ -384,6 +385,28 @@ final monthEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   return ref
       .watch(eventRepositoryProvider)
       .watchRange(month, DateTime(month.year, month.month + 1));
+});
+
+class CalendarViewNotifier extends Notifier<CalendarViewMode> {
+  @override
+  CalendarViewMode build() => CalendarViewMode.month;
+
+  void set(CalendarViewMode mode) => state = mode;
+}
+
+final calendarViewProvider =
+    NotifierProvider<CalendarViewNotifier, CalendarViewMode>(
+      CalendarViewNotifier.new,
+    );
+
+/// Events for whatever the calendar is showing right now: one day, one week,
+/// one month or one year.
+final calendarRangeEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
+  final month = ref.watch(calendarMonthProvider);
+  final selected = ref.watch(selectedDayProvider);
+  final mode = ref.watch(calendarViewProvider);
+  final (start, end) = mode.rangeFor(selected: selected, month: month);
+  return ref.watch(eventRepositoryProvider).watchRange(start, end);
 });
 
 

@@ -263,6 +263,25 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-10-calendar');
 
+    // The other three calendar views, so the switcher is proven on a device.
+    await tester.tap(find.text('أسبوع').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-10b-calendar-week');
+
+    await tester.tap(find.text('سنة').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-10c-calendar-year');
+
+    await tester.tap(find.text('يوم').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-10d-calendar-day');
+
+    await tester.tap(find.text('شهر').first);
+    await tester.pumpAndSettle();
+
     // Adhkar: open the section from the more sheet and count one dhikr.
     await tester.tap(find.text('المزيد').first);
     await tester.pumpAndSettle();

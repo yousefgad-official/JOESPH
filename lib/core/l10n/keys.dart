@@ -443,4 +443,8 @@ class L {
   static const budgetLevel90 = 'budgetLevel90';
   static const budgetLevel100 = 'budgetLevel100';
   static const recurringPaused = 'recurringPaused';
+  static const viewDay = 'viewDay';
+  static const viewWeek = 'viewWeek';
+  static const viewMonth = 'viewMonth';
+  static const viewYear = 'viewYear';
 }
