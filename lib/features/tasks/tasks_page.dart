@@ -32,57 +32,44 @@ class TasksPage extends ConsumerWidget {
     final body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              children: [
-                for (final view in TaskView.values)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.s),
-                    child: ChoiceChip(
-                      label: Text(_viewLabel(strings, view)),
-                      selected: query.view == view,
-                      onSelected: (_) => ref
-                          .read(tasksQueryProvider.notifier)
-                          .set(query.copyWith(view: view)),
-                    ),
-                  ),
-              ],
-            ),
+          // Wraps rather than scrolls sideways: a half-cut filter chip at the
+          // screen edge reads as a defect on a phone.
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.xs,
+            children: [
+              for (final view in TaskView.values)
+                ChoiceChip(
+                  label: Text(_viewLabel(strings, view)),
+                  selected: query.view == view,
+                  onSelected: (_) => ref
+                      .read(tasksQueryProvider.notifier)
+                      .set(query.copyWith(view: view)),
+                ),
+            ],
           ),
           if (projects.isNotEmpty) ...[
             const SizedBox(height: Space.s),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.s),
-                    child: FilterChip(
-                      label: Text(strings.t('noProject')),
-                      selected: query.projectId == null,
-                      onSelected: (_) => ref
-                          .read(tasksQueryProvider.notifier)
-                          .set(query.copyWith(clearProject: true)),
-                    ),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.xs,
+              children: [
+                FilterChip(
+                  label: Text(strings.t('noProject')),
+                  selected: query.projectId == null,
+                  onSelected: (_) => ref
+                      .read(tasksQueryProvider.notifier)
+                      .set(query.copyWith(clearProject: true)),
+                ),
+                for (final project in projects)
+                  FilterChip(
+                    label: Text(project.name),
+                    selected: query.projectId == project.id,
+                    onSelected: (_) => ref
+                        .read(tasksQueryProvider.notifier)
+                        .set(query.copyWith(projectId: project.id)),
                   ),
-                  for (final project in projects)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: Space.s),
-                      child: FilterChip(
-                        label: Text(project.name),
-                        selected: query.projectId == project.id,
-                        onSelected: (_) => ref
-                            .read(tasksQueryProvider.notifier)
-                            .set(query.copyWith(projectId: project.id)),
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ],
           const SizedBox(height: Space.m),

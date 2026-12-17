@@ -224,11 +224,9 @@ class _MonthGrid extends StatelessWidget {
         child: Container(
           height: 44,
           decoration: BoxDecoration(
-            color: isSelected
-                ? theme.colorScheme.secondary.withValues(alpha: 0.18)
-                : null,
+            color: isSelected ? theme.colorScheme.secondary : null,
             borderRadius: BorderRadius.circular(10),
-            border: isToday
+            border: isToday && !isSelected
                 ? Border.all(color: theme.colorScheme.secondary, width: 1.2)
                 : null,
           ),
@@ -242,7 +240,7 @@ class _MonthGrid extends StatelessWidget {
                       ? FontWeight.w800
                       : FontWeight.w500,
                   color: isSelected
-                      ? theme.colorScheme.secondary
+                      ? theme.colorScheme.onSecondary
                       : theme.colorScheme.onSurface,
                 ),
               ),
@@ -252,7 +250,9 @@ class _MonthGrid extends StatelessWidget {
                   width: 5,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: colors.gold,
+                    color: isSelected
+                        ? theme.colorScheme.onSecondary.withValues(alpha: 0.65)
+                        : colors.gold,
                     shape: BoxShape.circle,
                   ),
                 )

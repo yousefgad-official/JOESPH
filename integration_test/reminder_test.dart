@@ -13,7 +13,17 @@ void main() {
     tester,
   ) async {
     await NotificationService.initialize();
-    final permissions = await NotificationService.check();
+    var permissions = await NotificationService.check();
+    if (!permissions.notificationsGranted) {
+      // Shows the system prompt; CI grants the permission from the shell while
+      // this loop waits, which also covers the case where the dialog is up.
+      await NotificationService.request();
+    }
+    for (var attempt = 0; attempt < 40; attempt++) {
+      if (permissions.notificationsGranted) break;
+      await Future<void>.delayed(const Duration(seconds: 1));
+      permissions = await NotificationService.check();
+    }
     expect(
       permissions.notificationsGranted,
       isTrue,
