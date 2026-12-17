@@ -442,4 +442,5 @@ class L {
   static const budgetLevel75 = 'budgetLevel75';
   static const budgetLevel90 = 'budgetLevel90';
   static const budgetLevel100 = 'budgetLevel100';
+  static const recurringPaused = 'recurringPaused';
 }

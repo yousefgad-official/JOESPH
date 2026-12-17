@@ -600,27 +600,51 @@ class RecurringTab extends ConsumerWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: Space.s),
                   itemBuilder: (context, index) {
                     final rule = rules[index];
+                    // A paused rule stays in the list, greyed out and labelled,
+                    // so the switch reads as a pause instead of a broken entry.
+                    final dim = rule.active ? 1.0 : 0.55;
                     return SectionCard(
                       padding: const EdgeInsets.all(Space.m),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.repeat,
-                            size: 20,
-                            color: theme.colorScheme.secondary,
+                          Opacity(
+                            opacity: dim,
+                            child: Icon(
+                              Icons.repeat,
+                              size: 20,
+                              color: theme.colorScheme.secondary,
+                            ),
                           ),
                           const SizedBox(width: Space.m),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  rule.payee?.isNotEmpty == true
-                                      ? rule.payee!
-                                      : strings.t(L.recurringEntry),
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        rule.payee?.isNotEmpty == true
+                                            ? rule.payee!
+                                            : strings.t(L.recurringEntry),
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: rule.active
+                                                  ? null
+                                                  : theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ),
+                                    if (!rule.active) ...[
+                                      const SizedBox(width: Space.xs),
+                                      _PausedChip(
+                                        label: strings.t(L.recurringPaused),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -653,6 +677,34 @@ class RecurringTab extends ConsumerWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// The small grey label that marks a paused recurring rule.
+class _PausedChip extends StatelessWidget {
+  const _PausedChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.6),
+        ),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.bodySmall?.copyWith(
+          fontSize: 10,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }
