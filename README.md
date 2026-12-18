@@ -22,7 +22,7 @@ same commit, and that run's `screenshots/BUILD.txt` names the commit.
 | Section | Scope | State |
 | --- | --- | --- |
 | A | Home dashboard: 14 cards, hide/show and reorder, saved layout | built |
-| B | Finance: accounts, transactions, transfers, budgets with 50/75/90/100 alerts, debts, goals, recurring, reports, CSV/PDF export | built |
+| B | Finance: accounts, transactions, transfers, budgets with 50/75/90/100 alerts, debts, goals, recurring (recorded at launch and on resume), reports, CSV/PDF export | built |
 | C | Notes: folders, tags, checklists, search, archive, trash and restore | built |
 | D | Tasks: lists, projects, subtasks, priorities, due dates, today/upcoming/overdue views, board view | built |
 | E | Calendar: day/week/month/year, Hijri option, task integration | built |

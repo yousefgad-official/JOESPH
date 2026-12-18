@@ -46,7 +46,10 @@ class JoesphApp extends ConsumerWidget {
         final factor = (systemFactor * settings.textScale).clamp(0.85, 1.8);
         return MediaQuery(
           data: media.copyWith(textScaler: TextScaler.linear(factor)),
-          child: child ?? const SizedBox.shrink(),
+          // A recurring rule is due by the calendar, not by the user pressing a
+          // button: it runs when the app opens and whenever it comes back to
+          // the foreground, before any screen shows a stale month.
+          child: _RecurringOnResume(child: child ?? const SizedBox.shrink()),
         );
       },
       home: const _SplashGate(),
@@ -87,4 +90,48 @@ class _SplashGateState extends ConsumerState<_SplashGate> {
           : const SplashPage(),
     );
   }
+}
+
+/// Runs the recurring rules that are due, at launch and on every resume.
+class _RecurringOnResume extends ConsumerStatefulWidget {
+  const _RecurringOnResume({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_RecurringOnResume> createState() => _RecurringOnResumeState();
+}
+
+class _RecurringOnResumeState extends ConsumerState<_RecurringOnResume> {
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: _runDue,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // Touching the field starts the listener.
+    _lifecycle;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runDue());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _runDue() async {
+    try {
+      final created = await ref
+          .read(financeExtrasRepositoryProvider)
+          .runDueRecurring(DateTime.now());
+      if (created > 0) ref.invalidate(monthTransactionsProvider);
+    } catch (_) {
+      // A rule that cannot run must never stop the app from opening.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
