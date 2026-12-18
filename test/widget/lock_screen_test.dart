@@ -9,8 +9,12 @@ import 'package:joesph/features/lock/lock_gate.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  Future<void> pumpLock(WidgetTester tester, VoidCallback onUnlocked) async {
-    final lock = PinLock.create('1234');
+  Future<void> pumpLock(
+    WidgetTester tester,
+    VoidCallback onUnlocked, {
+    String pin = '1234',
+  }) async {
+    final lock = PinLock.create(pin);
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('ar'),
@@ -49,6 +53,37 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(unlocked, isFalse);
+  });
+
+  int dotCount(WidgetTester tester) => tester
+      .widgetList<Container>(
+        find.descendant(
+          of: find.byKey(const ValueKey('pin-dots')),
+          matching: find.byType(Container),
+        ),
+      )
+      .length;
+
+  testWidgets('the pad shows a dot per digit, and four to start with', (
+    tester,
+  ) async {
+    var unlocked = false;
+    await pumpLock(tester, () => unlocked = true, pin: '12345');
+    // Four is the shortest PIN the pad accepts, so that is what it shows
+    // before anything is typed.
+    expect(dotCount(tester), 4);
+
+    for (final digit in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(digit).first);
+      await tester.pumpAndSettle();
+    }
+    expect(dotCount(tester), 4);
+    expect(unlocked, isFalse);
+
+    await tester.tap(find.text('5').first);
+    await tester.pumpAndSettle();
+    expect(dotCount(tester), 5);
+    expect(unlocked, isTrue);
   });
 
   testWidgets('the pad lays out on a phone without overflow', (tester) async {

@@ -129,6 +129,12 @@ class _LockScreenState extends State<LockScreen> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
+    // A PIN is four to eight digits, so the pad shows four dots and grows one
+    // more per digit typed past that. Six fixed dots never filled for the
+    // four-digit PIN the pad itself unlocks on.
+    final dots = _entered.length < PinLock.minLength
+        ? PinLock.minLength
+        : _entered.length;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -156,9 +162,10 @@ class _LockScreenState extends State<LockScreen> {
                   ),
                   const SizedBox(height: Space.l),
                   Row(
+                    key: const ValueKey('pin-dots'),
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      for (var i = 0; i < 6; i++)
+                      for (var i = 0; i < dots; i++)
                         Container(
                           margin: const EdgeInsets.symmetric(horizontal: 5),
                           width: 14,
