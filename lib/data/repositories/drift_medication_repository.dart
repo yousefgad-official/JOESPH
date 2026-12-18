@@ -97,33 +97,37 @@ class DriftMedicationRepository implements MedicationRepository {
     required String day,
     required String slot,
     required DoseStatus status,
-  }) async {
-    // What the slot said before decides whether the stock moves: only a change
-    // into "taken" takes a dose out of the box, and undoing one puts it back.
-    final previous = await (_db.select(_db.medicationLogs)..where(
-          (t) =>
-              t.medicationId.equals(medicationId) &
-              t.day.equals(day) &
-              t.slot.equals(slot),
-        ))
-        .getSingleOrNull();
-    final wasTaken = previous?.status == DoseStatus.taken.name;
-    final isTaken = status == DoseStatus.taken;
+  }) {
+    // The log and the box move together: a kill between them would leave a dose
+    // marked as taken that never came out of the stock, or the other way round.
+    return _db.transaction(() async {
+      // What the slot said before decides whether the stock moves: only a change
+      // into "taken" takes a dose out of the box, and undoing one puts it back.
+      final previous = await (_db.select(_db.medicationLogs)..where(
+            (t) =>
+                t.medicationId.equals(medicationId) &
+                t.day.equals(day) &
+                t.slot.equals(slot),
+          ))
+          .getSingleOrNull();
+      final wasTaken = previous?.status == DoseStatus.taken.name;
+      final isTaken = status == DoseStatus.taken;
 
-    await _deleteLog(medicationId, day, slot);
-    await _db.into(_db.medicationLogs).insert(
-      MedicationLogsCompanion.insert(
-        id: const Uuid().v4(),
-        medicationId: medicationId,
-        day: day,
-        slot: slot,
-        status: status.name,
-        recordedAt: DateTime.now(),
-      ),
-    );
-    if (wasTaken != isTaken) {
-      await _moveStock(medicationId, isTaken ? -1 : 1);
-    }
+      await _deleteLog(medicationId, day, slot);
+      await _db.into(_db.medicationLogs).insert(
+        MedicationLogsCompanion.insert(
+          id: const Uuid().v4(),
+          medicationId: medicationId,
+          day: day,
+          slot: slot,
+          status: status.name,
+          recordedAt: DateTime.now(),
+        ),
+      );
+      if (wasTaken != isTaken) {
+        await _moveStock(medicationId, isTaken ? -1 : 1);
+      }
+    });
   }
 
   /// Counts the box down (or back up) without ever going below zero.
