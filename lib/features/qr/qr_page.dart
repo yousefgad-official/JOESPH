@@ -249,6 +249,10 @@ class _QrPageState extends ConsumerState<QrPage>
       children: [
         Expanded(
           child: ListView(
+            // The field's label floats above its border, so the list needs room
+            // above it: flush with the top, the label was cut in half by the
+            // edge of the tab.
+            padding: const EdgeInsets.only(top: Space.m),
             children: [
               TextField(
                 controller: _create,
