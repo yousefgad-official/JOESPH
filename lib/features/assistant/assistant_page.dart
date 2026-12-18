@@ -40,6 +40,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     final repository = ref.read(assistantRepositoryProvider);
     final config = ref.read(assistantConfigProvider).value;
     await repository.addMessage('user', text);
+    if (!mounted) return;
     _input.clear();
 
     if (config == null || !config.isConfigured) {
@@ -57,6 +58,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       return;
     }
 
+    if (!mounted) return;
     setState(() => _sending = true);
     try {
       final history = ref.read(assistantMessagesProvider).value ?? const [];

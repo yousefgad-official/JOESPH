@@ -99,6 +99,9 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
     for (final path in paths) {
       final bytes = await File(path).readAsBytes();
       if (bytes.isEmpty) continue;
+      // Reading the file is async, and the user can leave the screen while it
+      // runs: setState after that is a widget tree that is gone.
+      if (!mounted) return;
       setState(() => _pages.add(_ScanPage(bytes)));
     }
   }

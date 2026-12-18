@@ -101,6 +101,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     if (item.positionMs > 0) {
       await _player.seek(Duration(milliseconds: item.positionMs));
     }
+    if (!mounted) return;
     setState(() => _playing = true);
 
     // Without this the track length stays at the library's zero, so the seek
@@ -145,10 +146,12 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     if (_playing) {
       await _player.pause();
       _saveProgressNow();
+      if (!mounted) return;
       setState(() => _playing = false);
     } else {
       if (_position > Duration.zero) {
         await _player.resume();
+        if (!mounted) return;
         setState(() => _playing = true);
       } else {
         await _open(item);
