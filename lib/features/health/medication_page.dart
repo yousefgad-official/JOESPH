@@ -29,6 +29,7 @@ class MedicationPage extends ConsumerWidget {
     final dose = TextEditingController();
     final times = TextEditingController(text: '08:00, 20:00');
     final stock = TextEditingController();
+    final refill = TextEditingController(text: '3');
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -63,6 +64,14 @@ class MedicationPage extends ConsumerWidget {
                   labelText: strings.t(L.medicationStock),
                 ),
               ),
+              const SizedBox(height: Space.m),
+              TextField(
+                controller: refill,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: strings.t(L.medicationRefillAt),
+                ),
+              ),
             ],
           ),
         ),
@@ -80,7 +89,7 @@ class MedicationPage extends ConsumerWidget {
     );
 
     if (saved != true) {
-      releaseControllers([name, dose, times, stock]);
+      releaseControllers([name, dose, times, stock, refill]);
       return;
     }
 
@@ -101,7 +110,7 @@ class MedicationPage extends ConsumerWidget {
           SnackBar(content: Text(strings.t(L.medicationTimesHint))),
         );
       }
-      releaseControllers([name, dose, times, stock]);
+      releaseControllers([name, dose, times, stock, refill]);
       return;
     }
 
@@ -113,11 +122,11 @@ class MedicationPage extends ConsumerWidget {
         times: slots,
         startDate: DateTime.now(),
         stockCount: int.tryParse(stock.text.trim()),
-        refillAt: 3,
+        refillAt: int.tryParse(refill.text.trim()) ?? 3,
         createdAt: DateTime.now(),
       ),
     );
-    releaseControllers([name, dose, times, stock]);
+    releaseControllers([name, dose, times, stock, refill]);
     await _syncReminders(ref);
   }
 

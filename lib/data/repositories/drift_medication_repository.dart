@@ -98,7 +98,19 @@ class DriftMedicationRepository implements MedicationRepository {
     required String slot,
     required DoseStatus status,
   }) async {
-    await clearDose(medicationId, day, slot);
+    // What the slot said before decides whether the stock moves: only a change
+    // into "taken" takes a dose out of the box, and undoing one puts it back.
+    final previous = await (_db.select(_db.medicationLogs)..where(
+          (t) =>
+              t.medicationId.equals(medicationId) &
+              t.day.equals(day) &
+              t.slot.equals(slot),
+        ))
+        .getSingleOrNull();
+    final wasTaken = previous?.status == DoseStatus.taken.name;
+    final isTaken = status == DoseStatus.taken;
+
+    await _deleteLog(medicationId, day, slot);
     await _db.into(_db.medicationLogs).insert(
       MedicationLogsCompanion.insert(
         id: const Uuid().v4(),
@@ -109,11 +121,42 @@ class DriftMedicationRepository implements MedicationRepository {
         recordedAt: DateTime.now(),
       ),
     );
+    if (wasTaken != isTaken) {
+      await _moveStock(medicationId, isTaken ? -1 : 1);
+    }
+  }
+
+  /// Counts the box down (or back up) without ever going below zero.
+  Future<void> _moveStock(String medicationId, int by) async {
+    final row = await (_db.select(
+      _db.medications,
+    )..where((t) => t.id.equals(medicationId))).getSingleOrNull();
+    final stock = row?.stockCount;
+    if (row == null || stock == null) return;
+    final next = (stock + by).clamp(0, 1 << 30);
+    if (next == stock) return;
+    await (_db.update(_db.medications)..where((t) => t.id.equals(medicationId)))
+        .write(MedicationsCompanion(stockCount: Value(next)));
   }
 
   @override
   Future<void> clearDose(String medicationId, String day, String slot) async {
-    await (_db.delete(_db.medicationLogs)..where(
+    // Clearing a dose that was taken gives the dose back to the box.
+    final previous = await (_db.select(_db.medicationLogs)..where(
+          (t) =>
+              t.medicationId.equals(medicationId) &
+              t.day.equals(day) &
+              t.slot.equals(slot),
+        ))
+        .getSingleOrNull();
+    if (previous?.status == DoseStatus.taken.name) {
+      await _moveStock(medicationId, 1);
+    }
+    await _deleteLog(medicationId, day, slot);
+  }
+
+  Future<void> _deleteLog(String medicationId, String day, String slot) {
+    return (_db.delete(_db.medicationLogs)..where(
           (t) =>
               t.medicationId.equals(medicationId) &
               t.day.equals(day) &

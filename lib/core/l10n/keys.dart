@@ -401,6 +401,7 @@ class L {
   static const medicationDisclaimer = 'medicationDisclaimer';
   static const medicationAdherence = 'medicationAdherence';
   static const medicationRefill = 'medicationRefill';
+  static const medicationRefillAt = 'medicationRefillAt';
   static const emptyMedications = 'emptyMedications';
   static const backupSection = 'backupSection';
   static const backupCreate = 'backupCreate';

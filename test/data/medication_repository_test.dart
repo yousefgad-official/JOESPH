@@ -33,6 +33,46 @@ void main() {
     expect(all.single.dose, 'قرص');
   });
 
+  test('taking a dose counts the box down and undoing puts it back', () async {
+    await medications.saveMedication(medicine(stock: 10));
+
+    await medications.recordDose(
+      medicationId: 'm1',
+      day: '2026-12-17',
+      slot: '08:00',
+      status: DoseStatus.taken,
+    );
+    expect(
+      (await medications.watchMedications().first).single.stockCount,
+      9,
+      reason: 'a dose that was taken comes out of the box',
+    );
+
+    // Changing the answer to "skipped" puts it back: it was never swallowed.
+    await medications.recordDose(
+      medicationId: 'm1',
+      day: '2026-12-17',
+      slot: '08:00',
+      status: DoseStatus.skipped,
+    );
+    expect((await medications.watchMedications().first).single.stockCount, 10);
+
+    await medications.recordDose(
+      medicationId: 'm1',
+      day: '2026-12-17',
+      slot: '08:00',
+      status: DoseStatus.taken,
+    );
+    expect((await medications.watchMedications().first).single.stockCount, 9);
+
+    await medications.clearDose('m1', '2026-12-17', '08:00');
+    expect(
+      (await medications.watchMedications().first).single.stockCount,
+      10,
+      reason: 'clearing the answer undoes the dose, so it is not lost',
+    );
+  });
+
   test('a dose can be taken, changed to skipped and cleared', () async {
     await medications.saveMedication(medicine());
     await medications.recordDose(
