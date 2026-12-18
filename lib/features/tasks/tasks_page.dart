@@ -3,278 +3,308 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import '../../design/app_button.dart';
+import '../../design/app_card.dart';
+import '../../design/app_chip.dart';
+import '../../design/app_dialog.dart';
+import '../../design/app_list_tile.dart';
+import '../../design/app_scaffold.dart';
+import '../../design/app_states.dart';
+import '../../design/app_text_field.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/repositories/task_repository.dart';
-import '../common/page_scaffold.dart';
-import '../common/section_card.dart';
-import '../common/toast.dart';
-import '../common/async_view.dart';
-import 'task_board_page.dart';
 import 'task_editor_page.dart';
 
-class TasksPage extends ConsumerWidget {
-  const TasksPage({super.key, this.embedded = false});
+/// The tasks screen.
+///
+/// Four filters, one list, one action. The filter writes to the same query the
+/// repository reads, so "today" here and "today" anywhere else cannot disagree.
+class TasksPage extends ConsumerStatefulWidget {
+  const TasksPage({super.key, this.embedded = false, this.onOpenMore});
 
   final bool embedded;
+  final VoidCallback? onOpenMore;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = context.strings;
-    final theme = Theme.of(context);
+  ConsumerState<TasksPage> createState() => _TasksPageState();
+}
+
+class _TasksPageState extends ConsumerState<TasksPage> {
+  final TextEditingController _search = TextEditingController();
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final now = ref.watch(todayProvider);
     final query = ref.watch(tasksQueryProvider);
     final tasksAsync = ref.watch(tasksProvider);
+    final all = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
     final projects = ref.watch(projectsProvider).value ?? const <Project>[];
-    final projectsById = {for (final project in projects) project.id: project};
-    final locale = strings.locale.languageCode;
-    final now = ref.watch(todayProvider);
+    final projectsById = {for (final p in projects) p.id: p};
 
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final openCount = all.where((t) => !t.isDone).length;
+    final doneCount = all.where((t) => t.isDone).length;
+
+    final tasks = (tasksAsync.value ?? const <TaskItem>[]).where((task) {
+      if (!_searching || _search.text.trim().isEmpty) return true;
+      return task.title.toLowerCase().contains(_search.text.trim().toLowerCase());
+    }).toList();
+
+    final header = Row(
       children: [
-        // Wraps rather than scrolls sideways: a half-cut filter chip at the
-        // screen edge reads as a defect on a phone.
-        Wrap(
-          spacing: Space.s,
-          runSpacing: Space.xs,
-          children: [
-            for (final view in TaskView.values)
-              ChoiceChip(
-                label: Text(_viewLabel(strings, view)),
-                selected: query.view == view,
-                onSelected: (_) => ref
-                    .read(tasksQueryProvider.notifier)
-                    .set(query.copyWith(view: view)),
-              ),
-          ],
-        ),
-        if (projects.isNotEmpty) ...[
-          const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.xs,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FilterChip(
-                label: Text(strings.t('noProject')),
-                selected: query.projectId == null,
-                onSelected: (_) => ref
-                    .read(tasksQueryProvider.notifier)
-                    .set(query.copyWith(clearProject: true)),
+              Text(s.t(S.tasksTitle), style: text.headlineMedium),
+              const SizedBox(height: 2),
+              Text(
+                '${Numerals.count(openCount, isArabic: ar)} ${s.t(S.tasksOpen)}'
+                ' · '
+                '${Numerals.count(doneCount, isArabic: ar)} ${s.t(S.tasksCompleted)}',
+                style: text.bodySmall?.copyWith(color: c.textSecondary),
               ),
-              for (final project in projects)
-                FilterChip(
-                  label: Text(project.name),
-                  selected: query.projectId == project.id,
-                  onSelected: (_) => ref
-                      .read(tasksQueryProvider.notifier)
-                      .set(query.copyWith(projectId: project.id)),
-                ),
             ],
           ),
-        ],
-        const SizedBox(height: Space.m),
-        Expanded(
-          child: tasksAsync.when(
-            loading: () => const LoadingView(),
-            error: (error, _) =>
-                LoadErrorView(onRetry: () => ref.invalidate(tasksProvider)),
-            data: (tasks) {
-              if (tasks.isEmpty) {
-                return EmptyState(
-                  icon: Icons.checklist_rtl,
-                  title: strings.t('emptyTasks'),
-                  body: strings.t('emptyTasksHint'),
-                  action: FilledButton.icon(
-                    onPressed: () => openTaskEditor(context),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(strings.t('newTask')),
-                  ),
-                );
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
-                itemCount: tasks.length,
-                separatorBuilder: (_, _) => const SizedBox(height: Space.s),
-                itemBuilder: (context, index) {
-                  final task = tasks[index];
-                  final project = task.projectId == null
-                      ? null
-                      : projectsById[task.projectId];
-                  final overdue = task.isOverdue(now);
-                  return SectionCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: Space.s,
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: task.isDone
-                              ? strings.t('reopen')
-                              : strings.t('markDone'),
-                          onPressed: () async {
-                            await ref
-                                .read(taskRepositoryProvider)
-                                .setStatus(
-                                  task.id,
-                                  task.isDone
-                                      ? TaskStatus.open
-                                      : TaskStatus.done,
-                                );
-                          },
-                          icon: Icon(
-                            task.isDone
-                                ? Icons.check_circle
-                                : Icons.radio_button_unchecked,
-                            color: task.isDone
-                                ? context.colors.success
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => openTaskEditor(context, task: task),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  task.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    decoration: task.isDone
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                    color: task.isDone
-                                        ? theme.colorScheme.onSurfaceVariant
-                                        : null,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Row(
-                                  children: [
-                                    if (task.dueAt != null) ...[
-                                      Icon(
-                                        Icons.event_outlined,
-                                        size: 12,
-                                        color: overdue
-                                            ? context.colors.danger
-                                            : theme
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                      ),
-                                      const SizedBox(width: 3),
-                                      Text(
-                                        Dates.dayMonth(task.dueAt!, locale),
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              fontSize: 10.5,
-                                              color: overdue
-                                                  ? context.colors.danger
-                                                  : theme
-                                                        .colorScheme
-                                                        .onSurfaceVariant,
-                                            ),
-                                      ),
-                                      const SizedBox(width: Space.s),
-                                    ],
-                                    if (project != null)
-                                      Text(
-                                        project.name,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              fontSize: 10.5,
-                                              color: theme
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                            ),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (task.priority == TaskPriority.high)
-                          Icon(
-                            Icons.flag,
-                            size: 15,
-                            color: context.colors.danger,
-                          ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
         ),
+        AppIconButton(
+          icon: _searching ? Icons.close_rounded : Icons.search_rounded,
+          tone: AppIconButtonTone.surface,
+          tooltip: s.t(S.tasksSearch),
+          onPressed: () => setState(() {
+            _searching = !_searching;
+            if (!_searching) _search.clear();
+          }),
+        ),
+        if (widget.onOpenMore != null) ...[
+          const SizedBox(width: Space.s),
+          AppIconButton(
+            icon: Icons.grid_view_rounded,
+            tone: AppIconButtonTone.surface,
+            tooltip: s.t(S.moreTitle),
+            onPressed: widget.onOpenMore,
+          ),
+        ],
       ],
     );
 
-    if (embedded) {
-      return Column(
-        children: [
-          // Wrap, not Row: on a phone the two buttons are wider than the
-          // screen, and a Row clipped the second one.
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Wrap(
-              spacing: Space.s,
-              runSpacing: Space.s,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () => TaskBoardPage.open(context),
-                  icon: const Icon(Icons.view_kanban_outlined, size: 18),
-                  label: Text(strings.t(L.taskBoard)),
-                ),
-                FilledButton.icon(
-                  onPressed: () => openTaskEditor(context),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(strings.t('newTask')),
-                ),
-              ],
-            ),
+    final body = <Widget>[
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        child: Row(
+          children: [
+            for (final view in const [
+              TaskView.all,
+              TaskView.today,
+              TaskView.overdue,
+              TaskView.completed,
+            ]) ...[
+              AppChip(
+                label: _viewLabel(s, view),
+                selected: query.view == view,
+                onTap: () =>
+                    ref.read(tasksQueryProvider.notifier).set(query.copyWith(view: view)),
+              ),
+              const SizedBox(width: Space.s),
+            ],
+          ],
+        ),
+      ),
+      if (_searching) ...[
+        const SizedBox(height: Space.m),
+        AppTextField(
+          label: s.t(S.tasksSearch),
+          hint: s.t(S.tasksSearchHint),
+          controller: _search,
+          autofocus: true,
+          prefixIcon: Icons.search_rounded,
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      const SizedBox(height: Space.l),
+      if (tasksAsync.isLoading && tasks.isEmpty)
+        const AppListSkeleton(rows: 4)
+      else if (tasksAsync.hasError)
+        AppErrorState(
+          title: s.t(L.loadFailed),
+          message: s.t(L.loadFailedBody),
+          onRetry: () => ref.invalidate(tasksProvider),
+        )
+      else if (tasks.isEmpty)
+        _emptyState(context, query.view)
+      else
+        for (final task in tasks) ...[
+          _TaskCard(
+            task: task,
+            projectName: task.projectId == null
+                ? null
+                : projectsById[task.projectId]?.name,
+            now: now,
           ),
           const SizedBox(height: Space.s),
-          Expanded(child: body),
         ],
+      const SizedBox(height: Space.m),
+      AppButton(
+        label: s.t(S.tasksNew),
+        icon: Icons.add_rounded,
+        expanded: true,
+        onPressed: () => _openEditor(context),
+      ),
+    ];
+
+    if (widget.embedded) {
+      return ListView(
+        padding: const EdgeInsets.symmetric(horizontal: Layout.screen),
+        children: body,
       );
     }
 
-    return PageScaffold(
-      title: strings.t('notesTasks'),
-      subtitle: strings.t('allOpen'),
-      actions: [
-        OutlinedButton.icon(
-          onPressed: () => TaskBoardPage.open(context),
-          icon: const Icon(Icons.view_kanban_outlined, size: 18),
-          label: Text(strings.t(L.taskBoard)),
-        ),
-        const SizedBox(width: Space.s),
-        FilledButton.icon(
-          onPressed: () => openTaskEditor(context),
-          icon: const Icon(Icons.add, size: 18),
-          label: Text(strings.t('newTask')),
-        ),
-      ],
-      child: body,
+    return AppPage(header: header, children: body);
+  }
+
+  Widget _emptyState(BuildContext context, TaskView view) {
+    final s = context.strings;
+    final isDone = view == TaskView.completed;
+    final isSearch = _searching && _search.text.trim().isNotEmpty;
+    if (isSearch) {
+      return AppEmptyState(
+        icon: Icons.search_off_rounded,
+        title: s.t(S.tasksNoResults),
+        message: s.t(S.tasksNoResultsBody),
+      );
+    }
+    return AppEmptyState(
+      icon: isDone ? Icons.task_alt_rounded : Icons.checklist_rounded,
+      title: s.t(isDone ? S.tasksEmptyDoneTitle : S.tasksEmptyTitle),
+      message: s.t(isDone ? S.tasksEmptyDoneBody : S.tasksEmptyBody),
+      actionLabel: isDone ? null : s.t(S.tasksNew),
+      onAction: isDone ? null : () => _openEditor(context),
     );
   }
 
-  String _viewLabel(AppStrings strings, TaskView view) => switch (view) {
-    TaskView.today => strings.t('today'),
-    TaskView.upcoming => strings.t('upcoming'),
-    TaskView.overdue => strings.t('overdue'),
-    TaskView.all => strings.t('allShort'),
-    TaskView.completed => strings.t('completed'),
+  void _openEditor(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const TaskEditorPage()),
+    );
+  }
+
+  String _viewLabel(AppStrings s, TaskView view) => switch (view) {
+    TaskView.all => s.t(S.tasksFilterAll),
+    TaskView.today => s.t(S.tasksFilterToday),
+    TaskView.overdue => s.t(S.tasksFilterOverdue),
+    TaskView.completed => s.t(S.tasksFilterDone),
+    TaskView.upcoming => s.t(L.upcoming),
   };
 }
 
-/// Confirmation used after a task is saved or completed.
-void confirmTask(BuildContext context, String message) =>
-    showToast(context, message);
+class _TaskCard extends ConsumerWidget {
+  const _TaskCard({
+    required this.task,
+    required this.projectName,
+    required this.now,
+  });
+
+  final TaskItem task;
+  final String? projectName;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final overdue = task.isOverdue(now);
+
+    final subtitleParts = <String>[
+      ?projectName,
+      if (task.dueAt != null)
+        overdue
+            ? s.t(S.tasksOverdue)
+            : task.isDueOn(now)
+            ? s.t(S.tasksDueToday)
+            : Dates.dayMonth(task.dueAt!, s.locale.languageCode),
+    ];
+
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.l,
+        vertical: Space.m,
+      ),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => TaskEditorPage(task: task)),
+      ),
+      child: Row(
+        children: [
+          AppCheckCircle(
+            checked: task.isDone,
+            semanticLabel: task.title,
+            onChanged: (value) async {
+              await ref
+                  .read(taskRepositoryProvider)
+                  .setStatus(task.id, value ? TaskStatus.done : TaskStatus.open);
+              if (!context.mounted) return;
+              if (value) {
+                showAppToast(context, s.t(S.tasksMarkedDone));
+              }
+            },
+          ),
+          const SizedBox(width: Space.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  task.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall?.copyWith(
+                    decoration: task.isDone ? TextDecoration.lineThrough : null,
+                    color: task.isDone ? c.textTertiary : c.textPrimary,
+                  ),
+                ),
+                if (subtitleParts.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    Numerals.of(subtitleParts.join(' · '), isArabic: ar),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(
+                      color: overdue ? c.danger : c.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.s),
+          if (task.priority == TaskPriority.high && !task.isDone)
+            AppBadge(
+              label: s.t(S.tasksPriorityHigh),
+              tone: AppChipTone.accent,
+              dot: true,
+            ),
+          if (task.priority == TaskPriority.low && !task.isDone)
+            AppBadge(label: s.t(S.tasksPriorityLow), tone: AppChipTone.neutral),
+        ],
+      ),
+    );
+  }
+}

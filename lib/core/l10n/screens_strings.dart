@@ -1,0 +1,379 @@
+/// Keys and strings for the screens rebuilt on the v2 design system.
+///
+/// Kept beside [AppStrings] rather than inside it so the redesign adds words
+/// without rewriting the map the rest of the app already uses. [AppStrings.t]
+/// reads both, and the parity test still sees one merged key set per language.
+class S {
+  const S._();
+
+  // Shell and create sheet.
+  static const addSheetTitle = 'addSheetTitle';
+  static const addSheetSubtitle = 'addSheetSubtitle';
+  static const addTask = 'addTask';
+  static const addExpense = 'addExpense';
+  static const addIncome = 'addIncome';
+  static const addEvent = 'addEvent';
+  static const addNote = 'addNote';
+  static const addTransfer = 'addTransfer';
+  static const navMore = 'navMore';
+  static const moreTitle = 'moreTitle';
+
+  // Greeting.
+  static const greetingMorning = 'greetingMorning';
+  static const greetingAfternoon = 'greetingAfternoon';
+  static const greetingEvening = 'greetingEvening';
+
+  // Dashboard.
+  static const dashProgress = 'dashProgress';
+  static const dashTasksDone = 'dashTasksDone';
+  static const dashEvents = 'dashEvents';
+  static const dashHabits = 'dashHabits';
+  static const dashOpenTasks = 'dashOpenTasks';
+  static const dashTodayTasks = 'dashTodayTasks';
+  static const dashTodayEvents = 'dashTodayEvents';
+  static const dashBalance = 'dashBalance';
+  static const dashSpent = 'dashSpent';
+  static const dashIncome = 'dashIncome';
+  static const dashBudget = 'dashBudget';
+  static const dashBudgetLeft = 'dashBudgetLeft';
+  static const dashRecent = 'dashRecent';
+  static const dashSeeAll = 'dashSeeAll';
+  static const dashNoTasks = 'dashNoTasks';
+  static const dashNoEvents = 'dashNoEvents';
+  static const dashNoTasksBody = 'dashNoTasksBody';
+  static const dashNoEventsBody = 'dashNoEventsBody';
+  static const dashAssistant = 'dashAssistant';
+  static const dashAssistantBody = 'dashAssistantBody';
+  static const dashAssistantAction = 'dashAssistantAction';
+  static const dashOf = 'dashOf';
+  static const dashStreak = 'dashStreak';
+  static const dashStreakDays = 'dashStreakDays';
+
+  // Tasks.
+  static const tasksTitle = 'tasksTitle';
+  static const tasksFilterAll = 'tasksFilterAll';
+  static const tasksFilterToday = 'tasksFilterToday';
+  static const tasksFilterOverdue = 'tasksFilterOverdue';
+  static const tasksFilterDone = 'tasksFilterDone';
+  static const tasksNew = 'tasksNew';
+  static const tasksEmptyTitle = 'tasksEmptyTitle';
+  static const tasksEmptyBody = 'tasksEmptyBody';
+  static const tasksEmptyDoneTitle = 'tasksEmptyDoneTitle';
+  static const tasksEmptyDoneBody = 'tasksEmptyDoneBody';
+  static const tasksSearch = 'tasksSearch';
+  static const tasksSearchHint = 'tasksSearchHint';
+  static const tasksNoResults = 'tasksNoResults';
+  static const tasksNoResultsBody = 'tasksNoResultsBody';
+  static const tasksPriorityHigh = 'tasksPriorityHigh';
+  static const tasksPriorityNormal = 'tasksPriorityNormal';
+  static const tasksPriorityLow = 'tasksPriorityLow';
+  static const tasksOverdue = 'tasksOverdue';
+  static const tasksDueToday = 'tasksDueToday';
+  static const tasksDueTomorrow = 'tasksDueTomorrow';
+  static const tasksCompleted = 'tasksCompleted';
+  static const tasksOpen = 'tasksOpen';
+  static const tasksUndo = 'tasksUndo';
+  static const tasksMarkedDone = 'tasksMarkedDone';
+
+  // Calendar.
+  static const calTitle = 'calTitle';
+  static const calToday = 'calToday';
+  static const calMonth = 'calMonth';
+  static const calWeek = 'calWeek';
+  static const calDay = 'calDay';
+  static const calNoEvents = 'calNoEvents';
+  static const calNoEventsBody = 'calNoEventsBody';
+  static const calNewEvent = 'calNewEvent';
+  static const calEventsOn = 'calEventsOn';
+  static const calAllDay = 'calAllDay';
+  static const calNow = 'calNow';
+  static const calWeekdays = 'calWeekdays';
+  static const calThisWeek = 'calThisWeek';
+  static const calMoreEvents = 'calMoreEvents';
+
+  // Finance.
+  static const finTitle = 'finTitle';
+  static const finTotalBalance = 'finTotalBalance';
+  static const finIncome = 'finIncome';
+  static const finExpense = 'finExpense';
+  static const finByCategory = 'finByCategory';
+  static const finBudgets = 'finBudgets';
+  static const finRecent = 'finRecent';
+  static const finNewTxn = 'finNewTxn';
+  static const finNoTxn = 'finNoTxn';
+  static const finNoTxnBody = 'finNoTxnBody';
+  static const finTrend = 'finTrend';
+  static const finLeft = 'finLeft';
+  static const finOver = 'finOver';
+  static const finNoBudget = 'finNoBudget';
+  static const finNoBudgetBody = 'finNoBudgetBody';
+  static const finAccounts = 'finAccounts';
+  static const finHide = 'finHide';
+  static const finShow = 'finShow';
+  static const finMonthSpent = 'finMonthSpent';
+  static const finNet = 'finNet';
+  static const finBudgetTitle = 'finBudgetTitle';
+  static const finOther = 'finOther';
+
+  // Assistant.
+  static const aiTitle = 'aiTitle';
+  static const aiEmptyTitle = 'aiEmptyTitle';
+  static const aiEmptyBody = 'aiEmptyBody';
+  static const aiSetup = 'aiSetup';
+  static const aiHint = 'aiHint';
+  static const aiSend = 'aiSend';
+  static const aiThinking = 'aiThinking';
+  static const aiSuggest1 = 'aiSuggest1';
+  static const aiSuggest2 = 'aiSuggest2';
+  static const aiSuggest3 = 'aiSuggest3';
+  static const aiNotConfigured = 'aiNotConfigured';
+  static const aiConfigured = 'aiConfigured';
+  static const aiClear = 'aiClear';
+  static const aiYou = 'aiYou';
+  static const aiLocal = 'aiLocal';
+  static const aiLocalBody = 'aiLocalBody';
+}
+
+const Map<String, String> screensAr = {
+  S.addSheetTitle: 'إضافة',
+  S.addSheetSubtitle: 'اختار اللي عايز تضيفه',
+  S.addTask: 'مهمة',
+  S.addExpense: 'مصروف',
+  S.addIncome: 'دخل',
+  S.addEvent: 'موعد',
+  S.addNote: 'ملاحظة',
+  S.addTransfer: 'تحويل',
+  S.navMore: 'المزيد',
+  S.moreTitle: 'كل الأقسام',
+
+  S.greetingMorning: 'صباح الخير',
+  S.greetingAfternoon: 'نهارك سعيد',
+  S.greetingEvening: 'مساء الخير',
+
+  S.dashProgress: 'تقدّمك النهاردة',
+  S.dashTasksDone: 'مهام',
+  S.dashEvents: 'مواعيد',
+  S.dashHabits: 'عادات',
+  S.dashOpenTasks: 'افتح المهام',
+  S.dashTodayTasks: 'مهام النهاردة',
+  S.dashTodayEvents: 'مواعيد النهاردة',
+  S.dashBalance: 'الرصيد',
+  S.dashSpent: 'مصروف الشهر',
+  S.dashIncome: 'دخل الشهر',
+  S.dashBudget: 'الميزانية',
+  S.dashBudgetLeft: 'فاضل',
+  S.dashRecent: 'آخر الحركات',
+  S.dashSeeAll: 'شوف الكل',
+  S.dashNoTasks: 'مفيش مهام النهاردة',
+  S.dashNoTasksBody: 'يومك فاضي، استغل الفرصة أو ضيف مهمة.',
+  S.dashNoEvents: 'مفيش مواعيد النهاردة',
+  S.dashNoEventsBody: 'مفيش حاجة على التقويم النهاردة.',
+  S.dashAssistant: 'المساعد الذكي',
+  S.dashAssistantBody: 'اسأله عن مصاريفك أو مهامك، وهو بيرد من بياناتك انت.',
+  S.dashAssistantAction: 'افتح المساعد',
+  S.dashOf: 'من',
+  S.dashStreak: 'أطول سلسلة',
+  S.dashStreakDays: 'يوم',
+
+  S.tasksTitle: 'المهام',
+  S.tasksFilterAll: 'الكل',
+  S.tasksFilterToday: 'النهاردة',
+  S.tasksFilterOverdue: 'متأخرة',
+  S.tasksFilterDone: 'خلصت',
+  S.tasksNew: 'مهمة جديدة',
+  S.tasksEmptyTitle: 'مفيش مهام هنا',
+  S.tasksEmptyBody: 'ضيف أول مهمة وابدأ تنفّذ.',
+  S.tasksEmptyDoneTitle: 'لسه مفيش حاجة خلصت',
+  S.tasksEmptyDoneBody: 'أول ما تعلّم على مهمة هتلاقيها هنا.',
+  S.tasksSearch: 'بحث',
+  S.tasksSearchHint: 'دوّر على مهمة',
+  S.tasksNoResults: 'مفيش نتايج',
+  S.tasksNoResultsBody: 'جرّب كلمة تانية.',
+  S.tasksPriorityHigh: 'مهمة',
+  S.tasksPriorityNormal: 'عادية',
+  S.tasksPriorityLow: 'بسيطة',
+  S.tasksOverdue: 'متأخرة',
+  S.tasksDueToday: 'النهاردة',
+  S.tasksDueTomorrow: 'بكرة',
+  S.tasksCompleted: 'مكتملة',
+  S.tasksOpen: 'مفتوحة',
+  S.tasksUndo: 'رجّع',
+  S.tasksMarkedDone: 'المهمة اتعلّمت خلصت',
+
+  S.calTitle: 'التقويم',
+  S.calToday: 'النهاردة',
+  S.calMonth: 'شهر',
+  S.calWeek: 'أسبوع',
+  S.calDay: 'يوم',
+  S.calNoEvents: 'مفيش مواعيد اليوم ده',
+  S.calNoEventsBody: 'اختار يوم تاني أو ضيف موعد جديد.',
+  S.calNewEvent: 'موعد جديد',
+  S.calEventsOn: 'مواعيد',
+  S.calAllDay: 'طول اليوم',
+  S.calNow: 'دلوقتي',
+  S.calWeekdays: 'س ح ن ث ر خ ج',
+  S.calThisWeek: 'الأسبوع ده',
+  S.calMoreEvents: 'مواعيد تانية',
+
+  S.finTitle: 'المالية',
+  S.finTotalBalance: 'إجمالي الرصيد',
+  S.finIncome: 'الدخل',
+  S.finExpense: 'المصروف',
+  S.finByCategory: 'المصروف حسب الفئة',
+  S.finBudgets: 'الميزانيات',
+  S.finRecent: 'آخر الحركات',
+  S.finNewTxn: 'حركة جديدة',
+  S.finNoTxn: 'مفيش حركات الشهر ده',
+  S.finNoTxnBody: 'أول ما تسجل مصروف أو دخل هتلاقيه هنا.',
+  S.finTrend: 'آخر ٦ شهور',
+  S.finLeft: 'فاضل',
+  S.finOver: 'تجاوزت',
+  S.finNoBudget: 'مفيش ميزانية متظبطة',
+  S.finNoBudgetBody: 'ظبّط ميزانية شهرية عشان تعرف فاضل لك كام.',
+  S.finAccounts: 'الحسابات',
+  S.finHide: 'إخفاء الأرقام',
+  S.finShow: 'إظهار الأرقام',
+  S.finMonthSpent: 'صرفت الشهر ده',
+  S.finNet: 'الصافي',
+  S.finBudgetTitle: 'ميزانية الشهر',
+  S.finOther: 'أخرى',
+
+  S.aiTitle: 'المساعد الذكي',
+  S.aiEmptyTitle: 'المساعد لسه مش متظبط',
+  S.aiEmptyBody: 'ضيف مفتاح المزوّد من الإعدادات، والمساعد هيشتغل بيه على جهازك.',
+  S.aiSetup: 'افتح الإعدادات',
+  S.aiHint: 'اكتب رسالتك',
+  S.aiSend: 'إرسال',
+  S.aiThinking: 'بيفكر…',
+  S.aiSuggest1: 'إيه أكتر حاجة صرفت فيها الشهر ده؟',
+  S.aiSuggest2: 'رتّب مهام النهاردة بالأولوية',
+  S.aiSuggest3: 'فاضل كام في ميزانية الأكل؟',
+  S.aiNotConfigured: 'مش متظبط',
+  S.aiConfigured: 'متظبط',
+  S.aiClear: 'مسح المحادثة',
+  S.aiYou: 'انت',
+  S.aiLocal: 'بياناتك على جهازك',
+  S.aiLocalBody: 'المحادثة بتتحفظ محليًا، والمفتاح في خزنة الجهاز.',
+};
+
+const Map<String, String> screensEn = {
+  S.addSheetTitle: 'Add',
+  S.addSheetSubtitle: 'Pick what you want to add',
+  S.addTask: 'Task',
+  S.addExpense: 'Expense',
+  S.addIncome: 'Income',
+  S.addEvent: 'Event',
+  S.addNote: 'Note',
+  S.addTransfer: 'Transfer',
+  S.navMore: 'More',
+  S.moreTitle: 'All sections',
+
+  S.greetingMorning: 'Good morning',
+  S.greetingAfternoon: 'Good afternoon',
+  S.greetingEvening: 'Good evening',
+
+  S.dashProgress: "Today's progress",
+  S.dashTasksDone: 'Tasks',
+  S.dashEvents: 'Events',
+  S.dashHabits: 'Habits',
+  S.dashOpenTasks: 'Open tasks',
+  S.dashTodayTasks: "Today's tasks",
+  S.dashTodayEvents: "Today's events",
+  S.dashBalance: 'Balance',
+  S.dashSpent: 'Spent',
+  S.dashIncome: 'Income this month',
+  S.dashBudget: 'Budget',
+  S.dashBudgetLeft: 'left',
+  S.dashRecent: 'Recent activity',
+  S.dashSeeAll: 'See all',
+  S.dashNoTasks: 'No tasks today',
+  S.dashNoTasksBody: 'The day is clear. Add a task or enjoy it.',
+  S.dashNoEvents: 'No events today',
+  S.dashNoEventsBody: 'Nothing on the calendar for today.',
+  S.dashAssistant: 'AI assistant',
+  S.dashAssistantBody: 'Ask about your money or your tasks. It answers from your own data.',
+  S.dashAssistantAction: 'Open assistant',
+  S.dashOf: 'of',
+  S.dashStreak: 'Longest streak',
+  S.dashStreakDays: 'days',
+
+  S.tasksTitle: 'Tasks',
+  S.tasksFilterAll: 'All',
+  S.tasksFilterToday: 'Today',
+  S.tasksFilterOverdue: 'Overdue',
+  S.tasksFilterDone: 'Done',
+  S.tasksNew: 'New task',
+  S.tasksEmptyTitle: 'Nothing here yet',
+  S.tasksEmptyBody: 'Add the first task and get going.',
+  S.tasksEmptyDoneTitle: 'Nothing finished yet',
+  S.tasksEmptyDoneBody: 'Tick a task and it lands here.',
+  S.tasksSearch: 'Search',
+  S.tasksSearchHint: 'Find a task',
+  S.tasksNoResults: 'No matches',
+  S.tasksNoResultsBody: 'Try another word.',
+  S.tasksPriorityHigh: 'High',
+  S.tasksPriorityNormal: 'Normal',
+  S.tasksPriorityLow: 'Low',
+  S.tasksOverdue: 'Overdue',
+  S.tasksDueToday: 'Today',
+  S.tasksDueTomorrow: 'Tomorrow',
+  S.tasksCompleted: 'Done',
+  S.tasksOpen: 'Open',
+  S.tasksUndo: 'Undo',
+  S.tasksMarkedDone: 'Task marked done',
+
+  S.calTitle: 'Calendar',
+  S.calToday: 'Today',
+  S.calMonth: 'Month',
+  S.calWeek: 'Week',
+  S.calDay: 'Day',
+  S.calNoEvents: 'No events on this day',
+  S.calNoEventsBody: 'Pick another day or add an event.',
+  S.calNewEvent: 'New event',
+  S.calEventsOn: 'Events',
+  S.calAllDay: 'All day',
+  S.calNow: 'Now',
+  S.calWeekdays: 'S M T W T F S',
+  S.calThisWeek: 'This week',
+  S.calMoreEvents: 'more events',
+
+  S.finTitle: 'Finance',
+  S.finTotalBalance: 'Total balance',
+  S.finIncome: 'Income',
+  S.finExpense: 'Expenses',
+  S.finByCategory: 'Spending by category',
+  S.finBudgets: 'Budgets',
+  S.finRecent: 'Recent transactions',
+  S.finNewTxn: 'New transaction',
+  S.finNoTxn: 'No transactions this month',
+  S.finNoTxnBody: 'Record an expense or income and it shows up here.',
+  S.finTrend: 'Last 6 months',
+  S.finLeft: 'left',
+  S.finOver: 'over',
+  S.finNoBudget: 'No budget set',
+  S.finNoBudgetBody: 'Set a monthly budget to see what is left.',
+  S.finAccounts: 'Accounts',
+  S.finHide: 'Hide amounts',
+  S.finShow: 'Show amounts',
+  S.finMonthSpent: 'Spent this month',
+  S.finNet: 'Net',
+  S.finBudgetTitle: 'Monthly budget',
+  S.finOther: 'Other',
+
+  S.aiTitle: 'AI assistant',
+  S.aiEmptyTitle: 'The assistant is not set up',
+  S.aiEmptyBody: 'Add a provider key in settings and it runs on your device.',
+  S.aiSetup: 'Open settings',
+  S.aiHint: 'Type a message',
+  S.aiSend: 'Send',
+  S.aiThinking: 'Thinking…',
+  S.aiSuggest1: 'What did I spend the most on this month?',
+  S.aiSuggest2: 'Order today’s tasks by priority',
+  S.aiSuggest3: 'How much is left in the food budget?',
+  S.aiNotConfigured: 'Not set up',
+  S.aiConfigured: 'Ready',
+  S.aiClear: 'Clear chat',
+  S.aiYou: 'You',
+  S.aiLocal: 'Your data stays here',
+  S.aiLocalBody: 'The conversation is stored locally and the key lives in the device keystore.',
+};

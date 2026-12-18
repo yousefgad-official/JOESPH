@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'keys.dart';
+import 'screens_strings.dart';
 
 /// Arabic is the default language; English is fully supported.
 ///
@@ -15,14 +16,15 @@ class AppStrings {
 
   String t(String key) {
     final map = isArabic ? _ar : _en;
-    return map[key] ?? _en[key] ?? key;
+    final extra = isArabic ? screensAr : screensEn;
+    return map[key] ?? extra[key] ?? _en[key] ?? screensEn[key] ?? key;
   }
 
   static const List<Locale> supportedLocales = [Locale('ar'), Locale('en')];
 
   /// Exposed for the localization parity test.
-  static const Map<String, String> arabic = _ar;
-  static const Map<String, String> english = _en;
+  static Map<String, String> get arabic => {..._ar, ...screensAr};
+  static Map<String, String> get english => {..._en, ...screensEn};
 
   static const LocalizationsDelegate<AppStrings> delegate = _AppStringsDelegate();
 

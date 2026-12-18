@@ -24,8 +24,8 @@ class JoesphApp extends ConsumerWidget {
     return MaterialApp(
       title: Brand.name,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(languageCode: settings.languageCode),
+      darkTheme: AppTheme.dark(languageCode: settings.languageCode),
       themeMode: settings.themeMode,
       locale: settings.locale,
       supportedLocales: AppStrings.supportedLocales,

@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/keys.dart';
+import '../core/l10n/screens_strings.dart';
 
 /// The eight sections of JOESPH plus the home dashboard and settings.
 enum AppSection {
   home,
+  tasks,
   finance,
   notes,
   calendar,
@@ -20,6 +22,7 @@ enum AppSection {
 extension AppSectionX on AppSection {
   String get labelKey => switch (this) {
     AppSection.home => L.home,
+    AppSection.tasks => S.tasksTitle,
     AppSection.finance => L.finance,
     AppSection.notes => L.notesTasks,
     AppSection.calendar => L.calendar,
@@ -34,6 +37,7 @@ extension AppSectionX on AppSection {
 
   IconData get icon => switch (this) {
     AppSection.home => Icons.home_outlined,
+    AppSection.tasks => Icons.check_circle_outline_rounded,
     AppSection.finance => Icons.account_balance_wallet_outlined,
     AppSection.notes => Icons.edit_note_outlined,
     AppSection.calendar => Icons.calendar_month_outlined,
@@ -48,6 +52,7 @@ extension AppSectionX on AppSection {
 
   IconData get selectedIcon => switch (this) {
     AppSection.home => Icons.home,
+    AppSection.tasks => Icons.check_circle_rounded,
     AppSection.finance => Icons.account_balance_wallet,
     AppSection.notes => Icons.edit_note,
     AppSection.calendar => Icons.calendar_month,

@@ -65,7 +65,17 @@ class Money implements Comparable<Money> {
 
   /// Formats with Latin digits, two decimals and the currency symbol, for
   /// example "12,750.00 ج.م".
-  String format({bool withSymbol = true, bool signed = false}) {
+  /// The currency as it is written in [languageCode]: the Arabic symbol for
+  /// Arabic, the ISO code for anything else, so an English screen never shows
+  /// an Arabic word for the pound.
+  String symbolFor(String languageCode) =>
+      languageCode.startsWith('ar') ? symbol() : currency;
+
+  String format({
+    bool withSymbol = true,
+    bool signed = false,
+    String languageCode = 'ar',
+  }) {
     final formatter = NumberFormat.decimalPatternDigits(
       locale: 'en',
       decimalDigits: 2,
@@ -73,7 +83,7 @@ class Money implements Comparable<Money> {
     final digits = formatter.format(asDouble.abs());
     final prefix = minor < 0 ? '-' : (signed && minor > 0 ? '+' : '');
     final body = '$prefix$digits';
-    return withSymbol ? '$body ${symbol()}' : body;
+    return withSymbol ? '$body ${symbolFor(languageCode)}' : body;
   }
 
   /// Parses user input, accepting Arabic-Indic digits, spaces, thousands

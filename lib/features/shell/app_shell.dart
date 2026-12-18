@@ -1,25 +1,35 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../app/sections.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import '../../design/app_card.dart';
+import '../../design/app_dialog.dart';
+import '../../design/app_nav.dart';
+import '../assistant/assistant_page.dart';
+import '../calendar/calendar_page.dart';
+import '../calendar/event_editor_page.dart';
 import '../dashboard/dashboard_page.dart';
+import '../documents/documents_page.dart';
 import '../finance/budget_alert_watcher.dart';
 import '../finance/finance_page.dart';
-import '../calendar/calendar_page.dart';
-import '../assistant/assistant_page.dart';
-import '../documents/documents_page.dart';
-import '../qr/qr_page.dart';
-import '../media/media_page.dart';
-import '../worship/worship_page.dart';
-import '../notes/notes_tasks_section.dart';
-import '../settings/settings_page.dart';
-import 'more_sheet.dart';
+import '../finance/transaction_editor_page.dart';
 import '../health/medication_page.dart';
+import '../media/media_page.dart';
+import '../notes/note_editor_page.dart';
+import '../notes/notes_tasks_section.dart';
+import '../qr/qr_page.dart';
+import '../settings/settings_page.dart';
+import '../tasks/task_editor_page.dart';
+import '../tasks/tasks_page.dart';
+import '../worship/worship_page.dart';
+import '../../domain/models/txn.dart';
+import 'more_sheet.dart';
 
 /// One design system, two shells: a thumb-driven bottom bar on Android and a
 /// collapsible sidebar with keyboard shortcuts on Windows.
@@ -37,17 +47,38 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.read(appSectionProvider.notifier).set(section);
   }
 
+  void _openMore() {
+    showMoreSheet(context, (section) => _select(section));
+  }
+
+  void _openCreate() {
+    showAppSheet<void>(
+      context,
+      title: context.strings.t(S.addSheetTitle),
+      subtitle: context.strings.t(S.addSheetSubtitle),
+      child: _CreateGrid(
+        onPick: (builder) {
+          Navigator.of(context).pop();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: builder),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _pageFor(AppSection section) {
     return switch (section) {
       AppSection.home => DashboardPage(onNavigate: _select),
-      AppSection.finance => const FinancePage(),
+      AppSection.tasks => TasksPage(onOpenMore: _openMore),
+      AppSection.finance => FinancePage(onOpenMore: _openMore),
       AppSection.notes => const NotesTasksSection(),
-      AppSection.calendar => const CalendarPage(),
+      AppSection.calendar => CalendarPage(onOpenMore: _openMore),
       AppSection.adhkar => const WorshipPage(),
       AppSection.media => const MediaPage(),
       AppSection.documents => const DocumentsPage(),
       AppSection.qr => const QrPage(),
-      AppSection.assistant => const AssistantPage(),
+      AppSection.assistant => AssistantPage(onOpenMore: _openMore),
       AppSection.health => const MedicationPage(),
       AppSection.settings => const SettingsPage(),
     };
@@ -70,9 +101,15 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onToggleRail: () =>
                     setState(() => _railExtended = !_railExtended),
                 onSelect: _select,
+                onCreate: _openCreate,
                 child: page,
               )
-            : _MobileShell(section: section, onSelect: _select, child: page);
+            : _MobileShell(
+                section: section,
+                onSelect: _select,
+                onCreate: _openCreate,
+                child: page,
+              );
         return BudgetAlertWatcher(child: shell);
       },
     );
@@ -83,59 +120,55 @@ class _MobileShell extends StatelessWidget {
   const _MobileShell({
     required this.section,
     required this.onSelect,
+    required this.onCreate,
     required this.child,
   });
 
   final AppSection section;
   final ValueChanged<AppSection> onSelect;
+  final VoidCallback onCreate;
   final Widget child;
 
-  static const _primary = <AppSection>[
+  static const _destinations = <AppSection>[
     AppSection.home,
-    AppSection.finance,
-    AppSection.notes,
+    AppSection.tasks,
     AppSection.calendar,
+    AppSection.finance,
   ];
-
-  /// The bottom bar uses short labels; the sidebar and the screen titles keep
-  /// the full names.
-  static const _shortLabels = <AppSection, String>{
-    AppSection.home: L.navHome,
-    AppSection.finance: L.navFinance,
-    AppSection.notes: L.navTasks,
-    AppSection.calendar: L.navCalendar,
-  };
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
-    final index = _primary.indexOf(section);
+    final s = context.strings;
+    final index = _destinations.indexOf(section);
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index < 0 ? 0 : index,
-        onDestinationSelected: (value) {
-          if (value < _primary.length) {
-            onSelect(_primary[value]);
-          } else {
-            showMoreSheet(context, onSelect);
-          }
-        },
-        destinations: [
-          for (final item in _primary)
-            NavigationDestination(
-              icon: Icon(item.icon),
-              selectedIcon: Icon(item.selectedIcon),
-              label: strings.t(_shortLabels[item] ?? item.labelKey),
-              tooltip: strings.t(item.labelKey),
-            ),
-          NavigationDestination(
-            icon: const Icon(Icons.grid_view_outlined),
-            selectedIcon: const Icon(Icons.grid_view),
-            label: strings.t('more'),
-            tooltip: strings.t('more'),
+      bottomNavigationBar: AppBottomBar(
+        items: [
+          AppNavItem(
+            label: s.t(L.navHome),
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
+          ),
+          AppNavItem(
+            label: s.t(S.tasksTitle),
+            icon: Icons.check_circle_outline_rounded,
+            selectedIcon: Icons.check_circle_rounded,
+          ),
+          AppNavItem(
+            label: s.t(L.navCalendar),
+            icon: Icons.calendar_month_outlined,
+            selectedIcon: Icons.calendar_month_rounded,
+          ),
+          AppNavItem(
+            label: s.t(L.navFinance),
+            icon: Icons.account_balance_wallet_outlined,
+            selectedIcon: Icons.account_balance_wallet_rounded,
           ),
         ],
+        index: index < 0 ? 0 : index,
+        onSelect: (i) => onSelect(_destinations[i]),
+        onCreate: onCreate,
+        createLabel: s.t(S.addSheetTitle),
       ),
     );
   }
@@ -147,6 +180,7 @@ class _DesktopShell extends StatelessWidget {
     required this.extended,
     required this.onToggleRail,
     required this.onSelect,
+    required this.onCreate,
     required this.child,
   });
 
@@ -154,116 +188,162 @@ class _DesktopShell extends StatelessWidget {
   final bool extended;
   final VoidCallback onToggleRail;
   final ValueChanged<AppSection> onSelect;
+  final VoidCallback onCreate;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
-    final theme = Theme.of(context);
-
-    final destinations = [
+    final s = context.strings;
+    final c = context.colors;
+    final items = <AppNavItem>[
       for (final item in AppSection.values)
-        NavigationRailDestination(
-          icon: Icon(item.icon),
-          selectedIcon: Icon(item.selectedIcon),
-          label: Text(strings.t(item.labelKey)),
-          padding: const EdgeInsets.symmetric(vertical: 2),
+        AppNavItem(
+          label: s.t(item.labelKey),
+          icon: item.icon,
+          selectedIcon: item.selectedIcon,
         ),
     ];
-
-    // Ctrl+1 ... Ctrl+0 jump straight to a section, in sidebar order.
-    const digitKeys = [
-      LogicalKeyboardKey.digit1,
-      LogicalKeyboardKey.digit2,
-      LogicalKeyboardKey.digit3,
-      LogicalKeyboardKey.digit4,
-      LogicalKeyboardKey.digit5,
-      LogicalKeyboardKey.digit6,
-      LogicalKeyboardKey.digit7,
-      LogicalKeyboardKey.digit8,
-      LogicalKeyboardKey.digit9,
-      LogicalKeyboardKey.digit0,
-    ];
-    final bindings = <ShortcutActivator, VoidCallback>{
-      // Only as many shortcuts as there are digit keys; a section added later
-      // must not index past the end of the list.
-      for (var i = 0;
-          i < AppSection.values.length && i < digitKeys.length;
-          i++)
-        SingleActivator(digitKeys[i], control: true): () =>
-            onSelect(AppSection.values[i]),
-    };
-
-    return CallbackShortcuts(
-      bindings: bindings,
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          body: Row(
-            children: [
-              NavigationRail(
-                extended: extended,
-                minExtendedWidth: 232,
-                selectedIndex: AppSection.values.indexOf(section),
-                onDestinationSelected: (index) =>
-                    onSelect(AppSection.values[index]),
-                labelType: extended
-                    ? NavigationRailLabelType.none
-                    : NavigationRailLabelType.selected,
-                groupAlignment: -0.85,
-                leading: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: Space.m,
-                    horizontal: Space.s,
+    return Row(
+      children: [
+        AppSidebar(
+          items: items,
+          index: AppSection.values.indexOf(section),
+          onSelect: (i) => onSelect(AppSection.values[i]),
+          extended: extended,
+          onToggle: onToggleRail,
+          header: extended
+              ? Text(
+                  'JOESPH',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    letterSpacing: 1.2,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: extended ? '<<' : '>>',
-                        onPressed: onToggleRail,
-                        icon: Icon(
-                          extended
-                              ? Icons.keyboard_double_arrow_right
-                              : Icons.keyboard_double_arrow_left,
-                        ),
-                      ),
-                      if (extended) ...[
-                        const SizedBox(width: Space.s),
-                        Text(
-                          'JOESPH',
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: theme.colorScheme.secondary,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                trailing: Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: Space.l),
-                      child: Icon(
-                        Icons.lock_outline,
-                        size: 16,
-                        color: theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.6,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                destinations: destinations,
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(child: child),
-            ],
+                )
+              : const Icon(Icons.check_rounded),
+          footer: AppNavItemButton(
+            label: s.t(S.addSheetTitle),
+            onTap: onCreate,
           ),
+        ),
+        Expanded(
+          child: Container(color: c.bg, child: child),
+        ),
+      ],
+    );
+  }
+}
+
+/// The one button that adds anything: a small sheet with the five things the
+/// app can create. Every row opens the real editor for that thing.
+class _CreateGrid extends StatelessWidget {
+  const _CreateGrid({required this.onPick});
+
+  final void Function(Widget Function(BuildContext)) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+
+    final options = <(IconData, String, Widget Function(BuildContext))>[
+      (
+        Icons.check_circle_outline_rounded,
+        s.t(S.addTask),
+        (_) => const TaskEditorPage(),
+      ),
+      (
+        Icons.north_east_rounded,
+        s.t(S.addExpense),
+        (_) => const TransactionEditorPage(initialType: TxnType.expense),
+      ),
+      (
+        Icons.south_west_rounded,
+        s.t(S.addIncome),
+        (_) => const TransactionEditorPage(initialType: TxnType.income),
+      ),
+      (
+        Icons.event_outlined,
+        s.t(S.addEvent),
+        (_) => const EventEditorPage(),
+      ),
+      (
+        Icons.edit_note_rounded,
+        s.t(S.addNote),
+        (_) => const NoteEditorPage(),
+      ),
+    ];
+
+    return GridView.count(
+      shrinkWrap: true,
+      crossAxisCount: 3,
+      mainAxisSpacing: Space.m,
+      crossAxisSpacing: Space.m,
+      childAspectRatio: 1.05,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        for (final option in options)
+          GestureDetector(
+            onTap: () => onPick(option.$3),
+            child: AppCard(
+              padding: const EdgeInsets.all(Space.m),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c.brandSoft,
+                      borderRadius: BorderRadius.circular(Radii.sm),
+                    ),
+                    child: Icon(option.$1, color: c.brand, size: 20),
+                  ),
+                  const SizedBox(height: Space.s),
+                  Text(
+                    option.$2,
+                    textAlign: TextAlign.center,
+                    style: text.labelMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The sidebar's primary action.
+class AppNavItemButton extends StatelessWidget {
+  const AppNavItemButton({super.key, required this.label, this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c.brand,
+          borderRadius: Radii.mdBorder,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add_rounded, color: c.onBrand, size: 20),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: c.onBrand,
+              ),
+            ),
+          ],
         ),
       ),
     );
