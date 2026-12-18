@@ -538,6 +538,24 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-17-assistant');
+
+    // Health: the medication list is a section of its own, and no other
+    // capture covered it. The empty state first, then one medicine added
+    // through the dialog so the list shows a real row.
+    await _openSection(tester, AppSection.health);
+    await _settle(tester);
+    await binding.takeScreenshot('android-33-health-empty');
+    await tester.tap(find.text('دواء جديد').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'فيتامين د');
+    await tester.enterText(find.byType(TextField).at(1), 'قرص واحد');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ').last);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-34-health-list');
+
     // QR: create a code from text through the UI, then save it to the history.
     await _openSection(tester, AppSection.qr);
     await tester.tap(find.text('إنشاء').first);
