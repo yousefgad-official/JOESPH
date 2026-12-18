@@ -486,6 +486,16 @@ final calendarViewProvider =
 
 /// Events for whatever the calendar is showing right now: one day, one week,
 /// one month or one year.
+/// Today's events for the home card, on its own so the card keeps showing
+/// today whatever month the calendar screen is browsing.
+final todayEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
+  final today = ref.watch(todayProvider);
+  final start = DateTime(today.year, today.month, today.day);
+  return ref
+      .watch(eventRepositoryProvider)
+      .watchRange(start, start.add(const Duration(days: 1)));
+});
+
 final calendarRangeEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   final month = ref.watch(calendarMonthProvider);
   final selected = ref.watch(selectedDayProvider);

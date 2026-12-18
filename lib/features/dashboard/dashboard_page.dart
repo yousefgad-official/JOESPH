@@ -481,7 +481,9 @@ class DashboardPage extends ConsumerWidget {
     final strings = context.strings;
     final theme = Theme.of(context);
     final today = ref.watch(todayProvider);
-    final events = ref.watch(monthEventsProvider).value ?? const [];
+    // Its own provider, not the month the calendar screen is browsing: after a
+    // look at next month this card went empty.
+    final events = ref.watch(todayEventsProvider).value ?? const [];
     final todays = [
       for (final event in events)
         if (event.startsAt.year == today.year &&
