@@ -23,7 +23,10 @@ jobs:
       - run: flutter pub get
       - run: dart run build_runner build
       - run: flutter analyze
-      - run: flutter test --reporter expanded
+      # A test that waits on something that never settles should fail with its
+      # own name, not hold the job open: this run spent an hour in the test step
+      # with no output before the timeout was added.
+      - run: flutter test --reporter expanded --timeout 120s
 
   android:
     name: Android APK and emulator proof
