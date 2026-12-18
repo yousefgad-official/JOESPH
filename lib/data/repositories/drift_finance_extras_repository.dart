@@ -51,6 +51,7 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
       orElse: () => RecurrenceFrequency.monthly,
     ),
     nextRunAt: row.nextRunAt,
+    dueDay: row.dueDay,
     active: row.active,
     createdAt: row.createdAt,
   );
@@ -168,6 +169,7 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
             payee: Value(rule.payee),
             frequency: rule.frequency.name,
             nextRunAt: rule.nextRunAt,
+            dueDay: Value(rule.dueDay),
             active: Value(rule.active),
             createdAt: rule.createdAt,
           ),

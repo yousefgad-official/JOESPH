@@ -368,6 +368,9 @@ class RecurringRules extends Table {
   /// weekly, monthly or yearly.
   TextColumn get frequency => text()();
   DateTimeColumn get nextRunAt => dateTime()();
+  /// The day of the month the user picked. Kept, because the date itself gets
+  /// clamped in a short month and would otherwise slide for good.
+  IntColumn get dueDay => integer().nullable()();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime()();
 

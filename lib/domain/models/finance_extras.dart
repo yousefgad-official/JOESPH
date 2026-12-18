@@ -75,6 +75,7 @@ class RecurringRule {
     this.payee,
     required this.frequency,
     required this.nextRunAt,
+    this.dueDay,
     this.active = true,
     required this.createdAt,
   });
@@ -90,6 +91,9 @@ class RecurringRule {
   final String? payee;
   final RecurrenceFrequency frequency;
   final DateTime nextRunAt;
+
+  /// The day of the month the user picked, kept across short months.
+  final int? dueDay;
   final bool active;
   final DateTime createdAt;
 
@@ -102,8 +106,19 @@ class RecurringRule {
   /// instead.
   DateTime nextAfter(DateTime from) => switch (frequency) {
     RecurrenceFrequency.weekly => from.add(const Duration(days: 7)),
-    RecurrenceFrequency.monthly => _onDay(from.year, from.month + 1, from.day),
-    RecurrenceFrequency.yearly => _onDay(from.year + 1, from.month, from.day),
+    // The day comes from the rule, not from the date it last landed on: a
+    // rule for the 31st clamps to 28 February and would otherwise stay on the
+    // 28th for every month after it.
+    RecurrenceFrequency.monthly => _onDay(
+      from.year,
+      from.month + 1,
+      dueDay ?? from.day,
+    ),
+    RecurrenceFrequency.yearly => _onDay(
+      from.year + 1,
+      from.month,
+      dueDay ?? from.day,
+    ),
   };
 
   static DateTime _onDay(int year, int month, int day) {

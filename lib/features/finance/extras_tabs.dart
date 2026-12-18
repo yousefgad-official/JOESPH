@@ -536,6 +536,7 @@ class RecurringTab extends ConsumerWidget {
         payee: payee.text.trim().isEmpty ? null : payee.text.trim(),
         frequency: frequency,
         nextRunAt: now,
+        dueDay: now.day,
         createdAt: now,
       ),
     );
