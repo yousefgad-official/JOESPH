@@ -28,6 +28,20 @@ class S {
   static const dashTasksDone = 'dashTasksDone';
   static const dashEvents = 'dashEvents';
   static const dashHabits = 'dashHabits';
+  // Names of the categories the app seeds itself. A category the user creates
+  // keeps the name they typed; these follow the interface language.
+  static const catFood = 'catFood';
+  static const catTransport = 'catTransport';
+  static const catBills = 'catBills';
+  static const catShopping = 'catShopping';
+  static const catHealth = 'catHealth';
+  static const catEducation = 'catEducation';
+  static const catHome = 'catHome';
+  static const catOtherExpense = 'catOtherExpense';
+  static const catSalary = 'catSalary';
+  static const catFreelance = 'catFreelance';
+  static const catGift = 'catGift';
+  static const catOtherIncome = 'catOtherIncome';
   static const dashOpenTasks = 'dashOpenTasks';
   static const dashTodayTasks = 'dashTodayTasks';
   static const dashTodayEvents = 'dashTodayEvents';
@@ -164,6 +178,18 @@ const Map<String, String> screensAr = {
   S.dashBudgetLeft: 'فاضل',
   S.dashRecent: 'آخر الحركات',
   S.dashSeeAll: 'شوف الكل',
+  S.catFood: 'طعام ومشروبات',
+  S.catTransport: 'مواصلات',
+  S.catBills: 'فواتير',
+  S.catShopping: 'مشتريات',
+  S.catHealth: 'صحة',
+  S.catEducation: 'تعليم',
+  S.catHome: 'منزل',
+  S.catOtherExpense: 'أخرى',
+  S.catSalary: 'راتب',
+  S.catFreelance: 'عمل حر',
+  S.catGift: 'هدية',
+  S.catOtherIncome: 'دخل آخر',
   S.dashNoTasks: 'مفيش مهام النهاردة',
   S.dashNoTasksBody: 'يومك فاضي، استغل الفرصة أو ضيف مهمة.',
   S.dashNoEvents: 'مفيش مواعيد النهاردة',
@@ -286,6 +312,18 @@ const Map<String, String> screensEn = {
   S.dashBudgetLeft: 'left',
   S.dashRecent: 'Recent activity',
   S.dashSeeAll: 'See all',
+  S.catFood: 'Food',
+  S.catTransport: 'Transport',
+  S.catBills: 'Bills',
+  S.catShopping: 'Shopping',
+  S.catHealth: 'Health',
+  S.catEducation: 'Education',
+  S.catHome: 'Home',
+  S.catOtherExpense: 'Other',
+  S.catSalary: 'Salary',
+  S.catFreelance: 'Freelance',
+  S.catGift: 'Gift',
+  S.catOtherIncome: 'Other income',
   S.dashNoTasks: 'No tasks today',
   S.dashNoTasksBody: 'The day is clear. Add a task or enjoy it.',
   S.dashNoEvents: 'No events today',

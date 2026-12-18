@@ -6,6 +6,7 @@ import '../../core/format/dates.dart';
 import '../../core/format/money.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/category_labels.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
@@ -65,7 +66,13 @@ class _FinancePageState extends ConsumerState<FinancePage> {
     final slices = <({String label, int minor, Color color})>[
       for (var i = 0; i < spend.length && i < 4; i++)
         (
-          label: spend[i].label.isEmpty ? s.t(S.finOther) : spend[i].label,
+          label: spend[i].label.isEmpty
+              ? s.t(S.finOther)
+              : categoryLabel(
+                  id: spend[i].categoryId,
+                  storedName: spend[i].label,
+                  strings: s,
+                ),
           minor: spend[i].totalMinor,
           color: c.chartPalette[i % c.chartPalette.length],
         ),
@@ -198,6 +205,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
                                   style: text.bodySmall,
                                 ),
                               ),
+                              const SizedBox(width: Space.s),
                               Text(
                                 money(slice.minor),
                                 style: text.labelSmall?.copyWith(
