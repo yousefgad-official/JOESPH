@@ -9,6 +9,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
+import '../common/dialog_utils.dart';
 import 'notes_page.dart';
 
 /// The note editor autosaves half a second after typing stops, and again when
@@ -338,7 +339,9 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
         ],
       ),
     );
-    controller.dispose();
+    // Not dispose(): the dialog is still animating out and its field still
+    // holds the controller.
+    releaseControllers([controller]);
     if (tag == null || tag.trim().isEmpty) return;
     setState(() => _tags.add(tag.trim()));
     await _save();

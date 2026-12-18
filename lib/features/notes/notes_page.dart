@@ -8,6 +8,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
 import '../../domain/repositories/note_repository.dart';
+import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/async_view.dart';
@@ -312,7 +313,9 @@ Future<Folder?> promptForFolder(
       ],
     ),
   );
-  controller.dispose();
+  // Not dispose(): the dialog is still animating out and its field still holds
+  // the controller, so disposing here is a controller used after disposal.
+  releaseControllers([controller]);
   if (name == null || name.trim().isEmpty) return null;
   final folder = Folder(
     id: const Uuid().v4(),
