@@ -1,8 +1,11 @@
 name: Black screen diagnostic
 on:
   workflow_dispatch:
-  push:
-    branches: [diag/black-screen]
+    inputs:
+      apk_url:
+        description: APK to install
+        required: false
+        default: https://github.com/yousefgad-official/JOESPH/releases/download/v0.2.0/JOESPH-0.2.0.apk
 jobs:
   probe:
     name: Probe API ${{ matrix.api }}
@@ -13,11 +16,10 @@ jobs:
         api: [34, 35, 36]
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch the exact released APK
+      - name: Fetch the APK to prove
         run: |
-          curl -sSL -o /tmp/app.apk https://github.com/yousefgad-official/JOESPH/releases/download/v0.2.0/JOESPH-0.2.0.apk
+          curl -sSL -o /tmp/app.apk "${{ inputs.apk_url || 'https://github.com/yousefgad-official/JOESPH/releases/download/v0.2.0/JOESPH-0.2.0.apk' }}"
           sha256sum /tmp/app.apk | tee /tmp/apk.sha256
-          test "$(cut -d' ' -f1 /tmp/apk.sha256)" = "64a6fee6f280b99d4f6447e3c3249120709fc1408bda6788993193e12f67b7f8"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

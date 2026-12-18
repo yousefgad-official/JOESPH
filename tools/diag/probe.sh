@@ -21,6 +21,13 @@ adb install -r /tmp/app.apk
 adb shell am start -W -n $PKG/.MainActivity
 sleep 30
 adb exec-out screencap -p > "$OUT/screen-api$API.png"
+# The launcher, so the app's own icon is in the picture and not a description.
+adb shell input keyevent KEYCODE_HOME || true
+sleep 4
+adb exec-out screencap -p > "$OUT/home-api$API.png"
+adb shell am start -W -n $PKG/.MainActivity || true
+sleep 6
+adb exec-out screencap -p > "$OUT/screen2-api$API.png"
 adb shell pidof $PKG > "$OUT/pid.txt" 2>&1 || true
 adb shell dumpsys window windows > "$OUT/windows.txt" 2>&1 || true
 adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1 || true
