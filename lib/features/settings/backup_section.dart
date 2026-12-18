@@ -12,6 +12,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/backup/auto_backup.dart';
+import '../../core/backup/auto_backup_folder.dart';
 import '../../core/format/dates.dart';
 import '../../data/backup/auto_backup_runner.dart';
 import '../../data/backup/backup_service.dart';
@@ -156,25 +157,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     }
   }
 
-  Future<Directory> _autoBackupFolder() async {
-    // External storage first: the user can reach it with a cable or a file
-    // manager. The private app folder is the fallback, and the screen says
-    // which one is in use.
-    try {
-      final external = await getExternalStorageDirectory();
-      if (external != null) {
-        final folder = Directory('${external.path}/backups');
-        await folder.create(recursive: true);
-        return folder;
-      }
-    } catch (_) {
-      // Fall through to the documents folder.
-    }
-    final documents = await getApplicationDocumentsDirectory();
-    final folder = Directory('${documents.path}/backups');
-    await folder.create(recursive: true);
-    return folder;
-  }
+  Future<Directory> _autoBackupFolder() => resolveAutoBackupFolder();
 
   Future<void> _toggleAutoBackup(bool enable) async {
     final strings = context.strings;

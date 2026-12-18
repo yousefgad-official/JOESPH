@@ -7,11 +7,11 @@ import 'app/app.dart';
 import 'app/providers.dart';
 import 'data/db/app_database.dart';
 import 'core/brand/brand.dart';
+import 'core/backup/auto_backup_folder.dart';
 import 'core/notifications/notification_service.dart';
 import 'data/backup/auto_backup_runner.dart';
 import 'data/repositories/drift_category_repository.dart';
 import 'data/repositories/drift_settings_repository.dart';
-import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,11 +29,13 @@ Future<void> main() async {
   // if the user closes the app straight away. A failure here never stops the
   // app from opening.
   try {
-    final directory = await getApplicationDocumentsDirectory();
+    // The same folder the settings screen shows and shares from. Deciding it in
+    // two places is what made "share the latest backup" find nothing.
+    final folder = await resolveAutoBackupFolder();
     await AutoBackupRunner.runIfDue(
       db: database,
       settingsRepository: DriftSettingsRepository(database),
-      directory: directory,
+      directory: folder.parent,
       appVersion: Brand.appVersion,
     );
   } catch (_) {
