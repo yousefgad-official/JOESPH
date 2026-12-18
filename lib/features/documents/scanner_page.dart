@@ -267,7 +267,9 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
                       itemCount: _pages.length,
                       onReorderItem: (from, to) => setState(() {
                         final page = _pages.removeAt(from);
-                        _pages.insert(to, page);
+                        // The target index is measured before the page comes
+                        // out, so moving downwards lands one place too far.
+                        _pages.insert(to > from ? to - 1 : to, page);
                       }),
                       itemBuilder: (context, index) {
                         final page = _pages[index];

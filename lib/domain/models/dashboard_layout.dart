@@ -73,7 +73,10 @@ class DashboardLayout {
     if (from < 0 || from >= order.length) return this;
     final next = [...order];
     final card = next.removeAt(from);
-    next.insert(to.clamp(0, next.length), card);
+    // The list reports where the card should land before it is taken out, so a
+    // move downwards is one place short once it has been.
+    final target = to > from ? to - 1 : to;
+    next.insert(target.clamp(0, next.length), card);
     return DashboardLayout(order: next, hidden: hidden);
   }
 
