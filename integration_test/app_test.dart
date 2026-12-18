@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
+import 'package:joesph/domain/models/note.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
@@ -345,6 +346,22 @@ void main() {
     );
     final noteRepository = container.read(noteRepositoryProvider);
     const noteTitle = 'خطة الأسبوع';
+    // The notes section writes this one later through the UI. The backup proof
+    // needs a note of its own to lose and get back, and it runs before that
+    // step, so it writes one here rather than assuming one exists.
+    if ((await noteRepository.watch().first)
+        .every((note) => note.title != noteTitle)) {
+      final now = DateTime.now();
+      await noteRepository.save(
+        Note(
+          id: 'note-backup-proof',
+          title: noteTitle,
+          body: 'مراجعة الميزانية يوم الأحد، وتجديد الاشتراكات.',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
     final savedNote = (await noteRepository.watch().first).firstWhere(
       (note) => note.title == noteTitle,
     );
