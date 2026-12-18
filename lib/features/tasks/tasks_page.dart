@@ -219,20 +219,26 @@ class TasksPage extends ConsumerWidget {
     if (embedded) {
       return Column(
         children: [
-          Row(
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => TaskBoardPage.open(context),
-                icon: const Icon(Icons.view_kanban_outlined, size: 18),
-                label: Text(strings.t(L.taskBoard)),
-              ),
-              const SizedBox(width: Space.s),
-              FilledButton.icon(
-                onPressed: () => openTaskEditor(context),
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(strings.t('newTask')),
-              ),
-            ],
+          // Wrap, not Row: on a phone the two buttons are wider than the
+          // screen, and a Row clipped the second one.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => TaskBoardPage.open(context),
+                  icon: const Icon(Icons.view_kanban_outlined, size: 18),
+                  label: Text(strings.t(L.taskBoard)),
+                ),
+                FilledButton.icon(
+                  onPressed: () => openTaskEditor(context),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: Text(strings.t('newTask')),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: Space.s),
           Expanded(child: body),
