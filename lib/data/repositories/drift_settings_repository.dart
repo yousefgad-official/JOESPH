@@ -142,8 +142,18 @@ class DriftSettingsRepository implements SettingsRepository {
         for (final table in tables) {
           await _db.delete(table).go();
         }
+        // The credentials go with the data: the PIN, and the automatic backup
+        // settings. A scheduled backup left switched on would write the empty
+        // database over the user's good copies the next time the app opened.
         await (_db.delete(_db.settingsEntries)..where(
-              (row) => row.key.isIn([_keyPinHash, _keyPinSalt]),
+              (row) => row.key.isIn([
+                _keyPinHash,
+                _keyPinSalt,
+                _keyAutoBackup,
+                _keyAutoBackupDays,
+                _keyAutoBackupLast,
+                _keyAutoBackupPath,
+              ]),
             ))
             .go();
       });

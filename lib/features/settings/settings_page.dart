@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/settings/data_wipe.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
@@ -284,7 +285,10 @@ class SettingsPage extends ConsumerWidget {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(settingsRepositoryProvider).deleteAllData();
+    await DataWipe(
+      ref.read(settingsRepositoryProvider),
+      ref.read(assistantKeyStoreProvider),
+    ).run();
     await ref.read(categoryRepositoryProvider).ensureDefaults();
     await ref.read(auditRepositoryProvider).record(
       'data.deleteAll',
