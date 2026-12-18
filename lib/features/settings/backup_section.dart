@@ -274,16 +274,29 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   Future<void> _shareLatestBackup() async {
     final strings = context.strings;
+    // Every way out of here used to be a bare return: no folder chosen, no
+    // folder on disk, no backup in it, and the button did nothing at all.
     final path = ref.read(settingsProvider).value?.autoBackupPath;
-    if (path == null) return;
+    if (path == null) {
+      showToast(context, strings.t(L.autoBackupNoneYet));
+      return;
+    }
     final folder = Directory(path);
-    if (!await folder.exists()) return;
+    if (!await folder.exists()) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.autoBackupNoneYet));
+      return;
+    }
     final files = await folder
         .list()
         .where((entity) => entity.path.endsWith('.joesph'))
         .cast<File>()
         .toList();
-    if (files.isEmpty) return;
+    if (files.isEmpty) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.autoBackupNoneYet));
+      return;
+    }
     files.sort((a, b) => b.path.compareTo(a.path));
     await SharePlus.instance.share(
       ShareParams(
