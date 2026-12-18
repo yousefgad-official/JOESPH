@@ -547,7 +547,6 @@ class RecurringTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final currency = ref.watch(currencyProvider);
     final rules =
         ref.watch(recurringRulesProvider).value ?? const <RecurringRule>[];
 
