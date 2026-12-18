@@ -137,19 +137,15 @@ jobs:
             # An update has to install over the running app and keep what the
             # test just recorded: the same APK is installed again with -r, and
             # the dashboard is photographed before and after.
-            adb shell am force-stop com.google.android.apps.nexuslauncher || true
             adb shell input keyevent 4 || true
-            adb shell am start -W -n com.joesph.joesph/.MainActivity || true
-            for i in 1 2 3 4 5 6; do sleep 6; if adb shell dumpsys window | grep mCurrentFocus | grep -q 'joesph/'; then break; fi; adb shell input keyevent 4 || true; adb shell am start -W -n com.joesph.joesph/.MainActivity || true; done
-            sleep 10
+            for i in 1 2 3 4 5 6 7 8; do adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true; adb shell am start -W -n com.joesph.joesph/.MainActivity >/dev/null 2>&1 || true; sleep 10; if adb shell dumpsys window | grep mCurrentFocus | grep -q 'joesph/'; then break; fi; done
+            sleep 8
             adb shell dumpsys window | grep mCurrentFocus | tee screenshots/update-before-focus.txt || true
             adb exec-out screencap -p > screenshots/android-41-before-update.png
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell am force-stop com.joesph.joesph || true
-            adb shell am force-stop com.google.android.apps.nexuslauncher || true
-            adb shell am start -W -n com.joesph.joesph/.MainActivity || true
-            for i in 1 2 3 4 5 6; do sleep 6; if adb shell dumpsys window | grep mCurrentFocus | grep -q 'joesph/'; then break; fi; adb shell input keyevent 4 || true; adb shell am start -W -n com.joesph.joesph/.MainActivity || true; done
-            sleep 10
+            for i in 1 2 3 4 5 6 7 8; do adb shell am force-stop com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true; adb shell am start -W -n com.joesph.joesph/.MainActivity >/dev/null 2>&1 || true; sleep 10; if adb shell dumpsys window | grep mCurrentFocus | grep -q 'joesph/'; then break; fi; done
+            sleep 8
             adb shell dumpsys window | grep mCurrentFocus | tee screenshots/update-after-focus.txt || true
             adb exec-out screencap -p > screenshots/android-42-after-update.png
             ls -l screenshots
