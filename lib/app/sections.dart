@@ -15,6 +15,7 @@ enum AppSection {
   documents,
   qr,
   assistant,
+  agent,
   health,
   settings,
 }
@@ -31,6 +32,7 @@ extension AppSectionX on AppSection {
     AppSection.documents => L.documents,
     AppSection.qr => L.qr,
     AppSection.assistant => L.assistant,
+    AppSection.agent => S.agentTitle,
     AppSection.health => L.health,
     AppSection.settings => L.settings,
   };
@@ -46,6 +48,7 @@ extension AppSectionX on AppSection {
     AppSection.documents => Icons.description_outlined,
     AppSection.qr => Icons.qr_code_scanner_outlined,
     AppSection.assistant => Icons.smart_toy_outlined,
+    AppSection.agent => Icons.hub_outlined,
     AppSection.health => Icons.medication_outlined,
     AppSection.settings => Icons.settings_outlined,
   };
@@ -61,6 +64,7 @@ extension AppSectionX on AppSection {
     AppSection.documents => Icons.description,
     AppSection.qr => Icons.qr_code_scanner,
     AppSection.assistant => Icons.smart_toy,
+    AppSection.agent => Icons.hub_rounded,
     AppSection.health => Icons.medication,
     AppSection.settings => Icons.settings,
   };

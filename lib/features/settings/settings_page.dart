@@ -9,6 +9,7 @@ import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/lock/biometric.dart';
 import '../../core/lock/pin_lock.dart';
 import '../../core/notifications/notification_service.dart';
@@ -17,6 +18,7 @@ import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
+import '../agent/agent_page.dart';
 import '../common/brand_mark.dart';
 import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
@@ -42,6 +44,21 @@ class SettingsPage extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: Space.xl),
         children: [
+          // The agent's control surface is one tap from here, and the
+          // permissions it shows are the same rows this page reads.
+          SectionCard(
+            title: strings.t(S.agentTitle),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.hub_outlined),
+              title: Text(strings.t(S.agentPermissions)),
+              subtitle: Text(strings.t(S.agentSubtitle)),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AgentPage()),
+              ),
+            ),
+          ),
           SectionCard(
             title: strings.t('appearance'),
             child: Column(

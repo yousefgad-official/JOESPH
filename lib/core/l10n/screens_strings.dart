@@ -32,6 +32,29 @@ class S {
   // keeps the name they typed; these follow the interface language.
   static const catFood = 'catFood';
   static const dashBalanceOpening = 'dashBalanceOpening';
+  static const agentTitle = 'agentTitle';
+  static const agentSubtitle = 'agentSubtitle';
+  static const agentRunning = 'agentRunning';
+  static const agentDoneToday = 'agentDoneToday';
+  static const agentPermissions = 'agentPermissions';
+  static const agentPermissionsNote = 'agentPermissionsNote';
+  static const agentActivity = 'agentActivity';
+  static const agentActivityEmpty = 'agentActivityEmpty';
+  static const agentActivityEmptyBody = 'agentActivityEmptyBody';
+  static const agentNothingRunning = 'agentNothingRunning';
+  static const agentNothingRunningBody = 'agentNothingRunningBody';
+  static const agentNoDue = 'agentNoDue';
+  static const agentOpenTasks = 'agentOpenTasks';
+  static const agentOn = 'agentOn';
+  static const agentOff = 'agentOff';
+  static const agentPermFinance = 'agentPermFinance';
+  static const agentPermFinanceNote = 'agentPermFinanceNote';
+  static const agentPermTasks = 'agentPermTasks';
+  static const agentPermTasksNote = 'agentPermTasksNote';
+  static const agentPermMemory = 'agentPermMemory';
+  static const agentPermMemoryNote = 'agentPermMemoryNote';
+  static const agentPermNotify = 'agentPermNotify';
+  static const agentPermNotifyNote = 'agentPermNotifyNote';
   static const catTransport = 'catTransport';
   static const catBills = 'catBills';
   static const catShopping = 'catShopping';
@@ -181,6 +204,30 @@ const Map<String, String> screensAr = {
   S.dashSeeAll: 'شوف الكل',
   S.catFood: 'طعام ومشروبات',
   S.dashBalanceOpening: 'مع الأرصدة الافتتاحية',
+  S.agentTitle: 'الوكيل',
+  S.agentSubtitle: 'سطح التحكم',
+  S.agentRunning: 'شغّال دلوقتي',
+  S.agentDoneToday: 'خلص النهاردة',
+  S.agentPermissions: 'الصلاحيات',
+  S.agentPermissionsNote:
+      'الصلاحيات محفوظة في نفس قاعدة البيانات وبتظهر هنا وفي الإعدادات.',
+  S.agentActivity: 'سجل النشاط',
+  S.agentActivityEmpty: 'مفيش نشاط لسه',
+  S.agentActivityEmptyBody: 'أول ما الوكيل يعمل حاجة، هتلاقيها هنا.',
+  S.agentNothingRunning: 'مفيش حاجة شغالة',
+  S.agentNothingRunningBody: 'مفيش مهام مفتوحة دلوقتي.',
+  S.agentNoDue: 'من غير موعد',
+  S.agentOpenTasks: 'المهام',
+  S.agentOn: 'اتفعّلت',
+  S.agentOff: 'اتقفلت',
+  S.agentPermFinance: 'قراءة المالية',
+  S.agentPermFinanceNote: 'يشوف الأرصدة والمصروف والميزانية',
+  S.agentPermTasks: 'إدارة المهام',
+  S.agentPermTasksNote: 'ينشئ مهمة ويقفلها',
+  S.agentPermMemory: 'الذاكرة',
+  S.agentPermMemoryNote: 'يفتكر اللي قلته له قبل كده',
+  S.agentPermNotify: 'الإشعارات',
+  S.agentPermNotifyNote: 'يبعتلك تنبيه لوحده',
   S.catTransport: 'مواصلات',
   S.catBills: 'فواتير',
   S.catShopping: 'مشتريات',
@@ -316,6 +363,31 @@ const Map<String, String> screensEn = {
   S.dashSeeAll: 'See all',
   S.catFood: 'Food',
   S.dashBalanceOpening: 'with opening balances',
+  S.agentTitle: 'Agent',
+  S.agentSubtitle: 'Control surface',
+  S.agentRunning: 'Running now',
+  S.agentDoneToday: 'Finished today',
+  S.agentPermissions: 'Permissions',
+  S.agentPermissionsNote:
+      'Permissions are stored in the same database and show up here and in '
+      'settings.',
+  S.agentActivity: 'Activity',
+  S.agentActivityEmpty: 'Nothing yet',
+  S.agentActivityEmptyBody: 'The first thing the agent does lands here.',
+  S.agentNothingRunning: 'Nothing running',
+  S.agentNothingRunningBody: 'No open tasks right now.',
+  S.agentNoDue: 'No date',
+  S.agentOpenTasks: 'Tasks',
+  S.agentOn: 'on',
+  S.agentOff: 'off',
+  S.agentPermFinance: 'Read money',
+  S.agentPermFinanceNote: 'Balances, spending and budgets',
+  S.agentPermTasks: 'Manage tasks',
+  S.agentPermTasksNote: 'Create a task and close it',
+  S.agentPermMemory: 'Memory',
+  S.agentPermMemoryNote: 'Remember what you told it',
+  S.agentPermNotify: 'Notifications',
+  S.agentPermNotifyNote: 'Send you a reminder on its own',
   S.catTransport: 'Transport',
   S.catBills: 'Bills',
   S.catShopping: 'Shopping',

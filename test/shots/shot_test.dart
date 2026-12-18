@@ -15,6 +15,7 @@ import 'package:joesph/app/providers.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/data/repositories/drift_audit_repository.dart';
 import 'package:joesph/data/repositories/drift_budget_repository.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_event_repository.dart';
@@ -143,6 +144,13 @@ void main() {
     await add('t5', TxnType.expense, 550000, 10, 'إيجار الشقة', 3);
     await add('t6', TxnType.expense, 24000, 14, 'اشتراك الإنترنت', 4);
     await add('t7', TxnType.expense, 17500, 16, 'أوبر', 5);
+
+    // Real records through the real repository, so the agent's activity list
+    // shows what the app actually wrote, not text invented for a picture.
+    final audit = DriftAuditRepository(db);
+    await audit.record('task', 'أضفت مهمة: مراجعة تقرير المشروع');
+    await audit.record('finance', 'سجلت مصروف: سوبر ماركت سعودي 1450');
+    await audit.record('agent_permission', 'قراءة المالية: اتفعلت');
 
     final budgets = DriftBudgetRepository(db);
     await budgets.save(
@@ -353,6 +361,7 @@ void main() {
       (AppSection.calendar, 'calendar'),
       (AppSection.finance, 'finance'),
       (AppSection.assistant, 'assistant'),
+      (AppSection.agent, 'agent'),
     ]) {
       testWidgets('${screen.$2}-$lang-$theme', (tester) async {
         await shoot(
