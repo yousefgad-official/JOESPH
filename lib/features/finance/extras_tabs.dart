@@ -649,7 +649,10 @@ class RecurringTab extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${Money(rule.amountMinor, currency).format()}'
+                                  // The rule's own currency: a rule written in
+                                  // dollars showed the app's currency symbol
+                                  // once the user changed the setting.
+                                  '${Money(rule.amountMinor, rule.currency).format()}'
                                   ' · ${Dates.fullDate(rule.nextRunAt, 'ar')}',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     fontSize: 11,
