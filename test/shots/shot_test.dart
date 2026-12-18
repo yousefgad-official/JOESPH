@@ -368,6 +368,7 @@ void main() {
       (AppSection.assistant, 'assistant'),
       (AppSection.agent, 'agent'),
       (AppSection.search, 'search'),
+      (AppSection.settings, 'settings'),
     ]) {
       testWidgets('${screen.$2}-$lang-$theme', (tester) async {
         await shoot(
@@ -390,6 +391,34 @@ void main() {
       type: (tester) async {
         await tester.enterText(find.byType(TextField).first, 'مشروع');
         await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+  testWidgets('settings-scrolled-ar-light', (tester) async {
+    await shoot(
+      tester,
+      section: AppSection.settings,
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-settings-lower-ar-light-v2',
+      type: (tester) async {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+        await tester.pump(const Duration(milliseconds: 400));
+      },
+    );
+  });
+  testWidgets('settings-middle-ar-light', (tester) async {
+    await shoot(
+      tester,
+      section: AppSection.settings,
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-settings-middle-ar-light-v2',
+      type: (tester) async {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -760));
+        await tester.pump(const Duration(milliseconds: 400));
       },
     );
   });

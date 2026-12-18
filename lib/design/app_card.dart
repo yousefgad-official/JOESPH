@@ -71,7 +71,13 @@ class _AppCardState extends State<AppCard> {
               ? (c.isDark ? Elevation.e1 : Elevation.e2)
               : Elevation.e1,
         ),
-        child: widget.child,
+        // A Material ancestor for the cards that hold a ListTile: without it
+        // the tile's ink and background paint nowhere, and the framework says
+        // so in debug.
+        child: Material(
+          type: MaterialType.transparency,
+          child: widget.child,
+        ),
       ),
     );
 
