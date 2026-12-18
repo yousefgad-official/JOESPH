@@ -29,6 +29,9 @@ class ScanCropPage extends StatefulWidget {
   State<ScanCropPage> createState() => _ScanCropPageState();
 }
 
+/// Below this size the corner search runs inline; above it, on an isolate.
+const int _inlineLimit = 2 * 1024 * 1024;
+
 class _ScanCropPageState extends State<ScanCropPage> {
   late final (int, int) _size = PageImage.sizeOf(widget.bytes);
   /// The outline the page's own edges suggest. Found on a background isolate
@@ -43,8 +46,13 @@ class _ScanCropPageState extends State<ScanCropPage> {
     _detect();
   }
 
+  /// Small pages are searched here and now: the work is a few milliseconds and
+  /// the outline is on screen from the first frame. A camera-sized page goes to
+  /// an isolate, where the same work cannot stall the screen.
   Future<void> _detect() async {
-    final found = await compute(PageImage.detectPageCorners, widget.bytes);
+    final found = widget.bytes.length <= _inlineLimit
+        ? PageImage.detectPageCorners(widget.bytes)
+        : await compute(PageImage.detectPageCorners, widget.bytes);
     if (!mounted || found.length != 4) return;
     setState(() => _corners = found);
   }
