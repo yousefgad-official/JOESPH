@@ -8,6 +8,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/tasbeeh.dart';
+import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 
@@ -211,6 +212,8 @@ class TasbeehTab extends ConsumerWidget {
     int current,
   ) {
     final controller = TextEditingController(text: '$current');
+    // Nothing disposed this one: every time the dialog opened it leaked a
+    // controller and the listener behind it.
     return showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
@@ -237,6 +240,6 @@ class TasbeehTab extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ).whenComplete(() => releaseControllers([controller]));
   }
 }

@@ -18,6 +18,7 @@ import '../../domain/models/document_item.dart';
 import '../common/page_scaffold.dart';
 import 'pdf_reader_page.dart';
 import 'scanner_page.dart';
+import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
@@ -174,6 +175,8 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         ],
       ),
     );
+    // The dialog is still animating out with a field holding this controller.
+    releaseControllers([controller]);
     if (title == null || title.isEmpty || !mounted) return;
     await ref.read(documentRepositoryProvider).rename(item.id, title);
   }
