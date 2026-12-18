@@ -228,7 +228,12 @@ class HijriDate {
 
 HijriDate toHijri(DateTime gregorian) {
   final julian = _julianDay(gregorian.year, gregorian.month, gregorian.day);
-  var days = (julian - 1948440 + 10632).round();
+  // The reference algorithm takes an integer Julian day number and truncates.
+  // _julianDay returns the 0h value, which ends in .5, so the day number is
+  // that value plus a half; truncating the fraction instead would land a day
+  // early and put the date two days off the announced calendar.
+  final julianDayNumber = julian + 0.5;
+  var days = (julianDayNumber - 1948440 + 10632).floor();
   final n = ((days - 1) / 10631).floor();
   days = days - 10631 * n + 354;
   final j = ((10985 - days) / 5316).floor() * ((50 * days) / 17719).floor() +

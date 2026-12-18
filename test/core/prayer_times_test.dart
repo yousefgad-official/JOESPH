@@ -57,12 +57,15 @@ void main() {
     expect(times.current(DateTime(2026, 12, 17, 19, 0))?.name, 'isha');
   });
 
-  test('the Hijri date is one day of the announced date at most', () {
-    // 17 Dec 2026 is 8 Rajab 1448 in the announced calendar; the tabular
-    // calendar may land a day either side, which the screen discloses.
+  test('the Hijri date is the tabular one, one day off the announced date', () {
+    // 17 Dec 2026 is 8 Rajab 1448 in the announced calendar. This app computes
+    // the tabular calendar, which lands on 7 Rajab, and the screen says the two
+    // can differ by a day. What must not happen is a two-day gap, which is what
+    // a truncated fractional Julian day produces.
     final hijri = toHijri(DateTime(2026, 12, 17));
     expect(hijri.year, 1448);
     expect(hijri.month, 7);
+    expect(hijri.day, 7);
     expect((hijri.day - 8).abs(), lessThanOrEqualTo(1));
     expect(hijri.label, contains('رجب'));
   });
