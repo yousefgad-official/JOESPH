@@ -96,8 +96,23 @@ class DriftTransactionRepository implements TransactionRepository {
     return row == null ? null : _toDomain(row);
   }
 
+  /// A transfer has to name a destination that is not its own source.
+  void _checkTransfer(Txn txn) {
+    if (txn.type != TxnType.transfer) return;
+    final destination = txn.transferAccountId;
+    if (destination == null || destination.isEmpty) {
+      throw const InvalidTransferException('a transfer needs a destination');
+    }
+    if (destination == txn.accountId) {
+      throw const InvalidTransferException(
+        'a transfer cannot point at its own account',
+      );
+    }
+  }
+
   @override
   Future<void> save(Txn txn) async {
+    _checkTransfer(txn);
     await _db
         .into(_db.txnEntries)
         .insertOnConflictUpdate(
@@ -120,6 +135,7 @@ class DriftTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> saveWithSplits(Txn txn, List<TxnSplit> splits) async {
+    _checkTransfer(txn);
     await _db.transaction(() async {
       await save(txn);
       await (_db.delete(_db.txnSplits)..where((s) => s.txnId.equals(txn.id)))

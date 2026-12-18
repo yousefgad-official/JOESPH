@@ -31,3 +31,16 @@ abstract class TransactionRepository {
 
   Future<void> deleteAll();
 }
+
+/// Thrown when a movement cannot be stored as it stands. A transfer with no
+/// destination, or one that points at its own source, takes money out of an
+/// account and puts it nowhere: the balance total drops by the amount and
+/// nothing on screen explains why. The editor refuses it; so does this.
+class InvalidTransferException implements Exception {
+  const InvalidTransferException(this.reason);
+
+  final String reason;
+
+  @override
+  String toString() => 'InvalidTransferException: $reason';
+}

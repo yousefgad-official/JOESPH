@@ -9,6 +9,7 @@ import 'package:joesph/domain/models/account.dart';
 import 'package:joesph/domain/models/finance_extras.dart';
 import 'package:joesph/domain/models/txn.dart';
 import 'package:joesph/domain/repositories/account_repository.dart';
+import 'package:joesph/domain/repositories/transaction_repository.dart';
 
 /// Deletes that used to fail silently, and now either work or say why.
 void main() {
@@ -102,5 +103,44 @@ void main() {
 
     expect(await db.select(db.txnEntries).get(), isEmpty);
     expect(await db.select(db.txnSplits).get(), isEmpty);
+  });
+
+  test('a transfer with no destination is refused, and nothing is stored', () async {
+    final transfer = Txn(
+      id: 'txn-t1',
+      type: TxnType.transfer,
+      amountMinor: 5000,
+      currency: 'EGP',
+      occurredAt: at,
+      accountId: 'acc-1',
+      createdAt: at,
+      updatedAt: at,
+    );
+
+    await expectLater(
+      transactions.save(transfer),
+      throwsA(isA<InvalidTransferException>()),
+    );
+    expect(await db.select(db.txnEntries).get(), isEmpty);
+  });
+
+  test('a transfer to its own account is refused', () async {
+    final transfer = Txn(
+      id: 'txn-t2',
+      type: TxnType.transfer,
+      amountMinor: 5000,
+      currency: 'EGP',
+      occurredAt: at,
+      accountId: 'acc-1',
+      transferAccountId: 'acc-1',
+      createdAt: at,
+      updatedAt: at,
+    );
+
+    await expectLater(
+      transactions.save(transfer),
+      throwsA(isA<InvalidTransferException>()),
+    );
+    expect(await db.select(db.txnEntries).get(), isEmpty);
   });
 }
