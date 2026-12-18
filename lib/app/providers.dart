@@ -624,25 +624,7 @@ final netWorthProvider = Provider<NetWorth>((ref) {
       ref.watch(accountBalancesProvider).value ?? const <AccountBalance>[];
   final debts = ref.watch(debtsProvider).value ?? const <Debt>[];
   final goals = ref.watch(savingsGoalsProvider).value ?? const <SavingsGoal>[];
-  var assets = 0;
-  for (final entry in balances) {
-    if (entry.account.archived) continue;
-    assets += entry.balanceMinor;
-  }
-  var liabilities = 0;
-  for (final debt in debts.where((debt) => !debt.settled)) {
-    if (debt.iOwe) {
-      liabilities += debt.amountMinor;
-    } else {
-      assets += debt.amountMinor;
-    }
-  }
-  final savings = goals.fold<int>(0, (sum, goal) => sum + goal.savedMinor);
-  return NetWorth(
-    assetsMinor: assets,
-    liabilitiesMinor: liabilities,
-    savingsMinor: savings,
-  );
+  return computeNetWorth(balances: balances, debts: debts, goals: goals);
 });
 
 /// Habits and their daily log.
@@ -662,7 +644,7 @@ final habitLogsProvider = StreamProvider<List<HabitLog>>(
 final habitSummariesProvider = Provider<List<HabitSummary>>((ref) {
   final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
   final logs = ref.watch(habitLogsProvider).value ?? const <HabitLog>[];
-  final now = DateTime.now();
+  final now = ref.watch(todayProvider);
   final today = DateTime(now.year, now.month, now.day);
   final byHabit = <String, Set<String>>{};
   for (final log in logs) {
@@ -732,7 +714,7 @@ final medicationLogsProvider = StreamProvider<List<MedicationLog>>(
 final medicationTodayProvider = Provider<List<MedicationToday>>((ref) {
   final medications = ref.watch(medicationsProvider).value ?? const <Medication>[];
   final logs = ref.watch(medicationLogsProvider).value ?? const <MedicationLog>[];
-  final now = DateTime.now();
+  final now = ref.watch(todayProvider);
   String key(DateTime day) =>
       '${day.year.toString().padLeft(4, '0')}-'
       '${day.month.toString().padLeft(2, '0')}-'

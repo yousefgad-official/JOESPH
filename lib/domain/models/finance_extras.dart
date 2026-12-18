@@ -1,3 +1,5 @@
+import 'account.dart';
+
 /// Which way a debt points.
 enum DebtDirection { owedByMe, owedToMe }
 
@@ -156,4 +158,37 @@ class NetWorth {
   final int savingsMinor;
 
   int get totalMinor => assetsMinor + savingsMinor - liabilitiesMinor;
+}
+
+/// Net worth from what the app already shows: the accounts, the debts that are
+/// still open, and what has been put aside.
+///
+/// One function, because the same arithmetic in two places drifts: a screen and
+/// a stored total were once worked out separately and disagreed. A debt the
+/// user is owed counts as an asset, a debt they owe counts against them.
+NetWorth computeNetWorth({
+  required List<AccountBalance> balances,
+  required List<Debt> debts,
+  required List<SavingsGoal> goals,
+}) {
+  var assets = 0;
+  for (final entry in balances) {
+    if (entry.account.archived) continue;
+    assets += entry.balanceMinor;
+  }
+  var liabilities = 0;
+  for (final debt in debts) {
+    if (debt.settled) continue;
+    if (debt.iOwe) {
+      liabilities += debt.amountMinor;
+    } else {
+      assets += debt.amountMinor;
+    }
+  }
+  final savings = goals.fold<int>(0, (sum, goal) => sum + goal.savedMinor);
+  return NetWorth(
+    assetsMinor: assets,
+    liabilitiesMinor: liabilities,
+    savingsMinor: savings,
+  );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,9 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/lock/biometric.dart';
 import '../../core/lock/pin_lock.dart';
+import '../../core/notifications/notification_service.dart';
+import '../../core/notifications/reminder_resync.dart';
+import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
@@ -212,6 +217,8 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: Space.l),
+          const _ReminderSection(),
           const SizedBox(height: Space.l),
           _LockSection(),
           const SizedBox(height: Space.l),
@@ -514,6 +521,81 @@ class _LockSection extends ConsumerWidget {
               },
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// What the device should alert about. Each switch writes the choice and then
+/// hands the new set to the operating system straight away, so turning one on
+/// does not wait for the next launch to take effect.
+class _ReminderSection extends ConsumerWidget {
+  const _ReminderSection();
+
+  Future<void> _apply(
+    WidgetRef ref,
+    AppSettings next,
+    AppStrings strings,
+  ) async {
+    await ref.read(settingsRepositoryProvider).write(next);
+    if (next.prayerReminders || next.adhkarReminders) {
+      // The alerts cannot show without the system permission, so ask for it
+      // while the user is looking at the switch they just turned on.
+      unawaited(NotificationService.request());
+    }
+    try {
+      await ReminderSync(const DeviceReminderScheduler()).syncAll(
+        settings: next,
+        medications: await ref
+            .read(medicationRepositoryProvider)
+            .watchMedications()
+            .first,
+        habits: await ref.read(habitRepositoryProvider).watchHabits().first,
+        strings: strings,
+      );
+    } catch (_) {
+      // The switch keeps its new state; the next launch tries again.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
+    final note = theme.textTheme.bodySmall?.copyWith(
+      fontSize: 11,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return SectionCard(
+      title: strings.t(L.prayerTab),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: settings.prayerReminders,
+            onChanged: (value) => _apply(
+              ref,
+              settings.copyWith(prayerReminders: value),
+              strings,
+            ),
+            title: Text(strings.t(L.prayerReminders)),
+            subtitle: Text(strings.t(L.prayerRemindersNote), style: note),
+          ),
+          const Divider(height: Space.l),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: settings.adhkarReminders,
+            onChanged: (value) => _apply(
+              ref,
+              settings.copyWith(adhkarReminders: value),
+              strings,
+            ),
+            title: Text(strings.t(L.adhkarReminders)),
+            subtitle: Text(strings.t(L.adhkarRemindersNote), style: note),
+          ),
         ],
       ),
     );

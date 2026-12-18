@@ -301,44 +301,4 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
       }
     });
   }
-
-  @override
-  Future<NetWorth> netWorth() async {
-    final balances = await _db.select(_db.accounts).get();
-    final movements = await _db.select(_db.txnEntries).get();
-    final debts = await _db.select(_db.debts).get();
-    final goals = await _db.select(_db.savingsGoals).get();
-
-    var assets = 0;
-    for (final account in balances) {
-      if (account.archived) continue;
-      var balance = account.openingBalanceMinor;
-      for (final txn in movements) {
-        if (txn.accountId == account.id) {
-          balance += txn.type == TxnType.income
-              ? txn.amountMinor
-              : -txn.amountMinor;
-        }
-        if (txn.transferAccountId == account.id) {
-          balance += txn.amountMinor;
-        }
-      }
-      assets += balance;
-    }
-    var liabilities = 0;
-    for (final debt in debts.where((row) => !row.settled)) {
-      if (debt.direction == DebtDirection.owedByMe.name) {
-        liabilities += debt.amountMinor;
-      } else {
-        assets += debt.amountMinor;
-      }
-    }
-    final savings = goals.fold<int>(0, (sum, goal) => sum + goal.savedMinor);
-    return NetWorth(
-      assetsMinor: assets,
-      liabilitiesMinor: liabilities,
-      savingsMinor: savings,
-    );
-  }
-
 }

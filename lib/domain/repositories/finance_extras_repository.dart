@@ -1,6 +1,7 @@
 import '../models/finance_extras.dart';
 
-/// Debts, savings goals, recurring rules, transaction splits and net worth.
+/// Debts, savings goals, recurring rules and transaction splits. Net worth is
+/// worked out from what these return, in computeNetWorth().
 abstract class FinanceExtrasRepository {
   Stream<List<Debt>> watchDebts();
 
@@ -39,6 +40,5 @@ abstract class FinanceExtrasRepository {
   /// Replaces the split of a transaction. The parts must add up to the total.
   Future<void> saveSplits(String txnId, List<TxnSplit> splits);
 
-  Future<NetWorth> netWorth();
 
 }

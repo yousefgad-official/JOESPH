@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/core/notifications/medication_reminders.dart';
+import 'package:joesph/core/notifications/notification_service.dart';
 import 'package:joesph/core/notifications/reminder_scheduler.dart';
 import 'package:joesph/domain/models/medication.dart';
 
@@ -13,8 +14,20 @@ class FakeScheduler implements ReminderScheduler {
     required String body,
     required int hour,
     required int minute,
+    required NotificationKind kind,
   }) async {
     calls.add('schedule $id $hour:$minute $title');
+  }
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime when,
+    required NotificationKind kind,
+  }) async {
+    calls.add('once $id $when $title');
   }
 
   @override

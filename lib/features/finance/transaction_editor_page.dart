@@ -43,7 +43,6 @@ class TransactionEditorPage extends ConsumerStatefulWidget {
 }
 
 class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
-  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _amountController;
   late final TextEditingController _payeeController;
   late final TextEditingController _noteController;
@@ -161,7 +160,6 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: Form(
-              key: _formKey,
               child: ListView(
                 padding: const EdgeInsets.all(Space.l),
                 children: [

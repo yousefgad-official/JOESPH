@@ -8,16 +8,32 @@ import 'app/providers.dart';
 import 'data/db/app_database.dart';
 import 'core/brand/brand.dart';
 import 'core/backup/auto_backup_folder.dart';
-import 'core/notifications/medication_reminders.dart';
+import 'core/l10n/app_strings.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/notifications/reminder_resync.dart';
 import 'core/notifications/reminder_scheduler.dart';
 import 'data/backup/auto_backup_runner.dart';
 import 'data/repositories/drift_category_repository.dart';
+import 'data/repositories/drift_habit_repository.dart';
 import 'data/repositories/drift_medication_repository.dart';
 import 'data/repositories/drift_settings_repository.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The Windows build cannot be driven by an integration test the way the
+  // emulator can, so the release job starts it once with this flag to prove a
+  // real system notification appears. It posts one toast and exits.
+  if (args.contains('--proof-toast')) {
+    await NotificationService.initialize();
+    await NotificationService.showNow(
+      id: 990200,
+      title: 'JOESPH',
+      body: 'إشعار ويندوز: التذكيرات بتشتغل على الجهاز',
+      kind: NotificationKind.event,
+    );
+    await Future<void>.delayed(const Duration(seconds: 15));
+    return;
+  }
   // The video player decodes locally; this loads its engine once.
   MediaKit.ensureInitialized();
   await initializeDateFormatting('ar');
@@ -45,17 +61,20 @@ Future<void> main() async {
     // The screen shows the backup state; the app still opens.
   }
 
-  // The medicine alarms are held by the operating system and outlive the app,
-  // so a launch is when a course that ended while it was closed gets cancelled.
+  // The reminders are held by the operating system and outlive the app. A
+  // launch is when a course that ended gets cancelled, when the coming week of
+  // prayer times is worked out, and when alarms lost with a reinstall come
+  // back. The operating system keeps what it already holds across a reboot;
+  // this is the top-up.
   try {
-    final medications = await DriftMedicationRepository(
-      database,
-    ).watchMedications().first;
-    await MedicationReminders(const DeviceReminderScheduler()).sync(
-      medications,
-      message: (medication, slot) =>
-          '${medication.name}'
-          '${medication.dose == null ? '' : ' · ${medication.dose}'} · $slot',
+    final settings = await DriftSettingsRepository(database).read();
+    await ReminderSync(const DeviceReminderScheduler()).syncAll(
+      settings: settings,
+      medications: await DriftMedicationRepository(
+        database,
+      ).watchMedications().first,
+      habits: await DriftHabitRepository(database).watchHabits().first,
+      strings: AppStrings(Locale(settings.languageCode)),
     );
   } catch (_) {
     // A reminder that cannot be scheduled never stops the app from opening.

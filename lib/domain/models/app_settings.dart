@@ -7,7 +7,6 @@ class AppSettings {
     this.languageCode = 'ar',
     this.themeMode = ThemeMode.dark,
     this.currency = 'EGP',
-    this.onboardingDone = false,
     this.prayerCity = 'المنصورة',
     this.prayerLatitude = 31.0409,
     this.prayerLongitude = 31.3785,
@@ -16,6 +15,8 @@ class AppSettings {
     this.pinSalt,
     this.textScale = 1.0,
     this.calendarHijri = false,
+    this.prayerReminders = true,
+    this.adhkarReminders = true,
     this.biometricEnabled = false,
     this.autoBackupEnabled = false,
     this.autoBackupEveryDays = 3,
@@ -26,7 +27,6 @@ class AppSettings {
   final String languageCode;
   final ThemeMode themeMode;
   final String currency;
-  final bool onboardingDone;
 
   /// Where the prayer times are calculated for. Al Mansurah by default, which
   /// is where the app's owner lives; the user can pick another city or enter
@@ -56,6 +56,14 @@ class AppSettings {
   /// Shows the Hijri date next to the Gregorian one in the calendar.
   final bool calendarHijri;
 
+  /// A reminder when each prayer time comes in. On by default: the app is
+  /// built around the prayer times, and the switch in the settings is how a
+  /// user who does not want them turns them off.
+  final bool prayerReminders;
+
+  /// A reminder for the morning and the evening adhkar.
+  final bool adhkarReminders;
+
   /// The app lock, stored as a salted hash only. Null means no lock is set.
   final String? pinHash;
   final String? pinSalt;
@@ -68,7 +76,6 @@ class AppSettings {
     String? languageCode,
     ThemeMode? themeMode,
     String? currency,
-    bool? onboardingDone,
     String? prayerCity,
     double? prayerLatitude,
     double? prayerLongitude,
@@ -78,6 +85,8 @@ class AppSettings {
     bool clearLock = false,
     double? textScale,
     bool? calendarHijri,
+    bool? prayerReminders,
+    bool? adhkarReminders,
     bool? biometricEnabled,
     bool? autoBackupEnabled,
     int? autoBackupEveryDays,
@@ -88,7 +97,6 @@ class AppSettings {
       languageCode: languageCode ?? this.languageCode,
       themeMode: themeMode ?? this.themeMode,
       currency: currency ?? this.currency,
-      onboardingDone: onboardingDone ?? this.onboardingDone,
       prayerCity: prayerCity ?? this.prayerCity,
       prayerLatitude: prayerLatitude ?? this.prayerLatitude,
       prayerLongitude: prayerLongitude ?? this.prayerLongitude,
@@ -97,6 +105,8 @@ class AppSettings {
       pinSalt: clearLock ? null : (pinSalt ?? this.pinSalt),
       textScale: textScale ?? this.textScale,
       calendarHijri: calendarHijri ?? this.calendarHijri,
+      prayerReminders: prayerReminders ?? this.prayerReminders,
+      adhkarReminders: adhkarReminders ?? this.adhkarReminders,
       biometricEnabled: biometricEnabled ?? this.biometricEnabled,
       autoBackupEnabled: autoBackupEnabled ?? this.autoBackupEnabled,
       autoBackupEveryDays: autoBackupEveryDays ?? this.autoBackupEveryDays,

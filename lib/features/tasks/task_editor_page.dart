@@ -26,7 +26,6 @@ class TaskEditorPage extends ConsumerStatefulWidget {
 }
 
 class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
-  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   late final TextEditingController _notesController;
   late TaskPriority _priority;
@@ -93,7 +92,6 @@ class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: Form(
-              key: _formKey,
               child: ListView(
                 padding: const EdgeInsets.all(Space.l),
                 children: [

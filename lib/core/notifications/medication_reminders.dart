@@ -1,5 +1,6 @@
 import '../../domain/models/medication.dart';
-import 'notification_service.dart' show stableNotificationId;
+import 'notification_service.dart'
+    show NotificationKind, stableNotificationId;
 import 'reminder_scheduler.dart';
 
 /// The reminder held for one dose of one medicine. Stable, so saving the same
@@ -40,6 +41,7 @@ class MedicationReminders {
           body: message(medication, slot),
           hour: hour,
           minute: minute,
+          kind: NotificationKind.medication,
         );
       }
     }

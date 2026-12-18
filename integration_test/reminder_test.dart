@@ -30,13 +30,18 @@ void main() {
       reason: 'notification permission has to be granted for this proof',
     );
 
-    // 1. The alert the user actually sees, posted now so the shade screenshot
-    //    captures it.
-    await NotificationService.showNow(
-      id: 990000,
-      title: 'JOESPH',
-      body: 'تذكير: موعد طبيب الأسنان بعد 15 دقيقة',
-    );
+    // 1. One alert of every kind, posted now so the shade screenshot shows
+    //    each of them on its own channel. A kind that is missing here is a
+    //    reminder the user never sees.
+    var id = 990000;
+    for (final kind in NotificationKind.values) {
+      await NotificationService.showNow(
+        id: id++,
+        title: kind.channelName,
+        body: 'إشعار تجريبي على قناة ${kind.channelName}',
+        kind: kind,
+      );
+    }
 
     // 2. A real reminder handed to the operating system for later. CI reads it
     //    back out of dumpsys alarm, which proves the OS is holding it.

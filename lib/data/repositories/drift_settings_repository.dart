@@ -14,7 +14,6 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyLanguage = 'language';
   static const _keyTheme = 'theme';
   static const _keyCurrency = 'currency';
-  static const _keyOnboarding = 'onboarding_done';
   static const _keyPrayerCity = 'prayer_city';
   static const _keyPrayerLat = 'prayer_latitude';
   static const _keyPrayerLng = 'prayer_longitude';
@@ -23,6 +22,8 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyPinSalt = 'lock_pin_salt';
   static const _keyTextScale = 'text_scale';
   static const _keyCalendarHijri = 'calendar_hijri';
+  static const _keyPrayerReminders = 'prayer_reminders';
+  static const _keyAdhkarReminders = 'adhkar_reminders';
   static const _keyBiometric = 'lock_biometric';
   static const _keyAutoBackup = 'auto_backup_enabled';
   static const _keyAutoBackupDays = 'auto_backup_days';
@@ -56,10 +57,6 @@ class DriftSettingsRepository implements SettingsRepository {
         SettingsEntriesCompanion.insert(
           key: _keyCurrency,
           value: settings.currency,
-        ),
-        SettingsEntriesCompanion.insert(
-          key: _keyOnboarding,
-          value: settings.onboardingDone ? '1' : '0',
         ),
         SettingsEntriesCompanion.insert(
           key: _keyPrayerCity,
@@ -96,6 +93,14 @@ class DriftSettingsRepository implements SettingsRepository {
         SettingsEntriesCompanion.insert(
           key: _keyAutoBackupDays,
           value: settings.autoBackupEveryDays.toString(),
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyPrayerReminders,
+          value: settings.prayerReminders ? '1' : '0',
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyAdhkarReminders,
+          value: settings.adhkarReminders ? '1' : '0',
         ),
         SettingsEntriesCompanion.insert(
           key: _keyAutoBackupLast,
@@ -173,7 +178,6 @@ class DriftSettingsRepository implements SettingsRepository {
       languageCode: map[_keyLanguage] ?? 'ar',
       themeMode: themeMode,
       currency: map[_keyCurrency] ?? 'EGP',
-      onboardingDone: map[_keyOnboarding] == '1',
       prayerCity: map[_keyPrayerCity] ?? 'المنصورة',
       prayerLatitude:
           double.tryParse(map[_keyPrayerLat] ?? '') ?? 31.0409,
@@ -187,6 +191,8 @@ class DriftSettingsRepository implements SettingsRepository {
         1.45,
       ),
       calendarHijri: map[_keyCalendarHijri] == '1',
+      prayerReminders: map[_keyPrayerReminders] != '0',
+      adhkarReminders: map[_keyAdhkarReminders] != '0',
       biometricEnabled: map[_keyBiometric] == '1',
       autoBackupEnabled: map[_keyAutoBackup] == '1',
       autoBackupEveryDays:

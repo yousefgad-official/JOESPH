@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_account_repository.dart';
 import 'package:joesph/data/repositories/drift_finance_extras_repository.dart';
 import 'package:joesph/domain/models/account.dart';
 import 'package:joesph/domain/models/category.dart';
@@ -228,7 +229,11 @@ void main() {
         ),
       );
 
-      final worth = await repository.netWorth();
+      final worth = computeNetWorth(
+        balances: await DriftAccountRepository(db).watchBalances().first,
+        debts: await repository.watchDebts().first,
+        goals: await repository.watchGoals().first,
+      );
       expect(worth.assetsMinor, 100000 + 20000);
       expect(worth.savingsMinor, 40000);
       expect(worth.liabilitiesMinor, 30000);

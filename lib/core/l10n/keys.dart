@@ -568,4 +568,17 @@ class L {
   static const scanStraightenDone = 'scanStraightenDone';
   static const scanStraightenAuto = 'scanStraightenAuto';
   static const scanStraightenFailed = 'scanStraightenFailed';
+  static const prayerReminderTitle = 'prayerReminderTitle';
+  static const prayerReminderBody = 'prayerReminderBody';
+  static const adhkarMorning = 'adhkarMorning';
+  static const adhkarMorningBody = 'adhkarMorningBody';
+  static const adhkarEvening = 'adhkarEvening';
+  static const adhkarEveningBody = 'adhkarEveningBody';
+  static const habitReminderBody = 'habitReminderBody';
+  static const habitReminderTime = 'habitReminderTime';
+  static const habitNoReminder = 'habitNoReminder';
+  static const prayerReminders = 'prayerReminders';
+  static const prayerRemindersNote = 'prayerRemindersNote';
+  static const adhkarReminders = 'adhkarReminders';
+  static const adhkarRemindersNote = 'adhkarRemindersNote';
 }

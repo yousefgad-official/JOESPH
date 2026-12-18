@@ -91,6 +91,7 @@ class _BudgetAlertWatcherState extends ConsumerState<BudgetAlertWatcher> {
         id: stableNotificationId('budget:$periodKey:$budgetId'),
         title: strings.t(L.budgetAlertTitle),
         body: body,
+        kind: NotificationKind.finance,
       );
     } catch (_) {
       // The pill already told the user. A platform that refuses the

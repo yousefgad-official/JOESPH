@@ -36,7 +36,7 @@ class PinLock {
     return PinLock(hash: derive(pin, salt), salt: salt);
   }
 
-  bool matches(String pin) => derive(pin, salt) == hash;
+  bool matches(String pin) => constantTimeEquals(derive(pin, salt), hash);
 
   /// The pad and the setter read the same two numbers. A PIN longer than
   /// [maxLength] could never be typed in full, which would lock the user out of
@@ -50,4 +50,15 @@ class PinLock {
       pin.length >= minLength &&
       pin.length <= maxLength &&
       RegExp(r'^\d+$').hasMatch(pin);
+}
+
+/// Compares two secrets without stopping at the first different character, so
+/// the time a comparison takes says nothing about how much of it was right.
+bool constantTimeEquals(String a, String b) {
+  if (a.length != b.length) return false;
+  var difference = 0;
+  for (var i = 0; i < a.length; i++) {
+    difference |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+  }
+  return difference == 0;
 }

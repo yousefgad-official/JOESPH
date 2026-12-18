@@ -30,6 +30,65 @@ int stableNotificationId(String value) {
   return hash;
 }
 
+/// One channel per kind of alert.
+///
+/// Android groups notifications by channel and the user silences them one
+/// channel at a time, so medicine reminders, prayer times and the rest must not
+/// share a single channel: muting one kind used to mute every kind. The channel
+/// name is fixed the first time a channel is created, which is why it lives
+/// here in one place.
+enum NotificationKind {
+  medication(
+    channelId: 'joesph_medication',
+    channelName: 'مواعيد الدواء',
+    channelDescription: 'تنبيه بموعد جرعة دواء حددتها',
+  ),
+  prayer(
+    channelId: 'joesph_prayer',
+    channelName: 'مواقيت الصلاة',
+    channelDescription: 'تنبيه بدخول وقت الصلاة',
+  ),
+  adhkar(
+    channelId: 'joesph_adhkar',
+    channelName: 'أذكار الصباح والمساء',
+    channelDescription: 'تنبيه بوقت أذكار الصباح والمساء',
+  ),
+  habit(
+    channelId: 'joesph_habit',
+    channelName: 'العادات',
+    channelDescription: 'تنبيه بعادة حددت لها وقتًا',
+  ),
+  event(
+    channelId: 'joesph_event',
+    channelName: 'المواعيد',
+    channelDescription: 'تنبيه بموعد في التقويم',
+  ),
+  finance(
+    channelId: 'joesph_finance',
+    channelName: 'تنبيهات المال',
+    channelDescription: 'تنبيه بتجاوز ميزانية أو بفاتورة مستحقة',
+  );
+
+  const NotificationKind({
+    required this.channelId,
+    required this.channelName,
+    required this.channelDescription,
+  });
+
+  final String channelId;
+  final String channelName;
+  final String channelDescription;
+
+  AndroidNotificationDetails get androidDetails => AndroidNotificationDetails(
+    channelId,
+    channelName,
+    channelDescription: channelDescription,
+    icon: '@drawable/ic_notification',
+    importance: Importance.max,
+    priority: Priority.high,
+  );
+}
+
 /// Local reminders only. Nothing leaves the device: the operating system holds
 /// the schedule.
 class NotificationService {
@@ -37,10 +96,6 @@ class NotificationService {
 
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
-
-  static const String _channelId = 'joesph_reminders';
-  static const String _channelName = 'JOESPH reminders';
-  static const String _channelDescription = 'Event and task alerts';
 
   static bool _initialized = false;
 
@@ -108,6 +163,7 @@ class NotificationService {
     required String title,
     required String body,
     required DateTime when,
+    NotificationKind kind = NotificationKind.event,
   }) async {
     await initialize();
     final scheduled = tz.TZDateTime.from(when, tz.local);
@@ -119,16 +175,9 @@ class NotificationService {
       title: title,
       body: body,
       scheduledDate: scheduled,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDescription,
-          icon: '@drawable/ic_notification',
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-        windows: WindowsNotificationDetails(),
+      notificationDetails: NotificationDetails(
+        android: kind.androidDetails,
+        windows: const WindowsNotificationDetails(),
       ),
       androidScheduleMode: permissions.exactAlarmsGranted
           ? AndroidScheduleMode.exactAllowWhileIdle
@@ -144,6 +193,7 @@ class NotificationService {
     required String body,
     required int hour,
     required int minute,
+    NotificationKind kind = NotificationKind.medication,
   }) async {
     await initialize();
     final permissions = await check();
@@ -152,16 +202,9 @@ class NotificationService {
       title: title,
       body: body,
       scheduledDate: _nextInstanceOf(hour, minute),
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDescription,
-          icon: '@drawable/ic_notification',
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-        windows: WindowsNotificationDetails(),
+      notificationDetails: NotificationDetails(
+        android: kind.androidDetails,
+        windows: const WindowsNotificationDetails(),
       ),
       androidScheduleMode: permissions.exactAlarmsGranted
           ? AndroidScheduleMode.exactAllowWhileIdle
@@ -198,22 +241,16 @@ class NotificationService {
     required int id,
     required String title,
     required String body,
+    NotificationKind kind = NotificationKind.event,
   }) async {
     await initialize();
     await _plugin.show(
       id: id,
       title: title,
       body: body,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDescription,
-          icon: '@drawable/ic_notification',
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-        windows: WindowsNotificationDetails(),
+      notificationDetails: NotificationDetails(
+        android: kind.androidDetails,
+        windows: const WindowsNotificationDetails(),
       ),
     );
   }
