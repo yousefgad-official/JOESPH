@@ -8,6 +8,10 @@ import 'package:joesph/data/repositories/drift_settings_repository.dart';
 import 'package:joesph/domain/models/app_settings.dart';
 
 void main() {
+  // The wipe also clears the automatic-backup password, which lives in the
+  // platform keystore: that call needs the binding the app has at runtime.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late AppDatabase db;
   late DriftSettingsRepository settings;
   late InMemoryAssistantKeyStore keys;

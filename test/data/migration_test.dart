@@ -35,6 +35,15 @@ void main() {
       'tasbeeh_states',
       'tasbeeh_sessions',
     ];
+    final v8Tables = [
+      'debts',
+      'savings_goals',
+      'recurring_rules',
+      'txn_splits',
+    ];
+    final v9Tables = ['habits', 'habit_logs'];
+    final v10Tables = ['medications', 'medication_logs'];
+    final v11Tables = ['audit_entries'];
 
     // Build a database shaped like v1: finance tables only, marked version 1.
     final v1 = AppDatabase(NativeDatabase(file));
@@ -49,7 +58,13 @@ void main() {
         updatedAt: created,
       ),
     );
+    // Every table a later version added has to go, otherwise this is not a v1
+    // database and the upgrade runs steps the real one never would.
     for (final table in [
+      ...v11Tables,
+      ...v10Tables,
+      ...v9Tables,
+      ...v8Tables,
       ...v7Tables,
       ...v6Tables,
       ...v5Tables,
@@ -142,6 +157,66 @@ void main() {
     await DriftAuditRepository(upgraded).record('test', 'migration');
     expect((await DriftAuditRepository(upgraded).watchRecent().first).length, 1);
 
-    expect(upgraded.schemaVersion, 11);
+    expect(upgraded.schemaVersion, 12);
+  });
+
+  test('upgrading v11 to v12 keeps the recurring rule and adds its due day',
+      () async {
+    final directory = Directory.systemTemp.createTempSync('joesph_v11');
+    final file = File('${directory.path}${Platform.pathSeparator}v11.sqlite');
+
+    final created = DateTime(2026, 12, 1);
+    final v11 = AppDatabase(NativeDatabase(file));
+    await DriftAccountRepository(v11).save(
+      Account(
+        id: 'acc-1',
+        name: 'نقدي',
+        type: AccountType.cash,
+        openingBalanceMinor: 1000,
+        currency: 'EGP',
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+    // Shape recurring_rules the way v11 had it: no due_day column at all.
+    await v11.customStatement('DROP TABLE IF EXISTS recurring_rules');
+    await v11.customStatement(
+      'CREATE TABLE recurring_rules ('
+      'id TEXT NOT NULL PRIMARY KEY, '
+      'type TEXT NOT NULL, '
+      'amount_minor INTEGER NOT NULL, '
+      'currency TEXT NOT NULL, '
+      'account_id TEXT NOT NULL REFERENCES accounts (id), '
+      'category_id TEXT NULL REFERENCES categories (id), '
+      'payee TEXT NULL, '
+      'frequency TEXT NOT NULL, '
+      'next_run_at INTEGER NOT NULL, '
+      'active INTEGER NOT NULL DEFAULT 1, '
+      'created_at INTEGER NOT NULL)',
+    );
+    await v11.customStatement(
+      "INSERT INTO recurring_rules (id, type, amount_minor, currency, "
+      "account_id, frequency, next_run_at, created_at) VALUES "
+      "('rule-1', 'expense', 25000, 'EGP', 'acc-1', 'monthly', "
+      "${created.millisecondsSinceEpoch ~/ 1000}, ${created.millisecondsSinceEpoch ~/ 1000})",
+    );
+    await v11.customStatement('PRAGMA user_version = 11');
+    await v11.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(() async {
+      await upgraded.close();
+      directory.deleteSync(recursive: true);
+    });
+
+    final rule = (await upgraded.select(upgraded.recurringRules).get()).single;
+    expect(rule.id, 'rule-1');
+    expect(rule.amountMinor, 25000);
+    expect(
+      rule.dueDay,
+      isNull,
+      reason: 'the old rule had no due day, and the upgrade must not invent one',
+    );
+    expect(upgraded.schemaVersion, 12);
   });
 }

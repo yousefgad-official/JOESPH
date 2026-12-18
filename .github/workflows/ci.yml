@@ -15,8 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     # A step that stops producing output must fail the job instead of holding
     # the runner: with the expanded reporter the log then names the test it
-    # stopped on.
-    timeout-minutes: 15
+    # stopped on. The whole suite takes over ten minutes on a cold runner, so
+    # the ceiling sits above that; a hung test is caught by --timeout instead.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

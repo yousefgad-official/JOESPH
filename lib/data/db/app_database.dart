@@ -64,9 +64,6 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
-      if (from < 12) {
-        await m.addColumn(recurringRules, recurringRules.dueDay);
-      }
       if (from < 11) {
         await m.createTable(auditEntries);
       }
@@ -111,6 +108,12 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(projects);
         await m.createTable(taskEntries);
         await m.createTable(events);
+      }
+      // v12 adds the due day to a recurring rule. It comes after the table is
+      // created: a database coming from v1 does not have recurring_rules yet,
+      // so adding the column first failed the whole upgrade.
+      if (from < 12) {
+        await m.addColumn(recurringRules, recurringRules.dueDay);
       }
     },
     beforeOpen: (details) async {

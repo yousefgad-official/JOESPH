@@ -21,9 +21,13 @@ void main() {
     expect(layout.order, DashboardLayout.defaults.order);
   });
 
-  test('moving a card puts it where the list says', () {
+  test('moving a card keeps every card and shifts it down', () {
+    // move() takes the index a reorderable list reports, which is where the
+    // card would land before it is taken out of the list, so a downward move
+    // lands one place short of `to`. The whole table of cases lives in
+    // dashboard_layout_move_test.dart.
     final layout = DashboardLayout.defaults.move(0, 2);
-    expect(layout.order[2], DashboardWidget.balance);
+    expect(layout.order[1], DashboardWidget.balance);
     expect(layout.order.length, DashboardLayout.defaults.order.length);
   });
 
