@@ -113,9 +113,21 @@ jobs:
             if adb shell dumpsys window | grep mCurrentFocus | grep -q joesph; then sleep 2; adb exec-out screencap -p > screenshots/android-07-dashboard-adb.png; else echo "extra adb dashboard capture skipped; android-01 from inside the app is the dashboard proof"; fi
             ( for i in $(seq 1 60); do adb shell pm grant com.joesph.joesph android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true; sleep 2; done ) &
             rm -f reminder-failed app-in-front
-            ( sleep 40; adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > screenshots/android-11-reminder-shade.png; adb shell cmd statusbar collapse ) &
+            # Wait for the app's notification, not for a stopwatch. The test
+            # posts it once it is running, which is after the APK is installed
+            # and the permission is granted; a fixed sleep photographed a shade
+            # that only held the emulator's own messages.
+            ( for i in $(seq 1 90); do
+                if adb shell dumpsys notification --noredact 2>/dev/null | grep -q 'pkg=com.joesph.joesph'; then break; fi
+                sleep 2
+              done
+              adb shell cmd statusbar expand-notifications
+              sleep 4
+              adb exec-out screencap -p > screenshots/android-11-reminder-shade.png
+              adb shell dumpsys notification --noredact | grep -B2 -A8 'pkg=com.joesph.joesph' | tee screenshots/notification.txt || true
+              adb shell cmd statusbar collapse ) &
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/reminder_test.dart -d emulator-5554 || touch reminder-failed
-            adb shell dumpsys alarm | grep -i joesph | tee alarm.txt || true
+            adb shell dumpsys alarm | grep -i joesph | tee screenshots/alarm.txt || true
             if [ -f reminder-failed ]; then echo "the reminder proof failed"; exit 1; fi
             adb uninstall com.joesph.joesph || true
             adb install -r build/app/outputs/flutter-apk/app-release.apk
