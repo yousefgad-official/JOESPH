@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -34,11 +33,5 @@ class ScanPdf {
       );
     }
     return document.save();
-  }
-
-  @visibleForTesting
-  static int pageCount(Uint8List pdfBytes) {
-    final text = String.fromCharCodes(pdfBytes);
-    return RegExp(r'/Type\s*/Page[^s]').allMatches(text).length;
   }
 }

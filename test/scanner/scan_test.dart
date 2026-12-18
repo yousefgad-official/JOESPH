@@ -58,7 +58,9 @@ void main() {
     ];
     final bytes = await ScanPdf.build(pages, title: 'عقد');
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
-    expect(ScanPdf.pageCount(bytes), 3);
+    // One page object per scan, counted the way a reader counts them.
+    final text = String.fromCharCodes(bytes);
+    expect(RegExp(r'/Type\s*/Page[^s]').allMatches(text).length, 3);
   });
 
   test('a square-on page keeps its size when rectified', () {

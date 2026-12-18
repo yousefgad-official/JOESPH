@@ -15,12 +15,35 @@ The user decided there is no sync and no server. To keep that decision reversibl
 
 All amounts are `int` minor units. `Money` formats with Latin digits and the currency symbol and parses Arabic-Indic digits, Arabic separators and thousands separators.
 
-## Schema (v1)
+## Schema (v12)
 
-- `accounts` (id, name, type, opening_balance_minor, currency, archived, timestamps)
-- `categories` (id, name, kind, color_hex, icon_key, archived, created_at)
-- `transactions` (id, type, amount_minor, currency, occurred_at, account_id, category_id, transfer_account_id, payee, note, timestamps) with indexes on date, account and category
-- `budgets` (id, period_key, category_id, limit_minor, currency, timestamps)
-- `settings_entries` (key, value)
+Thirty tables, added one version at a time. `AppDatabase.schemaVersion` is the
+authority; this list is the map.
 
-Foreign keys are enabled on open. Migrations are declared in `AppDatabase.migration`.
+**Money** `accounts`, `categories`, `transactions`, `budgets`, `txn_splits`
+(one line of a split transaction), `recurring_rules` (a rule that runs itself,
+with the day of the month it was set for), `debts`, `savings_goals`.
+
+**Notes and tasks** `folders`, `notes`, `note_tags`, `tags`, `projects`,
+`tasks`.
+
+**Worship** `adhkar_progress` (the count for one dhikr on one day),
+`adhkar_favourites`, `tasbeeh_states`, `tasbeeh_sessions`.
+
+**Media and files** `media_items` (a local video with the second it was left
+at), `documents` (a file the app filed, and the page it was left on),
+`qr_scans`.
+
+**Health** `medications` (times of day, course dates, stock), `medication_logs`
+(one dose on one day), `habits`, `habit_logs`.
+
+**Assistant** `assistant_configs`, `assistant_messages`.
+
+**Everything else** `events`, `audit_entries` (what changed and when),
+`settings_entries` (key/value).
+
+Foreign keys are enabled on open. Every version adds tables or nullable
+columns; nothing is dropped, so an upgrade from v1 keeps the money data. The
+upgrade path is declared in `AppDatabase.migration` and covered by
+`test/data/migration_test.dart`, which builds a real v1 file and a real v11
+file and opens them.

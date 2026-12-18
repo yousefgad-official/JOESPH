@@ -72,7 +72,7 @@ class DashboardPage extends ConsumerWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  strings.t('privacyNote'),
+                  strings.t(L.privacyNote),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontSize: 11,

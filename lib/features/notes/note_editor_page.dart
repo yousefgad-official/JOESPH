@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
@@ -295,7 +296,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            strings.t('privacyNote'),
+                            strings.t(L.privacyNote),
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontSize: 10.5,
                               color: theme.colorScheme.onSurfaceVariant,

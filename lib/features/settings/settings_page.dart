@@ -241,7 +241,7 @@ class SettingsPage extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        strings.t('privacyNote'),
+                        strings.t(L.privacyNote),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           height: 1.5,
