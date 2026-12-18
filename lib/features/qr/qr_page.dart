@@ -244,65 +244,69 @@ class _QrPageState extends ConsumerState<QrPage>
     // cannot find.
     return Column(
       children: [
-        TextField(
-          controller: _create,
-          maxLines: 2,
-          decoration: InputDecoration(
-            hintText: strings.t(L.qrPayloadHint),
-            labelText: strings.t(L.qrPayloadHint),
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: Space.m),
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // The code is square and takes the room it is actually given:
-              // the shorter of the width and the height left under the field.
-              // A fixed size inside a scrolling list was cut in half on a
-              // phone, which is a code nobody can scan.
-              final side = (constraints.biggest.shortestSide - Space.l * 2)
-                  .clamp(72.0, 180.0);
-              return Center(
-                child: Container(
-                  padding: const EdgeInsets.all(Space.l),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: Radii.cardBorder,
-                  ),
-                  child: payload.isEmpty
-                      ? SizedBox(
-                          width: side,
-                          height: side,
-                          child: Center(
-                            child: Text(
-                              strings.t(L.qrPayloadHint),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.black54,
+          child: ListView(
+            children: [
+              TextField(
+                controller: _create,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: strings.t(L.qrPayloadHint),
+                  labelText: strings.t(L.qrPayloadHint),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: Space.m),
+              Center(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // The code keeps its square shape but never grows past the
+                    // room left in the card, so it is never cut off.
+                    final side = (constraints.maxWidth * 0.6).clamp(
+                      96.0,
+                      180.0,
+                    );
+                    return Container(
+                      padding: const EdgeInsets.all(Space.l),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: Radii.cardBorder,
+                      ),
+                      child: payload.isEmpty
+                          ? SizedBox(
+                              width: side,
+                              height: side,
+                              child: Center(
+                                child: Text(
+                                  strings.t(L.qrPayloadHint),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : QrImageView(
+                              data: payload,
+                              size: side,
+                              backgroundColor: Colors.white,
+                              eyeStyle: const QrEyeStyle(
+                                eyeShape: QrEyeShape.square,
+                                color: Color(0xFF101C2B),
+                              ),
+                              dataModuleStyle: const QrDataModuleStyle(
+                                dataModuleShape: QrDataModuleShape.square,
+                                color: Color(0xFF101C2B),
                               ),
                             ),
-                          ),
-                        )
-                      : QrImageView(
-                          data: payload,
-                          size: side,
-                          backgroundColor: Colors.white,
-                          eyeStyle: const QrEyeStyle(
-                            eyeShape: QrEyeShape.square,
-                            color: Color(0xFF101C2B),
-                          ),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: Color(0xFF101C2B),
-                          ),
-                        ),
+                    );
+                  },
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: Space.m),
+            ],
           ),
         ),
-        const SizedBox(height: Space.m),
         // A Wrap, not a Row: on a narrow phone the two Arabic labels do not
         // fit side by side and the row overflowed the screen edge.
         Padding(
