@@ -18,7 +18,7 @@ import 'data/repositories/drift_habit_repository.dart';
 import 'data/repositories/drift_medication_repository.dart';
 import 'data/repositories/drift_settings_repository.dart';
 
-Future<void> main(List<String> args) async {
+Future<void> main([List<String> args = const <String>[]]) async {
   WidgetsFlutterBinding.ensureInitialized();
   // The Windows build cannot be driven by an integration test the way the
   // emulator can, so the release job starts it once with this flag to prove a
