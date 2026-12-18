@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
@@ -113,7 +112,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         title: strings.t(L.monthlySummary),
         lines: lines,
       );
-      final directory = await getApplicationDocumentsDirectory();
+      final directory = await ref.read(documentsDirectoryProvider)();
       final file = File(
         '${directory.path}/joesph-summary-'
         '${DateTime.now().millisecondsSinceEpoch}.pdf',

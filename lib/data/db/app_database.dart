@@ -112,7 +112,9 @@ class AppDatabase extends _$AppDatabase {
       // v12 adds the due day to a recurring rule. It comes after the table is
       // created: a database coming from v1 does not have recurring_rules yet,
       // so adding the column first failed the whole upgrade.
-      if (from < 12) {
+      // Only for a database that already had recurring_rules: createTable
+      // above makes the current shape, which includes the column.
+      if (from >= 8 && from < 12) {
         await m.addColumn(recurringRules, recurringRules.dueDay);
       }
     },

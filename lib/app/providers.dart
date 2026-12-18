@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../core/assistant/assistant_key_store.dart';
 import '../core/brand/brand.dart';
@@ -549,6 +552,13 @@ final mediaItemsProvider = StreamProvider<List<MediaItem>>(
 // ---------------------------------------------------------------------------
 // Documents
 // ---------------------------------------------------------------------------
+
+/// Where the app writes exported files. A provider so the failure path can be
+/// tested: a device with no documents folder has to say so, and a test cannot
+/// take that folder away any other way.
+final documentsDirectoryProvider = Provider<Future<Directory> Function()>(
+  (ref) => getApplicationDocumentsDirectory,
+);
 
 final documentRepositoryProvider = Provider<DocumentRepository>(
   (ref) => DriftDocumentRepository(ref.watch(databaseProvider)),

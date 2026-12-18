@@ -219,13 +219,20 @@ class TasksPage extends ConsumerWidget {
     if (embedded) {
       return Column(
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.icon(
-              onPressed: () => openTaskEditor(context),
-              icon: const Icon(Icons.add, size: 18),
-              label: Text(strings.t('newTask')),
-            ),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => TaskBoardPage.open(context),
+                icon: const Icon(Icons.view_kanban_outlined, size: 18),
+                label: Text(strings.t(L.taskBoard)),
+              ),
+              const SizedBox(width: Space.s),
+              FilledButton.icon(
+                onPressed: () => openTaskEditor(context),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(strings.t('newTask')),
+              ),
+            ],
           ),
           const SizedBox(height: Space.s),
           Expanded(child: body),

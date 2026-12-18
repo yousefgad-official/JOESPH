@@ -11,6 +11,7 @@ import '../../core/notifications/habit_reminders.dart';
 import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/habit.dart';
+import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 
 /// Habits with a four-week heatmap and a streak, written without any guilt:
@@ -45,41 +46,29 @@ class HabitsTab extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Space.s),
-              Row(
-                children: [
-                  Icon(
-                    Icons.alarm,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.secondary,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(
+                        hour: (reminderMinutes ?? 8 * 60) ~/ 60,
+                        minute: (reminderMinutes ?? 8 * 60) % 60,
+                      ),
+                    );
+                    setState(() {
+                      reminderMinutes = picked == null
+                          ? null
+                          : picked.hour * 60 + picked.minute;
+                    });
+                  },
+                  icon: const Icon(Icons.alarm, size: 18),
+                  label: Text(
+                    '${strings.t(L.habitReminderTime)}: '
+                    '${reminderMinutes == null ? strings.t(L.habitNoReminder) : TimeOfDay(hour: reminderMinutes! ~/ 60, minute: reminderMinutes! % 60).format(context)}',
                   ),
-                  const SizedBox(width: 6),
-                  Text(strings.t(L.habitReminderTime)),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () async {
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay(
-                          hour: (reminderMinutes ?? 8 * 60) ~/ 60,
-                          minute: (reminderMinutes ?? 8 * 60) % 60,
-                        ),
-                      );
-                      setState(() {
-                        reminderMinutes = picked == null
-                            ? null
-                            : picked.hour * 60 + picked.minute;
-                      });
-                    },
-                    child: Text(
-                      reminderMinutes == null
-                          ? strings.t(L.habitNoReminder)
-                          : TimeOfDay(
-                              hour: reminderMinutes! ~/ 60,
-                              minute: reminderMinutes! % 60,
-                            ).format(context),
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: Space.m),
               Wrap(
@@ -127,14 +116,13 @@ class HabitsTab extends ConsumerWidget {
       ),
     );
     final trimmed = name.text.trim();
-    if (saved != true) {
-      name.dispose();
-      return;
-    }
+    // Not dispose(): the dialog is still animating out and its field still
+    // listens to the controller, which threw "used after being disposed".
+    releaseControllers([name]);
+    if (saved != true) return;
     if (trimmed.isEmpty || !schedule.contains('1')) {
       // The dialog refuses to close on an empty name or an empty week, so this
       // is only reachable if a caller popped it another way.
-      name.dispose();
       return;
     }
     await ref.read(habitRepositoryProvider).saveHabit(
@@ -146,7 +134,6 @@ class HabitsTab extends ConsumerWidget {
         createdAt: DateTime.now(),
       ),
     );
-    name.dispose();
     // Not awaited: the notification plugin can take a moment, and the habit is
     // already saved on screen.
     unawaited(_syncReminders(ref, strings));

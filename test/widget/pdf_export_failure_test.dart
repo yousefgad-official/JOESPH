@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,11 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           splashDurationProvider.overrideWithValue(Duration.zero),
+          // No documents folder: the export has to fail the way it does on a
+          // device that has none, instead of depending on the host.
+          documentsDirectoryProvider.overrideWithValue(
+            () async => throw const FileSystemException('no documents folder'),
+          ),
         ],
         child: const JoesphApp(),
       ),

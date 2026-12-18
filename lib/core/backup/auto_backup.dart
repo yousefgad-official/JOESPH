@@ -19,12 +19,30 @@ class AutoBackup {
 
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
-  static Future<void> rememberPassword(String password) =>
-      _storage.write(key: _passwordKey, value: password);
+  static Future<void> rememberPassword(String password) async {
+    try {
+      await _storage.write(key: _passwordKey, value: password);
+    } catch (_) {
+      // A platform with no secure store cannot keep the password; the backup
+      // switch reports that rather than the app failing to start.
+    }
+  }
 
-  static Future<String?> readPassword() => _storage.read(key: _passwordKey);
+  static Future<String?> readPassword() async {
+    try {
+      return await _storage.read(key: _passwordKey);
+    } catch (_) {
+      return null;
+    }
+  }
 
-  static Future<void> forgetPassword() => _storage.delete(key: _passwordKey);
+  static Future<void> forgetPassword() async {
+    try {
+      await _storage.delete(key: _passwordKey);
+    } catch (_) {
+      // Nothing stored, nothing to forget.
+    }
+  }
 
   /// True when the last automatic backup is old enough, or when there has
   /// never been one. A clock that moved backwards counts as due.
