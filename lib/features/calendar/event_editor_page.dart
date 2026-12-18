@@ -147,7 +147,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                           ),
                           child: Text(
                             _allDay
-                                ? strings.t('today')
+                                ? strings.t('allDay')
                                 : Dates.time(_start, 'en'),
                             textDirection: TextDirection.ltr,
                           ),
@@ -166,7 +166,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                           ),
                           child: Text(
                             _allDay
-                                ? strings.t('today')
+                                ? strings.t('allDay')
                                 : Dates.time(_end, 'en'),
                             textDirection: TextDirection.ltr,
                           ),
@@ -178,7 +178,9 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                 const SizedBox(height: Space.s),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(strings.t('today')),
+                  // The switch said "today", which is a day, not a length: the
+                  // user could not tell it made the event last all day.
+                  title: Text(strings.t('allDay')),
                   value: _allDay,
                   onChanged: (value) => setState(() => _allDay = value),
                 ),
