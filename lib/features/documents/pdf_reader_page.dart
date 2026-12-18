@@ -61,7 +61,12 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
         document: document,
         initialPage: page,
       );
-      if (!mounted) return;
+      if (!mounted) {
+        // The reader was popped while the document was opening: the controller
+        // holds the open document, so it is closed here instead of leaking it.
+        controller.dispose();
+        return;
+      }
       setState(() {
         _positions = positions;
         _controller = controller;

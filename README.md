@@ -11,7 +11,7 @@ Programmed by Eng. Youssef Gad
 
 ## What this is
 
-JOESPH is one offline-first app for personal life management on **Android and Windows**, built from a single Flutter codebase. Arabic is the default language with full RTL; English is also supported. Nothing leaves the device: no account, no ads, no analytics, no tracking, and no network code anywhere in the app.
+JOESPH is one offline-first app for personal life management on **Android and Windows**, built from a single Flutter codebase. Arabic is the default language with full RTL; English is also supported. Nothing leaves the device on its own: no account, no ads, no analytics, no tracking, and no storage in the cloud. The one network path in the app is the assistant, which posts to a provider the user configures themselves, over https, with the key kept in the platform keystore; until a provider is configured it makes no request at all.
 
 ## Status
 
@@ -29,7 +29,7 @@ same commit, and that run's `screenshots/BUILD.txt` names the commit.
 | F | Reminders, alarms and medications: local notifications, medication log | built |
 | G | Adhkar and tasbeeh: reviewed texts, counter with targets, session history | built |
 | H | Habits and goals: streaks, heatmap, summaries | built |
-| I | QR: scan and generate, history, domain shown before opening | built |
+| I | QR: scan (camera starts on request), generate, history with copy and delete, links shown left to right | built |
 | J | Audio player: local library, queue, sleep timer, background controls | built |
 | K | Video player: in-app player with speed, subtitles and resume | built, picture limited on the emulator (see below) |
 | L | Document scanner and PDF export: capture, edges, corners, perspective, filters, multi-page PDF | built, OCR not built (no on-device engine) |
@@ -65,7 +65,7 @@ lib/
   app/       app widget, providers, section list
 ```
 
-- The UI and the domain never touch drift: everything goes through the repository interfaces in `lib/domain/repositories`. A future sync engine can be added as another implementation without rewriting the app. **No sync exists today, by the user's decision; nothing in the app talks to a network for storage.**
+- The UI and the domain never touch drift: everything goes through the repository interfaces in `lib/domain/repositories`. A future sync engine can be added as another implementation without rewriting the app. **No sync exists today, by the user's decision; nothing in the app talks to a network for storage.** The only request the app can make is the assistant's, to the provider the user enters, and it carries nothing but the messages they typed.
 - Money is `int` minor units; `Money` is the only place decimals appear.
 - Settings (language, theme, currency) live in the same local database, so a restore brings the app back as it was.
 - Tests: unit tests for money and budget arithmetic, database tests against an in-memory SQLite, widget tests that drive the real UI to record an expense, and localization parity tests.

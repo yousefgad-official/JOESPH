@@ -101,7 +101,6 @@ class DebtsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final currency = ref.watch(currencyProvider);
     final debts = ref.watch(debtsProvider).value ?? const <Debt>[];
 
     if (debts.isEmpty) {
@@ -165,7 +164,7 @@ class DebtsTab extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${debt.iOwe ? strings.t(L.iOwe) : strings.t(L.owedToMe)}'
-                      ' · ${Money(debt.amountMinor, currency).format()}',
+                      ' · ${Money(debt.amountMinor, debt.currency).format()}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 11,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -304,7 +303,6 @@ class GoalsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final currency = ref.watch(currencyProvider);
     final goals =
         ref.watch(savingsGoalsProvider).value ?? const <SavingsGoal>[];
 
@@ -357,8 +355,8 @@ class GoalsTab extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${Money(goal.savedMinor, currency).format()} / '
-                    '${Money(goal.targetMinor, currency).format()}',
+                    '${Money(goal.savedMinor, goal.currency).format()} / '
+                    '${Money(goal.targetMinor, goal.currency).format()}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -379,7 +377,7 @@ class GoalsTab extends ConsumerWidget {
                     goal.reached
                         ? strings.t(L.goalReached)
                         : '${strings.t(L.remainingCount)} '
-                              '${Money(goal.remaining, currency).format()}',
+                              '${Money(goal.remaining, goal.currency).format()}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: goal.reached
                           ? theme.colorScheme.secondary
