@@ -98,6 +98,9 @@ class _QrPageState extends ConsumerState<QrPage>
             ),
             const SizedBox(height: Space.s),
             Expanded(
+              // The create tab draws a field, a code and two buttons. At a
+              // third of the page the code was cut in half at the fold.
+              flex: 3,
               child: TabBarView(
                 controller: _tabs,
                 children: [
@@ -249,7 +252,9 @@ class _QrPageState extends ConsumerState<QrPage>
             children: [
               TextField(
                 controller: _create,
-                maxLines: 3,
+                // One line: a code is short, and the room it saves is the room
+                // the code itself gets.
+                maxLines: 1,
                 decoration: InputDecoration(
                   hintText: strings.t(L.qrPayloadHint),
                   labelText: strings.t(L.qrPayloadHint),
