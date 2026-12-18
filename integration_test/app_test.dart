@@ -340,10 +340,6 @@ void main() {
     // is the app's own code, and the picture shows the restored data on screen.
     const backupPassword = 'joesph-backup-2026';
     final backupService = container.read(backupServiceProvider);
-    final backupBytes = await backupService.createBackup(
-      password: backupPassword,
-      appVersion: '0.2.0',
-    );
     final noteRepository = container.read(noteRepositoryProvider);
     const noteTitle = 'خطة الأسبوع';
     // The notes section writes this one later through the UI. The backup proof
@@ -362,6 +358,10 @@ void main() {
         ),
       );
     }
+    final backupBytes = await backupService.createBackup(
+      password: backupPassword,
+      appVersion: '0.2.0',
+    );
     final savedNote = (await noteRepository.watch().first).firstWhere(
       (note) => note.title == noteTitle,
     );
