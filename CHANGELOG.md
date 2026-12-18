@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1
+
+- The release build opens. 0.2.0 shipped without `res/drawable/ic_notification`
+  (the resource shrinker deleted it because only Dart names it), so
+  flutter_local_notifications threw `invalid_icon` from `main()` before
+  `runApp` and the app stayed on a launch window that never painted. The icon
+  is kept now, and CI fails a release whose APK draws no frame.
+- Startup no longer runs before the first frame: the app paints, then the
+  platform work runs, each step guarded, so a service that fails costs its own
+  feature and never the whole screen.
+- New identity: cobalt #2857EC, accent orange #F06647, dark navy #1C1E25,
+  cream #F3EFE6, Montserrat and Tajawal shipped with the app, the supplied
+  icon at every Android density plus an adaptive icon, the Windows icon, and a
+  cobalt launch screen with the mark centred.
+
 ## 0.1.0 - phase 1
 
 - JOESPH shell: navy/gold identity, Cairo type, Arabic RTL and English LTR, light and dark themes.
