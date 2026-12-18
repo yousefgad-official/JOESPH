@@ -485,10 +485,16 @@ void main() {
     await tester.tap(find.text('شهر').first);
     await tester.pumpAndSettle();
 
-    // Adhkar: open the section from the more sheet and count one dhikr.
+    // Adhkar: open the section from the more sheet. The tab lists the book's
+    // chapters with the daily ones first, so the capture shows that list and
+    // then one chapter opened on its first dhikr.
     await _openSection(tester, AppSection.adhkar);
     await _settle(tester);
     await binding.takeScreenshot('android-12-adhkar');
+    await tester.tap(find.textContaining('أذكار الصباح والمساء').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12a-adhkar-chapter');
     await tester.tap(find.textContaining('المتبقي').first);
     await tester.pumpAndSettle();
     // Scroll the first card fully into view so the capture shows the whole card

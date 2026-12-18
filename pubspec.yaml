@@ -67,6 +67,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    - assets/adhkar/
   # Montserrat for Latin and Tajawal for Arabic, both from the brand kit and
   # both shipped with the app: the interface never borrows a system font.
   # Cairo stays because the PDF document test renders with it.
