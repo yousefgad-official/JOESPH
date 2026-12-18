@@ -1,25 +1,29 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show GlobalCupertinoLocalizations;
 import 'package:drift/native.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
-import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_task_repository.dart';
 import 'package:joesph/domain/models/task_item.dart';
-import 'package:joesph/features/tasks/task_board_page.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The board as the app opens it, over a real database.
+/// NOTE for whoever writes the next widget test here: a page built on its own
+/// inside a bare MaterialApp throws while building its text fields (seen with
+/// the assistant's message box). Open screens through the real shell, the way
+/// every passing widget test in this folder does, and scroll the target into
+/// the tree before tapping it.
+
+/// The board as the app opens it: tasks section, then the board button. A
+/// filter that hides finished tasks leaves the done column permanently empty.
 void main() {
   late AppDatabase db;
   late DriftTaskRepository tasks;
 
-  setUp(() {
+  setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
+    await DriftCategoryRepository(db).ensureDefaults();
     tasks = DriftTaskRepository(db);
   });
 
@@ -41,22 +45,36 @@ void main() {
     await tasks.save(task('1', 'دفع الفاتورة', status: TaskStatus.done));
     await tasks.save(task('2', 'مراجعة الحسابات', status: TaskStatus.open));
 
+    tester.view.physicalSize = const Size(1440, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
-          locale: const Locale('ar'),
-          supportedLocales: AppStrings.supportedLocales,
-          localizationsDelegates: const [
-            AppStrings.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const TaskBoardPage(),
-        ),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          splashDurationProvider.overrideWithValue(Duration.zero),
+        ],
+        child: const JoesphApp(),
       ),
     );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الملاحظات والمهام').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('كل المهام').first);
+    await tester.pumpAndSettle();
+
+    final board = find.text('لوحة المهام');
+    expect(board, findsOneWidget, reason: 'the tasks tab opens the board');
+    await tester.ensureVisible(board);
+    await tester.pumpAndSettle();
+    await tester.tap(board);
     await tester.pumpAndSettle();
 
     expect(find.text('مراجعة الحسابات'), findsOneWidget);

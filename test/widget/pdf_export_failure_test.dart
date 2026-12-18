@@ -55,7 +55,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(button);
-    await tester.pumpAndSettle();
+    // The export is a chain of awaits: the tap, then the failure, then the
+    // toast on the overlay. pumpAndSettle can return before the overlay entry
+    // has been built, so give it a few frames.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
 
     expect(
       tester.takeException(),
@@ -67,5 +72,8 @@ void main() {
       findsOneWidget,
       reason: 'the user is told the export did not work',
     );
+
+    // The toast takes itself off after two seconds; leave nothing pending.
+    await tester.pump(const Duration(seconds: 3));
   });
 }

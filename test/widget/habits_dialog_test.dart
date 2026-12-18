@@ -1,64 +1,72 @@
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show GlobalCupertinoLocalizations;
 import 'package:drift/native.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
-import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/data/db/app_database.dart';
-import 'package:joesph/features/tasks/habits_tab.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _Host extends ConsumerWidget {
-  const _Host();
+/// NOTE for whoever writes the next widget test here: a page built on its own
+/// inside a bare MaterialApp throws while building its text fields (seen with
+/// the assistant's message box). Open screens through the real shell, the way
+/// every passing widget test in this folder does, and scroll the target into
+/// the tree before tapping it.
+///
+/// Read the database with select(...).get(), never with a watch stream: a
+/// drift stream schedules its update on a timer, and a timer never fires while
+/// a test awaits, so the await hangs until the whole suite times out.
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    body: Center(
-      child: FilledButton(
-        onPressed: () => const HabitsTab().addHabit(context, ref),
-        child: const Text('افتح'),
-      ),
-    ),
-  );
-}
-
+/// Saving a habit used to close the dialog and do nothing when the name was
+/// empty: the button looked broken. It has to say what is missing and stay
+/// open, then save once the name is there.
 void main() {
   late AppDatabase db;
 
-  setUp(() => db = AppDatabase(NativeDatabase.memory()));
-  tearDown(() async => db.close());
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    await DriftCategoryRepository(db).ensureDefaults();
+  });
 
-  Future<void> pumpHost(WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
-          locale: const Locale('ar'),
-          supportedLocales: AppStrings.supportedLocales,
-          localizationsDelegates: const [
-            AppStrings.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const _Host(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('افتح'));
-    await tester.pumpAndSettle();
-  }
+  tearDown(() async => db.close());
 
   testWidgets('saving a habit with no name says why and keeps the dialog', (
     tester,
   ) async {
-    await pumpHost(tester);
+    tester.view.physicalSize = const Size(1440, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
 
-    await tester.tap(find.text('حفظ'));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          splashDurationProvider.overrideWithValue(Duration.zero),
+        ],
+        child: const JoesphApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الملاحظات والمهام').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('العادات').first);
+    await tester.pumpAndSettle();
+
+    final addHabit = find.text('عادة جديدة');
+    expect(addHabit, findsOneWidget, reason: 'the habits tab starts empty');
+    await tester.ensureVisible(addHabit);
+    await tester.pumpAndSettle();
+    await tester.tap(addHabit);
+    await tester.pumpAndSettle();
+
+    final save = find.widgetWithText(FilledButton, 'حفظ');
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
     expect(
@@ -69,11 +77,14 @@ void main() {
     expect(find.text('اكتب اسم للعادة أول.'), findsOneWidget);
     expect(await db.select(db.habits).get(), isEmpty);
 
-    await tester.enterText(find.byType(TextField).first, 'قراءة');
-    await tester.tap(find.text('حفظ'));
+    await tester.enterText(find.byType(TextField).last, 'قراءة');
+    await tester.pump();
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsNothing);
-    expect(await db.select(db.habits).get(), hasLength(1));
+    final habits = await db.select(db.habits).get();
+    expect(habits, hasLength(1));
+    expect(habits.single.name, 'قراءة');
   });
 }

@@ -40,7 +40,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('المساعد').first);
+    await tester.tap(find.text('المساعد الذكي').first);
     await tester.pumpAndSettle();
   }
 

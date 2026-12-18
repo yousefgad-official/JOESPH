@@ -5,6 +5,8 @@ import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_settings_repository.dart';
+import 'package:joesph/domain/models/app_settings.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// NOTE for whoever writes the next widget test here: a page built on its own
@@ -13,12 +15,20 @@ import 'package:material_ui/material_ui.dart';
 /// every passing widget test in this folder does, and scroll the target into
 /// the tree before tapping it.
 
+/// Sharing used to be a bare return when there was nothing to share: the
+/// button did nothing at all. It has to say why nothing went out.
 void main() {
   late AppDatabase db;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     await DriftCategoryRepository(db).ensureDefaults();
+    // Automatic backup has to be on for the share button to exist at all. The
+    // switch in the settings asks for a password and a folder, so the state is
+    // written straight to the database instead.
+    await DriftSettingsRepository(db).write(
+      const AppSettings(autoBackupEnabled: true),
+    );
   });
 
   tearDown(() async => db.close());
@@ -47,18 +57,27 @@ void main() {
     await tester.pumpAndSettle();
 
     final button = find.text('ابعت آخر نسخة لنفسك');
-    await tester.scrollUntilVisible(button, 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      button,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
 
     await tester.tap(button);
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
 
     expect(
       find.textContaining('مفيش نسخة تلقائية'),
       findsOneWidget,
       reason: 'the button has to say why nothing was shared',
     );
+
+    // The toast takes itself off after two seconds; leave nothing pending.
+    await tester.pump(const Duration(seconds: 3));
   });
 }
