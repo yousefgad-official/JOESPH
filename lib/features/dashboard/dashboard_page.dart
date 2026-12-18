@@ -808,7 +808,8 @@ class DashboardPage extends ConsumerWidget {
     return SectionCard(
       title: strings.t(L.dashHabitsToday),
       trailing: TextButton(
-        onPressed: () => onNavigate(AppSection.health),
+        // Habits live in the tasks section; this opened the health screen.
+        onPressed: () => onNavigate(AppSection.notes),
         child: Text(strings.t('viewAll')),
       ),
       child: summaries.isEmpty
