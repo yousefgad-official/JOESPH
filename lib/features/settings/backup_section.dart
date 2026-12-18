@@ -12,6 +12,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/backup/auto_backup.dart';
+import '../../core/backup/backup_crypto.dart';
 import '../../core/backup/auto_backup_folder.dart';
 import '../../core/format/dates.dart';
 import '../../data/backup/auto_backup_runner.dart';

@@ -420,7 +420,6 @@ class L {
   static const backupWrongPassword = 'backupWrongPassword';
   static const backupCorrupt = 'backupCorrupt';
   static const backupNewerVersion = 'backupNewerVersion';
-  static const backupFailed = 'backupFailed';
   static const backupNote = 'backupNote';
   static const lockTitle = 'lockTitle';
   static const lockHint = 'lockHint';
