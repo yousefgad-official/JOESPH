@@ -75,7 +75,10 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               // The history already ends with the message just stored, so
               // appending it again sent every question twice.
               'messages': [
-                for (final message in history.take(20))
+                // The last ten, with the system message the provider is given
+                // alongside them: enough context for a follow-up question
+                // without paying for the whole conversation every time.
+                for (final message in history.take(10))
                   {'role': message.role, 'content': message.content},
               ],
             }),
@@ -153,6 +156,14 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               const SizedBox(height: Space.m),
               Text(
                 strings.t(L.assistantKeyNote),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: Space.s),
+              Text(
+                // Said plainly, because it is the user's own provider account
+                // that pays for it: no prices here, they are the provider's to
+                // publish and they change.
+                strings.t(L.assistantContextNote),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

@@ -310,6 +310,7 @@ class L {
 
   static const assistantNotConfigured = 'assistantNotConfigured';
   static const assistantReady = 'assistantReady';
+  static const assistantContextNote = 'assistantContextNote';
   static const assistantConfigure = 'assistantConfigure';
   static const assistantBaseUrl = 'assistantBaseUrl';
   static const assistantModel = 'assistantModel';
