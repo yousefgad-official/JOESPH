@@ -27,9 +27,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  // The window title is Arabic like the app. Written as escapes so the
-  // compiler does not have to be told the file is UTF-8.
-  if (!window.Create(L"\u062C\u0648\u064A\u0633\u0641 \u2014 JOESPH", origin, size)) {
+  // One name for the app, the same one the brand and the About screen use.
+  if (!window.Create(L"JOESPH", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

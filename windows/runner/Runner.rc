@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.joesph" "\0"
-            VALUE "FileDescription", "joesph" "\0"
+            VALUE "FileDescription", "JOESPH" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "joesph" "\0"
+            VALUE "InternalName", "JOESPH" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.joesph. All rights reserved." "\0"
             VALUE "OriginalFilename", "joesph.exe" "\0"
-            VALUE "ProductName", "joesph" "\0"
+            VALUE "ProductName", "JOESPH" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
