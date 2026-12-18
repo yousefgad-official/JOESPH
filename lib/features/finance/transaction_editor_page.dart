@@ -211,7 +211,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                       // The field shows the same symbol every other screen
                       // shows, not the ISO code: EGP250 reads as a code glued
                       // to a number, ج.م 250 reads as money.
-                      suffixText: Money.currencySymbols[currency] ?? currency,
+                      // A space of its own: the suffix sits flush against
+                      // the number, and the rest of the app prints 250 ج.م.
+                      suffixText:
+                          ' ${Money.currencySymbols[currency] ?? currency}',
                       prefixIcon: const Icon(Icons.payments_outlined),
                       errorText: _amountError,
                     ),
