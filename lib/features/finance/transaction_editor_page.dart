@@ -208,7 +208,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                     decoration: InputDecoration(
                       labelText: strings.t('amount'),
                       hintText: strings.t('amountHint'),
-                      suffixText: currency,
+                      // The field shows the same symbol every other screen
+                      // shows, not the ISO code: EGP250 reads as a code glued
+                      // to a number, ج.م 250 reads as money.
+                      suffixText: Money.currencySymbols[currency] ?? currency,
                       prefixIcon: const Icon(Icons.payments_outlined),
                       errorText: _amountError,
                     ),
