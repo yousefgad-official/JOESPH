@@ -435,6 +435,11 @@ final tasksProvider = StreamProvider<List<TaskItem>>((ref) {
       );
 });
 
+/// The board's tasks: every status, so the done column can fill.
+final boardTasksProvider = StreamProvider<List<TaskItem>>(
+  (ref) => ref.watch(taskRepositoryProvider).watchEverything(),
+);
+
 final projectsProvider = StreamProvider<List<Project>>(
   (ref) => ref.watch(taskRepositoryProvider).watchProjects(),
 );

@@ -22,7 +22,7 @@ class TaskBoardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
-    final all = ref.watch(tasksProvider).value ?? const <TaskItem>[];
+    final all = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
     return Scaffold(
       appBar: AppBar(title: Text(strings.t(L.taskBoard))),
       body: SafeArea(

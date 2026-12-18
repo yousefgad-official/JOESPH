@@ -53,6 +53,17 @@ class DriftTaskRepository implements TaskRepository {
   }
 
   @override
+  Stream<List<TaskItem>> watchEverything({String? projectId}) {
+    final select = _db.select(_db.taskEntries);
+    if (projectId != null) {
+      select.where((t) => t.projectId.equals(projectId));
+    }
+    return select.watch().map(
+      (rows) => rows.map(_toDomain).toList(growable: false),
+    );
+  }
+
+  @override
   Stream<List<TaskItem>> watchSubtasks(String parentId) {
     final select = _db.select(_db.taskEntries)
       ..where((t) => t.parentId.equals(parentId))

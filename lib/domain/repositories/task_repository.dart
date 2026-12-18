@@ -9,6 +9,10 @@ abstract class TaskRepository {
     required DateTime now,
   });
 
+  /// Every task, whatever its status: the board draws a column per status, so
+  /// a view that hides the finished ones leaves that column empty.
+  Stream<List<TaskItem>> watchEverything({String? projectId});
+
   Stream<List<TaskItem>> watchSubtasks(String parentId);
 
   Future<TaskItem?> findById(String id);
