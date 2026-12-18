@@ -16,6 +16,7 @@ enum AppSection {
   qr,
   assistant,
   agent,
+  search,
   health,
   settings,
 }
@@ -33,6 +34,7 @@ extension AppSectionX on AppSection {
     AppSection.qr => L.qr,
     AppSection.assistant => L.assistant,
     AppSection.agent => S.agentTitle,
+    AppSection.search => S.searchTitle,
     AppSection.health => L.health,
     AppSection.settings => L.settings,
   };
@@ -49,6 +51,7 @@ extension AppSectionX on AppSection {
     AppSection.qr => Icons.qr_code_scanner_outlined,
     AppSection.assistant => Icons.smart_toy_outlined,
     AppSection.agent => Icons.hub_outlined,
+    AppSection.search => Icons.search_rounded,
     AppSection.health => Icons.medication_outlined,
     AppSection.settings => Icons.settings_outlined,
   };
@@ -65,6 +68,7 @@ extension AppSectionX on AppSection {
     AppSection.qr => Icons.qr_code_scanner,
     AppSection.assistant => Icons.smart_toy,
     AppSection.agent => Icons.hub_rounded,
+    AppSection.search => Icons.search_rounded,
     AppSection.health => Icons.medication,
     AppSection.settings => Icons.settings,
   };

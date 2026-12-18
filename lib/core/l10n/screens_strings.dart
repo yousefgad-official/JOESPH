@@ -32,6 +32,22 @@ class S {
   // keeps the name they typed; these follow the interface language.
   static const catFood = 'catFood';
   static const dashBalanceOpening = 'dashBalanceOpening';
+  static const searchTitle = 'searchTitle';
+  static const searchSubtitle = 'searchSubtitle';
+  static const searchHint = 'searchHint';
+  static const searchFieldLabel = 'searchFieldLabel';
+  static const searchStart = 'searchStart';
+  static const searchStartBody = 'searchStartBody';
+  static const searchResults = 'searchResults';
+  static const searchOpen = 'searchOpen';
+  static const searchNothing = 'searchNothing';
+  static const searchNothingBody = 'searchNothingBody';
+  static const searchUnavailable = 'searchUnavailable';
+  static const searchUntitled = 'searchUntitled';
+  static const searchNotes = 'searchNotes';
+  static const searchMoney = 'searchMoney';
+  static const searchChats = 'searchChats';
+  static const searchDocuments = 'searchDocuments';
   static const agentTitle = 'agentTitle';
   static const agentSubtitle = 'agentSubtitle';
   static const agentRunning = 'agentRunning';
@@ -204,6 +220,24 @@ const Map<String, String> screensAr = {
   S.dashSeeAll: 'شوف الكل',
   S.catFood: 'طعام ومشروبات',
   S.dashBalanceOpening: 'مع الأرصدة الافتتاحية',
+  S.searchTitle: 'بحث',
+  S.searchSubtitle: 'في كل حاجة في التطبيق',
+  S.searchHint: 'اكتب كلمة',
+  S.searchFieldLabel: 'الكلمة',
+  S.searchStart: 'ابدأ بالكتابة',
+  S.searchStartBody:
+      'بيدوّر في المهام والملاحظات والحركات المالية والمحادثات والمستندات.',
+  S.searchResults: '{} نتيجة',
+  S.searchOpen: 'افتح',
+  S.searchNothing: 'مفيش نتائج',
+  S.searchNothingBody: 'جرّب كلمة أقصر أو جزء من الكلمة.',
+  S.searchUnavailable:
+      'مش متاح للبحث دلوقتي: الأذكار، العادات، الأدوية — مفيش فهرس بحث ليهم لسه.',
+  S.searchUntitled: 'من غير عنوان',
+  S.searchNotes: 'الملاحظات',
+  S.searchMoney: 'الحركات المالية',
+  S.searchChats: 'المحادثات',
+  S.searchDocuments: 'المستندات',
   S.agentTitle: 'الوكيل',
   S.agentSubtitle: 'سطح التحكم',
   S.agentRunning: 'شغّال دلوقتي',
@@ -363,6 +397,25 @@ const Map<String, String> screensEn = {
   S.dashSeeAll: 'See all',
   S.catFood: 'Food',
   S.dashBalanceOpening: 'with opening balances',
+  S.searchTitle: 'Search',
+  S.searchSubtitle: 'Everything in the app',
+  S.searchHint: 'Type a word',
+  S.searchFieldLabel: 'Word',
+  S.searchStart: 'Start typing',
+  S.searchStartBody:
+      'Searches tasks, notes, transactions, conversations and documents.',
+  S.searchResults: '{} results',
+  S.searchOpen: 'Open',
+  S.searchNothing: 'No results',
+  S.searchNothingBody: 'Try a shorter word or part of one.',
+  S.searchUnavailable:
+      'Not searchable yet: adhkar, habits, medication - there is no index for '
+      'them.',
+  S.searchUntitled: 'Untitled',
+  S.searchNotes: 'Notes',
+  S.searchMoney: 'Transactions',
+  S.searchChats: 'Conversations',
+  S.searchDocuments: 'Documents',
   S.agentTitle: 'Agent',
   S.agentSubtitle: 'Control surface',
   S.agentRunning: 'Running now',

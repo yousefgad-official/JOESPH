@@ -13,6 +13,7 @@ import '../../design/app_dialog.dart';
 import '../../design/app_nav.dart';
 import '../agent/agent_page.dart';
 import '../assistant/assistant_page.dart';
+import '../search/search_page.dart';
 import '../calendar/calendar_page.dart';
 import '../calendar/event_editor_page.dart';
 import '../dashboard/dashboard_page.dart';
@@ -81,6 +82,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.qr => const QrPage(),
       AppSection.assistant => AssistantPage(onOpenMore: _openMore),
       AppSection.agent => AgentPage(onOpenTasks: () => _select(AppSection.tasks)),
+      AppSection.search => SearchPage(onOpen: _select),
       AppSection.health => const MedicationPage(),
       AppSection.settings => const SettingsPage(),
     };

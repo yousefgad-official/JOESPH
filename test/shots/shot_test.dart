@@ -300,6 +300,7 @@ void main() {
     required String language,
     required ThemeMode mode,
     required String name,
+    Future<void> Function(WidgetTester tester)? type,
   }) async {
     tester.view.physicalSize = const Size(393 * 3, 852 * 3);
     tester.view.devicePixelRatio = 3;
@@ -339,6 +340,10 @@ void main() {
     // frame is captured: the screenshot is of the screen, not of a notification.
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
+    if (type != null) {
+      await type(tester);
+      await tester.pumpAndSettle();
+    }
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/$name.png'),
@@ -362,6 +367,7 @@ void main() {
       (AppSection.finance, 'finance'),
       (AppSection.assistant, 'assistant'),
       (AppSection.agent, 'agent'),
+      (AppSection.search, 'search'),
     ]) {
       testWidgets('${screen.$2}-$lang-$theme', (tester) async {
         await shoot(
@@ -374,4 +380,17 @@ void main() {
       });
     }
   }
+  testWidgets('search-query-ar-light', (tester) async {
+    await shoot(
+      tester,
+      section: AppSection.search,
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-search-query-ar-light-v2',
+      type: (tester) async {
+        await tester.enterText(find.byType(TextField).first, 'مشروع');
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
 }
