@@ -26,6 +26,18 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart run build_runner build
+      # An update only installs over the old build when its version code is
+      # higher, so the number after the + in pubspec.yaml has to grow for every
+      # release. Compared against the highest tag.
+      - name: The version code has to grow
+        run: |
+          current=$(sed -n 's/^version: *[0-9.]*+\([0-9]*\).*/\1/p' pubspec.yaml | head -1)
+          latest=$(git tag -l 'v*' | sed 's/^v//' | sed 's/.*+//' | sort -n | tail -1)
+          echo "version code: ${current:-none}, highest released: ${latest:-none}"
+          if [ -n "$latest" ] && [ "${current:-0}" -le "$latest" ]; then
+            echo "::error::the version code $current is not above the last release $latest"
+            exit 1
+          fi
       - run: flutter analyze
       # A test that waits on something that never settles should fail with its
       # own name, not hold the job open: this run spent an hour in the test step
