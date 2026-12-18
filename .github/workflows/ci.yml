@@ -76,7 +76,11 @@ jobs:
           PROPS
             echo "SIGNED=true" >> "$GITHUB_ENV"
           else
-            echo "SIGNED=false" >> "$GITHUB_ENV"
+            # No fallback to the debug key: a build signed with a throwaway key
+            # cannot be installed over the previous version, and the user would
+            # have to uninstall and lose their data.
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set; refusing to build an unsigned release"
+            exit 1
           fi
       - run: flutter pub get
       - run: dart run build_runner build
@@ -87,6 +91,13 @@ jobs:
           else
             flutter build apk --release --target-platform android-arm,android-arm64,android-x64
           fi
+      - name: Print the signing certificate
+        # The same fingerprint in every release is what makes an update install
+        # over the old build instead of failing.
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee signing-cert.txt
+          grep -i 'SHA-256' signing-cert.txt
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
