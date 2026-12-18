@@ -144,19 +144,23 @@ class DriftMedicationRepository implements MedicationRepository {
   }
 
   @override
-  Future<void> clearDose(String medicationId, String day, String slot) async {
-    // Clearing a dose that was taken gives the dose back to the box.
-    final previous = await (_db.select(_db.medicationLogs)..where(
-          (t) =>
-              t.medicationId.equals(medicationId) &
-              t.day.equals(day) &
-              t.slot.equals(slot),
-        ))
-        .getSingleOrNull();
-    if (previous?.status == DoseStatus.taken.name) {
-      await _moveStock(medicationId, 1);
-    }
-    await _deleteLog(medicationId, day, slot);
+  Future<void> clearDose(String medicationId, String day, String slot) {
+    // Clearing a dose that was taken gives the dose back to the box. The stock
+    // and the log move together here for the same reason they do in
+    // recordDose: a kill between them would lose a dose from the box.
+    return _db.transaction(() async {
+      final previous = await (_db.select(_db.medicationLogs)..where(
+            (t) =>
+                t.medicationId.equals(medicationId) &
+                t.day.equals(day) &
+                t.slot.equals(slot),
+          ))
+          .getSingleOrNull();
+      if (previous?.status == DoseStatus.taken.name) {
+        await _moveStock(medicationId, 1);
+      }
+      await _deleteLog(medicationId, day, slot);
+    });
   }
 
   Future<void> _deleteLog(String medicationId, String day, String slot) {
