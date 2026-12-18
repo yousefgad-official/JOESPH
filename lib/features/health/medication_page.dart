@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
@@ -127,7 +129,7 @@ class MedicationPage extends ConsumerWidget {
       ),
     );
     releaseControllers([name, dose, times, stock, refill]);
-    await _syncReminders(ref);
+    unawaited(_syncReminders(ref));
   }
 
   /// Keeps the device's alarms in step with the medicine list. A reminder that
@@ -237,8 +239,10 @@ class MedicationPage extends ConsumerWidget {
                                   .read(medicationRepositoryProvider)
                                   .setActive(medication.id, value);
                               // Off means the alarms go with it, so switching a
-                              // medicine back on has to put them back.
-                              await _syncReminders(ref);
+                              // medicine back on has to put them back. Not
+                              // awaited: the notification plugin can take a
+                              // moment, and the switch must not wait on it.
+                              unawaited(_syncReminders(ref));
                             },
                           ),
                         ],
