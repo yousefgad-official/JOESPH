@@ -57,6 +57,11 @@ void main() {
     // The default schedule is two doses a day; the first chip is the morning.
     await tester.tap(find.text('08:00').first);
     await tester.pumpAndSettle();
+    // The write is a real database call behind the tap; give it a moment in
+    // real time before reading it back.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     expect(
       (await medications.watchLogs().first).single.status,
       DoseStatus.taken,
@@ -67,6 +72,9 @@ void main() {
     // which turned a taken dose into a missed one.
     await tester.tap(find.text('08:00').first);
     await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     expect(
       await medications.watchLogs().first,
       isEmpty,
