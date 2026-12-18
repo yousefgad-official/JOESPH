@@ -512,7 +512,8 @@ class AppStrings {
     L.version: 'الإصدار',
     L.developerCreditLabel: 'المطوّر',
     L.deleteAllData: 'حذف كل البيانات',
-    L.deleteAllDataConfirm: 'سيُحذف كل ما سجّلته نهائيًا ولا يمكن استرجاعه.',
+    L.deleteAllDataConfirm:
+        'سيُحذف كل ما سجّلته نهائيًا ولا يمكن استرجاعه. النسخ المشفّرة المحفوظة برّه التطبيق مش بتتمسح، لكنها مش هتتفتح بعد المسح.',
     L.aboutBody:
         'تطبيق واحد لإدارة حياتك: المالية والميزانية، المهام والملاحظات، التقويم والتذكيرات، الأذكار والتسبيح، الوسائط، المستندات، وماسح QR.',
     L.rights: 'كل الحقوق محفوظة',
@@ -1058,7 +1059,9 @@ class AppStrings {
     L.developerCreditLabel: 'Developer',
     L.deleteAllData: 'Delete all data',
     L.deleteAllDataConfirm:
-        'Everything you recorded will be permanently deleted and cannot be recovered.',
+        'Everything you recorded will be permanently deleted and cannot be '
+        'recovered. Encrypted backups saved outside the app are not deleted, '
+        'but they will not open after the wipe.',
     L.aboutBody:
         'One app for your life: money and budgets, tasks and notes, calendar and reminders, adhkar and tasbeeh, media, documents and QR.',
     L.rights: 'All rights reserved',
