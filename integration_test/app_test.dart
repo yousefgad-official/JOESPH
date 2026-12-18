@@ -413,6 +413,13 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-13-tasbeeh');
 
+    // Prayer: the third tab of the same section. Times, the Hijri date and the
+    // qibla are worked out on the device, and no other capture showed them.
+    await tester.tap(find.text('الصلاة').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-13b-prayer');
+
     // Media: the test writes a real audio file, adds it through the app's own
     // repository, then plays it from the library so the screenshot shows the
     // player with a live position.
