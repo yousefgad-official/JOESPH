@@ -136,6 +136,16 @@ void main() {
       await tester.tap(find.text('حفظ'));
       await tester.pumpAndSettle();
     }
+    // A second account: a transfer needs a destination, and the form refuses to
+    // send money to the account it came from.
+    if (find.text('إضافة حساب').evaluate().isNotEmpty) {
+      await tester.tap(find.text('إضافة حساب').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'بنك');
+      await tester.enterText(find.byType(TextFormField).last, '1000');
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+    }
 
     await tester.tap(find.text('المعاملات').first);
     await tester.pumpAndSettle();
@@ -155,6 +165,32 @@ void main() {
     expect(find.textContaining('250'), findsWidgets);
     await _settle(tester);
     await binding.takeScreenshot('android-03-transactions');
+
+    // Transfer: the third kind of entry, between the two real accounts, driven
+    // through the form the same way a thumb would.
+    await tester.tap(find.text('إضافة معاملة').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحويل').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '300');
+    // From account, then the target: the form draws the second dropdown only
+    // for a transfer, so the two are the only dropdowns on the page.
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المحفظة').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بنك').last);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-02b-transfer-form');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    await _waitFor(tester, find.textContaining('300'));
+    expect(find.textContaining('300'), findsWidgets);
+    await _settle(tester);
+    await binding.takeScreenshot('android-03b-transfer');
 
     await tester.tap(find.text('الميزانيات').first);
     await tester.pumpAndSettle();
@@ -295,6 +331,49 @@ void main() {
     if (find.text('سجل التغييرات').evaluate().isEmpty) {
       await _openSection(tester, AppSection.settings);
     }
+
+    // Backup and restore, for real: an encrypted backup of everything this run
+    // has written, the note deleted, then the backup put back and the note
+    // looked for again. The file picker is the one step a test cannot drive, so
+    // the bytes go to the same service the screen calls; everything after that
+    // is the app's own code, and the picture shows the restored data on screen.
+    const backupPassword = 'joesph-backup-2026';
+    final backupService = container.read(backupServiceProvider);
+    final backupBytes = await backupService.createBackup(
+      password: backupPassword,
+      appVersion: '0.2.0',
+    );
+    final noteRepository = container.read(noteRepositoryProvider);
+    const noteTitle = 'خطة الأسبوع';
+    final savedNote = (await noteRepository.watch().first).firstWhere(
+      (note) => note.title == noteTitle,
+    );
+    await noteRepository.deletePermanently(savedNote.id);
+    expect(
+      (await noteRepository.watch().first).where(
+        (note) => note.title == noteTitle,
+      ),
+      isEmpty,
+      reason: 'the note has to be gone before the restore proves anything',
+    );
+    final preview = await backupService.restore(
+      bytes: backupBytes,
+      password: backupPassword,
+    );
+    expect(preview.totalRows, greaterThan(0));
+    expect(
+      (await noteRepository.watch().first).where(
+        (note) => note.title == noteTitle,
+      ),
+      isNotEmpty,
+      reason: 'the restore has to bring the deleted note back',
+    );
+    container.invalidate(notesProvider);
+    await _openSection(tester, AppSection.notes);
+    await _settle(tester);
+    await binding.takeScreenshot('android-23d-restore-verified');
+    await _openSection(tester, AppSection.settings);
+    await _ensureSettings(tester);
 
     final auditCard = find.text('سجل التغييرات');
     expect(await _scrollTo(tester, auditCard), isTrue,
