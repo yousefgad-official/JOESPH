@@ -94,6 +94,29 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
         if (mounted) setState(() => _failed = true);
       }),
     );
+    // The end of the file: the player stopped, but nothing told the screen, so
+    // it kept showing a pause button over a finished clip and saved a position
+    // at the very end. Rewind to the start and show it as not playing, ready to
+    // play again from the beginning.
+    _subscriptions.add(
+      _player.stream.completed.listen((done) async {
+        if (!done || !mounted) return;
+        await _player.pause();
+        await _player.seek(Duration.zero);
+        if (!mounted) return;
+        setState(() {
+          _playing = false;
+          _position = Duration.zero;
+        });
+        await _mediaRepository.saveProgress(
+          widget.item.id,
+          positionMs: 0,
+          durationMs: _duration.inMilliseconds,
+          speedPermille: (_speed * 1000).round(),
+          played: true,
+        );
+      }),
+    );
   }
 
   Future<void> _open() async {
