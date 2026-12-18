@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/txn.dart';
 import '../common/section_card.dart';
@@ -62,7 +63,7 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
               ),
             ),
             IconButton(
-              tooltip: strings.t('next'),
+              tooltip: strings.t(L.next),
               onPressed: () => _shiftMonth(1),
               icon: Icon(isRtl ? Icons.chevron_left : Icons.chevron_right),
             ),

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../domain/models/calendar_event.dart';
@@ -242,7 +243,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        strings.t('upcomingBody'),
+                        strings.t(L.upcomingBody),
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 11,
                           color: theme.colorScheme.onSurfaceVariant,

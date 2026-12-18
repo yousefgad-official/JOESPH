@@ -323,7 +323,7 @@ class _StepHeader extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: strings.t('next'),
+          tooltip: strings.t(L.next),
           onPressed: onForward,
           icon: Icon(isRtl ? Icons.chevron_left : Icons.chevron_right),
         ),

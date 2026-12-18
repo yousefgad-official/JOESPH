@@ -209,6 +209,9 @@ class L {
   static const completed = 'completed';
   static const overdue = 'overdue';
   static const upcoming = 'upcoming';
+  static const upcomingBody = 'upcomingBody';
+  static const next = 'next';
+  static const saveFailed = 'saveFailed';
   static const allOpen = 'allOpen';
   static const allShort = 'allShort';
   static const markDone = 'markDone';

@@ -434,7 +434,15 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
             amountMinor: split.amountMinor,
           ),
     ];
-    await ref.read(transactionRepositoryProvider).saveWithSplits(txn, splits);
+    try {
+      await ref.read(transactionRepositoryProvider).saveWithSplits(txn, splits);
+    } catch (_) {
+      // A write that fails (a constraint, a full disk) used to leave the screen
+      // exactly as it was, so the user could not tell it had not saved.
+      if (!mounted) return;
+      showToast(context, strings.t(L.saveFailed));
+      return;
+    }
     await ref.read(auditRepositoryProvider).record(
       'txn.save',
       '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',

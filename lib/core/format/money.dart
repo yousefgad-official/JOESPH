@@ -18,9 +18,12 @@ class Money implements Comparable<Money> {
     'GBP': '£',
     'SAR': 'ر.س',
     'AED': 'د.إ',
-    'KWD': 'د.ك',
   };
 
+  /// Every currency here has two decimal places, because the whole app shows
+  /// and parses two. A three-decimal currency (KWD, BHD, OMR) would be shown
+  /// short: 1.250 KWD would read 1.25. Adding one means giving it its own
+  /// decimals in formatting, parsing, export and the entry field first.
   static const List<String> supportedCurrencies = [
     'EGP',
     'USD',
@@ -28,7 +31,6 @@ class Money implements Comparable<Money> {
     'GBP',
     'SAR',
     'AED',
-    'KWD',
   ];
 
   static Money zero(String currency) => Money(0, currency);
