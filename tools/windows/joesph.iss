@@ -1,5 +1,9 @@
 #define AppName "JOESPH"
-#define AppVersion "0.1.0"
+; The version comes from pubspec.yaml, passed by CI as /DAppVersion=x.y.z.
+; The fallback keeps a manual ISCC run working.
+#ifndef AppVersion
+  #define AppVersion "0.2.0"
+#endif
 #define AppPublisher "Eng. Youssef Gad"
 
 [Setup]

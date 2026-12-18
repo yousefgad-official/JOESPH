@@ -172,9 +172,16 @@ jobs:
           $p.CloseMainWindow() | Out-Null
           Start-Sleep -Seconds 2
       - name: Build the installer
+        shell: pwsh
         run: |
+          $line = Select-String -Path pubspec.yaml -Pattern '^version:\s*(.+)$' | Select-Object -First 1
+          $ver = $line.Matches[0].Groups[1].Value.Split('+')[0].Trim()
+          if (-not $ver) { throw "no version in pubspec.yaml" }
+          Write-Host "installer version: $ver"
           choco install innosetup --no-progress -y
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" tools\windows\joesph.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$ver tools\windows\joesph.iss
+          $built = Get-ChildItem dist\JOESPH-Setup-*.exe
+          if ($built.Name -ne "JOESPH-Setup-$ver.exe") { throw "installer name $($built.Name) does not match app version $ver" }
       - uses: actions/upload-artifact@v4
         with:
           name: joesph-windows
