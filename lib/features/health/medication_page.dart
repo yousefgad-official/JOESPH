@@ -225,16 +225,28 @@ class MedicationPage extends ConsumerWidget {
                                   ? Icon(Icons.block,
                                       size: 16, color: theme.colorScheme.error)
                                   : null,
-                              onSelected: (selected) => ref
-                                  .read(medicationRepositoryProvider)
-                                  .recordDose(
+                              // Tapping a recorded dose clears the answer: it
+                              // used to record "skipped" instead, so undoing a
+                              // tap turned a taken dose into a missed one.
+                              onSelected: (selected) {
+                                final repository = ref.read(
+                                  medicationRepositoryProvider,
+                                );
+                                if (selected) {
+                                  repository.recordDose(
                                     medicationId: medication.id,
                                     day: todayKey,
                                     slot: slot,
-                                    status: selected
-                                        ? DoseStatus.taken
-                                        : DoseStatus.skipped,
-                                  ),
+                                    status: DoseStatus.taken,
+                                  );
+                                } else {
+                                  repository.clearDose(
+                                    medication.id,
+                                    todayKey,
+                                    slot,
+                                  );
+                                }
+                              },
                             ),
                         ],
                       ),
