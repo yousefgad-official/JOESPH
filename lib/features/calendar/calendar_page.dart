@@ -62,6 +62,19 @@ class CalendarPage extends ConsumerWidget {
               ref.read(selectedDayProvider.notifier).set(today);
             },
           ),
+          // The date carries a Hijri suffix here, so the caveat travels with
+          // it: this is an arithmetic calendar, not the announced one.
+          if (settings.calendarHijri)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: Text(
+                strings.t(L.hijriNote),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           const SizedBox(height: Space.s),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,

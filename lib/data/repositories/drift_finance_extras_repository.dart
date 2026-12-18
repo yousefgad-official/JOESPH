@@ -6,6 +6,10 @@ import '../../domain/models/txn.dart';
 import '../../domain/repositories/finance_extras_repository.dart';
 import '../db/app_database.dart';
 
+/// How many entries one rule may write in a single run. A rule whose date is
+/// far in the past is caught up to now and then continues normally.
+const int _maxOccurrencesPerRun = 500;
+
 class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
   DriftFinanceExtrasRepository(this._db);
 
@@ -203,7 +207,17 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
     await _db.transaction(() async {
       for (final rule in due) {
         var next = rule.nextRunAt;
+        var made = 0;
         while (!next.isAfter(now)) {
+          if (made >= _maxOccurrencesPerRun) {
+            // The cap is a safety net, not a stopping point: leaving the date
+            // in the past made the next launch write another 500 rows, and the
+            // one after that another 500.
+            while (!next.isAfter(now)) {
+              next = _rule(rule).nextAfter(next);
+            }
+            break;
+          }
           await _db
               .into(_db.txnEntries)
               .insert(
@@ -222,8 +236,8 @@ class DriftFinanceExtrasRepository implements FinanceExtrasRepository {
                 ),
               );
           created++;
+          made++;
           next = _rule(rule).nextAfter(next);
-          if (created > 500) break; // a guard against a runaway rule
         }
         await (_db.update(_db.recurringRules)
               ..where((t) => t.id.equals(rule.id)))
