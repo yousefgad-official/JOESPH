@@ -1,0 +1,39 @@
+name: Black screen diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [diag/black-screen]
+jobs:
+  probe:
+    name: Probe API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the exact released APK
+        run: |
+          curl -sSL -o /tmp/app.apk https://github.com/yousefgad-official/JOESPH/releases/download/v0.2.0/JOESPH-0.2.0.apk
+          sha256sum /tmp/app.apk | tee /tmp/apk.sha256
+          test "$(cut -d' ' -f1 /tmp/apk.sha256)" = "64a6fee6f280b99d4f6447e3c3249120709fc1408bda6788993193e12f67b7f8"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and launch on a clean emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash tools/diag/probe.sh ${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag-api-${{ matrix.api }}
+          path: diag-out/
