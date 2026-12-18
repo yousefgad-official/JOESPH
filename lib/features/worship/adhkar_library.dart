@@ -24,8 +24,12 @@ class AdhkarLibrary {
   /// the top of the list; the rest follow in the book's own order.
   static const List<int> dailyChapterIds = <int>[27, 25, 1, 28];
 
-  static Future<List<AdhkarChapter>> load(AssetBundle bundle) async {
-    final raw = await bundle.loadString(assetPath);
+  static Future<List<AdhkarChapter>> load(AssetBundle bundle) async =>
+      parse(await bundle.loadString(assetPath));
+
+  /// The same content from the JSON text, so a test can read the file the app
+  /// ships and drive the screens without waiting on an asset load.
+  static List<AdhkarChapter> parse(String raw) {
     final data = json.decode(raw) as Map<String, dynamic>;
     final chapters = <AdhkarChapter>[
       for (final chapter in data['chapters'] as List<dynamic>)

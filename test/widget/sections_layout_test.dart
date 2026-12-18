@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import 'package:joesph/core/l10n/keys.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_qr_repository.dart';
+import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Every section has to open on a phone, laid out, with no framework exception.
@@ -27,6 +30,13 @@ void main() {
     AppSection.notes: L.navTasks,
     AppSection.calendar: L.navCalendar,
   };
+
+  // An asset load is real file IO, which a widget test does not run: the
+  // adhkar screen would sit on its spinner and the section walk would time
+  // out. The library is read from the shipped file instead.
+  final chapters = AdhkarLibrary.parse(
+    File(AdhkarLibrary.assetPath).readAsStringSync(),
+  );
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
@@ -57,6 +67,7 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           splashDurationProvider.overrideWithValue(Duration.zero),
+          adhkarLibraryProvider.overrideWith((ref) => chapters),
         ],
         child: const JoesphApp(),
       ),

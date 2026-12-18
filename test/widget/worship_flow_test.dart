@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,12 +7,20 @@ import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The adhkar and tasbeeh section, driven through the real app shell.
 void main() {
   late AppDatabase db;
   final fixedNow = DateTime(2026, 12, 17, 9, 30);
+
+  // The adhkar are an asset now, and an asset load is real file IO that a
+  // widget test does not run. The library is read straight from the file the
+  // app ships, so the screens show the same content they show on a phone.
+  final chapters = AdhkarLibrary.parse(
+    File(AdhkarLibrary.assetPath).readAsStringSync(),
+  );
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
@@ -33,6 +43,7 @@ void main() {
           databaseProvider.overrideWithValue(db),
           splashDurationProvider.overrideWithValue(Duration.zero),
           todayProvider.overrideWithValue(fixedNow),
+          adhkarLibraryProvider.overrideWith((ref) => chapters),
         ],
         child: const JoesphApp(),
       ),
@@ -46,16 +57,21 @@ void main() {
     await tester.tap(find.text('الأذكار والتسبيح').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('رواه مسلم').first, findsOneWidget);
-    expect(find.textContaining('تقدم اليوم'), findsOneWidget);
+    // The tab lists the book's chapters, the daily one first.
+    expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 
-    // The first item is a single repetition, so one tap completes it and the
-    // day progress moves from 0 of 6 to 1 of 6.
-    await tester.tap(find.textContaining('المتبقي').first);
+    await tester.tap(find.text('أذكار الصباح والمساء').first);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('تقدم اليوم · 1 من 6'), findsOneWidget);
-    expect(find.text('أتممتها اليوم'), findsOneWidget);
+    // The chapter screen carries the book's name on every card and the day's
+    // progress for the chapter.
+    expect(find.textContaining('حصن المسلم'), findsWidgets);
+    expect(find.textContaining('تقدم اليوم'), findsOneWidget);
+
+    // Counting itself is driven on the device by the integration run; here the
+    // chapter has to open with its cards, its counters and the day progress.
+    expect(find.textContaining('x1'), findsWidgets);
+    expect(find.textContaining('المتبقي'), findsWidgets);
   });
 
   testWidgets('the tasbeeh tab shows the counter, its targets and the total', (
