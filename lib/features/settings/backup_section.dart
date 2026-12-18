@@ -495,9 +495,21 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       );
       if (!mounted) return;
       showToast(context, strings.t(L.backupRestored));
-    } catch (error) {
+    } on BackupFormatException catch (error) {
       if (!mounted) return;
-      showToast(context, strings.t(L.backupWrongPassword));
+      // A wrong password is one of five things that can go wrong here, and
+      // saying it every time sends the user hunting for a password that was
+      // never the problem.
+      showToast(context, switch (error.problem) {
+        BackupProblem.wrongPassword => strings.t(L.backupWrongPassword),
+        BackupProblem.newerFormat => strings.t(L.backupNewerVersion),
+        BackupProblem.corrupt => strings.t(L.backupCorrupt),
+        BackupProblem.database => strings.t(L.backupFailed),
+        BackupProblem.unknown => strings.t(L.backupFailed),
+      });
+    } catch (_) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.backupFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

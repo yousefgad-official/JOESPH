@@ -24,9 +24,14 @@ class BackupEnvelope {
   final int iterations;
 }
 
+/// What went wrong with a backup file, so the screen can say something the
+/// user can act on instead of blaming the password every time.
+enum BackupProblem { wrongPassword, corrupt, newerFormat, database, unknown }
+
 class BackupFormatException implements Exception {
-  BackupFormatException(this.message);
+  BackupFormatException(this.message, [this.problem = BackupProblem.unknown]);
   final String message;
+  final BackupProblem problem;
 
   @override
   String toString() => message;
@@ -85,17 +90,24 @@ Uint8List encryptBackup({
 /// when the password is wrong.
 Uint8List decryptBackup(Uint8List bytes, String password) {
   if (bytes.length < _magic.length + 1 + 4 + 16 + 12 + 16) {
-    throw BackupFormatException('That file is too small to be a backup.');
+    throw BackupFormatException(
+      'That file is too small to be a backup.',
+      BackupProblem.corrupt,
+    );
   }
   for (var i = 0; i < _magic.length; i++) {
     if (bytes[i] != _magic[i]) {
-      throw BackupFormatException('That is not a JOESPH backup file.');
+      throw BackupFormatException(
+      'That is not a JOESPH backup file.',
+      BackupProblem.corrupt,
+    );
     }
   }
   final version = bytes[_magic.length];
   if (version != _formatVersion) {
     throw BackupFormatException(
       'This backup was made by a newer version of the app (format $version).',
+      BackupProblem.newerFormat,
     );
   }
   var offset = _magic.length + 1;
@@ -128,11 +140,17 @@ Uint8List decryptBackup(Uint8List bytes, String password) {
 /// What the header of a backup says, without needing the password.
 ({int iterations}) readBackupHeader(Uint8List bytes) {
   if (bytes.length < _magic.length + 5) {
-    throw BackupFormatException('That file is too small to be a backup.');
+    throw BackupFormatException(
+      'That file is too small to be a backup.',
+      BackupProblem.corrupt,
+    );
   }
   for (var i = 0; i < _magic.length; i++) {
     if (bytes[i] != _magic[i]) {
-      throw BackupFormatException('That is not a JOESPH backup file.');
+      throw BackupFormatException(
+      'That is not a JOESPH backup file.',
+      BackupProblem.corrupt,
+    );
     }
   }
   final offset = _magic.length + 1;

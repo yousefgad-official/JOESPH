@@ -141,6 +141,7 @@ class BackupService {
       throw BackupFormatException(
         'This backup contains tables this version of the app does not know: '
         '${unknown.join(', ')}.',
+        BackupProblem.newerFormat,
       );
     }
     // Columns too: an unknown column would fail halfway through the restore
@@ -157,6 +158,7 @@ class BackupService {
           throw BackupFormatException(
             'This backup has a column this version of the app does not know: '
             '${entry.key}.${extra.join(', ')}.',
+            BackupProblem.newerFormat,
           );
         }
       }
@@ -268,9 +270,15 @@ class BackupService {
       rethrow;
     } on InvalidCipherTextException {
       // The authentication tag did not open: that is a wrong password.
-      throw BackupFormatException('wrong-password');
+      throw BackupFormatException(
+        'wrong-password',
+        BackupProblem.wrongPassword,
+      );
     } catch (error) {
-      throw BackupFormatException('That backup could not be read: $error');
+      throw BackupFormatException(
+        'That backup could not be read: $error',
+        BackupProblem.corrupt,
+      );
     }
     final archive = ZipDecoder().decodeBytes(payload);
     String? manifestText;
