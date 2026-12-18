@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/notifications/medication_reminders.dart';
+import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/medication.dart';
@@ -116,6 +118,26 @@ class MedicationPage extends ConsumerWidget {
       ),
     );
     releaseControllers([name, dose, times, stock]);
+    await _syncReminders(ref);
+  }
+
+  /// Keeps the device's alarms in step with the medicine list. A reminder that
+  /// cannot be scheduled must never undo or block what the user just saved.
+  Future<void> _syncReminders(WidgetRef ref) async {
+    try {
+      final medications = await ref
+          .read(medicationRepositoryProvider)
+          .watchMedications()
+          .first;
+      await MedicationReminders(const DeviceReminderScheduler()).sync(
+        medications,
+        message: (medication, slot) =>
+            '${medication.name}'
+            '${medication.dose == null ? '' : ' · ${medication.dose}'} · $slot',
+      );
+    } catch (_) {
+      // The screen still shows the medicine; the reminder panel reports state.
+    }
   }
 
   @override
@@ -201,9 +223,14 @@ class MedicationPage extends ConsumerWidget {
                           ),
                           Switch(
                             value: medication.active,
-                            onChanged: (value) => ref
-                                .read(medicationRepositoryProvider)
-                                .setActive(medication.id, value),
+                            onChanged: (value) async {
+                              await ref
+                                  .read(medicationRepositoryProvider)
+                                  .setActive(medication.id, value);
+                              // Off means the alarms go with it, so switching a
+                              // medicine back on has to put them back.
+                              await _syncReminders(ref);
+                            },
                           ),
                         ],
                       ),

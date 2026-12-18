@@ -136,6 +136,62 @@ class NotificationService {
     );
   }
 
+  /// A reminder that repeats at the same clock time every day, for a dose the
+  /// user takes at that time. Saving it again with the same id replaces it.
+  static Future<void> scheduleDailyReminder({
+    required int id,
+    required String title,
+    required String body,
+    required int hour,
+    required int minute,
+  }) async {
+    await initialize();
+    final permissions = await check();
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: _nextInstanceOf(hour, minute),
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription: _channelDescription,
+          icon: '@drawable/ic_notification',
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+        windows: WindowsNotificationDetails(),
+      ),
+      androidScheduleMode: permissions.exactAlarmsGranted
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  /// The next time the clock shows [hour]:[minute], today or tomorrow.
+  static tz.TZDateTime _nextInstanceOf(int hour, int minute) {
+    final now = tz.TZDateTime.now(tz.local);
+    final today = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
+    if (today.isAfter(now)) return today;
+    return tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day + 1,
+      hour,
+      minute,
+    );
+  }
+
   /// Posts an alert right away. Used by the on-device proof, and useful for
   /// anything the app needs to tell the user while it is open.
   static Future<void> showNow({

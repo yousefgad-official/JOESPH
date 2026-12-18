@@ -8,9 +8,12 @@ import 'app/providers.dart';
 import 'data/db/app_database.dart';
 import 'core/brand/brand.dart';
 import 'core/backup/auto_backup_folder.dart';
+import 'core/notifications/medication_reminders.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/notifications/reminder_scheduler.dart';
 import 'data/backup/auto_backup_runner.dart';
 import 'data/repositories/drift_category_repository.dart';
+import 'data/repositories/drift_medication_repository.dart';
 import 'data/repositories/drift_settings_repository.dart';
 
 Future<void> main() async {
@@ -40,6 +43,22 @@ Future<void> main() async {
     );
   } catch (_) {
     // The screen shows the backup state; the app still opens.
+  }
+
+  // The medicine alarms are held by the operating system and outlive the app,
+  // so a launch is when a course that ended while it was closed gets cancelled.
+  try {
+    final medications = await DriftMedicationRepository(
+      database,
+    ).watchMedications().first;
+    await MedicationReminders(const DeviceReminderScheduler()).sync(
+      medications,
+      message: (medication, slot) =>
+          '${medication.name}'
+          '${medication.dose == null ? '' : ' · ${medication.dose}'} · $slot',
+    );
+  } catch (_) {
+    // A reminder that cannot be scheduled never stops the app from opening.
   }
 
   runApp(
