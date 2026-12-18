@@ -25,7 +25,7 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           if (config != null)
-            assistantConfigProvider.overrideWith((ref) async => config),
+            assistantConfigProvider.overrideWith((ref) => Stream.value(config)),
         ],
         child: MaterialApp(
           locale: const Locale('ar'),
