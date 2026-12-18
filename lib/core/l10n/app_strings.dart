@@ -289,7 +289,6 @@ class AppStrings {
     L.nowPlaying: 'يعمل الآن',
     L.removeItem: 'إزالة',
     L.minutesShort: 'دقيقة',
-    L.videoNote: 'الفيديو مفهرس الآن ويُفتح من مشغل الجهاز، والتشغيل داخل التطبيق للصوت.',
     L.videoSubtitle: 'الترجمة',
     L.videoAudioTrack: 'المسار الصوتي',
     L.videoSubtitleLoaded: 'اتحمّلت الترجمة',
@@ -308,7 +307,7 @@ class AppStrings {
     L.exportFailed: 'معرفناش ننشئ الملف. جرّب تاني.',
     L.documentsLocalNote: 'تُفتح المستندات في تطبيق الجهاز. ملفات PDF التي ينشئها JOESPH تحمل ترويسة العلامة في أسفل كل صفحة.',
     L.searchDocuments: 'ابحث في المستندات',
-    L.pdfViewerNote: 'عرض PDF داخل التطبيق قادم؛ الآن يُفتح في تطبيق الجهاز.',
+    L.pdfViewerNote: 'معرفناش نفتح الملف ده جوه التطبيق. جرّب تفتحه من تطبيق تاني.',
     L.monthlySummary: 'الملخص الشهري',
     L.netBalance: 'الصافي',
     L.qrScanTab: 'مسح',
@@ -507,13 +506,15 @@ class AppStrings {
     L.exportCsvDone: 'تم حفظ الملف في:',
     L.exportCsvEmpty: 'لا توجد معاملات للتصدير.',
     L.privacyNote:
-        'كل بياناتك محفوظة على جهازك فقط. لا حساب، ولا إعلانات، ولا تتبّع، ولا اتصال بالشبكة.',
+        'كل بياناتك محفوظة على جهازك. لا حساب، ولا إعلانات، ولا تتبّع. التطبيق '
+        'مش بيتصل بالشبكة إلا لو إنت فعّلت المساعد وحطيت مفتاح مزوّدك، وساعتها '
+        'سؤالك بيروح للمزوّد ده وبس.',
     L.aboutSection: 'حول التطبيق',
     L.version: 'الإصدار',
     L.developerCreditLabel: 'المطوّر',
     L.deleteAllData: 'حذف كل البيانات',
     L.deleteAllDataConfirm:
-        'سيُحذف كل ما سجّلته نهائيًا ولا يمكن استرجاعه. النسخ المشفّرة المحفوظة برّه التطبيق مش بتتمسح، لكنها مش هتتفتح بعد المسح.',
+        'سيُحذف كل ما سجّلته نهائيًا ولا يمكن استرجاعه. النسخ الاحتياطية المشفّرة اللي عملتها بتفضل على الجهاز، وبتتفتح بكلمة سرّها.',
     L.aboutBody:
         'تطبيق واحد لإدارة حياتك: المالية والميزانية، المهام والملاحظات، التقويم والتذكيرات، الأذكار والتسبيح، الوسائط، المستندات، وماسح QR.',
     L.rights: 'كل الحقوق محفوظة',
@@ -835,7 +836,6 @@ class AppStrings {
     L.nowPlaying: 'Now playing',
     L.removeItem: 'Remove',
     L.minutesShort: 'min',
-    L.videoNote: 'Video is indexed now and opens in the device player; in-app playback is for audio.',
     L.videoSubtitle: 'Subtitles',
     L.videoAudioTrack: 'Audio track',
     L.videoSubtitleLoaded: 'Subtitle loaded',
@@ -854,7 +854,7 @@ class AppStrings {
     L.exportFailed: 'Could not create the file. Try again.',
     L.documentsLocalNote: 'Documents open in your device viewer. PDFs JOESPH creates carry the brand footer on every page.',
     L.searchDocuments: 'Search documents',
-    L.pdfViewerNote: 'In-app PDF viewing is coming; for now PDFs open in your device viewer.',
+    L.pdfViewerNote: 'This file would not open in the app. Try opening it from another app.',
     L.monthlySummary: 'Monthly summary',
     L.netBalance: 'Net',
     L.qrScanTab: 'Scan',
@@ -1053,15 +1053,17 @@ class AppStrings {
     L.exportCsvDone: 'File saved to:',
     L.exportCsvEmpty: 'No transactions to export.',
     L.privacyNote:
-        'All your data stays on this device. No account, no ads, no tracking, no network.',
+        'All your data stays on this device. No account, no ads, no tracking. '
+        'The app only uses the network if you set up the assistant with your '
+        'own provider key, and then only your question goes to that provider.',
     L.aboutSection: 'About',
     L.version: 'Version',
     L.developerCreditLabel: 'Developer',
     L.deleteAllData: 'Delete all data',
     L.deleteAllDataConfirm:
         'Everything you recorded will be permanently deleted and cannot be '
-        'recovered. Encrypted backups saved outside the app are not deleted, '
-        'but they will not open after the wipe.',
+        'recovered. The encrypted backups you made stay on the device and open '
+        'with their own password.',
     L.aboutBody:
         'One app for your life: money and budgets, tasks and notes, calendar and reminders, adhkar and tasbeeh, media, documents and QR.',
     L.rights: 'All rights reserved',

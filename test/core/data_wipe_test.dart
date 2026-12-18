@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/core/assistant/assistant_key_store.dart';
+import 'package:joesph/core/backup/auto_backup.dart';
 import 'package:joesph/core/settings/data_wipe.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_settings_repository.dart';
@@ -32,6 +33,10 @@ void main() {
       isEmpty,
       reason: 'the key lives in the keystore, so the database wipe misses it',
     );
+
+    // The automatic backup password is cleared too, so the app keeps no
+    // credential for a database it just emptied.
+    expect(await AutoBackup.readPassword(), isNull);
 
     final after = await settings.read();
     expect(

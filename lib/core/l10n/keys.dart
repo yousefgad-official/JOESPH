@@ -277,7 +277,6 @@ class L {
   static const nowPlaying = 'nowPlaying';
   static const removeItem = 'removeItem';
   static const minutesShort = 'minutesShort';
-  static const videoNote = 'videoNote';
   static const resumeAt = 'resumeAt';
 
   static const addDocuments = 'addDocuments';
