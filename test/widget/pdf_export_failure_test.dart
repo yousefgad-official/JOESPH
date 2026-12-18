@@ -7,8 +7,15 @@ import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// NOTE for whoever writes the next widget test here: a page built on its own
+/// inside a bare MaterialApp throws while building its text fields (seen with
+/// the assistant's message box). Open screens through the real shell, the way
+/// every passing widget test in this folder does, and scroll the target into
+/// the tree before tapping it.
+///
 /// Exporting the monthly summary has to fail loudly: the button used to throw
-/// into nothing and leave the screen exactly as it was.
+/// into nothing and leave the screen exactly as it was. The documents folder is
+/// not available in a test, so this is the failure path.
 void main() {
   late AppDatabase db;
 
@@ -20,7 +27,7 @@ void main() {
   tearDown(() async => db.close());
 
   testWidgets('a failed PDF export says so', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.physicalSize = const Size(1440, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     addTearDown(() async {
@@ -42,7 +49,12 @@ void main() {
     await tester.tap(find.text('المستندات').first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('تصدير ملخص PDF').first);
+    final button = find.text('تصدير ملخص PDF');
+    expect(button, findsOneWidget);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+
+    await tester.tap(button);
     await tester.pumpAndSettle();
 
     expect(
