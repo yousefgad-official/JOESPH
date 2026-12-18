@@ -18,7 +18,7 @@ class BrandLogo extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: Brand.premiumGold.withValues(alpha: 0.18),
+            color: Brand.accentOrange.withValues(alpha: 0.18),
             blurRadius: size * 0.25,
             offset: Offset(0, size * 0.06),
           ),
@@ -46,8 +46,13 @@ class BrandWordmark extends StatelessWidget {
     this.descriptorSize = 11,
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.showTagline = false,
+    this.color,
   });
 
+  /// The wordmark's colour. Defaults to the theme's text colour, which is white
+  /// on the dark shell and the dark navy on a light card. The splash passes the
+  /// brand white because it draws on a fixed dark background.
+  final Color? color;
   final double wordmarkSize;
   final double descriptorSize;
   final CrossAxisAlignment crossAxisAlignment;
@@ -61,20 +66,17 @@ class BrandWordmark extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: crossAxisAlignment,
       children: [
-        ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: (bounds) => Brand.goldGradient.createShader(bounds),
-          child: Text(
-            Brand.name,
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: wordmarkSize,
-              fontWeight: FontWeight.w900,
-              letterSpacing: wordmarkSize * 0.06,
-              height: 1.1,
-              color: Colors.white,
-            ),
+        Text(
+          Brand.name,
+          textDirection: TextDirection.ltr,
+          style: TextStyle(
+            fontFamily: Brand.fontLatin,
+            fontFamilyFallback: Brand.fontFallback,
+            fontSize: wordmarkSize,
+            fontWeight: FontWeight.w800,
+            letterSpacing: wordmarkSize * 0.06,
+            height: 1.1,
+            color: color ?? Theme.of(context).colorScheme.onSurface,
           ),
         ),
         SizedBox(height: descriptorSize * 0.3),
@@ -82,11 +84,12 @@ class BrandWordmark extends StatelessWidget {
           Brand.descriptorFor(languageCode),
           textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: Brand.fontLatin,
+            fontFamilyFallback: Brand.fontFallback,
             fontSize: descriptorSize,
             fontWeight: FontWeight.w600,
             letterSpacing: isArabic ? 0 : descriptorSize * 0.18,
-            color: Brand.premiumGold,
+            color: color ?? Theme.of(context).colorScheme.secondary,
             height: 1.2,
           ),
         ),
@@ -96,7 +99,8 @@ class BrandWordmark extends StatelessWidget {
             Brand.taglineFor(languageCode),
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
-              fontFamily: 'Cairo',
+              fontFamily: Brand.fontLatin,
+              fontFamilyFallback: Brand.fontFallback,
               // A shade larger in Arabic: at 11 points the shadda over the ط
               // reads as two dots, which makes «خطّط» look like «خطّق».
               fontSize: descriptorSize * (isArabic ? 1.35 : 1.05),
@@ -131,7 +135,8 @@ class DeveloperCredit extends StatelessWidget {
           textAlign: alignment,
           textDirection: TextDirection.ltr,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: Brand.fontLatin,
+            fontFamilyFallback: Brand.fontFallback,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: scheme.onSurfaceVariant,
@@ -142,7 +147,8 @@ class DeveloperCredit extends StatelessWidget {
           Brand.developerCreditAr,
           textAlign: alignment,
           style: TextStyle(
-            fontFamily: 'Cairo',
+            fontFamily: Brand.fontLatin,
+            fontFamilyFallback: Brand.fontFallback,
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
             color: scheme.onSurfaceVariant,

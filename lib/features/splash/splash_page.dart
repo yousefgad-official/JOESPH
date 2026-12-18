@@ -10,56 +10,79 @@ class SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Brand.royalNavy,
-      body: Stack(
-        children: [
-          Positioned(
-            top: -120,
-            right: -80,
-            child: _Glow(size: 320, color: Brand.premiumGold.withValues(alpha: 0.16)),
+      backgroundColor: Brand.darkNavy,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          // Cobalt into the dark navy: the two colours the icon is drawn with,
+          // so the launch window the system paints and the first frame are one
+          // surface instead of a colour change.
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Brand.cobalt, Brand.darkNavy],
           ),
-          Positioned(
-            bottom: -140,
-            left: -100,
-            child: _Glow(size: 380, color: Brand.deepBlue.withValues(alpha: 0.5)),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Spacer(),
-                  const BrandLogo(size: 116, radius: 28),
-                  const SizedBox(height: 28),
-                  const BrandWordmark(
-                    wordmarkSize: 52,
-                    descriptorSize: 13,
-                    showTagline: true,
-                  ),
-                  const Spacer(),
-                  Container(
-                    height: 1,
-                    width: 120,
-                    color: Brand.premiumGold.withValues(alpha: 0.35),
-                  ),
-                  const SizedBox(height: 16),
-                  const DeveloperCredit(),
-                  const SizedBox(height: 8),
-                  Text(
-                    'v${Brand.appVersion}',
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.45),
-                    ),
-                  ),
-                ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -120,
+              right: -80,
+              child: _Glow(
+                size: 320,
+                color: Brand.accentOrange.withValues(alpha: 0.18),
               ),
             ),
-          ),
-        ],
+            Positioned(
+              bottom: -140,
+              left: -100,
+              child: _Glow(
+                size: 380,
+                color: Brand.cobalt.withValues(alpha: 0.45),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 24,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Spacer(),
+                    const BrandLogo(size: 116, radius: 28),
+                    const SizedBox(height: 28),
+                    const BrandWordmark(
+                      wordmarkSize: 52,
+                      descriptorSize: 13,
+                      showTagline: true,
+                      color: Brand.pureWhite,
+                    ),
+                    const Spacer(),
+                    Container(
+                      height: 1,
+                      width: 120,
+                      color: Brand.accentOrange.withValues(alpha: 0.55),
+                    ),
+                    const SizedBox(height: 16),
+                    const DeveloperCredit(),
+                    const SizedBox(height: 8),
+                    Text(
+                      'v${Brand.appVersion}',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        fontFamily: Brand.fontLatin,
+                        fontFamilyFallback: Brand.fontFallback,
+                        fontSize: 11,
+                        color: Colors.white.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

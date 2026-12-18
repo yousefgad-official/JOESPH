@@ -10102,6 +10102,15 @@ class $RecurringRulesTable extends RecurringRules
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  @override
+  late final GeneratedColumn<int> dueDay = GeneratedColumn<int>(
+    'due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -10137,6 +10146,7 @@ class $RecurringRulesTable extends RecurringRules
     payee,
     frequency,
     nextRunAt,
+    dueDay,
     active,
     createdAt,
   ];
@@ -10212,6 +10222,12 @@ class $RecurringRulesTable extends RecurringRules
     } else if (isInserting) {
       context.missing(_nextRunAtMeta);
     }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    }
     if (data.containsKey('active')) {
       context.handle(
         _activeMeta,
@@ -10273,6 +10289,10 @@ class $RecurringRulesTable extends RecurringRules
         DriftSqlType.dateTime,
         data['${effectivePrefix}next_run_at'],
       )!,
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_day'],
+      ),
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -10306,6 +10326,10 @@ class RecurringRuleRow extends DataClass
   /// weekly, monthly or yearly.
   final String frequency;
   final DateTime nextRunAt;
+
+  /// The day of the month the user picked. Kept, because the date itself gets
+  /// clamped in a short month and would otherwise slide for good.
+  final int? dueDay;
   final bool active;
   final DateTime createdAt;
   const RecurringRuleRow({
@@ -10318,6 +10342,7 @@ class RecurringRuleRow extends DataClass
     this.payee,
     required this.frequency,
     required this.nextRunAt,
+    this.dueDay,
     required this.active,
     required this.createdAt,
   });
@@ -10341,6 +10366,9 @@ class RecurringRuleRow extends DataClass
     }
     map['frequency'] = Variable<String>(frequency);
     map['next_run_at'] = Variable<DateTime>(nextRunAt);
+    if (!nullToAbsent || dueDay != null) {
+      map['due_day'] = Variable<int>(dueDay);
+    }
     map['active'] = Variable<bool>(active);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -10361,6 +10389,9 @@ class RecurringRuleRow extends DataClass
           : Value(payee),
       frequency: Value(frequency),
       nextRunAt: Value(nextRunAt),
+      dueDay: dueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDay),
       active: Value(active),
       createdAt: Value(createdAt),
     );
@@ -10383,6 +10414,7 @@ class RecurringRuleRow extends DataClass
       payee: serializer.fromJson<String?>(json['payee']),
       frequency: serializer.fromJson<String>(json['frequency']),
       nextRunAt: serializer.fromJson<DateTime>(json['nextRunAt']),
+      dueDay: serializer.fromJson<int?>(json['dueDay']),
       active: serializer.fromJson<bool>(json['active']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -10402,6 +10434,7 @@ class RecurringRuleRow extends DataClass
       'payee': serializer.toJson<String?>(payee),
       'frequency': serializer.toJson<String>(frequency),
       'nextRunAt': serializer.toJson<DateTime>(nextRunAt),
+      'dueDay': serializer.toJson<int?>(dueDay),
       'active': serializer.toJson<bool>(active),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -10417,6 +10450,7 @@ class RecurringRuleRow extends DataClass
     Value<String?> payee = const Value.absent(),
     String? frequency,
     DateTime? nextRunAt,
+    Value<int?> dueDay = const Value.absent(),
     bool? active,
     DateTime? createdAt,
   }) => RecurringRuleRow(
@@ -10429,6 +10463,7 @@ class RecurringRuleRow extends DataClass
     payee: payee.present ? payee.value : this.payee,
     frequency: frequency ?? this.frequency,
     nextRunAt: nextRunAt ?? this.nextRunAt,
+    dueDay: dueDay.present ? dueDay.value : this.dueDay,
     active: active ?? this.active,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -10447,6 +10482,7 @@ class RecurringRuleRow extends DataClass
       payee: data.payee.present ? data.payee.value : this.payee,
       frequency: data.frequency.present ? data.frequency.value : this.frequency,
       nextRunAt: data.nextRunAt.present ? data.nextRunAt.value : this.nextRunAt,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       active: data.active.present ? data.active.value : this.active,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -10464,6 +10500,7 @@ class RecurringRuleRow extends DataClass
           ..write('payee: $payee, ')
           ..write('frequency: $frequency, ')
           ..write('nextRunAt: $nextRunAt, ')
+          ..write('dueDay: $dueDay, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -10481,6 +10518,7 @@ class RecurringRuleRow extends DataClass
     payee,
     frequency,
     nextRunAt,
+    dueDay,
     active,
     createdAt,
   );
@@ -10497,6 +10535,7 @@ class RecurringRuleRow extends DataClass
           other.payee == this.payee &&
           other.frequency == this.frequency &&
           other.nextRunAt == this.nextRunAt &&
+          other.dueDay == this.dueDay &&
           other.active == this.active &&
           other.createdAt == this.createdAt);
 }
@@ -10511,6 +10550,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
   final Value<String?> payee;
   final Value<String> frequency;
   final Value<DateTime> nextRunAt;
+  final Value<int?> dueDay;
   final Value<bool> active;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
@@ -10524,6 +10564,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     this.payee = const Value.absent(),
     this.frequency = const Value.absent(),
     this.nextRunAt = const Value.absent(),
+    this.dueDay = const Value.absent(),
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -10538,6 +10579,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     this.payee = const Value.absent(),
     required String frequency,
     required DateTime nextRunAt,
+    this.dueDay = const Value.absent(),
     this.active = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
@@ -10559,6 +10601,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Expression<String>? payee,
     Expression<String>? frequency,
     Expression<DateTime>? nextRunAt,
+    Expression<int>? dueDay,
     Expression<bool>? active,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
@@ -10573,6 +10616,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       if (payee != null) 'payee': payee,
       if (frequency != null) 'frequency': frequency,
       if (nextRunAt != null) 'next_run_at': nextRunAt,
+      if (dueDay != null) 'due_day': dueDay,
       if (active != null) 'active': active,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -10589,6 +10633,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Value<String?>? payee,
     Value<String>? frequency,
     Value<DateTime>? nextRunAt,
+    Value<int?>? dueDay,
     Value<bool>? active,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
@@ -10603,6 +10648,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       payee: payee ?? this.payee,
       frequency: frequency ?? this.frequency,
       nextRunAt: nextRunAt ?? this.nextRunAt,
+      dueDay: dueDay ?? this.dueDay,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -10641,6 +10687,9 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     if (nextRunAt.present) {
       map['next_run_at'] = Variable<DateTime>(nextRunAt.value);
     }
+    if (dueDay.present) {
+      map['due_day'] = Variable<int>(dueDay.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -10665,6 +10714,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
           ..write('payee: $payee, ')
           ..write('frequency: $frequency, ')
           ..write('nextRunAt: $nextRunAt, ')
+          ..write('dueDay: $dueDay, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -20684,6 +20734,7 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
       Value<String?> payee,
       required String frequency,
       required DateTime nextRunAt,
+      Value<int?> dueDay,
       Value<bool> active,
       required DateTime createdAt,
       Value<int> rowid,
@@ -20699,6 +20750,7 @@ typedef $$RecurringRulesTableUpdateCompanionBuilder =
       Value<String?> payee,
       Value<String> frequency,
       Value<DateTime> nextRunAt,
+      Value<int?> dueDay,
       Value<bool> active,
       Value<DateTime> createdAt,
       Value<int> rowid,
@@ -20790,6 +20842,11 @@ class $$RecurringRulesTableFilterComposer
 
   ColumnFilters<DateTime> get nextRunAt => $composableBuilder(
     column: $table.nextRunAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -20894,6 +20951,11 @@ class $$RecurringRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dueDay => $composableBuilder(
+    column: $table.dueDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get active => $composableBuilder(
     column: $table.active,
     builder: (column) => ColumnOrderings(column),
@@ -20982,6 +21044,9 @@ class $$RecurringRulesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get nextRunAt =>
       $composableBuilder(column: $table.nextRunAt, builder: (column) => column);
+
+  GeneratedColumn<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => column);
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -21075,6 +21140,7 @@ class $$RecurringRulesTableTableManager
                 Value<String?> payee = const Value.absent(),
                 Value<String> frequency = const Value.absent(),
                 Value<DateTime> nextRunAt = const Value.absent(),
+                Value<int?> dueDay = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -21088,6 +21154,7 @@ class $$RecurringRulesTableTableManager
                 payee: payee,
                 frequency: frequency,
                 nextRunAt: nextRunAt,
+                dueDay: dueDay,
                 active: active,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -21103,6 +21170,7 @@ class $$RecurringRulesTableTableManager
                 Value<String?> payee = const Value.absent(),
                 required String frequency,
                 required DateTime nextRunAt,
+                Value<int?> dueDay = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
@@ -21116,6 +21184,7 @@ class $$RecurringRulesTableTableManager
                 payee: payee,
                 frequency: frequency,
                 nextRunAt: nextRunAt,
+                dueDay: dueDay,
                 active: active,
                 createdAt: createdAt,
                 rowid: rowid,

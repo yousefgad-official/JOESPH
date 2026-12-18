@@ -759,7 +759,7 @@ class _MonthGrid extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? theme.colorScheme.onSecondary.withValues(alpha: 0.65)
-                        : colors.gold,
+                        : colors.accent,
                     shape: BoxShape.circle,
                   ),
                 )

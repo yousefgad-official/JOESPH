@@ -1,3 +1,4 @@
+import '../../core/brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
@@ -45,7 +46,8 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
               indicatorColor: theme.colorScheme.secondary,
               indicatorSize: TabBarIndicatorSize.label,
               labelStyle: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: Brand.fontLatin,
+                fontFamilyFallback: Brand.fontFallback,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),

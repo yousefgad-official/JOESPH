@@ -1,3 +1,4 @@
+import '../../core/brand/brand.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,7 +87,8 @@ class _QrPageState extends ConsumerState<QrPage>
                 indicatorColor: theme.colorScheme.secondary,
                 indicatorSize: TabBarIndicatorSize.label,
                 labelStyle: const TextStyle(
-                  fontFamily: 'Cairo',
+                  fontFamily: Brand.fontLatin,
+                fontFamilyFallback: Brand.fontFallback,
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),

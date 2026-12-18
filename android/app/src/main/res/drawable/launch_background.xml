@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The window the OS paints before Flutter draws its first frame. It is the
-     navy the splash screen opens on, so the launch reads as one screen. -->
+<!-- The window the OS paints before Flutter draws its first frame: the cobalt
+     the splash opens on, with the mark centred, so the launch reads as one
+     screen instead of a colour change. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/brand_navy" />
+    <item android:drawable="@color/brand_cobalt" />
+    <item
+        android:width="112dp"
+        android:height="112dp"
+        android:gravity="center"
+        android:drawable="@drawable/splash_mark" />
 </layer-list>

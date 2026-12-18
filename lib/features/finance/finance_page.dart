@@ -1,3 +1,4 @@
+import '../../core/brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -111,12 +112,14 @@ class _FinancePageState extends ConsumerState<FinancePage>
               // them show and keeps the cut at a tab edge instead of mid-word.
               labelPadding: const EdgeInsets.symmetric(horizontal: 12),
               labelStyle: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: Brand.fontLatin,
+                fontFamilyFallback: Brand.fontFallback,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
               unselectedLabelStyle: const TextStyle(
-                fontFamily: 'Cairo',
+                fontFamily: Brand.fontLatin,
+                fontFamilyFallback: Brand.fontFallback,
                 fontWeight: FontWeight.w500,
                 fontSize: 14,
               ),

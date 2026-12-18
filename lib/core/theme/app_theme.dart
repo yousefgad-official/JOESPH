@@ -10,7 +10,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     required this.success,
     required this.warning,
     required this.danger,
-    required this.gold,
+    required this.accent,
     required this.chartPalette,
     required this.cardBorder,
   });
@@ -18,7 +18,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
   final Color success;
   final Color warning;
   final Color danger;
-  final Color gold;
+  final Color accent;
   final List<Color> chartPalette;
   final Color cardBorder;
 
@@ -26,7 +26,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     success: Brand.successGreen,
     warning: Brand.warningAmber,
     danger: Brand.dangerRed,
-    gold: Brand.premiumGold,
+    accent: Brand.accentOrange,
     cardBorder: Color(0x1FD9A441),
     chartPalette: [
       Color(0xFFD9A441),
@@ -44,7 +44,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     success: Brand.successGreen,
     warning: Color(0xFF8A5C0C),
     danger: Brand.dangerRed,
-    gold: Color(0xFF8A6210),
+    accent: Brand.orangeDeep,
     cardBorder: Color(0x1A101C2B),
     chartPalette: [
       Color(0xFFD9A441),
@@ -63,7 +63,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     Color? success,
     Color? warning,
     Color? danger,
-    Color? gold,
+    Color? accent,
     List<Color>? chartPalette,
     Color? cardBorder,
   }) {
@@ -71,7 +71,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       success: success ?? this.success,
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
-      gold: gold ?? this.gold,
+      accent: accent ?? this.accent,
       chartPalette: chartPalette ?? this.chartPalette,
       cardBorder: cardBorder ?? this.cardBorder,
     );
@@ -84,7 +84,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
-      gold: Color.lerp(gold, other.gold, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
       chartPalette: t < 0.5 ? chartPalette : other.chartPalette,
     );
@@ -99,72 +99,78 @@ extension JoesphColorsContext on BuildContext {
 class AppTheme {
   const AppTheme._();
 
-  static const String fontFamily = 'Cairo';
+  static const String fontFamily = Brand.fontLatin;
+  static const List<String> fontFallback = Brand.fontFallback;
 
   static ThemeData light() {
     const scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: Brand.royalNavy,
+      primary: Brand.cobalt,
       onPrimary: Brand.pureWhite,
-      primaryContainer: Color(0xFFE6EAF0),
-      onPrimaryContainer: Brand.royalNavy,
-      // The brand gold is a fill colour: as text on white it is 2.2:1. In the
-      // light theme it is darkened to 5.5:1, and fills carry white text.
-      secondary: Color(0xFF8A6210),
+      primaryContainer: Color(0xFFDDE4FD),
+      onPrimaryContainer: Color(0xFF10204F),
+      // The accent orange is a fill colour: as text on white it is 3.1:1. In
+      // the light theme it is darkened to 5.9:1 for words, and a fill carries
+      // the dark navy on top of it (5.3:1).
+      secondary: Brand.orangeDeep,
       onSecondary: Brand.pureWhite,
-      secondaryContainer: Color(0xFFF6E7C6),
-      onSecondaryContainer: Color(0xFF5C4310),
-      tertiary: Brand.deepBlue,
+      secondaryContainer: Color(0xFFFBDDD6),
+      onSecondaryContainer: Color(0xFF6B2210),
+      tertiary: Brand.cobalt,
       onTertiary: Brand.pureWhite,
       error: Brand.dangerRed,
       onError: Brand.pureWhite,
       surface: Brand.pureWhite,
-      onSurface: Brand.royalNavy,
-      surfaceContainerHighest: Brand.lightGray,
-      onSurfaceVariant: Color(0xFF4A5A6E),
-      outline: Color(0xFFC9D1DB),
-      outlineVariant: Color(0xFFE3E8EF),
-      shadow: Color(0x1A101C2B),
+      onSurface: Brand.darkNavy,
+      surfaceContainerHighest: Brand.cream,
+      onSurfaceVariant: Color(0xFF4A4F5A),
+      outline: Color(0xFFCFC9BC),
+      outlineVariant: Color(0xFFE7E1D4),
+      shadow: Color(0x1A1C1E25),
     );
     return _base(scheme, JoesphColors.light).copyWith(
-      scaffoldBackgroundColor: Brand.lightGray,
+      scaffoldBackgroundColor: Brand.cream,
     );
   }
 
   static ThemeData dark() {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: Brand.premiumGold,
-      onPrimary: Brand.royalNavy,
-      primaryContainer: Brand.deepBlue,
-      onPrimaryContainer: Brand.pureWhite,
-      secondary: Brand.premiumGold,
-      onSecondary: Brand.royalNavy,
-      secondaryContainer: Color(0xFF2A3F5C),
-      onSecondaryContainer: Color(0xFFF6E7C6),
-      tertiary: Color(0xFF9DB6D6),
-      onTertiary: Brand.royalNavy,
-      error: Color(0xFFE06A6A),
-      onError: Brand.royalNavy,
-      surface: Brand.navyCard,
+      primary: Brand.cobalt,
+      onPrimary: Brand.pureWhite,
+      primaryContainer: Color(0xFF1B2A6B),
+      onPrimaryContainer: Color(0xFFDDE4FD),
+      secondary: Brand.accentOrange,
+      onSecondary: Brand.darkNavy,
+      secondaryContainer: Color(0xFF3A2A28),
+      onSecondaryContainer: Color(0xFFFFD9CF),
+      tertiary: Color(0xFF9DB4FF),
+      onTertiary: Brand.darkNavy,
+      error: Color(0xFFF08A85),
+      onError: Brand.darkNavy,
+      surface: Brand.surfaceDark,
       onSurface: Brand.pureWhite,
-      surfaceContainerHighest: Brand.navyElevated,
-      onSurfaceVariant: Color(0xFFB6C2D1),
-      outline: Color(0xFF3A4E68),
-      outlineVariant: Color(0xFF2A3B52),
+      surfaceContainerHighest: Brand.surfaceDarkElevated,
+      onSurfaceVariant: Color(0xFFB9BDC7),
+      outline: Color(0xFF44485A),
+      outlineVariant: Color(0xFF33374A),
       shadow: Color(0x66000000),
     );
     return _base(scheme, JoesphColors.dark).copyWith(
-      scaffoldBackgroundColor: Brand.royalNavy,
+      scaffoldBackgroundColor: Brand.darkNavy,
     );
   }
 
   static ThemeData _base(ColorScheme scheme, JoesphColors colors) {
     final isDark = scheme.brightness == Brightness.dark;
+    // The accent as a word or an icon: the full orange on a dark surface, the
+    // darkened one on a light surface, where 3.1:1 is not readable.
+    final accent = isDark ? Brand.accentOrange : Brand.orangeDeep;
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFallback,
       extensions: [colors],
       visualDensity: VisualDensity.standard,
     );
@@ -172,6 +178,7 @@ class AppTheme {
     final textTheme = base.textTheme
         .apply(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           bodyColor: scheme.onSurface,
           displayColor: scheme.onSurface,
         )
@@ -212,7 +219,7 @@ class AppTheme {
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: isDark ? Brand.royalNavy : Brand.pureWhite,
+        backgroundColor: isDark ? Brand.darkNavy : Brand.pureWhite,
         foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: false,
@@ -222,8 +229,8 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? Brand.navyCard : Brand.pureWhite,
-        indicatorColor: Brand.premiumGold.withValues(alpha: isDark ? 0.22 : 0.18),
+        backgroundColor: isDark ? Brand.surfaceDark : Brand.pureWhite,
+        indicatorColor: accent.withValues(alpha: isDark ? 0.22 : 0.18),
         elevation: 0,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -235,7 +242,7 @@ class AppTheme {
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? Brand.premiumGold
+                ? accent
                 : scheme.onSurfaceVariant,
           ),
         ),
@@ -243,20 +250,21 @@ class AppTheme {
           (states) => IconThemeData(
             size: 22,
             color: states.contains(WidgetState.selected)
-                ? Brand.premiumGold
+                ? accent
                 : scheme.onSurfaceVariant,
           ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: isDark ? Brand.navyCard : Brand.pureWhite,
-        indicatorColor: Brand.premiumGold.withValues(alpha: isDark ? 0.22 : 0.18),
-        selectedIconTheme: const IconThemeData(color: Brand.premiumGold),
+        backgroundColor: isDark ? Brand.surfaceDark : Brand.pureWhite,
+        indicatorColor: accent.withValues(alpha: isDark ? 0.22 : 0.18),
+        selectedIconTheme: IconThemeData(color: accent),
         unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
-        selectedLabelTextStyle: const TextStyle(
+        selectedLabelTextStyle: TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFallback,
           fontWeight: FontWeight.w700,
-          color: Brand.premiumGold,
+          color: accent,
           fontSize: 12,
         ),
         unselectedLabelTextStyle: TextStyle(
@@ -267,7 +275,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? Brand.navyElevated : Brand.pureWhite,
+        fillColor: isDark ? Brand.surfaceDarkElevated : Brand.pureWhite,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: Space.l,
           vertical: Space.m,
@@ -280,9 +288,9 @@ class AppTheme {
           borderRadius: Radii.cardBorder,
           borderSide: BorderSide(color: scheme.outlineVariant),
         ),
-        focusedBorder: const OutlineInputBorder(
+        focusedBorder: OutlineInputBorder(
           borderRadius: Radii.cardBorder,
-          borderSide: BorderSide(color: Brand.premiumGold, width: 1.6),
+          borderSide: BorderSide(color: accent, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: Radii.cardBorder,
@@ -291,8 +299,8 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: Brand.premiumGold,
-          foregroundColor: Brand.royalNavy,
+          backgroundColor: Brand.cobalt,
+          foregroundColor: Brand.pureWhite,
           minimumSize: const Size(0, 48),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
@@ -317,7 +325,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: Brand.premiumGold,
+          foregroundColor: accent,
           textStyle: const TextStyle(
             fontFamily: fontFamily,
             fontWeight: FontWeight.w600,
@@ -325,7 +333,7 @@ class AppTheme {
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: isDark ? Brand.navyElevated : Brand.lightGray,
+        backgroundColor: isDark ? Brand.surfaceDarkElevated : Brand.cream,
         side: BorderSide(color: colors.cardBorder),
         shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         labelStyle: TextStyle(
@@ -341,7 +349,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? Brand.navyElevated : Brand.royalNavy,
+        backgroundColor: isDark ? Brand.surfaceDarkElevated : Brand.darkNavy,
         contentTextStyle: const TextStyle(
           fontFamily: fontFamily,
           color: Brand.pureWhite,

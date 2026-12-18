@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand royal navy, kept equal to Brand.royalNavy in lib/core/brand.
-         The window the process starts in has to be the colour the app opens
-         on, or the first frame flashes white. -->
-    <color name="brand_navy">#101C2B</color>
+    <!-- Kept equal to Brand.cobalt, Brand.darkNavy and Brand.accentOrange in
+         lib/core/brand. The window the process starts in has to be the colour
+         the app opens on, or the first frame flashes another colour. -->
+    <color name="brand_cobalt">#2857EC</color>
+    <color name="brand_navy">#1C1E25</color>
+    <color name="brand_orange">#F06647</color>
 </resources>

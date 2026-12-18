@@ -28,7 +28,7 @@ class BudgetProgressCard extends StatelessWidget {
 
     final levelColor = switch (progress.level) {
       BudgetAlertLevel.none => colors.success,
-      BudgetAlertLevel.at50 => colors.gold,
+      BudgetAlertLevel.at50 => colors.accent,
       BudgetAlertLevel.at75 => colors.warning,
       BudgetAlertLevel.at90 => colors.warning,
       BudgetAlertLevel.exceeded => colors.danger,

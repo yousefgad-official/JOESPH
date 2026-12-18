@@ -12,43 +12,54 @@ class Brand {
   static const String descriptor = 'PERSONAL LIFE MANAGEMENT';
   static const String tagline = 'Organize • Plan • Achieve';
 
-  /// The same two lines in Arabic. The Arabic interface carries no Latin
-  /// wording other than the name itself.
-  static const String descriptorAr = 'إدارة حياة شخصية';
+  /// The descriptor is part of the logo lockup, so it stays in Latin letters in
+  /// both interfaces, exactly as the artwork draws it. Only the tagline is
+  /// Arabic.
   static const String taglineAr = 'رتّب • خطّط • حقّق';
 
-  static String descriptorFor(String languageCode) =>
-      languageCode == 'ar' ? descriptorAr : descriptor;
+  static String descriptorFor(String languageCode) => descriptor;
 
   static String taglineFor(String languageCode) =>
       languageCode == 'ar' ? taglineAr : tagline;
+
   static const String developerCredit = 'Programmed by Eng. Youssef Gad';
   static const String developerCreditAr = 'برمجة المهندس يوسف جاد';
 
   // Kept equal to pubspec.yaml by test/brand/version_test.dart.
-  static const String appVersion = '0.2.0';
-  static const int buildNumber = 2;
+  static const String appVersion = '0.2.1';
+  static const int buildNumber = 3;
   static const String releaseYear = '2026';
 
-  // Brand palette, from the JOESPH brand guidelines v1.0.
-  static const Color royalNavy = Color(0xFF101C2B);
-  static const Color premiumGold = Color(0xFFD9A441);
-  static const Color deepBlue = Color(0xFF263B59);
+  // Typography from the brand kit: Montserrat for Latin, Tajawal for Arabic.
+  // The fallback list is what lets one family cover both scripts: a glyph
+  // Montserrat does not have is looked up in Tajawal before the system font.
+  static const String fontLatin = 'Montserrat';
+  static const String fontArabic = 'Tajawal';
+  static const List<String> fontFallback = <String>[fontArabic];
+
+  // Palette from the brand kit the user supplied.
+  //
+  // Cobalt is the fill colour: white on it is 5.7:1 and it is 5.7:1 as text on
+  // white. The accent orange is a fill and an indicator, not small text: on
+  // white it is 3.1:1, so the light theme darkens it to 5.9:1 for words.
+  static const Color cobalt = Color(0xFF2857EC);
+  static const Color accentOrange = Color(0xFFF06647);
+  static const Color orangeDeep = Color(0xFFB33A1E);
+  static const Color darkNavy = Color(0xFF1C1E25);
+  static const Color cream = Color(0xFFF3EFE6);
   static const Color pureWhite = Color(0xFFFFFFFF);
-  static const Color lightGray = Color(0xFFF3F5F8);
   static const Color successGreen = Color(0xFF23865A);
   static const Color warningAmber = Color(0xFFC88724);
   static const Color dangerRed = Color(0xFFC44747);
 
   // Surface tints inside the navy family, used for dark cards and rails.
-  static const Color navyCard = Color(0xFF17273A);
-  static const Color navyElevated = Color(0xFF1E3149);
-  static const Color goldDeep = Color(0xFF8A6A2A);
+  static const Color surfaceDark = Color(0xFF242730);
+  static const Color surfaceDarkElevated = Color(0xFF2C303A);
 
-  /// Gold gradient used for the wordmark and the primary accent.
-  static const LinearGradient goldGradient = LinearGradient(
+  /// The two colours the mark is drawn with, in the order it draws them.
+  static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFFE39A), premiumGold, Color(0xFFA96E16)],
+    colors: [cobalt, accentOrange],
   );
 }
