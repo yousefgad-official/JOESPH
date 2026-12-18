@@ -31,12 +31,25 @@ class ScanCropPage extends StatefulWidget {
 
 class _ScanCropPageState extends State<ScanCropPage> {
   late final (int, int) _size = PageImage.sizeOf(widget.bytes);
-  late List<ScanCorner> _corners = _initialCorners();
+  /// The outline the page's own edges suggest. Found on a background isolate
+  /// as soon as the screen opens: the search reads every pixel, and doing it
+  /// on the frame thread froze the screen for the first frames.
+  late List<ScanCorner> _corners = _defaultCorners();
   bool _busy = false;
 
-  List<ScanCorner> _initialCorners() {
-    final found = PageImage.detectPageCorners(widget.bytes);
-    if (found.length == 4) return found;
+  @override
+  void initState() {
+    super.initState();
+    _detect();
+  }
+
+  Future<void> _detect() async {
+    final found = await compute(PageImage.detectPageCorners, widget.bytes);
+    if (!mounted || found.length != 4) return;
+    setState(() => _corners = found);
+  }
+
+  List<ScanCorner> _defaultCorners() {
     final (width, height) = _size;
     final dx = width * 0.05;
     final dy = height * 0.05;
@@ -48,8 +61,11 @@ class _ScanCropPageState extends State<ScanCropPage> {
     ];
   }
 
-  void _findEdges() {
-    final found = PageImage.detectPageCorners(widget.bytes);
+  Future<void> _findEdges() async {
+    setState(() => _busy = true);
+    final found = await compute(PageImage.detectPageCorners, widget.bytes);
+    if (!mounted) return;
+    setState(() => _busy = false);
     if (found.length != 4) {
       showToast(context, context.strings.t(L.scanStraightenFailed));
       return;

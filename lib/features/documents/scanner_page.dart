@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,15 @@ import '../common/toast.dart';
 
 /// One page on its way to a PDF: the bytes as they came off the camera, plus
 /// the quarter turns the user applied.
+/// The image work for one page, on its own isolate.
+Uint8List _renderPage(List<Object> args) {
+  final bytes = args[0] as Uint8List;
+  final turns = args[1] as int;
+  final filter = ScanFilter.values[args[2] as int];
+  final turned = PageImage.rotate(bytes, turns);
+  return PageImage.apply(turned, filter);
+}
+
 class _ScanPage {
   _ScanPage(this.original);
 
@@ -117,17 +127,23 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
     });
   }
 
-  Uint8List _render(_ScanPage page) {
-    final turned = PageImage.rotate(page.original, page.turns);
-    return PageImage.apply(turned, _filter);
-  }
+  /// Runs off the UI thread: a phone photo is a few million pixels, and
+  /// decoding, turning and filtering it on the frame thread froze the screen
+  /// for as long as it took.
+  Future<Uint8List> _render(_ScanPage page) => compute(
+    _renderPage,
+    <Object>[page.original, page.turns, _filter.index],
+  );
 
   Future<void> _save() async {
     final strings = context.strings;
     if (_pages.isEmpty) return;
     setState(() => _busy = true);
     try {
-      final rendered = [for (final page in _pages) _render(page)];
+      final rendered = <Uint8List>[];
+      for (final page in _pages) {
+        rendered.add(await _render(page));
+      }
       final title = _title.text.trim().isEmpty
           ? strings.t(L.scanDefaultTitle)
           : _title.text.trim();
