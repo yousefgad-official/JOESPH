@@ -164,9 +164,24 @@ class _FinancePageState extends ConsumerState<FinancePage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // The centre states the amount the slices add up to, not
+                      // how many categories there are: a number with no unit
+                      // reads as a mystery.
                       Text(
-                        Numerals.count(slices.length, isArabic: ar),
-                        style: text.titleMedium,
+                        Numerals.of(
+                          Money(
+                            slices.fold<int>(0, (sum, item) => sum + item.minor),
+                            currency,
+                          ).format(
+                            withSymbol: false,
+                            languageCode: s.locale.languageCode,
+                          ),
+                          isArabic: ar,
+                        ),
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
                       ),
                       Text(
                         s.t(S.finByCategory).split(' ').first,

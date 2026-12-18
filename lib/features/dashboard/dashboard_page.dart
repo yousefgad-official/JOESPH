@@ -99,6 +99,10 @@ class DashboardPage extends ConsumerWidget {
                       .format(languageCode: s.locale.languageCode),
                   isArabic: ar,
                 ),
+                // The balance is opening balances plus what moved since, so the
+                // card says so instead of showing a figure the month's income
+                // and spending cannot explain.
+                caption: s.t(S.dashBalanceOpening),
                 icon: Icons.account_balance_wallet_outlined,
                 tone: c.brand,
                 onTap: () => onNavigate(AppSection.finance),

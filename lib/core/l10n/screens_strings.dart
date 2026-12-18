@@ -31,6 +31,7 @@ class S {
   // Names of the categories the app seeds itself. A category the user creates
   // keeps the name they typed; these follow the interface language.
   static const catFood = 'catFood';
+  static const dashBalanceOpening = 'dashBalanceOpening';
   static const catTransport = 'catTransport';
   static const catBills = 'catBills';
   static const catShopping = 'catShopping';
@@ -179,6 +180,7 @@ const Map<String, String> screensAr = {
   S.dashRecent: 'آخر الحركات',
   S.dashSeeAll: 'شوف الكل',
   S.catFood: 'طعام ومشروبات',
+  S.dashBalanceOpening: 'مع الأرصدة الافتتاحية',
   S.catTransport: 'مواصلات',
   S.catBills: 'فواتير',
   S.catShopping: 'مشتريات',
@@ -313,6 +315,7 @@ const Map<String, String> screensEn = {
   S.dashRecent: 'Recent activity',
   S.dashSeeAll: 'See all',
   S.catFood: 'Food',
+  S.dashBalanceOpening: 'with opening balances',
   S.catTransport: 'Transport',
   S.catBills: 'Bills',
   S.catShopping: 'Shopping',
