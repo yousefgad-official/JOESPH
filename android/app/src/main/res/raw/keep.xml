@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon is named from Dart, not from the manifest and not
+     from Java, so the release build's resource shrinker sees no reference to it
+     and deletes it. The released 0.2.0 APK shipped without it: the app threw
+     invalid_icon from flutter_local_notifications before runApp and never drew
+     a frame, which is the black screen the user saw. Keeping the drawable here
+     is what makes the release build behave like the debug one. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

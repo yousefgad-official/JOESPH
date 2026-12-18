@@ -44,4 +44,32 @@ void main() {
       reason: 'without this receiver a scheduled alert never fires at all',
     );
   });
+
+  // The released 0.2.0 APK shipped without res/drawable/ic_notification: the
+  // resource shrinker saw no reference to it, because the name only exists in
+  // Dart. flutter_local_notifications threw invalid_icon from startup, before
+  // the first frame, and the app opened on a black screen. The keep file is the
+  // fix, so its absence has to fail here rather than on the user's phone.
+  test('the notification icon survives the release resource shrinker', () {
+    final icon = File('android/app/src/main/res/drawable/ic_notification.xml');
+    expect(
+      icon.existsSync(),
+      isTrue,
+      reason: 'the notification icon is what the alert shade draws',
+    );
+
+    final keep = File('android/app/src/main/res/raw/keep.xml');
+    expect(
+      keep.existsSync(),
+      isTrue,
+      reason:
+          'without a keep file the release build deletes the icon, and the app '
+          'never draws its first frame',
+    );
+    expect(
+      keep.readAsStringSync(),
+      contains('@drawable/ic_notification'),
+      reason: 'the keep file has to name the icon the app looks up at runtime',
+    );
+  });
 }

@@ -99,6 +99,10 @@ class NotificationService {
 
   static bool _initialized = false;
 
+  /// Set when the platform refused to set notifications up, so the reminder
+  /// panel can say why instead of the app failing to open.
+  static Object? initializationError;
+
   static Future<void> initialize() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
@@ -115,13 +119,23 @@ class NotificationService {
       appUserModelId: 'YoussefGad.JOESPH.App',
       guid: 'a7c1f2e4-8b3d-4c6a-9e2f-1d5b7c9a3e60',
     );
-    await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: android,
-        windows: windows,
-      ),
-    );
-    _initialized = true;
+    try {
+      await _plugin.initialize(
+        settings: const InitializationSettings(
+          android: android,
+          windows: windows,
+        ),
+      );
+      _initialized = true;
+      initializationError = null;
+    } catch (error) {
+      // Reminders are one feature; the app opening is every feature. A build
+      // whose notification icon was stripped by the release resource shrinker
+      // threw invalid_icon right here, before the first frame, and the app
+      // never drew a screen. The failure is kept so the reminder panel can
+      // report it.
+      initializationError = error;
+    }
   }
 
   static AndroidFlutterLocalNotificationsPlugin? get _android =>
@@ -166,6 +180,7 @@ class NotificationService {
     NotificationKind kind = NotificationKind.event,
   }) async {
     await initialize();
+    if (!_initialized) return;
     final scheduled = tz.TZDateTime.from(when, tz.local);
     if (scheduled.isBefore(tz.TZDateTime.now(tz.local))) return;
 
@@ -196,6 +211,7 @@ class NotificationService {
     NotificationKind kind = NotificationKind.medication,
   }) async {
     await initialize();
+    if (!_initialized) return;
     final permissions = await check();
     await _plugin.zonedSchedule(
       id: id,
@@ -244,6 +260,7 @@ class NotificationService {
     NotificationKind kind = NotificationKind.event,
   }) async {
     await initialize();
+    if (!_initialized) return;
     await _plugin.show(
       id: id,
       title: title,
@@ -258,12 +275,14 @@ class NotificationService {
   /// How many reminders the operating system is currently holding for us.
   static Future<int> pendingCount() async {
     await initialize();
+    if (!_initialized) return 0;
     final pending = await _plugin.pendingNotificationRequests();
     return pending.length;
   }
 
   static Future<void> cancel(int id) async {
     await initialize();
+    if (!_initialized) return;
     await _plugin.cancel(id: id);
   }
 }

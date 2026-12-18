@@ -171,6 +171,7 @@ jobs:
             if [ ! -f app-in-front ]; then echo "the app did not come to the front"; exit 1; fi
             adb shell settings put system pointer_location 0 || true
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
+            FRAMES=$(adb shell dumpsys gfxinfo com.joesph.joesph | tr -d '\r' | grep -m1 'Total frames rendered' | tr -dc '0-9'); adb logcat -d > screenshots/logcat-release-launch.txt || true; echo "frames drawn by the release build: ${FRAMES:-none}"; if [ -z "$FRAMES" ] || [ "$FRAMES" -lt 1 ]; then echo '::error::the release build never drew a frame'; grep -i 'E/flutter' screenshots/logcat-release-launch.txt | tail -30 || true; exit 1; fi; if grep -q 'Unhandled Exception' screenshots/logcat-release-launch.txt; then echo '::error::the release build logged an unhandled exception'; grep -A8 'Unhandled Exception' screenshots/logcat-release-launch.txt | tail -40 || true; exit 1; fi
             ls -l screenshots
       - uses: actions/upload-artifact@v4
         # Keep the screenshots even when a later proof step fails: they are how
