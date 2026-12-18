@@ -132,13 +132,15 @@ class DriftSettingsRepository implements SettingsRepository {
     final settingsTable = _db.settingsEntries.actualTableName;
     final tables = [
       for (final table in _db.allTables)
-        if (table.actualTableName != settingsTable) table.actualTableName,
+        if (table.actualTableName != settingsTable) table,
     ];
     await _db.customStatement('PRAGMA foreign_keys = OFF');
     try {
       await _db.transaction(() async {
-        for (final name in tables) {
-          await _db.customStatement('DELETE FROM "$name"');
+        // Through drift, not a raw statement: a raw DELETE leaves every open
+        // stream on its old rows, so screens kept showing the deleted data.
+        for (final table in tables) {
+          await _db.delete(table).go();
         }
         await (_db.delete(_db.settingsEntries)..where(
               (row) => row.key.isIn([_keyPinHash, _keyPinSalt]),
