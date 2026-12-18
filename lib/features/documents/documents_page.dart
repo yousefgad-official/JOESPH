@@ -104,25 +104,33 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             '${Money(balance.balanceMinor, currency).format()}',
     ];
 
-    final bytes = await BrandedPdf.build(
-      title: strings.t(L.monthlySummary),
-      lines: lines,
-    );
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File(
-      '${directory.path}/joesph-summary-'
-      '${DateTime.now().millisecondsSinceEpoch}.pdf',
-    );
-    await file.writeAsBytes(bytes);
-    await ref
-        .read(documentRepositoryProvider)
-        .add(
-          path: file.path,
-          title: file.uri.pathSegments.last,
-          sizeBytes: bytes.length,
-        );
-    if (!mounted) return;
-    showToast(context, strings.t(L.exportPdfDone));
+    // Building the PDF, writing it and filing it can each fail on a device with
+    // no room or no documents folder. The button used to sit there doing
+    // nothing when that happened; now the user is told.
+    try {
+      final bytes = await BrandedPdf.build(
+        title: strings.t(L.monthlySummary),
+        lines: lines,
+      );
+      final directory = await getApplicationDocumentsDirectory();
+      final file = File(
+        '${directory.path}/joesph-summary-'
+        '${DateTime.now().millisecondsSinceEpoch}.pdf',
+      );
+      await file.writeAsBytes(bytes);
+      await ref
+          .read(documentRepositoryProvider)
+          .add(
+            path: file.path,
+            title: file.uri.pathSegments.last,
+            sizeBytes: bytes.length,
+          );
+      if (!mounted) return;
+      showToast(context, strings.t(L.exportPdfDone));
+    } catch (_) {
+      if (!mounted) return;
+      showToast(context, strings.t(L.exportFailed));
+    }
   }
 
   Future<void> _open(DocumentItem item) async {

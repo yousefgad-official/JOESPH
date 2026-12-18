@@ -285,6 +285,7 @@ class L {
   static const openDocument = 'openDocument';
   static const exportPdf = 'exportPdf';
   static const exportPdfDone = 'exportPdfDone';
+  static const exportFailed = 'exportFailed';
   static const documentsLocalNote = 'documentsLocalNote';
   static const searchDocuments = 'searchDocuments';
   static const pdfViewerNote = 'pdfViewerNote';
