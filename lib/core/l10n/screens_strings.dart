@@ -32,6 +32,8 @@ class S {
   // keeps the name they typed; these follow the interface language.
   static const catFood = 'catFood';
   static const dashBalanceOpening = 'dashBalanceOpening';
+  static const navChat = 'navChat';
+  static const navTools = 'navTools';
   static const searchTitle = 'searchTitle';
   static const searchSubtitle = 'searchSubtitle';
   static const searchHint = 'searchHint';
@@ -220,6 +222,8 @@ const Map<String, String> screensAr = {
   S.dashSeeAll: 'شوف الكل',
   S.catFood: 'طعام ومشروبات',
   S.dashBalanceOpening: 'مع الأرصدة الافتتاحية',
+  S.navChat: 'محادثة',
+  S.navTools: 'الأدوات',
   S.searchTitle: 'بحث',
   S.searchSubtitle: 'في كل حاجة في التطبيق',
   S.searchHint: 'اكتب كلمة',
@@ -397,6 +401,8 @@ const Map<String, String> screensEn = {
   S.dashSeeAll: 'See all',
   S.catFood: 'Food',
   S.dashBalanceOpening: 'with opening balances',
+  S.navChat: 'Chat',
+  S.navTools: 'Tools',
   S.searchTitle: 'Search',
   S.searchSubtitle: 'Everything in the app',
   S.searchHint: 'Type a word',

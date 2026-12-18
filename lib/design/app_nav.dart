@@ -26,14 +26,17 @@ class AppBottomBar extends StatelessWidget {
     required this.items,
     required this.index,
     required this.onSelect,
-    required this.onCreate,
+    this.onCreate,
     this.createLabel = 'إضافة',
   });
 
   final List<AppNavItem> items;
   final int index;
   final ValueChanged<int> onSelect;
-  final VoidCallback onCreate;
+
+  /// The middle create button. Omitted, the bar is destinations only, which is
+  /// what the five-tab bar the brief asks for needs.
+  final VoidCallback? onCreate;
   final String createLabel;
 
   @override
@@ -51,10 +54,10 @@ class AppBottomBar extends StatelessWidget {
           child: Row(
             children: [
               for (var i = 0; i < items.length; i++) ...[
-                if (i == 2) _createButton(context),
+                if (i == 2 && onCreate != null) _createButton(context),
                 Expanded(child: _destination(context, i)),
               ],
-              if (items.length < 3) _createButton(context),
+              if (items.length < 3 && onCreate != null) _createButton(context),
             ],
           ),
         ),

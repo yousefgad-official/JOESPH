@@ -112,6 +112,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 section: section,
                 onSelect: _select,
                 onCreate: _openCreate,
+                onOpenTools: _openMore,
                 child: page,
               );
         return BudgetAlertWatcher(child: shell);
@@ -125,19 +126,23 @@ class _MobileShell extends StatelessWidget {
     required this.section,
     required this.onSelect,
     required this.onCreate,
+    required this.onOpenTools,
     required this.child,
   });
 
   final AppSection section;
   final ValueChanged<AppSection> onSelect;
   final VoidCallback onCreate;
+  final VoidCallback onOpenTools;
   final Widget child;
 
+  /// The five tabs the brief names, in its order. The fifth opens the tools
+  /// sheet instead of a section, so it is not in this list.
   static const _destinations = <AppSection>[
     AppSection.home,
-    AppSection.tasks,
-    AppSection.calendar,
-    AppSection.finance,
+    AppSection.assistant,
+    AppSection.search,
+    AppSection.agent,
   ];
 
   @override
@@ -154,24 +159,30 @@ class _MobileShell extends StatelessWidget {
             selectedIcon: Icons.home_rounded,
           ),
           AppNavItem(
-            label: s.t(S.tasksTitle),
-            icon: Icons.check_circle_outline_rounded,
-            selectedIcon: Icons.check_circle_rounded,
+            label: s.t(S.navChat),
+            icon: Icons.chat_bubble_outline_rounded,
+            selectedIcon: Icons.chat_bubble_rounded,
           ),
           AppNavItem(
-            label: s.t(L.navCalendar),
-            icon: Icons.calendar_month_outlined,
-            selectedIcon: Icons.calendar_month_rounded,
+            label: s.t(S.searchTitle),
+            icon: Icons.search_rounded,
+            selectedIcon: Icons.search_rounded,
           ),
           AppNavItem(
-            label: s.t(L.navFinance),
-            icon: Icons.account_balance_wallet_outlined,
-            selectedIcon: Icons.account_balance_wallet_rounded,
+            label: s.t(S.agentTitle),
+            icon: Icons.hub_outlined,
+            selectedIcon: Icons.hub_rounded,
+          ),
+          AppNavItem(
+            label: s.t(S.navTools),
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view_rounded,
           ),
         ],
         index: index < 0 ? 0 : index,
-        onSelect: (i) => onSelect(_destinations[i]),
-        onCreate: onCreate,
+        onSelect: (i) => i < _destinations.length
+            ? onSelect(_destinations[i])
+            : onOpenTools(),
         createLabel: s.t(S.addSheetTitle),
       ),
     );
