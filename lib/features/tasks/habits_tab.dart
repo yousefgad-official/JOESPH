@@ -23,6 +23,7 @@ class HabitsTab extends ConsumerWidget {
     final strings = context.strings;
     final name = TextEditingController();
     var schedule = '1111111';
+    var error = '';
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -33,7 +34,10 @@ class HabitsTab extends ConsumerWidget {
             children: [
               TextField(
                 controller: name,
-                decoration: InputDecoration(labelText: strings.t(L.habitName)),
+                decoration: InputDecoration(
+                  labelText: strings.t(L.habitName),
+                  errorText: error.isEmpty ? null : error,
+                ),
               ),
               const SizedBox(height: Space.m),
               Wrap(
@@ -59,7 +63,21 @@ class HabitsTab extends ConsumerWidget {
               child: Text(strings.t(L.cancel)),
             ),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
+              // Saving used to close the dialog and then do nothing at all when
+              // the name was empty or no day was picked: the button looked
+              // broken. It now says what is missing and leaves the dialog open.
+              onPressed: () {
+                final trimmed = name.text.trim();
+                if (trimmed.isEmpty) {
+                  setState(() => error = strings.t(L.habitNeedsName));
+                  return;
+                }
+                if (!schedule.contains('1')) {
+                  setState(() => error = strings.t(L.habitNeedsDay));
+                  return;
+                }
+                Navigator.of(context).pop(true);
+              },
               child: Text(strings.t(L.save)),
             ),
           ],
@@ -72,10 +90,8 @@ class HabitsTab extends ConsumerWidget {
       return;
     }
     if (trimmed.isEmpty || !schedule.contains('1')) {
-      if (context.mounted) {
-        // A habit with no days would never be due, so it is not saved.
-        ScaffoldMessenger.maybeOf(context);
-      }
+      // The dialog refuses to close on an empty name or an empty week, so this
+      // is only reachable if a caller popped it another way.
       name.dispose();
       return;
     }

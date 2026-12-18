@@ -371,6 +371,8 @@ class L {
   static const habitsTab = 'habitsTab';
   static const newHabit = 'newHabit';
   static const habitName = 'habitName';
+  static const habitNeedsName = 'habitNeedsName';
+  static const habitNeedsDay = 'habitNeedsDay';
   static const emptyHabits = 'emptyHabits';
   static const streakLabel = 'streakLabel';
   static const bestStreak = 'bestStreak';
