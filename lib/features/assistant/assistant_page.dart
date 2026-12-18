@@ -252,7 +252,11 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             child: messages.isEmpty
                 ? Center(
                     child: Text(
-                      strings.t(L.assistantNotConfigured),
+                      // Configured or not, the screen said "not set up" - the
+                      // one message that tells a set-up assistant it is broken.
+                      configured
+                          ? strings.t(L.assistantReady)
+                          : strings.t(L.assistantNotConfigured),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

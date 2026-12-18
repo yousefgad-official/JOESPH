@@ -308,6 +308,7 @@ class L {
   static const qrPayloadHint = 'qrPayloadHint';
 
   static const assistantNotConfigured = 'assistantNotConfigured';
+  static const assistantReady = 'assistantReady';
   static const assistantConfigure = 'assistantConfigure';
   static const assistantBaseUrl = 'assistantBaseUrl';
   static const assistantModel = 'assistantModel';
