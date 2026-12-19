@@ -321,8 +321,10 @@ class HabitsTab extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(
+                // No spaces around the slash: "4 / 28" reads as a fraction
+                // split in two, and the label is a count out of 28.
                 '${strings.t(L.keptLastFourWeeks)} '
-                '${summary.keptDays} / 28',
+                '${summary.keptDays}/28',
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontSize: 10,
                   color: theme.colorScheme.onSurfaceVariant,

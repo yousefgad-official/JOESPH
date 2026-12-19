@@ -248,7 +248,11 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          child: TrendBarChart(months: trend, locale: locale),
+          child: TrendBarChart(
+            months: trend,
+            locale: locale,
+            currency: currency,
+          ),
         ),
         const SizedBox(height: Space.l),
         SectionCard(

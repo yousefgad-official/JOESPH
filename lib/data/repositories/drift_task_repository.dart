@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../domain/models/task_item.dart';
+import '../../domain/models/task_ordering.dart';
 import '../../domain/repositories/task_repository.dart';
 import '../db/app_database.dart';
 
@@ -41,14 +42,13 @@ class DriftTaskRepository implements TaskRepository {
     if (projectId != null) {
       select.where((t) => t.projectId.equals(projectId));
     }
-    select.orderBy([
-      (t) => OrderingTerm.asc(t.status),
-      (t) => OrderingTerm.asc(t.dueAt),
-      (t) => OrderingTerm.desc(t.createdAt),
-    ]);
 
+    // The order the user reads is worked out in one place (task_ordering.dart):
+    // late, due today, upcoming, undated, done. The database cannot express it
+    // as plain column order, because an undated task has to come after a dated
+    // one and SQLite sorts NULL first.
     return select.watch().map(
-      (rows) => rows.map(_toDomain).toList(growable: false),
+      (rows) => sortTasks(rows.map(_toDomain).toList(growable: false), now),
     );
   }
 
