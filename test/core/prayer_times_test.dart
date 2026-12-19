@@ -76,4 +76,52 @@ void main() {
     expect(bearing, closeTo(136, 4));
     expect(compassLabel(bearing), 'جنوب-شرق');
   });
+
+  // The card said "الشروق" all night, after midnight and before dawn, because
+  // the loop that chose the next prayer started at the second entry and never
+  // looked at Fajr. These three times are the whole window: before dawn, after
+  // dawn, and after the last prayer.
+  group('the next moment on the prayer card', () {
+    final entries = <({String label, DateTime time})>[
+      (label: 'الفجر', time: DateTime(2026, 12, 19, 5, 13)),
+      (label: 'الشروق', time: DateTime(2026, 12, 19, 6, 46)),
+      (label: 'الظهر', time: DateTime(2026, 12, 19, 11, 52)),
+      (label: 'العصر', time: DateTime(2026, 12, 19, 14, 40)),
+      (label: 'المغرب', time: DateTime(2026, 12, 19, 16, 58)),
+      (label: 'العشاء', time: DateTime(2026, 12, 19, 18, 22)),
+    ];
+    final tomorrowFajr = DateTime(2026, 12, 20, 5, 14);
+
+    test('01:43 is still before Fajr, so Fajr is the next prayer', () {
+      final next = nextPrayerMoment(
+        entries: entries,
+        now: DateTime(2026, 12, 19, 1, 43),
+        fajrLabel: 'الفجر',
+        tomorrowFajr: tomorrowFajr,
+      );
+      expect(next.label, 'الفجر');
+      expect(next.time, DateTime(2026, 12, 19, 5, 13));
+    });
+
+    test('06:00 is after Fajr and before sunrise, so sunrise is next', () {
+      final next = nextPrayerMoment(
+        entries: entries,
+        now: DateTime(2026, 12, 19, 6, 0),
+        fajrLabel: 'الفجر',
+        tomorrowFajr: tomorrowFajr,
+      );
+      expect(next.label, 'الشروق');
+    });
+
+    test('23:00 is after the last prayer, so tomorrow Fajr is next', () {
+      final next = nextPrayerMoment(
+        entries: entries,
+        now: DateTime(2026, 12, 19, 23, 0),
+        fajrLabel: 'الفجر',
+        tomorrowFajr: tomorrowFajr,
+      );
+      expect(next.label, 'الفجر');
+      expect(next.time, tomorrowFajr);
+    });
+  });
 }

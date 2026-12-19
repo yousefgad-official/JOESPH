@@ -148,6 +148,31 @@ jobs:
             sleep 8
             adb shell dumpsys window | grep mCurrentFocus | tee screenshots/update-after-focus.txt || true
             adb exec-out screencap -p > screenshots/android-42-after-update.png
+            # The prayer card at the two times of day the user reported: the
+            # bug only showed between midnight and Fajr. The device clock is
+            # set from the shell, because the card reads the real clock.
+            adb root || true
+            sleep 3
+            # The emulator boots in UTC. The card works the times out from the
+            # device's own zone, so without this the screenshots show Cairo's
+            # times shifted by two hours.
+            adb shell 'setprop persist.sys.timezone Africa/Cairo' || true
+            adb shell 'setprop persist.sys.timezone Africa/Cairo' || true
+            adb shell settings put global auto_time_zone 0 || true
+            adb shell date
+            adb shell settings put global auto_time 0 || true
+            adb shell 'date 121901302026.00' || true
+            adb shell date
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png
+            adb shell 'date 121906002026.00' || true
+            adb shell date
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png
+            adb shell 'date 121907002026.00' || true
+            adb shell date
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png
             ls -l screenshots
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true

@@ -84,29 +84,28 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
       (label: strings.t(L.isha), time: times.isha, icon: Icons.bedtime_outlined),
     ];
 
-    // The next prayer is the first one still ahead today, or Fajr tomorrow.
-    var nextLabel = entries.first.label;
-    var nextTime = entries.first.time;
-    for (final entry in entries.skip(1)) {
-      if (entry.time.isAfter(_now)) {
-        nextLabel = entry.label;
-        nextTime = entry.time;
-        break;
-      }
-      nextLabel = entry.label;
-      nextTime = entry.time;
-    }
-    if (!nextTime.isAfter(_now)) {
-      final tomorrow = computePrayerTimes(
+    // The next moment is the first one still ahead today, or Fajr tomorrow.
+    // Fajr is one of the six and is considered like the rest.
+    final next = nextPrayerMoment(
+      entries: [
+        for (final entry in entries) (label: entry.label, time: entry.time),
+      ],
+      now: _now,
+      fajrLabel: strings.t(L.fajr),
+      tomorrowFajr: computePrayerTimes(
         date: _now.add(const Duration(days: 1)),
         latitude: latitude,
         longitude: longitude,
         utcOffset: offset,
         method: method,
-      );
-      nextLabel = strings.t(L.fajr);
-      nextTime = tomorrow.fajr;
-    }
+      ).fajr,
+    );
+    final nextLabel = next.label;
+    final nextTime = next.time;
+    // Sunrise sits in the list because people want to see it, but it is not a
+    // prayer: when it is the next moment the line says «القادم» and not
+    // «الصلاة القادمة».
+    final nextIsPrayer = nextLabel != strings.t(L.sunrise);
 
     return ListView(
       padding: EdgeInsets.only(
@@ -153,7 +152,8 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
-                        '${strings.t(L.nextPrayer)} · $nextLabel ${_clock(nextTime)}',
+                        '${strings.t(nextIsPrayer ? L.nextPrayer : L.nextMoment)}'
+                        ' · $nextLabel ${_clock(nextTime)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

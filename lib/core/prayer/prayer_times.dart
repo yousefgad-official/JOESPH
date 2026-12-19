@@ -46,6 +46,26 @@ class PrayerTimes {
   }
 }
 
+/// The next moment still ahead in [entries], or [tomorrowFajr] once the day's
+/// list has run out.
+///
+/// Fajr is the first entry and has to be looked at: the loop that picked the
+/// next prayer used to start at the second one, so every night between midnight
+/// and dawn the card announced sunrise while Fajr was still ahead of it.
+({String label, DateTime time}) nextPrayerMoment({
+  required Iterable<({String label, DateTime time})> entries,
+  required DateTime now,
+  required String fajrLabel,
+  required DateTime tomorrowFajr,
+}) {
+  for (final entry in entries) {
+    if (entry.time.isAfter(now)) {
+      return (label: entry.label, time: entry.time);
+    }
+  }
+  return (label: fajrLabel, time: tomorrowFajr);
+}
+
 /// The angles that define Fajr and Isha. Defaults are the Egyptian General
 /// Authority of Survey, which is what a user in Egypt expects.
 class PrayerMethod {
