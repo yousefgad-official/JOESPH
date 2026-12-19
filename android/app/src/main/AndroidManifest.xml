@@ -7,9 +7,16 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Backup is on, and it is written here rather than left to the platform
+         default: the database holds years of notes, tasks and transactions, and
+         a reinstall that silently keeps nothing is the worst thing this app can
+         do to someone. The rules beside this file say what travels. -->
     <application
         android:label="JOESPH"
         android:name="${applicationName}"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

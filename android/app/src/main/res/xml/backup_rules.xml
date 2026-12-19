@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the system keeps when it backs the app up (Android 11 and older).
+
+     The database holds the notes, tasks, transactions, habits, adhkar counts
+     and prayer settings, and it is the thing a user cannot rebuild. The
+     downloaded books and scanned files are left out on purpose: they are
+     large, and the app can fetch or re-scan them again. -->
+<full-backup-content>
+    <include domain="database" path="joesph.sqlite" />
+    <include domain="sharedpref" path="." />
+    <exclude domain="file" path="books/" />
+    <exclude domain="file" path="documents/" />
+    <exclude domain="file" path="scans/" />
+</full-backup-content>
