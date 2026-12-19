@@ -72,9 +72,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: _CreateGrid(
         onPick: (builder) {
           Navigator.of(context).pop();
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: builder),
-          );
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
         },
       ),
     );
@@ -92,7 +90,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.documents => const DocumentsSection(),
       AppSection.qr => const QrPage(),
       AppSection.assistant => AssistantPage(onOpenMore: _openMore),
-      AppSection.agent => AgentPage(onOpenTasks: () => _select(AppSection.tasks)),
+      AppSection.agent => AgentPage(
+        onOpenTasks: () => _select(AppSection.tasks),
+      ),
       AppSection.search => SearchPage(onOpen: _select),
       AppSection.health => const MedicationPage(),
       AppSection.settings => const SettingsPage(),
@@ -190,7 +190,10 @@ class _MobileShell extends StatelessWidget {
             selectedIcon: Icons.grid_view_rounded,
           ),
         ],
-        index: index < 0 ? 0 : index,
+        // A section that is not one of the four tabs (QR, notes, documents,
+        // health, adhkar) lights no tab. Falling back to 0 lit Home on a
+        // screen the user did not reach from Home.
+        index: index,
         onSelect: (i) => i < _destinations.length
             ? onSelect(_destinations[i])
             : onOpenTools(),
@@ -240,9 +243,8 @@ class _DesktopShell extends StatelessWidget {
           header: extended
               ? Text(
                   'JOESPH',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    letterSpacing: 1.2,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(letterSpacing: 1.2),
                 )
               : const Icon(Icons.check_rounded),
           footer: AppNavItemButton(
@@ -287,16 +289,8 @@ class _CreateGrid extends StatelessWidget {
         s.t(S.addIncome),
         (_) => const TransactionEditorPage(initialType: TxnType.income),
       ),
-      (
-        Icons.event_outlined,
-        s.t(S.addEvent),
-        (_) => const EventEditorPage(),
-      ),
-      (
-        Icons.edit_note_rounded,
-        s.t(S.addNote),
-        (_) => const NoteEditorPage(),
-      ),
+      (Icons.event_outlined, s.t(S.addEvent), (_) => const EventEditorPage()),
+      (Icons.edit_note_rounded, s.t(S.addNote), (_) => const NoteEditorPage()),
     ];
 
     return GridView.count(
@@ -354,10 +348,7 @@ class AppNavItemButton extends StatelessWidget {
       child: Container(
         height: 44,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: c.brand,
-          borderRadius: Radii.mdBorder,
-        ),
+        decoration: BoxDecoration(color: c.brand, borderRadius: Radii.mdBorder),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -365,9 +356,8 @@ class AppNavItemButton extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: c.onBrand,
-              ),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: c.onBrand),
             ),
           ],
         ),
