@@ -14,6 +14,9 @@ abstract class BookRepository {
     required String path,
     required String title,
     required int sizeBytes,
+    int pages,
+    bool hasText,
+    String? coverPath,
   });
 
   /// Removes a book from the library. The file on the device is the user's and

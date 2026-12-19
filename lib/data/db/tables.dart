@@ -491,3 +491,24 @@ class AuditEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// One book the user added from their own device.
+///
+/// The file is the user's: the row keeps where it is and what is known about
+/// it, and nothing is copied into the app or uploaded anywhere.
+@DataClassName('BookRow')
+class Books extends Table {
+  TextColumn get id => text()();
+  TextColumn get path => text()();
+  TextColumn get title => text().withLength(min: 1, max: 300)();
+  TextColumn get author => text().withDefault(const Constant(''))();
+  IntColumn get pages => integer().withDefault(const Constant(0))();
+  IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
+  IntColumn get lastPage => integer().withDefault(const Constant(0))();
+  BoolColumn get hasText => boolean().withDefault(const Constant(false))();
+  TextColumn get coverPath => text().nullable()();
+  DateTimeColumn get addedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

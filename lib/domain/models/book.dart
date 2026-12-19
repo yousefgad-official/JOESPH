@@ -13,6 +13,7 @@ class Book {
     this.filePath,
     this.lastPage = 0,
     this.hasText = false,
+    this.coverPath,
   });
 
   final String id;
@@ -34,6 +35,10 @@ class Book {
   /// The page the reader opens on: where the book was left off.
   final int lastPage;
 
+  /// A thumbnail of the first page, made when the book is added. Null when the
+  /// file could not be rendered, in which case the row shows a letter instead.
+  final String? coverPath;
+
   /// Scanned books have no text layer, so search and an outline cannot be
   /// offered for them. The flag comes from the file, not from a guess.
   final bool hasText;
@@ -48,7 +53,13 @@ class Book {
   /// book is opened, and an invented one would be a lie.
   String get coverLetter => title.trim().isEmpty ? '?' : title.trim()[0];
 
-  Book copyWith({int? pages, String? filePath, int? lastPage, String? author}) =>
+  Book copyWith({
+    int? pages,
+    String? filePath,
+    int? lastPage,
+    String? author,
+    String? coverPath,
+  }) =>
       Book(
         id: id,
         title: title,
@@ -58,5 +69,6 @@ class Book {
         filePath: filePath ?? this.filePath,
         lastPage: lastPage ?? this.lastPage,
         hasText: hasText,
+        coverPath: coverPath ?? this.coverPath,
       );
 }

@@ -35,12 +35,18 @@ class MemoryBookRepository implements BookRepository {
     required String path,
     required String title,
     required int sizeBytes,
+    int pages = 0,
+    bool hasText = false,
+    String? coverPath,
   }) async {
     final book = Book(
       id: 'book-${DateTime.now().microsecondsSinceEpoch}-${_next++}',
       title: title,
       sizeBytes: sizeBytes,
       filePath: path,
+      pages: pages,
+      hasText: hasText,
+      coverPath: coverPath,
     );
     _books.insert(0, book);
     _emit();

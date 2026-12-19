@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pdfx/pdfx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,10 +41,42 @@ class ReadingPage extends ConsumerWidget {
     for (final file in files) {
       final path = file.path;
       if (path == null) continue;
+      // The file itself answers three questions the library needs: how many
+      // pages it has, what its first page looks like, and whether it can be
+      // drawn at all. A file that cannot be opened is still added — the user
+      // picked it — but without a page count or a cover.
+      var pages = 0;
+      String? cover;
+      try {
+        final document = await PdfDocument.openFile(path);
+        pages = document.pagesCount;
+        final page = await document.getPage(1);
+        final image = await page.render(
+          width: page.width * 0.35,
+          height: page.height * 0.35,
+          format: PdfPageImageFormat.png,
+        );
+        if (image != null) {
+          final directory = await getApplicationSupportDirectory();
+          final coverFile = File(
+            '${directory.path}/book-cover-'
+            '${DateTime.now().microsecondsSinceEpoch}.png',
+          );
+          await coverFile.writeAsBytes(image.bytes);
+          cover = coverFile.path;
+        }
+        await page.close();
+        await document.close();
+      } catch (_) {
+        // Nothing to report here: the book is added without a page count and
+        // the row shows a letter instead of a cover.
+      }
       await repository.addFromDevice(
         path: path,
         title: file.name.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
         sizeBytes: file.lengthSync() ?? 0,
+        pages: pages,
+        coverPath: cover,
       );
     }
   }
@@ -186,21 +222,30 @@ class _BookRow extends ConsumerWidget {
         children: [
           // No cover image is read yet and an invented one would be a lie, so
           // the placeholder carries the title's first letter.
-          Container(
-            width: 52,
-            height: 72,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.surfaceAlt,
-              borderRadius: const BorderRadius.all(Radii.card),
-              border: Border.all(color: c.border),
-            ),
-            child: Text(
-              book.coverLetter,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: c.textSecondary,
-                fontWeight: FontWeight.w700,
-              ),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radii.card),
+            child: SizedBox(
+              width: 52,
+              height: 72,
+              child: book.coverPath != null && File(book.coverPath!).existsSync()
+                  // The first page as it is in the file: a real cover, made
+                  // when the book was added.
+                  ? Image.file(File(book.coverPath!), fit: BoxFit.cover)
+                  : Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: c.surfaceAlt,
+                        border: Border.all(color: c.border),
+                        borderRadius: const BorderRadius.all(Radii.card),
+                      ),
+                      child: Text(
+                        book.coverLetter,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: c.textSecondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: Space.m),

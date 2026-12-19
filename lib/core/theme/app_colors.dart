@@ -8,7 +8,10 @@ import '../brand/brand.dart';
 // light identity is the five brand colours, the dark one is its night reading.
 const Color _darkBg = Color(0xFF101827);
 const Color _darkSurface = Color(0xFF1C2638);
-const Color _darkPrimary = Color(0xFF4D79FF);
+// Lifted from #4D79FF: on the dark surface the old value read 3.97:1, and the
+// white label on it 3.82:1. At this value the brand reaches 5.1:1 on the
+// surface, and dark navy on it reaches 5.59:1, so the label goes navy.
+const Color _darkPrimary = Color(0xFF6B90FF);
 const Color _darkAccent = Color(0xFFFF784F);
 const Color _darkText = Color(0xFFF5F7FB);
 const Color _darkTextSecondary = Color(0xFFA8B2C4);
@@ -106,7 +109,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     border: Color(0xFFE5DFD1),
     divider: Color(0xFFEDE8DC),
     textPrimary: Brand.darkNavy,
-    textSecondary: Color(0xFF6A6E79),
+    textSecondary: Color(0xFF666A74),
     textTertiary: Color(0xFF969AA4),
     primary: Brand.darkNavy,
     onPrimary: Brand.pureWhite,
@@ -149,7 +152,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     onPrimary: Brand.pureWhite,
     primarySoft: Color(0xFF1E2B47),
     brand: _darkPrimary,
-    onBrand: Brand.pureWhite,
+    onBrand: Brand.darkNavy,
     brandSoft: Color(0xFF1B2A4A),
     accent: _darkAccent,
     accentSoft: Color(0xFF3A2620),
