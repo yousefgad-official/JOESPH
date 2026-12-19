@@ -57,15 +57,32 @@ passed on the first run.
 
 - **The video player and the PDF reader.** Both need a real file and a platform
   channel; a widget test would either skip them silently or render an error
-  state that has no numbers in it. The screenshots from the device run cover
-  them instead.
-- **The split editor.** It is a private dialog opened from a transaction row,
-  with no public constructor to render.
+  state that has no numbers in it. The device run photographs them instead:
+  `android-14b-video-player.png` after an `expect` on the play control, and
+  `android-32-pdf-reader.png` after waiting for `PdfViewPinch`. That is visual
+  evidence a person can read, not a gate that fails a build.
 - **The media and documents libraries.** Their numbers come from files on
-  disk, so a fixture row without a file renders the empty state.
+  disk, so a fixture row without a file renders the empty state. The device run
+  photographs the media library (`android-14-media.png`); the documents library
+  is covered by `test/widget`.
 
-Every surface listed here is named in the header of the deep test as well, so
-the gap is recorded where the guard lives.
+### The split editor moved out of this list
+
+It was recorded here as a private dialog with no public entry point. That was
+wrong: `showSplitEditor` (`lib/features/finance/widgets/split_editor.dart:15`)
+is public, so the guard opens it the way a transaction row does and reads it.
+Written first and run against the app as it stood, it failed:
+
+```
+Latin digits on the split editor: المتبقي: 1,250.50 ج.م
+```
+
+The remaining line and the mismatch message both printed a Latin amount beside
+Arabic copy. Both now go through `Numerals`, and the editor is the eleventh
+surface.
+
+Every surface still listed above is named in the header of the deep test as
+well, so the gap is recorded where the guard lives.
 
 ## The About card, added after a screenshot showed it
 

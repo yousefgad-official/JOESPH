@@ -69,6 +69,64 @@ void main() {
     expect(await accounts.getAccounts(includeArchived: true), isEmpty);
   });
 
+  test('an account a recurring rule points at is refused', () async {
+    // A rule is not a movement yet: counting movements alone let the delete
+    // through and the foreign key threw a raw database error instead.
+    await extras.saveRecurring(
+      RecurringRule(
+        id: 'r1',
+        type: 'expense',
+        amountMinor: 15000,
+        currency: 'EGP',
+        accountId: 'acc-1',
+        payee: 'الإنترنت',
+        frequency: RecurrenceFrequency.monthly,
+        nextRunAt: DateTime(2027, 1, 1),
+        createdAt: at,
+      ),
+    );
+
+    await expectLater(
+      accounts.delete('acc-1'),
+      throwsA(
+        isA<AccountInUseException>()
+            .having((e) => e.recurringRuleCount, 'recurringRuleCount', 1)
+            .having((e) => e.movementCount, 'movementCount', 0),
+      ),
+    );
+    expect(
+      await accounts.getAccounts(includeArchived: true),
+      hasLength(1),
+      reason: 'the account stays, because the rule still points at it',
+    );
+  });
+
+  test('the refusal names both reasons when both are there', () async {
+    await transactions.save(expense());
+    await extras.saveRecurring(
+      RecurringRule(
+        id: 'r1',
+        type: 'expense',
+        amountMinor: 15000,
+        currency: 'EGP',
+        accountId: 'acc-1',
+        payee: 'الإنترنت',
+        frequency: RecurrenceFrequency.monthly,
+        nextRunAt: DateTime(2027, 1, 1),
+        createdAt: at,
+      ),
+    );
+
+    await expectLater(
+      accounts.delete('acc-1'),
+      throwsA(
+        isA<AccountInUseException>()
+            .having((e) => e.hasMovements, 'hasMovements', isTrue)
+            .having((e) => e.hasRecurringRules, 'hasRecurringRules', isTrue),
+      ),
+    );
+  });
+
   test('deleting a transaction takes its split lines with it', () async {
     await transactions.save(expense());
     final categories = await db.select(db.categories).get();

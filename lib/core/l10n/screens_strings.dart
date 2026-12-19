@@ -35,27 +35,13 @@ class S {
   static const navTools = 'navTools';
   static const setSubtitle = 'setSubtitle';
   static const setAccount = 'setAccount';
-  static const setJoe = 'setJoe';
-  static const setModels = 'setModels';
-  static const setMemory = 'setMemory';
   static const setAgentPerms = 'setAgentPerms';
-  static const setIntegrations = 'setIntegrations';
-  static const setVoice = 'setVoice';
   static const setNotifications = 'setNotifications';
   static const setLanguage = 'setLanguage';
   static const setAppearance = 'setAppearance';
   static const setSecurity = 'setSecurity';
   static const setStorage = 'setStorage';
-  static const setApi = 'setApi';
   static const setAbout = 'setAbout';
-  static const setNotAvailable = 'setNotAvailable';
-  static const setProfileWhy = 'setProfileWhy';
-  static const setJoeWhy = 'setJoeWhy';
-  static const setModelsWhy = 'setModelsWhy';
-  static const setMemoryWhy = 'setMemoryWhy';
-  static const setIntegrationsWhy = 'setIntegrationsWhy';
-  static const setVoiceWhy = 'setVoiceWhy';
-  static const setApiWhy = 'setApiWhy';
   static const searchTitle = 'searchTitle';
   static const searchSubtitle = 'searchSubtitle';
   static const searchHint = 'searchHint';
@@ -249,29 +235,13 @@ const Map<String, String> screensAr = {
   S.navTools: 'الأدوات',
   S.setSubtitle: 'إعدادات التطبيق',
   S.setAccount: 'الحساب الشخصي',
-  S.setJoe: 'تخصيص JOE',
-  S.setModels: 'نماذج الذكاء الاصطناعي',
-  S.setMemory: 'الذاكرة',
   S.setAgentPerms: 'صلاحيات الوكيل',
-  S.setIntegrations: 'التكاملات',
-  S.setVoice: 'الصوت',
   S.setNotifications: 'الإشعارات',
   S.setLanguage: 'اللغة',
   S.setAppearance: 'المظهر',
   S.setSecurity: 'الأمان والخصوصية',
   S.setStorage: 'التخزين والنسخ الاحتياطي',
-  S.setApi: 'استهلاك API',
   S.setAbout: 'حول التطبيق',
-  S.setNotAvailable: 'مش متاح لسه',
-  S.setProfileWhy: 'الاسم والصورة مش متاحين لسه: مفيش حساب ولا بروفايل محفوظ.',
-  S.setJoeWhy: 'مفيش تخصيص للوكيل لسه: اسمه ونبرته مش قابلين للتغيير من هنا.',
-  S.setModelsWhy:
-      'مفيش اختيار بين موديلات: المساعد بيشتغل بمفتاح واحد بيتسجل من شاشة المساعد.',
-  S.setMemoryWhy: 'مفيش ذاكرة محفوظة للمساعد لسه، فمفيش حاجة تتعرض أو تتمسح.',
-  S.setIntegrationsWhy:
-      'مفيش تكاملات موصولة: التطبيق بيشتغل على بياناته المحلية بس.',
-  S.setVoiceWhy: 'مفيش إعدادات صوت لسه: المساعد بيرد نص بس.',
-  S.setApiWhy: 'مفيش عدّاد لاستهلاك الـAPI: الاستخدام مش بيتقاس ولا بيتسجل.',
   S.searchTitle: 'بحث',
   S.searchSubtitle: 'في كل حاجة في التطبيق',
   S.searchHint: 'اكتب كلمة',
@@ -455,29 +425,13 @@ const Map<String, String> screensEn = {
   S.navTools: 'Tools',
   S.setSubtitle: 'App settings',
   S.setAccount: 'Personal account',
-  S.setJoe: 'JOE personalisation',
-  S.setModels: 'AI models',
-  S.setMemory: 'Memory',
   S.setAgentPerms: 'Agent permissions',
-  S.setIntegrations: 'Integrations',
-  S.setVoice: 'Voice',
   S.setNotifications: 'Notifications',
   S.setLanguage: 'Language',
   S.setAppearance: 'Appearance',
   S.setSecurity: 'Security & privacy',
   S.setStorage: 'Storage & backup',
-  S.setApi: 'API usage',
   S.setAbout: 'About',
-  S.setNotAvailable: 'Not available yet',
-  S.setProfileWhy: 'Name and photo: there is no account or profile stored.',
-  S.setJoeWhy: 'No agent personalisation yet: its name and tone are fixed.',
-  S.setModelsWhy:
-      'No model picker: the assistant runs on one key saved from its screen.',
-  S.setMemoryWhy: 'The assistant has no stored memory yet, so nothing to show.',
-  S.setIntegrationsWhy:
-      'No integrations connected: the app runs on its local data only.',
-  S.setVoiceWhy: 'No voice settings yet: the assistant answers in text only.',
-  S.setApiWhy: 'No API counter: usage is not measured or recorded.',
   S.searchTitle: 'Search',
   S.searchSubtitle: 'Everything in the app',
   S.searchHint: 'Type a word',

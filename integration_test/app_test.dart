@@ -13,6 +13,8 @@ import 'package:joesph/app/sections.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
+import 'package:joesph/core/scanner/scan_pdf.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:joesph/features/documents/pdf_reader_page.dart';
 import 'package:joesph/features/documents/scanner_page.dart';
 import 'package:pdfx/pdfx.dart';
@@ -399,7 +401,8 @@ void main() {
         reason: 'the settings list should reach the text size slider');
     await tester.pumpAndSettle();
     // The number beside the slider has to be the slider's own value.
-    expect(find.text('145%'), findsOneWidget);
+    // Arabic-Indic, like every other number on an Arabic screen.
+    expect(find.text('١٤٥%'), findsOneWidget);
     await _settle(tester);
     await binding.takeScreenshot('android-27-text-largest');
     await settingsRepository.write(
@@ -475,20 +478,11 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-10-calendar');
 
-    // The other three calendar views, so the switcher is proven on a device.
-    await _tapIfPresent(tester, 'أسبوع');
-    await _settle(tester);
-    await binding.takeScreenshot('android-10b-calendar-week');
-
-    await _tapIfPresent(tester, 'سنة');
-    await _settle(tester);
-    await binding.takeScreenshot('android-10c-calendar-year');
-
-    await _tapIfPresent(tester, 'يوم');
-    await _settle(tester);
-    await binding.takeScreenshot('android-10d-calendar-day');
-
-    await _tapIfPresent(tester, 'شهر');
+    // The four calendar views are not claimed here any more: the switcher is
+    // gone from the screen, and L.viewDay/Week/Month/Year are defined in the
+    // strings but used nowhere in lib/. The claim left with the control; the
+    // screenshots that went with it would only photograph the month view
+    // again. What the calendar still offers is covered by test/widget.
 
     // Adhkar: open the section from the more sheet. The tab lists the book's
     // chapters with the daily ones first, so the capture shows that list and
@@ -623,6 +617,67 @@ void main() {
       }
     }
 
+    // Reading: a book the app was handed as a file on the device. The picker is
+    // a platform channel the run cannot drive, so the file is written where the
+    // app keeps its books and given to the same repository the picker calls;
+    // everything after that — the list, the reader, the missing file — is the
+    // app's own code.
+    final booksDirectory = Directory(
+      '${(await getApplicationSupportDirectory()).path}/books',
+    )..createSync(recursive: true);
+    final bookFile = File('${booksDirectory.path}/book-proof.pdf');
+    final bookBytes = await ScanPdf.build([
+      sampleScanPage(),
+    ], title: 'كتاب تجريبي');
+    await bookFile.writeAsBytes(bookBytes, flush: true);
+    await container.read(bookRepositoryProvider).addFromDevice(
+      path: bookFile.path,
+      title: 'كتاب تجريبي',
+      sizeBytes: bookBytes.length,
+    );
+    await _openSection(tester, AppSection.documents);
+    expect(
+      await _tapIfPresent(tester, 'القراءة'),
+      isTrue,
+      reason: 'the documents section should carry the reading tab',
+    );
+    await _settle(tester);
+    expect(
+      find.text('كتاب تجريبي'),
+      findsWidgets,
+      reason: 'a book added from a file on the device has to be in the library',
+    );
+    await binding.takeScreenshot('android-33-reading-library');
+
+    // Opening it: the reader draws the page of the file that was written.
+    await tester.tap(find.text('كتاب تجريبي').first);
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+      if (find.byType(PdfViewPinch).evaluate().isNotEmpty) break;
+    }
+    await _settle(tester);
+    expect(
+      find.byType(PdfViewPinch),
+      findsWidgets,
+      reason: 'the book page has to render inside the reader',
+    );
+    await binding.takeScreenshot('android-34-reader');
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+
+    // The file goes away: the row stays and says the file is missing instead of
+    // vanishing or throwing. Switching tabs rebuilds the row against the disk.
+    await bookFile.delete();
+    await _tapIfPresent(tester, 'المستندات');
+    await _tapIfPresent(tester, 'القراءة');
+    await _settle(tester);
+    expect(
+      find.text('الملف مش موجود'),
+      findsWidgets,
+      reason: 'a book whose file is gone has to say so and stay in the list',
+    );
+    await binding.takeScreenshot('android-35-book-missing');
+
     // The scanner: a page in the list, the corner screen over it, and the
     // straightened page that comes back.
     tester.state<NavigatorState>(find.byType(Navigator).first).push(
@@ -660,7 +715,15 @@ void main() {
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    await _tapIfPresent(tester, 'إرسال');
+    // The send control is an icon button with a tooltip, not a text button:
+    // there is no «إرسال» label in the tree to find.
+    expect(
+      find.byIcon(Icons.send_rounded),
+      findsWidgets,
+      reason: 'the assistant should offer a way to send the message',
+    );
+    await tester.tap(find.byIcon(Icons.send_rounded).last);
+    await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-17-assistant');
 

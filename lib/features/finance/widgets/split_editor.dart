@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/format/numerals.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/keys.dart';
 import '../../../core/theme/tokens.dart';
@@ -59,6 +60,13 @@ class _SplitDialog extends StatefulWidget {
 }
 
 class _SplitDialogState extends State<_SplitDialog> {
+  /// Amounts read in the screen's own digits: the digit guard found a Latin
+  /// "1,250.50" in the remaining line of an Arabic dialog.
+  String _amount(int minor) => Numerals.of(
+    Money(minor, widget.currency).format(),
+    isArabic: context.strings.isArabic,
+  );
+
   late final List<_Row> _rows = [
     for (final split in widget.initial)
       _Row(
@@ -126,7 +134,7 @@ class _SplitDialogState extends State<_SplitDialog> {
       setState(
         () => _error =
             '${strings.t(L.splitRemaining)}: '
-            '${Money(widget.totalMinor - _assignedMinor, widget.currency).format()}',
+            '${_amount(widget.totalMinor - _assignedMinor)}',
       );
       return;
     }
@@ -150,7 +158,7 @@ class _SplitDialogState extends State<_SplitDialog> {
             children: [
               Text(
                 '${strings.t(L.splitRemaining)}: '
-                '${Money(remaining, widget.currency).format()}',
+                '${_amount(remaining)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: remaining == 0
                       ? theme.colorScheme.secondary

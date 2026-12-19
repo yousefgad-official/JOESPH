@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../domain/models/app_settings.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -7,9 +10,16 @@ import '../db/app_database.dart';
 /// Settings live in the same local database as everything else, so a restore
 /// brings the app back exactly as the user left it.
 class DriftSettingsRepository implements SettingsRepository {
-  DriftSettingsRepository(this._db);
+  DriftSettingsRepository(
+    this._db, {
+    Future<Directory> Function()? supportDirectory,
+  }) : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory;
 
   final AppDatabase _db;
+
+  /// Where the app keeps the copies it makes of picked files. Injected so a
+  /// test can point at a temporary folder.
+  final Future<Directory> Function() _supportDirectory;
 
   static const _keyLanguage = 'language';
   static const _keyTheme = 'theme';
@@ -169,6 +179,35 @@ class DriftSettingsRepository implements SettingsRepository {
       });
     } finally {
       await _db.customStatement('PRAGMA foreign_keys = ON');
+    }
+    // The rows are gone, so the copies the app made of the user's files are
+    // orphans: nothing points at them and nothing will ever show them again.
+    // They are the user's own documents and books, so they go with the rows.
+    // Files first would leave rows pointing at nothing; rows first is the safe
+    // order, which is why this runs after the transaction has committed.
+    await _deleteCopiedFiles();
+  }
+
+  /// The two folders the app copies picked files into, under its own storage.
+  static const _copiedFolders = ['files', 'books'];
+
+  Future<void> _deleteCopiedFiles() async {
+    final Directory support;
+    try {
+      support = await _supportDirectory();
+    } catch (_) {
+      // A platform with no application storage has nothing copied to delete.
+      return;
+    }
+    for (final name in _copiedFolders) {
+      final folder = Directory('${support.path}${Platform.pathSeparator}$name');
+      try {
+        if (await folder.exists()) await folder.delete(recursive: true);
+      } catch (_) {
+        // A file the system refuses to remove is not worth failing a wipe over
+        // once the rows are already gone: the records the screens showed are
+        // deleted, and the folder is recreated empty on the next import.
+      }
     }
   }
 

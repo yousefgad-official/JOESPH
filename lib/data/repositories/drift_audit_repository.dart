@@ -5,16 +5,22 @@ import '../../domain/repositories/audit_repository.dart';
 import '../db/app_database.dart';
 
 class DriftAuditRepository implements AuditRepository {
-  DriftAuditRepository(this._db);
+  DriftAuditRepository(this._db, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final AppDatabase _db;
+
+  /// Where the entry's timestamp comes from. The app reads the wall clock; a
+  /// test pins it, because an audit row is drawn on the settings screen and a
+  /// golden that carries the minute it was generated can never pass twice.
+  final DateTime Function() _now;
 
   @override
   Future<void> record(String kind, String detail) async {
     await _db.into(_db.auditEntries).insert(
       AuditEntriesCompanion.insert(
         id: const Uuid().v4(),
-        at: DateTime.now(),
+        at: _now(),
         kind: kind,
         detail: detail.length > 200 ? detail.substring(0, 200) : detail,
       ),

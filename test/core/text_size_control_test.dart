@@ -6,7 +6,16 @@ import 'package:joesph/features/settings/text_size_control.dart';
 void main() {
   test('100% is a stop on the slider', () {
     expect(TextSizeControl.snap(1.0), 1.0);
-    expect(TextSizeControl.percentLabel(TextSizeControl.snap(1.0)), '100%');
+    expect(
+      TextSizeControl.percentLabel(TextSizeControl.snap(1.0), isArabic: false),
+      '100%',
+    );
+    // In Arabic the number is Arabic-Indic: the digit guard found a Latin
+    // 100% sitting beside Arabic copy on the settings screen.
+    expect(
+      TextSizeControl.percentLabel(TextSizeControl.snap(1.0), isArabic: true),
+      '١٠٠%',
+    );
   });
 
   test('every stop is a whole percentage the label can print', () {
@@ -19,7 +28,7 @@ void main() {
     }
     expect(stops, contains(1.0));
     for (final stop in stops) {
-      final label = TextSizeControl.percentLabel(stop);
+      final label = TextSizeControl.percentLabel(stop, isArabic: false);
       expect(label, endsWith('%'));
       expect(int.parse(label.replaceAll('%', '')), (stop * 100).round());
     }

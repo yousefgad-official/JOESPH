@@ -122,20 +122,34 @@ ORDER BY a.archived ASC, a.created_at ASC
 
   @override
   Future<void> delete(String id) async {
-    // An account with movements cannot go: the foreign key would reject the
-    // delete, and the old bare delete left the caller with a raw database error
-    // and no idea what happened. Count first, refuse with a reason, and let the
-    // screen offer archiving instead.
-    final table = _db.txnEntries.actualTableName;
+    // An account that something still points at cannot go: the foreign key
+    // would reject the delete, and the old bare delete left the caller with a
+    // raw database error and no idea what happened. Count every table that
+    // carries an account_id - movements, both sides of a transfer, and the
+    // recurring rules that have not posted yet - and refuse with a reason the
+    // screen can name.
+    final movementsTable = _db.txnEntries.actualTableName;
     final counted = await _db
         .customSelect(
-          'SELECT COUNT(*) AS c FROM "$table" '
+          'SELECT COUNT(*) AS c FROM "$movementsTable" '
           'WHERE account_id = ? OR transfer_account_id = ?',
           variables: [Variable.withString(id), Variable.withString(id)],
         )
         .getSingle();
     final movements = counted.read<int>('c');
-    if (movements > 0) throw AccountInUseException(movements);
+
+    final rulesTable = _db.recurringRules.actualTableName;
+    final rules = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM "$rulesTable" WHERE account_id = ?',
+          variables: [Variable.withString(id)],
+        )
+        .getSingle();
+    final ruleCount = rules.read<int>('c');
+
+    if (movements > 0 || ruleCount > 0) {
+      throw AccountInUseException(movements, recurringRuleCount: ruleCount);
+    }
     await (_db.delete(_db.accounts)..where((t) => t.id.equals(id))).go();
   }
 

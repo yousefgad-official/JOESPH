@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,6 +188,36 @@ void main() {
     ByteData.sublistView(bytes, 9, 13).setUint32(0, 0xFFFFFFFF, Endian.little);
     await expectLater(
       service.restore(bytes: bytes, password: 'x'),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
+
+  test('an encrypted backup with a row of the wrong shape is refused', () async {
+    // The plain export checks every type; the encrypted one used to cast, so a
+    // file with the right shape and the wrong types threw a CastError instead
+    // of a sentence the user could act on.
+    final archive = Archive();
+    final manifest = utf8.encode(
+      jsonEncode({
+        'format': BackupService.formatName,
+        'formatVersion': 1,
+        'appVersion': '0.2.1',
+        'schemaVersion': db.schemaVersion,
+        'createdAt': DateTime(2026, 12, 19).toUtc().toIso8601String(),
+      }),
+    );
+    archive.addFile(ArchiveFile('manifest.json', manifest.length, manifest));
+    // A table whose rows are numbers, not maps.
+    final data = utf8.encode(jsonEncode({'accounts': [1, 2, 3]}));
+    archive.addFile(ArchiveFile('data.json', data.length, data));
+    final bytes = encryptBackup(
+      payload: Uint8List.fromList(ZipEncoder().encode(archive)),
+      password: 'joesph-backup-2026',
+      iterations: 1000,
+    );
+
+    await expectLater(
+      BackupService(db).inspect(bytes: bytes, password: 'joesph-backup-2026'),
       throwsA(isA<BackupFormatException>()),
     );
   });

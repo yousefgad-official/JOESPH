@@ -110,6 +110,14 @@ class BackupService {
     'assistant_configs': {'api_key'},
   };
 
+  /// Rows that are secrets. The app lock is a credential: it guards one device,
+  /// so it must not travel in a file that leaves that device. It is stored as
+  /// two rows of the settings table rather than as columns, which is why it is
+  /// named here by key and not above by column.
+  static const Map<String, Set<String>> _secretRowKeys = {
+    'settings_entries': {'lock_pin_hash', 'lock_pin_salt'},
+  };
+
   Future<Map<String, List<Map<String, Object?>>>> _dumpTables() {
     // One transaction, so the tables are read from one moment. Read one by one,
     // a write landing between two of them gives a backup where a transaction
@@ -120,13 +128,16 @@ class BackupService {
         final name = table.actualTableName;
         final rows = await _db.customSelect('SELECT * FROM "$name"').get();
         final secrets = _secretColumns[name];
+        final secretKeys = _secretRowKeys[name];
         tables[name] = [
           for (final row in rows)
-            {
-              for (final entry in row.data.entries)
-                if (secrets == null || !secrets.contains(entry.key))
-                  entry.key: entry.value,
-            },
+            if (secretKeys == null ||
+                !secretKeys.contains(row.data['key'] as String?))
+              {
+                for (final entry in row.data.entries)
+                  if (secrets == null || !secrets.contains(entry.key))
+                    entry.key: entry.value,
+              },
         ];
       }
       return tables;
@@ -162,6 +173,15 @@ class BackupService {
           );
         }
       }
+    }
+
+    // A backup written before the PIN was excluded still carries it. A restore
+    // is not a way to put a lock on a device from a file: the rows are dropped
+    // on the way in as well as on the way out.
+    for (final entry in _secretRowKeys.entries) {
+      final rows = data.rows[entry.key];
+      if (rows == null) continue;
+      rows.removeWhere((row) => entry.value.contains(row['key']));
     }
 
     await _db.customStatement('PRAGMA foreign_keys = OFF');
@@ -227,36 +247,48 @@ class BackupService {
     if (tables is! Map) {
       throw BackupFormatException('The export is missing its contents.');
     }
+    return _BackupData(
+      manifest: Map<String, dynamic>.from(manifest),
+      rows: _rowsFrom(tables),
+    );
+  }
+
+  /// Turns the decoded `tables` value into rows, checking every type on the way.
+  ///
+  /// Both readers go through this: the plain export checked each type and the
+  /// encrypted one cast, so a file with the right shape and the wrong types
+  /// threw a CastError at the user from one path and a sentence from the other.
+  Map<String, List<Map<String, Object?>>> _rowsFrom(Object? tables) {
+    if (tables is! Map) {
+      throw BackupFormatException('The backup is missing its contents.');
+    }
     final rows = <String, List<Map<String, Object?>>>{};
     for (final entry in tables.entries) {
       final name = entry.key;
       final value = entry.value;
       if (name is! String || value is! List) {
         throw BackupFormatException(
-          'The export has a table this app cannot read.',
+          'The backup has a table this app cannot read.',
         );
       }
       final tableRows = <Map<String, Object?>>[];
       for (final row in value) {
         if (row is! Map) {
           throw BackupFormatException(
-            'The export has a row this app cannot read in $name.',
+            'The backup has a row this app cannot read in $name.',
           );
         }
         try {
           tableRows.add(Map<String, Object?>.from(row));
         } on TypeError {
           throw BackupFormatException(
-            'The export has a row this app cannot read in $name.',
+            'The backup has a row this app cannot read in $name.',
           );
         }
       }
       rows[name] = tableRows;
     }
-    return _BackupData(
-      manifest: Map<String, dynamic>.from(manifest),
-      rows: rows,
-    );
+    return rows;
   }
 
   _BackupData _decode(Uint8List bytes, String password) {
@@ -285,27 +317,30 @@ class BackupService {
     String? dataText;
     for (final file in archive) {
       if (!file.isFile) continue;
-      final content = utf8.decode(file.content as List<int>);
-      if (file.name == 'manifest.json') manifestText = content;
-      if (file.name == 'data.json') dataText = content;
+      final text = utf8.decode(file.content);
+      if (file.name == 'manifest.json') manifestText = text;
+      if (file.name == 'data.json') dataText = text;
     }
     if (manifestText == null || dataText == null) {
       throw BackupFormatException('The backup is missing its contents.');
     }
-    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
-    if (manifest['format'] != formatName) {
+    final Object? manifest;
+    final Object? decoded;
+    try {
+      manifest = jsonDecode(manifestText);
+      decoded = jsonDecode(dataText);
+    } on FormatException {
+      throw BackupFormatException(
+        'That backup could not be read.',
+        BackupProblem.corrupt,
+      );
+    }
+    if (manifest is! Map || manifest['format'] != formatName) {
       throw BackupFormatException('That is not a JOESPH backup.');
     }
-    final decoded = jsonDecode(dataText) as Map<String, dynamic>;
     return _BackupData(
-      manifest: manifest,
-      rows: {
-        for (final entry in decoded.entries)
-          entry.key: [
-            for (final row in (entry.value as List))
-              (row as Map).cast<String, Object?>(),
-          ],
-      },
+      manifest: Map<String, dynamic>.from(manifest),
+      rows: _rowsFrom(decoded),
     );
   }
 }
@@ -334,19 +369,44 @@ class BackupPreview {
   int get schemaVersion => (manifest['schemaVersion'] as int?) ?? 0;
 }
 
+/// Writes [bytes] to [file] without ever leaving a half-written file behind.
+///
+/// A direct write can be cut short by the app being killed or the disk filling
+/// up, and what it leaves at that path is a truncated backup that looks like a
+/// real one. The bytes go to a temporary file in the same directory and are
+/// renamed over the target, and a rename on one filesystem either happened or
+/// did not.
+Future<File> writeFileAtomically(File file, List<int> bytes) async {
+  final parent = file.parent;
+  if (!await parent.exists()) await parent.create(recursive: true);
+  final temporary = File('${file.path}.part');
+  await temporary.writeAsBytes(bytes, flush: true);
+  return temporary.rename(file.path);
+}
+
 /// Writes the encrypted bytes into [directory] and returns the file.
+///
+/// The name carries seconds, and a name already in use gets a counter rather
+/// than being written over: two backups taken in the same minute are two
+/// backups, and the second must not replace the first.
 Future<File> writeBackupFile({
   required Uint8List bytes,
   required Directory directory,
   DateTime? now,
 }) async {
   final stamp = now ?? DateTime.now();
-  final name =
+  final separator = Platform.pathSeparator;
+  final base =
       'joesph-backup-${stamp.year}${stamp.month.toString().padLeft(2, '0')}'
       '${stamp.day.toString().padLeft(2, '0')}-'
       '${stamp.hour.toString().padLeft(2, '0')}'
-      '${stamp.minute.toString().padLeft(2, '0')}.joesph';
-  final file = File('${directory.path}${Platform.pathSeparator}$name');
-  await file.writeAsBytes(bytes, flush: true);
-  return file;
+      '${stamp.minute.toString().padLeft(2, '0')}'
+      '${stamp.second.toString().padLeft(2, '0')}';
+  var file = File('${directory.path}$separator$base.joesph');
+  var copy = 2;
+  while (await file.exists()) {
+    file = File('${directory.path}$separator$base-$copy.joesph');
+    copy++;
+  }
+  return writeFileAtomically(file, bytes);
 }

@@ -59,6 +59,13 @@ class _LockGateState extends ConsumerState<LockGate> {
       lock: lock,
       biometricEnabled: settings?.biometricEnabled ?? false,
       onUnlocked: () => setState(() => _unlocked = true),
+      // The way out of a forgotten PIN. There is no identity on a server to
+      // check, so the only honest door is to delete what the lock is guarding
+      // and start again; the screen says so in full before it opens.
+      onForgotten: () async {
+        await ref.read(settingsRepositoryProvider).deleteAllData();
+        if (mounted) setState(() => _unlocked = true);
+      },
     );
   }
 }
@@ -71,6 +78,7 @@ class LockScreen extends StatefulWidget {
     required this.onUnlocked,
     this.biometricEnabled = false,
     this.authenticate,
+    this.onForgotten,
   });
 
   final PinLock lock;
@@ -82,6 +90,10 @@ class LockScreen extends StatefulWidget {
   /// Injected by tests; the app passes the device authenticator.
   final Future<bool> Function(String reason)? authenticate;
 
+  /// Wipes the local records after the user has confirmed, in writing, that
+  /// they understand the PIN cannot be recovered. Null hides the door.
+  final Future<void> Function()? onForgotten;
+
   @override
   State<LockScreen> createState() => _LockScreenState();
 }
@@ -89,6 +101,17 @@ class LockScreen extends StatefulWidget {
 class _LockScreenState extends State<LockScreen> {
   String _entered = '';
   bool _wrong = false;
+
+  Future<void> _forgotPin() async {
+    final strings = context.strings;
+    final word = strings.t(L.lockForgotWord);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => _ForgotPinDialog(word: word),
+    );
+    if (confirmed != true) return;
+    await widget.onForgotten?.call();
+  }
 
   Future<void> _unlockWithBiometric() async {
     final authenticator =
@@ -250,12 +273,84 @@ class _LockScreenState extends State<LockScreen> {
                       icon: const Icon(Icons.fingerprint),
                       label: Text(strings.t(L.lockBiometric)),
                     ),
+                  if (widget.onForgotten != null)
+                    TextButton(
+                      onPressed: _forgotPin,
+                      child: Text(strings.t(L.lockForgot)),
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Says what a forgotten PIN costs, and takes a written confirmation before it
+/// does it. The confirm button stays dead until the word is typed exactly, so
+/// the door cannot be opened by tapping twice.
+class _ForgotPinDialog extends StatefulWidget {
+  const _ForgotPinDialog({required this.word});
+
+  final String word;
+
+  @override
+  State<_ForgotPinDialog> createState() => _ForgotPinDialogState();
+}
+
+class _ForgotPinDialogState extends State<_ForgotPinDialog> {
+  final TextEditingController _typed = TextEditingController();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  bool get _matches =>
+      _typed.text.trim().toLowerCase() == widget.word.trim().toLowerCase();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    return AlertDialog(
+      title: Text(strings.t(L.lockForgotTitle)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(strings.t(L.lockForgotBody)),
+            const SizedBox(height: Space.l),
+            Text(
+              '${strings.t(L.lockForgotType)}: ${widget.word}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: Space.s),
+            TextField(
+              key: const ValueKey('forgot-pin-word'),
+              controller: _typed,
+              autofocus: true,
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(strings.t(L.cancel)),
+        ),
+        FilledButton(
+          key: const ValueKey('forgot-pin-confirm'),
+          onPressed: _matches
+              ? () => Navigator.of(context).pop(true)
+              : null,
+          child: Text(strings.t(L.lockForgotConfirm)),
+        ),
+      ],
     );
   }
 }

@@ -250,6 +250,7 @@ class AppStrings {
     L.sameAccountError: 'لا يمكن التحويل إلى نفس الحساب.',
     L.categoryRequired: 'اختر تصنيفًا.',
     L.accountHasMovements: 'الحساب عليه حركات مسجّلة، فمش هينفع يتحذف.',
+    L.accountHasRules: 'فيه قواعد متكررة بتصرف من الحساب ده.',
     L.accountArchiveHint: 'أرشفه بدل الحذف، أو احذف حركاته الأول.',
     L.accountRequired: 'اختر حسابًا.',
     L.transactionSaved: 'تم حفظ المعاملة.',
@@ -568,6 +569,15 @@ class AppStrings {
     L.lockPinWrong: 'الرمز الحالي غلط',
     L.lockEnabled: 'القفل اتفعّل',
     L.lockDisabled: 'القفل اتشال',
+    L.lockForgot: 'نسيت الرمز؟',
+    L.lockForgotTitle: 'مفيش استرجاع للرمز',
+    L.lockForgotBody:
+        'الرمز محفوظ كبصمة مش كرقم، فمفيش طريقة نطلّعه. الطريق الوحيد إننا نمسح '
+        'كل البيانات المحلية ونبدأ من جديد، ومفيش نسخة على أي سيرفر نرجّعها منها. '
+        'لو عندك نسخة احتياطية على جهازك، تقدر تستعيدها بعد كده.',
+    L.lockForgotType: 'اكتب الكلمة دي للتأكيد',
+    L.lockForgotWord: 'مسح',
+    L.lockForgotConfirm: 'امسح كل حاجة وابدأ من جديد',
     L.auditSection: 'سجل التغييرات',
     L.auditClear: 'امسح السجل',
     L.auditEmpty: 'مفيش تغييرات مسجلة بعد',
@@ -884,6 +894,7 @@ class AppStrings {
     L.sameAccountError: 'Cannot transfer to the same account.',
     L.categoryRequired: 'Choose a category.',
     L.accountHasMovements: 'This account still has movements, so it cannot be deleted.',
+    L.accountHasRules: 'Recurring rules still post from this account.',
     L.accountArchiveHint: 'Archive it instead, or delete its movements first.',
     L.accountRequired: 'Choose an account.',
     L.transactionSaved: 'Transaction saved.',
@@ -1203,6 +1214,16 @@ class AppStrings {
     L.lockPinWrong: 'That PIN is wrong',
     L.lockEnabled: 'Lock turned on',
     L.lockDisabled: 'Lock removed',
+    L.lockForgot: 'Forgot the PIN?',
+    L.lockForgotTitle: 'The PIN cannot be recovered',
+    L.lockForgotBody:
+        'Only a hash of the PIN is kept, not the digits, so there is no way to '
+        'read it back. The only way in is to delete every local record and '
+        'start again; there is no copy on a server to restore from. A backup '
+        'file on your own device can be restored afterwards.',
+    L.lockForgotType: 'Type this word to confirm',
+    L.lockForgotWord: 'DELETE',
+    L.lockForgotConfirm: 'Delete everything and start again',
     L.auditSection: 'Change log',
     L.auditClear: 'Clear the log',
     L.auditEmpty: 'No changes recorded yet',

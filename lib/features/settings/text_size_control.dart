@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 
@@ -36,7 +37,10 @@ class TextSizeControl extends StatelessWidget {
     return double.parse(snapped.toStringAsFixed(2));
   }
 
-  static String percentLabel(double value) => '${(value * 100).round()}%';
+  /// The label reads in the language's own digits: the guard that reads every
+  /// string on the settings screen found a Latin 100% beside Arabic copy.
+  static String percentLabel(double value, {required bool isArabic}) =>
+      '${Numerals.count((value * 100).round(), isArabic: isArabic)}%';
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,7 @@ class TextSizeControl extends StatelessWidget {
               ),
             ),
             Text(
-              percentLabel(shown),
+              percentLabel(shown, isArabic: strings.isArabic),
               textDirection: TextDirection.ltr,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -70,7 +74,7 @@ class TextSizeControl extends StatelessWidget {
           min: min,
           max: max,
           divisions: steps,
-          label: percentLabel(shown),
+          label: percentLabel(shown, isArabic: strings.isArabic),
           onChanged: (raw) => onChanged(snap(raw)),
         ),
         Text(
