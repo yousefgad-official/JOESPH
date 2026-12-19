@@ -5,6 +5,8 @@
 // are named in [_allowed]. The user's rule: on an Arabic screen a number is
 // written in Arabic-Indic digits. It broke three times in one day (a trend
 // label, a badge, the header date), so a test holds it instead of an eye.
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +23,7 @@ import 'package:joesph/data/repositories/drift_task_repository.dart';
 import 'package:joesph/data/repositories/drift_transaction_repository.dart';
 import 'package:joesph/domain/models/account.dart';
 import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';
@@ -165,6 +168,19 @@ void main() {
               ),
             ),
             appSectionProvider.overrideWith(() => _Section(section)),
+            // The shipped JSON, read from disk: an asset load never finishes
+            // under fake async, and the tab would show a spinner with no text
+            // in it, which would pass a text gate without testing anything.
+            adhkarLibraryProvider.overrideWith(
+              (ref) => [
+                ...AdhkarLibrary.parse(
+                  File(AdhkarLibrary.assetPath).readAsStringSync(),
+                ),
+                ...AdhkarLibrary.parseExtra(
+                  File(AdhkarLibrary.extraAssetPath).readAsStringSync(),
+                ),
+              ],
+            ),
           ],
           child: const JoesphApp(),
         ),

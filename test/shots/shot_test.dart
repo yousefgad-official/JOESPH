@@ -32,6 +32,7 @@ import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/core/theme/app_theme.dart';
 import 'package:joesph/domain/models/app_settings.dart';
 import 'package:joesph/features/documents/reader_page.dart';
+import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:joesph/domain/models/book.dart';
 import 'package:joesph/data/repositories/memory_book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
@@ -488,6 +489,19 @@ void main() {
             ),
           ),
           appSectionProvider.overrideWith(() => _Section(section)),
+          // The library is read from the shipped JSON, not through
+          // rootBundle: an asset load never completes under fake async, and
+          // the adhkar tab would sit on its spinner for ever.
+          adhkarLibraryProvider.overrideWith(
+            (ref) => [
+              ...AdhkarLibrary.parse(
+                File(AdhkarLibrary.assetPath).readAsStringSync(),
+              ),
+              ...AdhkarLibrary.parseExtra(
+                File(AdhkarLibrary.extraAssetPath).readAsStringSync(),
+              ),
+            ],
+          ),
           if (_booksFixture)
             bookRepositoryProvider.overrideWithValue(_FixtureBooks()),
         ],

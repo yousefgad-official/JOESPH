@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -184,7 +185,7 @@ class _FavouritesTile extends ConsumerWidget {
             ),
           ),
           Text(
-            '${items.length}',
+            Numerals.count(items.length, isArabic: strings.isArabic),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -209,6 +210,7 @@ class _ChapterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = context.strings;
     return SectionCard(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -240,7 +242,7 @@ class _ChapterTile extends StatelessWidget {
           ),
           const SizedBox(width: Space.s),
           Text(
-            '${chapter.items.length}',
+            Numerals.count(chapter.items.length, isArabic: strings.isArabic),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
