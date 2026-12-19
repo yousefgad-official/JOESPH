@@ -24,8 +24,10 @@ import 'package:joesph/data/repositories/drift_task_repository.dart';
 import 'package:joesph/data/repositories/drift_transaction_repository.dart';
 import 'package:joesph/data/repositories/drift_assistant_repository.dart';
 import 'package:joesph/domain/models/account.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/core/theme/app_theme.dart';
 import 'package:joesph/domain/models/app_settings.dart';
@@ -112,11 +114,68 @@ class _Section extends AppSectionNotifier {
 
 var _booksFixture = false;
 
+/// The media screen owns an AudioPlayer, and a test has no device audio
+/// service: without this the screen throws before it paints. The stub answers
+/// the player's channels and keeps its event streams open.
+void _stubAudioPlayer() {
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('xyz.luan/audioplayers'),
+    (call) async {
+      switch (call.method) {
+        case 'create':
+          // The player names its event channel after this id, so the stream
+          // stub has to be registered now, before it listens.
+          final id = call.arguments is Map
+              ? (call.arguments as Map)['playerId'] as String?
+              : call.arguments as String?;
+          if (id != null) {
+            messenger.setMockStreamHandler(
+              EventChannel('xyz.luan/audioplayers/events/$id'),
+              MockStreamHandler.inline(onListen: (args, sink) {}),
+            );
+          }
+          return 1;
+        case 'getDuration':
+        case 'getCurrentPosition':
+          return 0;
+        case 'isPlaying':
+          return false;
+        default:
+          return null;
+      }
+    },
+  );
+  messenger.setMockMethodCallHandler(
+    const MethodChannel('xyz.luan/audioplayers.global'),
+    (call) async => call.method == 'init' ? 1 : null,
+  );
+  for (final channel in const [
+    'xyz.luan/audioplayers/events/1',
+    'xyz.luan/audioplayers.global/events',
+  ]) {
+    messenger.setMockStreamHandler(
+      EventChannel(channel),
+      MockStreamHandler.inline(onListen: (args, sink) => sink.success(null)),
+    );
+  }
+  // The player names its event channel after a fresh uuid, so it cannot be
+  // stubbed by name ahead of time. Only those reports are dropped: any other
+  // error still reaches the test.
+  final previous = FlutterError.onError;
+  FlutterError.onError = (details) {
+    if (details.exception.toString().contains('audioplayers')) return;
+    previous?.call(details);
+  };
+}
+
 void main() {
   final now = DateTime(2026, 12, 19, 9, 41);
   late AppDatabase db;
 
   setUpAll(() async {
+    _stubAudioPlayer();
     await _loadFont('Tajawal', [
       'assets/fonts/Tajawal-Regular.ttf',
       'assets/fonts/Tajawal-Medium.ttf',
@@ -242,18 +301,8 @@ void main() {
 
     final tasks = DriftTaskRepository(db);
     final projects = [
-      Project(
-        id: 'p1',
-        name: 'شغل',
-        colorHex: '#2857EC',
-        createdAt: now,
-      ),
-      Project(
-        id: 'p2',
-        name: 'بيت',
-        colorHex: '#F06647',
-        createdAt: now,
-      ),
+      Project(id: 'p1', name: 'شغل', colorHex: '#2857EC', createdAt: now),
+      Project(id: 'p2', name: 'بيت', colorHex: '#F06647', createdAt: now),
     ];
     for (final project in projects) {
       await tasks.saveProject(project);
@@ -280,12 +329,60 @@ void main() {
       ),
     );
 
-    await task('k1', 'مراجعة تقرير المشروع', 11, TaskPriority.high, TaskStatus.open, 'p1', 19);
-    await task('k2', 'مكالمة مع أحمد عن العرض', 14, TaskPriority.normal, TaskStatus.open, 'p1', 19);
-    await task('k3', 'دفع فاتورة الكهرباء', 20, TaskPriority.high, TaskStatus.open, 'p2', 17);
-    await task('k4', 'تمرين الجيم', 18, TaskPriority.normal, TaskStatus.done, 'p2', 19);
-    await task('k5', 'قراءة ٢٠ صفحة', 22, TaskPriority.low, TaskStatus.open, 'p2', 20);
-    await task('k6', 'ترتيب المكتب', 10, TaskPriority.low, TaskStatus.done, 'p2', 19);
+    await task(
+      'k1',
+      'مراجعة تقرير المشروع',
+      11,
+      TaskPriority.high,
+      TaskStatus.open,
+      'p1',
+      19,
+    );
+    await task(
+      'k2',
+      'مكالمة مع أحمد عن العرض',
+      14,
+      TaskPriority.normal,
+      TaskStatus.open,
+      'p1',
+      19,
+    );
+    await task(
+      'k3',
+      'دفع فاتورة الكهرباء',
+      20,
+      TaskPriority.high,
+      TaskStatus.open,
+      'p2',
+      17,
+    );
+    await task(
+      'k4',
+      'تمرين الجيم',
+      18,
+      TaskPriority.normal,
+      TaskStatus.done,
+      'p2',
+      19,
+    );
+    await task(
+      'k5',
+      'قراءة ٢٠ صفحة',
+      22,
+      TaskPriority.low,
+      TaskStatus.open,
+      'p2',
+      20,
+    );
+    await task(
+      'k6',
+      'ترتيب المكتب',
+      10,
+      TaskPriority.low,
+      TaskStatus.done,
+      'p2',
+      19,
+    );
 
     final events = DriftEventRepository(db);
     Future<void> event(
@@ -317,12 +414,7 @@ void main() {
       ('h3', 'ماء ٢ لتر', '1111111'),
     ]) {
       await habits.saveHabit(
-        Habit(
-          id: habit.$1,
-          name: habit.$2,
-          schedule: habit.$3,
-          createdAt: now,
-        ),
+        Habit(id: habit.$1, name: habit.$2, schedule: habit.$3, createdAt: now),
       );
     }
     for (var back = 0; back < 5; back++) {
@@ -336,10 +428,7 @@ void main() {
     }
 
     final assistant = DriftAssistantRepository(db);
-    await assistant.addMessage(
-      'user',
-      'إيه أكتر حاجة صرفت فيها الشهر ده؟',
-    );
+    await assistant.addMessage('user', 'إيه أكتر حاجة صرفت فيها الشهر ده؟');
     await assistant.addMessage(
       'assistant',
       'أكتر بند هو الإيجار: ٥٬٥٠٠ ج.م من أصل ٩٬٨٥٠ ج.م صرفتهم الشهر ده، '
@@ -369,6 +458,16 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     addTearDown(() async {
+      // The media screen asks for an audio player the moment it opens, and a
+      // test has no device audio service. The player names its event channel
+      // after a fresh uuid, so only those reports are dropped here; every other
+      // error still fails the shot.
+      final previousOnError = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (details.exception.toString().contains('audioplayers')) return;
+        previousOnError?.call(details);
+      };
+      addTearDown(() => FlutterError.onError = previousOnError);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 2));
     });
@@ -423,7 +522,6 @@ void main() {
     // flags after the body returns, before tearDown runs.
     debugDisableShadows = true;
   }
-
 
   /// Captures one screen on its own, for a page that is pushed rather than
   /// reached through the shell tabs (the reader, for instance).
@@ -529,9 +627,15 @@ void main() {
       mode: ThemeMode.light,
       name: 'joesph-settings-lower-ar-light-v2',
       type: (tester) async {
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -1500),
+        );
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -1500),
+        );
         await tester.pump(const Duration(milliseconds: 400));
       },
     );
@@ -555,6 +659,7 @@ void main() {
     (AppSection.health, 'health'),
     (AppSection.adhkar, 'adhkar'),
     (AppSection.qr, 'qr'),
+    (AppSection.media, 'media'),
   ]) {
     testWidgets('${screen.$2}-ar-light', (tester) async {
       await shoot(
@@ -579,7 +684,9 @@ void main() {
         mode: mode,
         name: 'joesph-reading-empty-$lang-$theme-v2',
         type: (tester) async {
-          await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
+          await tester.tap(
+            find.text(lang == 'ar' ? 'القراءة' : 'Reading').first,
+          );
           await tester.pumpAndSettle();
         },
       );
@@ -594,7 +701,9 @@ void main() {
         mode: mode,
         name: 'joesph-reading-library-$lang-$theme-v2',
         type: (tester) async {
-          await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
+          await tester.tap(
+            find.text(lang == 'ar' ? 'القراءة' : 'Reading').first,
+          );
           await tester.pumpAndSettle();
         },
       );
@@ -640,7 +749,10 @@ void main() {
           // settles: pump a fixed number of frames instead of waiting.
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
-          await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+          await tester.drag(
+            find.byType(Scrollable).last,
+            const Offset(0, -900),
+          );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
         },

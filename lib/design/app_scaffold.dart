@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/format/numerals.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/tokens.dart';
 import 'app_button.dart';
@@ -37,7 +38,8 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final top = header ??
+    final top =
+        header ??
         (title == null
             ? null
             : AppPageHeader(
@@ -63,7 +65,9 @@ class AppPage extends StatelessWidget {
                 // Clear the navigation bar and the system's own bottom inset, so
                 // the last card of a page can always be scrolled into view.
                 bottom:
-                    bottomPadding + MediaQuery.paddingOf(context).bottom + Space.xl,
+                    bottomPadding +
+                    MediaQuery.paddingOf(context).bottom +
+                    Space.xl,
               ),
               physics: const BouncingScrollPhysics(
                 parent: AlwaysScrollableScrollPhysics(),
@@ -110,10 +114,7 @@ class AppPageHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (leading != null) ...[
-          leading!,
-          const SizedBox(width: Space.m),
-        ],
+        if (leading != null) ...[leading!, const SizedBox(width: Space.m)],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +240,12 @@ class AppNotificationButton extends StatelessWidget {
                       border: Border.all(color: c.bg, width: 2),
                     ),
                     child: Text(
-                      count > 9 ? '٩+' : '$count',
+                      Numerals.of(
+                        count > 9 ? '9+' : '$count',
+                        isArabic:
+                            Localizations.localeOf(context).languageCode ==
+                            'ar',
+                      ),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 9,
