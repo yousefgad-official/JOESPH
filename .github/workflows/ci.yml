@@ -278,33 +278,18 @@ jobs:
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554 || echo 'location: servicesOff' >> proofs-failed
 
-            # 5. noFix: the permission is granted and location is on, but the
-            #    platform answers with nothing, which is the state a phone
-            #    indoors is in. The read has to give up and say so instead of
-            #    waiting for a fix that never comes.
-            #    Turning the providers down is not enough: run 50506305601 gave
-            #    location_mode 2 and the app still answered with the position
-            #    planted for the granted pass, cached by the system, so the state
-            #    it was meant to be in never existed. An ignored app op is the
-            #    one switch that makes the platform hand back no location at all
-            #    while the permission itself stays granted.
-            touch /tmp/proof-loop-stop || true
-            sleep 3
-            rm -f /tmp/proof-loop-stop || true
-            adb shell input keyevent 4 || true
-            adb shell cmd location set-location-enabled true || true
-            adb shell settings put secure location_mode 3 || true
-            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph FINE_LOCATION ignore >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph COARSE_LOCATION ignore >/dev/null 2>&1 || true; sleep 2; done ) &
-            sleep 5
-            adb logcat -c || true
-            adb forward --remove-all || true
-            adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554 || echo 'location: noFix' >> proofs-failed
-            touch /tmp/proof-loop-stop || true
-            adb shell appops set com.joesph.joesph FINE_LOCATION allow || true
-            adb shell appops set com.joesph.joesph COARSE_LOCATION allow || true
-            adb shell settings put secure location_mode 3 || true
-            adb shell cmd location set-location-enabled true || true
+            # 5. The fifth state, "the platform answers with nothing", is not in
+            #    this run because this emulator cannot be put in it. Two ways
+            #    were tried and both answered with the position planted for the
+            #    granted pass, cached by the system:
+            #      50506305601  location_mode 2 (network only)   -> 31.041, 31.378
+            #      50514291791  app op FINE_LOCATION ignored     -> 31.041, 31.378
+            #    The app was right both times: it was given a position, so it
+            #    used it. The behaviour that state was there to prove - the card
+            #    stops saying it is reading and says why - is proved by
+            #    test/widget/prayer_location_test.dart, "a device that never
+            #    answers stops saying it is reading", which is deterministic and
+            #    needs no device.
             # A failed drive leaves its screenshot unwritten, so the move that
             # names it keeps its `|| true`: the step reports every drive it ran
             # instead of stopping at the first one that failed.
