@@ -52,6 +52,32 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
     for (final file in files) {
       final path = file.path;
       if (path == null) continue;
+      // The picker hands back a copy inside the app cache, and Android clears
+      // that cache whenever it likes. The book is copied into the app's own
+      // storage first, so it is still there next week.
+      final support = await getApplicationSupportDirectory();
+      final books = Directory('${support.path}/books');
+      if (!books.existsSync()) books.createSync(recursive: true);
+      final stored = File(
+        '${books.path}/book-${DateTime.now().microsecondsSinceEpoch}.pdf',
+      );
+      var sizeBytes = file.lengthSync() ?? 0;
+      try {
+        await File(path).copy(stored.path);
+        sizeBytes = stored.lengthSync();
+      } catch (_) {
+        // Without the copy the book would live in the cache and disappear, so
+        // it is not added at all: the user is told, instead of getting a book
+        // that looks fine and is gone tomorrow.
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(strings.t(L.bookCopyFailed))),
+          );
+        }
+        continue;
+      }
+      final storedPath = stored.path;
+
       // The file itself answers three questions the library needs: how many
       // pages it has, what its first page looks like, and whether it can be
       // drawn at all. A file that cannot be opened is still added — the user
@@ -59,7 +85,7 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
       var pages = 0;
       String? cover;
       try {
-        final document = await PdfDocument.openFile(path);
+        final document = await PdfDocument.openFile(storedPath);
         pages = document.pagesCount;
         final page = await document.getPage(1);
         final image = await page.render(
@@ -83,9 +109,9 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
         // the row shows a letter instead of a cover.
       }
       await repository.addFromDevice(
-        path: path,
+        path: storedPath,
         title: file.name.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
-        sizeBytes: file.lengthSync() ?? 0,
+        sizeBytes: sizeBytes,
         pages: pages,
         coverPath: cover,
       );

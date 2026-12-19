@@ -69,17 +69,42 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     );
     if (files.isEmpty) return;
     final repository = ref.read(documentRepositoryProvider);
+    // The picker leaves its copy in the app cache, and Android clears that
+    // cache whenever it likes. The file is copied into the app's own storage
+    // so a document the user added is still there next month.
+    final directory = await ref.read(documentsDirectoryProvider)();
+    final stored = Directory('${directory.path}/files');
+    if (!stored.existsSync()) stored.createSync(recursive: true);
+    var added = 0;
+    var failed = 0;
     for (final file in files) {
       final path = file.path;
       if (path == null) continue;
-      await repository.add(
-        path: path,
-        title: file.name,
-        sizeBytes: file.lengthSync() ?? 0,
+      final copy = File(
+        '${stored.path}/doc-${DateTime.now().microsecondsSinceEpoch}-'
+        '${file.name}',
       );
+      try {
+        await File(path).copy(copy.path);
+      } catch (_) {
+        failed++;
+        continue;
+      }
+      await repository.add(
+        path: copy.path,
+        title: file.name,
+        sizeBytes: copy.lengthSync(),
+      );
+      added++;
     }
     if (!mounted) return;
-    showToast(context, context.strings.t(L.addDocuments));
+    showToast(
+      context,
+      failed == 0
+          ? context.strings.t(L.addDocuments)
+          : context.strings.t(L.documentCopyFailed),
+    );
+    if (added == 0 && failed > 0) return;
   }
 
   /// Writes a branded PDF of this month's money summary into the app's own

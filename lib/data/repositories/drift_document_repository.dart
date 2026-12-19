@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -73,7 +75,23 @@ class DriftDocumentRepository implements DocumentRepository {
 
   @override
   Future<void> remove(String id) async {
+    final row = await (_db.select(
+      _db.documents,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     await (_db.delete(_db.documents)..where((t) => t.id.equals(id))).go();
+    // A document the app copied into its own storage goes with the row; a file
+    // the user keeps elsewhere is theirs and is left alone.
+    final path = row?.path;
+    if (path != null && path.contains('/files/')) {
+      final file = File(path);
+      if (file.existsSync()) {
+        try {
+          await file.delete();
+        } catch (_) {
+          // A file that cannot be deleted is not worth failing the removal.
+        }
+      }
+    }
   }
 
   @override

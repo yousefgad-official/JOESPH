@@ -283,6 +283,10 @@ class AppStrings {
     L.readerGoToPage: 'روح لصفحة',
     L.bookAddFromDevice: 'ضيف كتاب من جهازك',
     L.bookAdding: 'بضيف الكتاب وقراءة صفحاته...',
+    L.bookCopyFailed:
+        'مش قادر أنسخ الملف جوه التطبيق (ممكن المساحة مش كفاية)، فالكتاب ماتضافش.',
+    L.documentCopyFailed:
+        'فيه ملفات ماتضافتش: مش قادر أنسخها جوه التطبيق (ممكن المساحة مش كفاية).',
     L.bookFileMissing: 'الملف مش موجود',
     L.bookOnDevice: 'على الجهاز',
     L.bookFileMissingWhy: 'الملف اتشال من الجهاز. ضيفه تاني من ملفاتك عشان تقرأه.',
@@ -890,6 +894,10 @@ class AppStrings {
     L.readerGoToPage: 'Go to page',
     L.bookAddFromDevice: 'Add a book from your device',
     L.bookAdding: 'Adding the book and reading its pages...',
+    L.bookCopyFailed:
+        'The file could not be copied into the app (storage may be full), so the book was not added.',
+    L.documentCopyFailed:
+        'Some files were not added: they could not be copied into the app (storage may be full).',
     L.bookFileMissing: 'File missing',
     L.bookOnDevice: 'On device',
     L.bookFileMissingWhy:
