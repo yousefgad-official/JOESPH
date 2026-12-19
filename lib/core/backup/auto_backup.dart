@@ -79,18 +79,30 @@ class AutoBackup {
         .replaceAll(':', '-')
         .split('.')
         .first;
-    final file = File('${folder.path}/auto-$stamp.joesph');
+    final file = File('${folder.path}/$automaticPrefix$stamp.joesph');
     await writeFileAtomically(file, bytes);
     await prune(folder);
     return file;
   }
 
+  /// The name [run] gives the files it writes.
+  static const automaticPrefix = 'auto-';
+
   /// Keeps the newest [keepFiles] automatic backups.
+  ///
+  /// Only the files this class wrote are candidates. The folder can hold a
+  /// backup the user took by hand, and pruning every `.joesph` in it deleted
+  /// that copy to make room for an automatic one.
   static Future<void> prune(Directory folder, {int keep = keepFiles}) async {
     if (!await folder.exists()) return;
     final files = await folder
         .list()
-        .where((entity) => entity is File && entity.path.endsWith('.joesph'))
+        .where(
+          (entity) =>
+              entity is File &&
+              entity.path.endsWith('.joesph') &&
+              entity.uri.pathSegments.last.startsWith(automaticPrefix),
+        )
         .cast<File>()
         .toList();
     files.sort((a, b) => b.path.compareTo(a.path));

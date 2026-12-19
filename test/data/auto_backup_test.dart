@@ -89,6 +89,36 @@ void main() {
     expect(await File('${directory.path}/keep-me.txt').exists(), isTrue);
   });
 
+  test('pruning keeps a backup the user took by hand', () async {
+    final directory = await Directory.systemTemp.createTemp('joesph-prune');
+    addTearDown(() => directory.delete(recursive: true));
+
+    // Seven automatic backups and one the user saved here themselves.
+    for (var index = 1; index <= 7; index++) {
+      File('${directory.path}/auto-2026-12-${index.toString().padLeft(2, '0')}'
+              'T10-00-00.joesph')
+          .writeAsBytesSync([index]);
+    }
+    final manual = File('${directory.path}/joesph-backup-20261219-101500.joesph');
+    manual.writeAsBytesSync([9, 9]);
+
+    await AutoBackup.prune(directory);
+
+    expect(
+      manual.existsSync(),
+      isTrue,
+      reason:
+          'prune deleted every .joesph in the folder, so an automatic backup '
+          'made room by deleting the copy the user took by hand',
+    );
+    final remaining = directory
+        .listSync()
+        .whereType<File>()
+        .map((file) => file.uri.pathSegments.last)
+        .toList();
+    expect(remaining.where((name) => name.startsWith('auto-')), hasLength(5));
+  });
+
   test('a scheduled backup opens with its password after the data is gone', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
