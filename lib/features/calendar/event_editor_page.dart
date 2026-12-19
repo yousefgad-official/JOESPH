@@ -151,7 +151,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                           child: Text(
                             _allDay
                                 ? strings.t('allDay')
-                                : Dates.time(_start, 'en'),
+                                : Dates.time(_start, strings.locale.languageCode),
                             textDirection: TextDirection.ltr,
                           ),
                         ),
@@ -170,7 +170,7 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                           child: Text(
                             _allDay
                                 ? strings.t('allDay')
-                                : Dates.time(_end, 'en'),
+                                : Dates.time(_end, strings.locale.languageCode),
                             textDirection: TextDirection.ltr,
                           ),
                         ),

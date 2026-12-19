@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/money.dart';
+import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/budget.dart';
@@ -109,7 +110,12 @@ class _BudgetEditorPageState extends ConsumerState<BudgetEditorPage> {
                     ),
                     decoration: InputDecoration(
                       labelText: strings.t('budgetLimit'),
-                      helperText: '$periodKey • $currency',
+                      // The period as the user reads it, and the currency as
+                      // a symbol: "EGP • 2026-12" is a key and a date, not a
+                      // label.
+                      helperText:
+                          '${Dates.monthYear(Dates.parsePeriodKey(periodKey) ?? DateTime.now(), strings.locale.languageCode)}'
+                          ' • ${Money(0, currency).symbolFor(strings.locale.languageCode)}',
                       prefixIcon: const Icon(Icons.track_changes_outlined),
                       errorText: _limitError,
                     ),

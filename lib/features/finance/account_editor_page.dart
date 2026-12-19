@@ -119,7 +119,10 @@ class _AccountEditorPageState extends ConsumerState<AccountEditorPage> {
                     ),
                     decoration: InputDecoration(
                       labelText: strings.t('openingBalance'),
-                      helperText: currency,
+                      // The code "EGP" is a key, not a label: the screen
+                      // shows the currency the way the amounts do.
+                      helperText: Money(0, currency)
+                          .symbolFor(strings.locale.languageCode),
                       prefixIcon: const Icon(Icons.payments_outlined),
                       errorText: _balanceError,
                     ),
