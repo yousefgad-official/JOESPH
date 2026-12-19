@@ -58,12 +58,10 @@ void main() {
     expect(find.text('مش متظبط'), findsOneWidget);
 
     // Sending with no provider must answer honestly and keep the list laid out.
-    await tester.enterText(
-      find.widgetWithText(TextField, strings.t('assistantHint')).first,
-      'ما هي مهامي اليوم؟',
-    );
+    // The composer is the design system's field, and send is its suffix button.
+    await tester.enterText(find.byType(TextField).last, 'ما هي مهامي اليوم؟');
     await tester.pumpAndSettle();
-    await tester.tap(find.text(strings.t('assistantSend')).first);
+    await tester.tap(find.byIcon(Icons.send_rounded).first);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -147,7 +145,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(strings.t('assistant')).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.tune).first);
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
     await tester.pumpAndSettle();
 
     // A scrolling dialog body needs a bounded height; without one the emulator
