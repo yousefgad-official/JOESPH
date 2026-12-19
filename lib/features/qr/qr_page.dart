@@ -1,4 +1,3 @@
-import '../../core/brand/brand.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +9,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/qr_scan.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -75,27 +75,13 @@ class _QrPageState extends ConsumerState<QrPage>
         title: strings.t(L.qr),
         child: Column(
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TabBar(
-                controller: _tabs,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                dividerColor: Colors.transparent,
-                labelColor: theme.colorScheme.secondary,
-                unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-                indicatorColor: theme.colorScheme.secondary,
-                indicatorSize: TabBarIndicatorSize.label,
-                labelStyle: const TextStyle(
-                  fontFamily: Brand.fontLatin,
-                fontFamilyFallback: Brand.fontFallback,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-                tabs: [
-                  Tab(text: strings.t(L.qrScanTab)),
-                  Tab(text: strings.t(L.qrCreateTab)),
-                ],
+            AnimatedBuilder(
+              animation: _tabs,
+              builder: (context, _) => AppSegmentedTabs(
+                expanded: true,
+                index: _tabs.index,
+                onChanged: (index) => _tabs.animateTo(index),
+                items: [strings.t(L.qrScanTab), strings.t(L.qrCreateTab)],
               ),
             ),
             const SizedBox(height: Space.s),
@@ -126,10 +112,24 @@ class _QrPageState extends ConsumerState<QrPage>
                         child: Text(strings.t(L.qrClearHistory)),
                       ),
                 child: history.isEmpty
-                    ? Text(
-                        strings.t(L.qrEmptyHistory),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.qr_code_2_rounded,
+                              size: 34,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: Space.s),
+                            Text(
+                              strings.t(L.qrEmptyHistory),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     : ListView.separated(
@@ -154,60 +154,77 @@ class _QrPageState extends ConsumerState<QrPage>
     return Column(
       children: [
         Expanded(
-          child: ClipRRect(
-            borderRadius: Radii.cardBorder,
-            // The camera only starts when the user asks for it, so opening this
-            // screen on a device without one (a desktop, or an emulator) never
-            // throws.
-            child: !_scanning
-                ? Container(
-                    color: theme.colorScheme.surfaceContainerLow,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.qr_code_scanner,
-                            size: 46,
-                            color: theme.colorScheme.secondary,
-                          ),
-                          const SizedBox(height: Space.m),
-                          FilledButton.icon(
-                            onPressed: () => setState(() => _scanning = true),
-                            icon: const Icon(
-                              Icons.photo_camera_outlined,
-                              size: 18,
-                            ),
-                            label: Text(strings.t(L.qrScanTab)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : MobileScanner(
-                    controller: _camera,
-                    errorBuilder: (context, error) => Container(
-                      color: theme.colorScheme.surfaceContainerLow,
-                      padding: const EdgeInsets.all(Space.l),
-                      child: Center(
-                        child: Text(
-                          strings.t(L.qrCameraNote),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: 3 / 4,
+              child: ClipRRect(
+                borderRadius: Radii.cardBorder,
+                // The camera only starts when the user asks for it, so opening this
+                // screen on a device without one (a desktop, or an emulator) never
+                // throws.
+                child: !_scanning
+                    ? Container(
+                        color: theme.colorScheme.surfaceContainerLow,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.qr_code_scanner,
+                                size: 46,
+                                color: theme.colorScheme.secondary,
+                              ),
+                              const SizedBox(height: Space.s),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.l,
+                                ),
+                                child: Text(
+                                  strings.t(L.qrCameraNote),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: Space.m),
+                              AppButton(
+                                label: strings.t(L.qrScanTab),
+                                icon: Icons.photo_camera_outlined,
+                                size: AppButtonSize.sm,
+                                onPressed: () =>
+                                    setState(() => _scanning = true),
+                              ),
+                            ],
                           ),
                         ),
+                      )
+                    : MobileScanner(
+                        controller: _camera,
+                        errorBuilder: (context, error) => Container(
+                          color: theme.colorScheme.surfaceContainerLow,
+                          padding: const EdgeInsets.all(Space.l),
+                          child: Center(
+                            child: Text(
+                              strings.t(L.qrCameraNote),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                        onDetect: (capture) {
+                          for (final barcode in capture.barcodes) {
+                            final value = barcode.rawValue;
+                            if (value != null && value.isNotEmpty) {
+                              _save(value, format: barcode.format.name);
+                            }
+                          }
+                        },
                       ),
-                    ),
-                    onDetect: (capture) {
-                      for (final barcode in capture.barcodes) {
-                        final value = barcode.rawValue;
-                        if (value != null && value.isNotEmpty) {
-                          _save(value, format: barcode.format.name);
-                        }
-                      }
-                    },
-                  ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: Space.m),
@@ -229,14 +246,6 @@ class _QrPageState extends ConsumerState<QrPage>
               child: Text(strings.t(L.qrRecord)),
             ),
           ],
-        ),
-        const SizedBox(height: Space.s),
-        Text(
-          strings.t(L.qrCameraNote),
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
         ),
       ],
     );
@@ -327,7 +336,11 @@ class _QrPageState extends ConsumerState<QrPage>
             spacing: Space.s,
             runSpacing: Space.s,
             children: [
-              OutlinedButton.icon(
+              AppButton(
+                label: strings.t(L.qrCopied),
+                icon: Icons.copy_all_outlined,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
                 onPressed: payload.isEmpty
                     ? null
                     : () async {
@@ -335,13 +348,12 @@ class _QrPageState extends ConsumerState<QrPage>
                         if (!mounted) return;
                         showToast(context, strings.t(L.qrCopied));
                       },
-                icon: const Icon(Icons.copy_all_outlined, size: 18),
-                label: Text(strings.t(L.qrCopied)),
               ),
-              FilledButton.icon(
+              AppButton(
+                label: strings.t(L.qrRecord),
+                icon: Icons.qr_code_2,
+                size: AppButtonSize.sm,
                 onPressed: payload.isEmpty ? null : () => _save(payload),
-                icon: const Icon(Icons.qr_code_2, size: 18),
-                label: Text(strings.t(L.qrRecord)),
               ),
             ],
           ),

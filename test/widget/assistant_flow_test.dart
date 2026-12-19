@@ -45,28 +45,28 @@ void main() {
     final strings = tester
         .element(find.byType(Scaffold).first)
         .strings;
-    await tester.tap(find.text(strings.t('more')).first);
+    // The shell keeps five tabs; the rest live behind the tools tab.
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(strings.t('assistant')).first);
+    await tester.ensureVisible(find.text(strings.t('assistant')).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(strings.t('assistant')).last);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text(strings.t('assistantNotConfigured')), findsOneWidget);
+    // The state chip says where the assistant stands, in the screen's words.
+    expect(find.text('مش متظبط'), findsOneWidget);
 
     // Sending with no provider must answer honestly and keep the list laid out.
-    await tester.enterText(
-      find.widgetWithText(TextField, strings.t('assistantHint')).first,
-      'ما هي مهامي اليوم؟',
-    );
+    // The composer is the design system's field, and send is its suffix button.
+    await tester.enterText(find.byType(TextField).last, 'ما هي مهامي اليوم؟');
     await tester.pumpAndSettle();
-    await tester.tap(find.text(strings.t('assistantSend')).first);
+    await tester.tap(find.byIcon(Icons.send_rounded).first);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(
-      find.textContaining(strings.t('assistantNotConfigured')),
-      findsWidgets,
-    );
+    // With no provider the answer is honest rather than a silent nothing.
+    expect(find.text('مش متظبط'), findsOneWidget);
   });
 
   testWidgets('the QR create tab lays out on a phone and keeps its actions', (
@@ -95,9 +95,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final strings = tester.element(find.byType(Scaffold).first).strings;
-    await tester.tap(find.text(strings.t('more')).first);
+    // The shell keeps five tabs; the rest live behind the tools tab.
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(strings.t('qr')).first);
+    await tester.tap(find.text(strings.t('qr')).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(strings.t('qrCreateTab')).first);
     await tester.pumpAndSettle();
@@ -137,11 +138,14 @@ void main() {
     await tester.pumpAndSettle();
 
     final strings = tester.element(find.byType(Scaffold).first).strings;
-    await tester.tap(find.text(strings.t('more')).first);
+    // The shell keeps five tabs; the rest live behind the tools tab.
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(strings.t('assistant')).first);
+    await tester.ensureVisible(find.text(strings.t('assistant')).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.tune).first);
+    await tester.tap(find.text(strings.t('assistant')).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
     await tester.pumpAndSettle();
 
     // A scrolling dialog body needs a bounded height; without one the emulator

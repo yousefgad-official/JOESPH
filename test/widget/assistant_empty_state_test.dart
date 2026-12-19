@@ -47,7 +47,10 @@ void main() {
   testWidgets('an unconfigured assistant says what to do', (tester) async {
     await openAssistant(tester);
 
-    expect(find.textContaining('غير مُهيأ'), findsOneWidget);
-    expect(find.text('المساعد جاهز. اكتب سؤالك تحت.'), findsNothing);
+    // The screen says where it stands and what to do about it: the state chip
+    // reads "not set up", and the empty state carries the way to settings.
+    expect(find.text('مش متظبط'), findsOneWidget);
+    expect(find.text('المساعد لسه مش متظبط'), findsOneWidget);
+    expect(find.text('افتح الإعدادات'), findsOneWidget);
   });
 }

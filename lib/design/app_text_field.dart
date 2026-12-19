@@ -98,11 +98,18 @@ class _AppTextFieldState extends State<AppTextField> {
       children: [
         Row(
           children: [
+            // The label gives way before the row does: an Arabic label with a
+            // latin parenthetical is wider than a phone, and the row used to
+            // overflow instead of shortening it.
             if (widget.showLabel)
-              Text(
-                widget.label,
-                style: text.labelMedium?.copyWith(
-                  color: widget.enabled ? c.textSecondary : c.textTertiary,
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.labelMedium?.copyWith(
+                    color: widget.enabled ? c.textSecondary : c.textTertiary,
+                  ),
                 ),
               ),
             if (widget.required)
