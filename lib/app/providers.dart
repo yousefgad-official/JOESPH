@@ -67,6 +67,8 @@ import '../domain/repositories/audit_repository.dart';
 import '../data/repositories/drift_audit_repository.dart';
 import '../core/dashboard/dashboard_layout_store.dart';
 import '../domain/models/dashboard_layout.dart';
+import '../core/location/device_location.dart';
+import '../core/prayer/prayer_location.dart';
 
 /// The local database. Overridden in tests with an in-memory database.
 final auditRepositoryProvider = Provider<AuditRepository>(
@@ -124,6 +126,25 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 
 final settingsProvider = StreamProvider<AppSettings>(
   (ref) => ref.watch(settingsRepositoryProvider).watch(),
+);
+
+/// The device's own location service. Overridden in tests, which is how every
+/// refusal state is exercised without a device.
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => const DeviceLocationService(),
+);
+
+/// The name lookup that turns a point into a city name. Best effort by design:
+/// when it has nothing to say the coordinates still drive the calculation.
+final placeNamerProvider = Provider<PlaceNamer>(
+  (ref) => const DevicePlaceNamer(),
+);
+
+final prayerLocationReaderProvider = Provider<PrayerLocationReader>(
+  (ref) => PrayerLocationReader(
+    service: ref.watch(locationServiceProvider),
+    namer: ref.watch(placeNamerProvider),
+  ),
 );
 
 /// Overridden in tests so dates are deterministic.

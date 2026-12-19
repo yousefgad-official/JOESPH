@@ -166,6 +166,30 @@ jobs:
             adb shell date
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
             mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png
+            # "Use my location": the same press answered by the device four ways.
+            # The device state is set from here because the answer comes from the
+            # operating system, and the test names the state it expects so a run
+            # that lands in another one fails instead of photographing the wrong
+            # thing. A position planted in the emulator is Al Mansurah's.
+            adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
+            adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
+            adb emu geo fix 31.3785 31.0409 || true
+            sleep 5
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554
+            adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
+            adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
+            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
+            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554
+            adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set,user-fixed || true
+            adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set,user-fixed || true
+            ( sh tools/ci/deny-location-dialog.sh & )
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=denied -d emulator-5554
+            adb shell settings put secure location_mode 0 || true
+            adb shell cmd location set-location-enabled false || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554
+            adb shell settings put secure location_mode 3 || true
+            adb shell cmd location set-location-enabled true || true
             ls -l screenshots
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true

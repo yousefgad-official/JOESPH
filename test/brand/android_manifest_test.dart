@@ -6,9 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// the debug manifest is a permission the shipped app does not have.
 void main() {
   test('the release manifest asks for the internet permission', () {
-    final manifest = File(
-      'android/app/src/main/AndroidManifest.xml',
-    ).readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
 
     expect(
       manifest,
@@ -20,21 +19,22 @@ void main() {
   });
 
   test('a reboot does not lose the reminders', () {
-    final manifest = File(
-      'android/app/src/main/AndroidManifest.xml',
-    ).readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
 
     expect(
       manifest,
       contains('android.permission.RECEIVE_BOOT_COMPLETED'),
-      reason: 'without it the system cannot hand the alarms back after a reboot',
+      reason:
+          'without it the system cannot hand the alarms back after a reboot',
     );
     expect(
       manifest,
       contains(
         'com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver',
       ),
-      reason: 'the plugin re-registers what it was holding when the phone boots',
+      reason:
+          'the plugin re-registers what it was holding when the phone boots',
     );
     expect(
       manifest,
@@ -42,6 +42,33 @@ void main() {
         'com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver',
       ),
       reason: 'without this receiver a scheduled alert never fires at all',
+    );
+  });
+
+  // "Use my location" on the prayer screen reads the position once, at the
+  // moment of the press. A background location permission would let the app
+  // follow the user between presses, which this app never does.
+  test('location is a while-in-use permission only', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+
+    expect(
+      manifest,
+      contains('android.permission.ACCESS_COARSE_LOCATION'),
+      reason: 'the prayer screen needs the device position to calculate',
+    );
+    expect(
+      manifest,
+      contains('android.permission.ACCESS_FINE_LOCATION'),
+      reason: 'a coarse fix alone can put the city wrong',
+    );
+    expect(
+      RegExp(r'<uses-permission[^>]*ACCESS_BACKGROUND_LOCATION')
+          .hasMatch(manifest),
+      isFalse,
+      reason:
+          'the app reads the position once when the user asks, and never '
+          'follows them afterwards',
     );
   });
 

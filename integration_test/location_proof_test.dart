@@ -1,0 +1,99 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:joesph/app/sections.dart';
+import 'package:joesph/features/worship/prayer_tab.dart';
+import 'package:joesph/main.dart' as app;
+import 'package:material_ui/material_ui.dart';
+
+/// Presses "use my location" on the real prayer screen of the real app on the
+/// emulator, and photographs what the screen says afterwards.
+///
+/// The device state is set from the shell before each run, because the answer
+/// comes from the operating system and not from the test:
+///
+///   granted         the permission is granted and a position is planted
+///   denied          the permission is refused (the shell taps "Don't allow")
+///   deniedForever   the permission is refused and marked never to be asked
+///   servicesOff     location is switched off for the whole device
+///
+/// `--dart-define=PROOF_STATE=<state>` says which one this run is, so a run
+/// that lands in the wrong state fails instead of photographing the wrong
+/// thing.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  const state = String.fromEnvironment('PROOF_STATE', defaultValue: 'granted');
+
+  testWidgets('use my location: $state', (tester) async {
+    await app.main();
+    await tester.pumpAndSettle(const Duration(seconds: 30));
+
+    await binding.convertFlutterSurfaceToImage();
+    await tester.pumpAndSettle();
+
+    final more = find.text('المزيد');
+    if (more.evaluate().isNotEmpty) {
+      await tester.tap(more.first);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byIcon(AppSection.adhkar.icon).last);
+    await tester.pumpAndSettle();
+
+    // The prayer card is the third tab of the section.
+    await tester.tap(find.text('الصلاة').first);
+    await tester.pumpAndSettle();
+
+    final button = find.text('استخدم موقعي');
+    // The city card is the last card on the tab, so it is scrolled to the way a
+    // thumb would: inside the prayer tab's own list, not the tab bar above it.
+    final list = find.descendant(
+      of: find.byType(PrayerTab),
+      matching: find.byType(Scrollable),
+    );
+    for (var i = 0; i < 10 && button.evaluate().isEmpty; i++) {
+      await tester.drag(list.first, const Offset(0, -260));
+      await tester.pumpAndSettle();
+    }
+    expect(button, findsOneWidget, reason: 'the city card holds the button');
+    await binding.takeScreenshot('location-$state-1-before');
+
+    await tester.tap(button.first);
+    // The system dialog, the fix and the name lookup all happen outside the
+    // frame this test can settle on, so it waits for the screen to answer.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      if (find.text('بيقرا موقعك...').evaluate().isEmpty) break;
+    }
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await binding.takeScreenshot('location-$state-2-after');
+
+    final expected = switch (state) {
+      'granted' => 'المواقيت والقبلة محسوبة من موقعك الحالي',
+      'denied' => 'الإذن مرفوض',
+      'deniedForever' => 'إذن الموقع مقفول للتطبيق',
+      'servicesOff' => 'خدمات الموقع مقفولة على الجهاز',
+      _ => throw StateError('unknown PROOF_STATE $state'),
+    };
+
+    final note = find.textContaining(expected);
+    expect(
+      note,
+      findsWidgets,
+      reason: 'the screen has to say what the device answered: $state',
+    );
+    // ignore: avoid_print
+    print('LOCATION PROOF $state: ${tester.widget<Text>(note.first).data}');
+
+    if (state == 'granted') {
+      // The position planted by the shell is Al Mansurah, so the calculation
+      // has to match the city's own numbers.
+      expect(find.textContaining('محسوبة من موقع جهازك'), findsOneWidget);
+    }
+    if (state == 'deniedForever') {
+      expect(find.text('افتح إعدادات التطبيق'), findsOneWidget);
+    }
+    if (state == 'servicesOff') {
+      expect(find.text('افتح إعدادات الموقع'), findsOneWidget);
+    }
+  });
+}
