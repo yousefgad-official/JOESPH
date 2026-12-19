@@ -49,26 +49,9 @@ class BudgetsTabState extends ConsumerState<BudgetsTab> {
           ),
           const SizedBox(height: Space.s),
         ],
-        const SizedBox(height: Space.s),
-        Row(
-          children: [
-            Icon(
-              Icons.notifications_active_outlined,
-              size: 14,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                '${strings.t('alertAt')}: 50% · 75% · 90% · 100%',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ),
+        // No "تنبيه عند" line: the budget does not send a notification, and
+        // a card that names thresholds the app never fires is a promise it
+        // does not keep.
       ],
     );
   }

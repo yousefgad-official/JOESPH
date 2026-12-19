@@ -120,23 +120,11 @@ class _BudgetEditorPageState extends ConsumerState<BudgetEditorPage> {
                       errorText: _limitError,
                     ),
                   ),
-                  const SizedBox(height: Space.l),
-                  Text(
-                    strings.t('alertAt'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: Space.s),
-                  const Wrap(
-                    spacing: Space.s,
-                    children: [
-                      Chip(label: Text('50%')),
-                      Chip(label: Text('75%')),
-                      Chip(label: Text('90%')),
-                      Chip(label: Text('100%')),
-                    ],
-                  ),
+                  // There are no alert thresholds behind these chips: nothing
+                  // stores a choice and nothing fires a notification. Chips
+                  // that look tappable and save nothing promise an alert the
+                  // app cannot send, so they are gone until the feature is
+                  // real.
                   const SizedBox(height: Space.xl),
                   FilledButton(
                     onPressed: _save,
