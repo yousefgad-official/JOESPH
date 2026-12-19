@@ -415,7 +415,9 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                     for (final value in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
                       PopupMenuItem<double>(
                         value: value,
-                        child: Text('${value}x'),
+                        child: Text(
+                          '${Numerals.of(value.toString(), isArabic: AppStrings.of(context).isArabic)}x',
+                        ),
                       ),
                   ],
                   child: Padding(
