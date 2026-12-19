@@ -95,7 +95,9 @@ class AppBarChart extends StatelessWidget {
                     labels[i],
                     textAlign: TextAlign.center,
                     style: text.labelSmall?.copyWith(
-                      color: i == highlightIndex ? c.textPrimary : c.textTertiary,
+                      color: i == highlightIndex
+                          ? c.textPrimary
+                          : c.textTertiary,
                       letterSpacing: 0,
                       fontSize: 10,
                     ),
@@ -131,6 +133,11 @@ class AppLineChart extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final color = progressColor(tone, c);
+    // The labels below are laid out in a Row, so they follow the text
+    // direction: in Arabic the first label is on the right. Canvas
+    // coordinates do not follow it, so the line has to be mirrored by hand
+    // or every value is drawn over the wrong month's name.
+    final mirrored = Directionality.of(context) == TextDirection.rtl;
     return Column(
       children: [
         SizedBox(
@@ -142,6 +149,7 @@ class AppLineChart extends StatelessWidget {
               color: color,
               grid: c.divider,
               dot: showDot,
+              mirrored: mirrored,
             ),
           ),
         ),
@@ -175,12 +183,17 @@ class _LinePainter extends CustomPainter {
     required this.color,
     required this.grid,
     required this.dot,
+    required this.mirrored,
   });
 
   final List<double> values;
   final Color color;
   final Color grid;
   final bool dot;
+
+  /// Whether the first value is drawn at the right edge, to match labels laid
+  /// out right to left.
+  final bool mirrored;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -200,7 +213,8 @@ class _LinePainter extends CustomPainter {
 
     final points = <Offset>[];
     for (var i = 0; i < values.length; i++) {
-      final x = size.width * (i / (values.length - 1));
+      final step = size.width * (i / (values.length - 1));
+      final x = mirrored ? size.width - step : step;
       final normalized = (values[i] - min) / span;
       final y = size.height - 8 - normalized * (size.height - 24);
       points.add(Offset(x, y));
@@ -245,15 +259,12 @@ class _LinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LinePainter old) => old.values != values;
+  bool shouldRepaint(_LinePainter old) =>
+      old.values != values || old.mirrored != mirrored;
 }
 
 class AppDonutSegment {
-  const AppDonutSegment({
-    required this.value,
-    required this.color,
-    this.label,
-  });
+  const AppDonutSegment({required this.value, required this.color, this.label});
 
   final double value;
   final Color color;
@@ -372,6 +383,9 @@ class AppSparkline extends StatelessWidget {
           color: color ?? c.brand,
           grid: Colors.transparent,
           dot: false,
+          // A sparkline has no labels, so there is nothing to line up with;
+          // it keeps the order it is given.
+          mirrored: false,
         ),
       ),
     );

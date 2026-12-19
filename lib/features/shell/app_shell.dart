@@ -250,6 +250,7 @@ class _DesktopShell extends StatelessWidget {
             onSelect: (i) => onSelect(AppSection.values[i]),
             extended: extended,
             onToggle: onToggleRail,
+            pinnedIndex: AppSection.values.indexOf(AppSection.settings),
             header: extended
                 ? Text(
                     'JOESPH',

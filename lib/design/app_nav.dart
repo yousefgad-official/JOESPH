@@ -154,6 +154,7 @@ class AppSidebar extends StatelessWidget {
     required this.onToggle,
     this.footer,
     this.header,
+    this.pinnedIndex,
   });
 
   final List<AppNavItem> items;
@@ -163,6 +164,12 @@ class AppSidebar extends StatelessWidget {
   final VoidCallback onToggle;
   final Widget? footer;
   final Widget? header;
+
+  /// An item that stays put above the collapse button instead of scrolling
+  /// with the rest. Settings goes here: it is the one row wanted on every
+  /// screen, and at thirteen rows it fell off the bottom of a 800-point rail
+  /// and showed as a two-pixel sliver of its label.
+  final int? pinnedIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -179,25 +186,39 @@ class AppSidebar extends StatelessWidget {
         child: Column(
           children: [
             if (header != null)
+              // Tighter than a page's padding on purpose: thirteen rows, a
+              // header, the add button and the collapse button have to fit an
+              // 800-point rail without a half-cut row at the bottom.
               Padding(
-                padding: const EdgeInsets.all(Space.l),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.l,
+                  vertical: Space.m,
+                ),
                 child: header,
               ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: Space.s,
-                  vertical: Space.s,
+                  vertical: Space.xs,
                 ),
                 children: [
                   for (var i = 0; i < items.length; i++)
-                    _railItem(context, i, width),
+                    if (i != pinnedIndex) _railItem(context, i, width),
                 ],
               ),
             ),
+            if (pinnedIndex != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s),
+                child: _railItem(context, pinnedIndex!, width),
+              ),
             if (footer != null)
               Padding(
-                padding: const EdgeInsets.all(Space.s),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.s,
+                  vertical: Space.xs,
+                ),
                 child: footer,
               ),
             Padding(
