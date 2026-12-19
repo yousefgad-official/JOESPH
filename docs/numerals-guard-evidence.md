@@ -66,3 +66,31 @@ passed on the first run.
 
 Every surface listed here is named in the header of the deep test as well, so
 the gap is recorded where the guard lives.
+
+## The About card, added after a screenshot showed it
+
+A device screenshot of the settings screen showed `الإصدار 0.2.1 (3)` and
+`© 2026 JOESPH` in Latin digits on an Arabic screen. The guard had not been
+looking there: the nine surfaces above never included the last card of the
+settings page.
+
+The surface was added first and run against the app as it stood, so the failure
+below is what the guard found:
+
+```
+Latin digits on the About card: 0.2.1 (3) | © 2026 JOESPH — كل الحقوق محفوظة
+```
+
+Both are named as exceptions in the test, with their reasons:
+
+- **`0.2.1 (3)`** is an identifier, not a number to read. It has to match
+  `pubspec.yaml` (`version: 0.2.1+3`) and the artifact built from it, and
+  `test/brand/version_test.dart` keeps `Brand.appVersion` and
+  `Brand.buildNumber` equal to pubspec for exactly that reason. Arabic-Indic
+  digits here would print a version that exists nowhere else.
+- **`© 2026 JOESPH — كل الحقوق محفوظة`** is one LTR legal notice. The year sits
+  inside a line that has to name the brand in Latin, which the brand rules fix;
+  converting only the year would leave one line in two numeral systems.
+
+Everything else on the card — the description, the developer credit, the
+section title — has no digits at all, and the card is now checked on every run.

@@ -10,6 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/domain/models/note.dart';
 import 'package:joesph/app/sections.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
 import 'package:joesph/features/documents/pdf_reader_page.dart';
@@ -34,25 +35,42 @@ Future<void> _settle(WidgetTester tester) async {
 /// the device run after its screenshots.
 Future<void> _openSection(WidgetTester tester, AppSection section) async {
   final more = find.text('الأدوات');
+  final name = AppStrings(const Locale('ar')).t(section.labelKey);
   if (more.evaluate().isNotEmpty) {
     await tester.tap(more.first);
     await tester.pumpAndSettle();
+    // Two states, two messages, and the state is checked before any finder
+    // reaches inside the sheet. A sheet that never opened and a sheet that
+    // opened without the row fail for different reasons, and the run has to say
+    // which one happened instead of throwing "Bad state: No element" from the
+    // middle of a finder.
+    final sheets = find.byType(BottomSheet);
+    if (sheets.evaluate().isEmpty) {
+      fail(
+        'the tools sheet did not open after tapping the الأدوات tab, so '
+        'there was nowhere for the row of $name to be',
+      );
+    }
+    final sheet = sheets.last;
     // The row is the one inside the sheet, not the same icon on the screen
-    // underneath it: the home app bar carries the settings icon too, so an
-    // unscoped finder matches twice and scrollUntilVisible throws "Too many
-    // elements" before it ever looks at the row.
-    final sheet = find.byType(BottomSheet).last;
+    // underneath it: the home app bar carries the settings icon too.
     final row = find.descendant(of: sheet, matching: find.byIcon(section.icon));
     // The sheet builds its rows lazily, so the last sections do not exist until
-    // the list is scrolled to them. Without this the tap lands on nothing and
-    // the next step fails with a stack trace instead of a reason.
-    await tester.scrollUntilVisible(
-      row,
-      120,
-      scrollable: find
-          .descendant(of: sheet, matching: find.byType(Scrollable))
-          .last,
-    );
+    // the list is scrolled to them.
+    final scroller = find
+        .descendant(of: sheet, matching: find.byType(Scrollable))
+        .last;
+    for (var i = 0; i < 20 && row.evaluate().isEmpty; i++) {
+      await tester.drag(scroller, const Offset(0, -120));
+      await tester.pumpAndSettle();
+    }
+    if (row.evaluate().isEmpty) {
+      fail(
+        'the sheet opened but the row for $name was not found in it, after '
+        'scrolling it to the end',
+      );
+    }
+    await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -120,14 +138,56 @@ Future<bool> _scrollTo(
   Finder target, {
   double step = 260,
 }) async {
-  for (var attempt = 0; attempt < 16; attempt++) {
-    if (target.evaluate().isNotEmpty) return true;
-    final list = find.byType(ListView);
-    if (list.evaluate().isEmpty) return false;
-    await tester.drag(list.first, Offset(0, -step));
-    await tester.pumpAndSettle();
+  final view = tester.view;
+  final screenHeight = view.physicalSize.height / view.devicePixelRatio;
+
+  bool reached() {
+    if (target.evaluate().isEmpty) return false;
+    final rect = tester.getRect(target.first);
+    return rect.top >= 0 && rect.bottom <= screenHeight;
   }
-  return target.evaluate().isNotEmpty;
+
+  // Found is not the same as reachable. A ListView builds a screenful of cache
+  // below the fold, so the row exists while its centre is still outside the
+  // viewport: the tap then lands on nothing, the dialog never opens, and the
+  // next step fails on a control that was never pressed.
+  Future<bool> settleOn() async {
+    if (target.evaluate().isEmpty) return false;
+    await tester.ensureVisible(target.first);
+    await tester.pumpAndSettle();
+    return reached();
+  }
+
+  if (await settleOn()) return true;
+  final list = find.byType(ListView);
+  if (list.evaluate().isEmpty) return false;
+  final position = tester
+      .state<ScrollableState>(
+        find
+            .descendant(of: list.first, matching: find.byType(Scrollable))
+            .first,
+      )
+      .position;
+
+  // Two sweeps: down from wherever the last step left the list, then once from
+  // the top. A row above the current position is as unreachable as one below
+  // it, and the settings screen keeps the backup block and the lock block in
+  // that order.
+  for (var pass = 0; pass < 2; pass++) {
+    if (pass == 1) {
+      position.jumpTo(position.minScrollExtent);
+      await tester.pumpAndSettle();
+    }
+    for (var attempt = 0; attempt < 60; attempt++) {
+      if (await settleOn()) return true;
+      final before = position.pixels;
+      await tester.drag(list.first, Offset(0, -step.abs()));
+      await tester.pumpAndSettle();
+      // The end of the list: dragging further moves nothing, so stop.
+      if ((position.pixels - before).abs() < 1) break;
+    }
+  }
+  return false;
 }
 
 /// Puts the settings screen back if a dialog left the app somewhere else.
