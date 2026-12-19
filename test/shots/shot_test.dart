@@ -548,6 +548,7 @@ void main() {
     (AppSection.documents, 'documents'),
     (AppSection.health, 'health'),
     (AppSection.adhkar, 'adhkar'),
+    (AppSection.qr, 'qr'),
   ]) {
     testWidgets('${screen.$2}-ar-light', (tester) async {
       await shoot(

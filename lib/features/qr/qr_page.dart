@@ -10,6 +10,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/qr_scan.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -172,13 +173,11 @@ class _QrPageState extends ConsumerState<QrPage>
                             color: theme.colorScheme.secondary,
                           ),
                           const SizedBox(height: Space.m),
-                          FilledButton.icon(
+                          AppButton(
+                            label: strings.t(L.qrScanTab),
+                            icon: Icons.photo_camera_outlined,
+                            size: AppButtonSize.sm,
                             onPressed: () => setState(() => _scanning = true),
-                            icon: const Icon(
-                              Icons.photo_camera_outlined,
-                              size: 18,
-                            ),
-                            label: Text(strings.t(L.qrScanTab)),
                           ),
                         ],
                       ),
@@ -327,7 +326,11 @@ class _QrPageState extends ConsumerState<QrPage>
             spacing: Space.s,
             runSpacing: Space.s,
             children: [
-              OutlinedButton.icon(
+              AppButton(
+                label: strings.t(L.qrCopied),
+                icon: Icons.copy_all_outlined,
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
                 onPressed: payload.isEmpty
                     ? null
                     : () async {
@@ -335,13 +338,12 @@ class _QrPageState extends ConsumerState<QrPage>
                         if (!mounted) return;
                         showToast(context, strings.t(L.qrCopied));
                       },
-                icon: const Icon(Icons.copy_all_outlined, size: 18),
-                label: Text(strings.t(L.qrCopied)),
               ),
-              FilledButton.icon(
+              AppButton(
+                label: strings.t(L.qrRecord),
+                icon: Icons.qr_code_2,
+                size: AppButtonSize.sm,
                 onPressed: payload.isEmpty ? null : () => _save(payload),
-                icon: const Icon(Icons.qr_code_2, size: 18),
-                label: Text(strings.t(L.qrRecord)),
               ),
             ],
           ),
