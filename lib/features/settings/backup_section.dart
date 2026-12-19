@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -602,7 +603,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               children: [
                 for (final days in const [1, 3, 7])
                   ChoiceChip(
-                    label: Text('$days'),
+                    label: Text(Numerals.count(days, isArabic: AppStrings.of(context).isArabic)),
                     selected: settings.autoBackupEveryDays == days,
                     onSelected: (_) => ref
                         .read(settingsRepositoryProvider)

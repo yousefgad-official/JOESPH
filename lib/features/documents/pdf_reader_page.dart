@@ -5,6 +5,7 @@ import 'package:pdfx/pdfx.dart';
 import 'package:printing/printing.dart';
 
 import '../../core/documents/reading_positions.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -239,8 +240,9 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
                     child: Row(
                       children: [
                         Text(
-                          '${strings.t(L.pdfPageOf)} $_page'
-                          '${_pageCount > 0 ? ' / $_pageCount' : ''}',
+                          '${strings.t(L.pdfPageOf)} '
+                          '${Numerals.count(_page, isArabic: AppStrings.of(context).isArabic)}'
+                          '${_pageCount > 0 ? ' / ${Numerals.count(_pageCount, isArabic: AppStrings.of(context).isArabic)}' : ''}',
                           style: theme.textTheme.bodySmall,
                         ),
                         const SizedBox(width: Space.s),

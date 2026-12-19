@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/colors.dart';
+import '../../../core/format/numerals.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/keys.dart';
 import '../../../core/format/money.dart';
@@ -105,8 +106,8 @@ class CategoryPieChart extends StatelessWidget {
                       ),
                       Text(
                         total == 0
-                            ? '0%'
-                            : '${(item.totalMinor * 100 / total).round()}%',
+                            ? '${Numerals.count(0, isArabic: AppStrings.of(context).isArabic)}%'
+                            : '${Numerals.count((item.totalMinor * 100 / total).round(), isArabic: AppStrings.of(context).isArabic)}%',
                         textDirection: TextDirection.ltr,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,

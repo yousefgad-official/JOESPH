@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -355,7 +356,9 @@ class _MediaPageState extends ConsumerState<MediaPage> {
             children: [
               for (final speed in const [750, 1000, 1250, 1500, 2000])
                 ChoiceChip(
-                  label: Text('${(speed / 1000).toStringAsFixed(2)}x'),
+                  label: Text(
+                    '${Numerals.of((speed / 1000).toStringAsFixed(2), isArabic: AppStrings.of(context).isArabic)}x',
+                  ),
                   selected: item.speedPermille == speed,
                   onSelected: (_) async {
                     await ref
