@@ -70,6 +70,13 @@ void main() {
       if (find.text('بيقرا موقعك...').evaluate().isEmpty) break;
     }
     await tester.pump();
+    // The reason lives under the city list, so the card is brought up before
+    // the picture: a screenshot that does not show the message proves nothing.
+    if (state != 'granted') {
+      await tester.drag(list.first, const Offset(0, -420));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
     await binding.takeScreenshot('location-$state-2-after');
 
     // What the screen says, in the log, so a failed state names itself.
