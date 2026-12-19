@@ -364,9 +364,7 @@ class AppTheme {
         style: ButtonStyle(
           textStyle: WidgetStatePropertyAll(text.labelMedium),
           side: WidgetStatePropertyAll(BorderSide(color: c.controlStroke)),
-          shape: const WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: Radii.chipBorder),
-          ),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
         ),
       ),
       splashColor: c.brand.withValues(alpha: 0.06),

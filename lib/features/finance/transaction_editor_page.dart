@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../design/app_segmented.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -164,7 +165,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
               child: ListView(
                 padding: const EdgeInsets.all(Space.l),
                 children: [
-                  SegmentedButton<TxnType>(
+                  AppSegmented<TxnType>(
                     showSelectedIcon: false,
                     segments: [
                       ButtonSegment(

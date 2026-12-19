@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../design/app_segmented.dart';
 import '../../core/format/money.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
@@ -45,7 +46,7 @@ class DebtsTab extends ConsumerWidget {
                 decoration: InputDecoration(labelText: strings.t(L.amount)),
               ),
               const SizedBox(height: Space.m),
-              SegmentedButton<bool>(
+              AppSegmented<bool>(
                 segments: [
                   ButtonSegment(value: true, label: Text(strings.t(L.iOwe))),
                   ButtonSegment(
@@ -474,7 +475,7 @@ class RecurringTab extends ConsumerWidget {
                   },
                 ),
                 const SizedBox(height: Space.m),
-                SegmentedButton<TxnType>(
+                AppSegmented<TxnType>(
                   segments: [
                     ButtonSegment(
                       value: TxnType.expense,
@@ -490,7 +491,7 @@ class RecurringTab extends ConsumerWidget {
                       setState(() => type = value.first),
                 ),
                 const SizedBox(height: Space.m),
-                SegmentedButton<RecurrenceFrequency>(
+                AppSegmented<RecurrenceFrequency>(
                   segments: [
                     ButtonSegment(
                       value: RecurrenceFrequency.weekly,

@@ -23,6 +23,7 @@ import '../../domain/models/app_settings.dart';
 import '../common/brand_mark.dart';
 import '../common/dialog_utils.dart';
 import '../../design/app_card.dart';
+import '../../design/app_segmented.dart';
 import '../../design/app_list_tile.dart';
 import '../../design/app_scaffold.dart';
 import '../common/section_card.dart';
@@ -109,7 +110,7 @@ class SettingsPage extends ConsumerWidget {
         _section(
           context,
           S.setLanguage,
-          SegmentedButton<String>(
+          AppSegmented<String>(
             showSelectedIcon: false,
             segments: [
               ButtonSegment(value: 'ar', label: Text(strings.t('arabic'))),
@@ -127,7 +128,7 @@ class SettingsPage extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SegmentedButton<ThemeMode>(
+              AppSegmented<ThemeMode>(
                 showSelectedIcon: false,
                 segments: [
                   ButtonSegment(
