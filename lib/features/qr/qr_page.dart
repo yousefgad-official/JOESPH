@@ -98,12 +98,14 @@ class _QrPageState extends ConsumerState<QrPage>
               ),
             ),
             const SizedBox(height: Space.m),
+            // With nothing in it the card has no reason to fill the page: it
+            // takes its own height and the empty state stops reading as a gap.
             Expanded(
-              flex: 2,
+              flex: history.isEmpty ? 0 : 2,
               child: SectionCard(
                 // The history list scrolls, so the card gives it the height it
                 // has left instead of asking the list for its natural height.
-                expand: true,
+                expand: history.isNotEmpty,
                 title: strings.t(L.qrHistory),
                 trailing: history.isEmpty
                     ? null
