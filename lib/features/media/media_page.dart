@@ -12,6 +12,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/media_item.dart';
 import '../../domain/repositories/media_repository.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -230,20 +231,12 @@ class _MediaPageState extends ConsumerState<MediaPage> {
               _playerCard(strings, theme),
               const SizedBox(height: Space.m),
             ],
-            Wrap(
-              spacing: Space.s,
-              children: [
-                ChoiceChip(
-                  label: Text(strings.t(L.allGroups)),
-                  selected: !_favouritesOnly,
-                  onSelected: (_) => setState(() => _favouritesOnly = false),
-                ),
-                ChoiceChip(
-                  label: Text(strings.t(L.favouritesOnly)),
-                  selected: _favouritesOnly,
-                  onSelected: (_) => setState(() => _favouritesOnly = true),
-                ),
-              ],
+            AppSegmentedTabs(
+              expanded: true,
+              index: _favouritesOnly ? 1 : 0,
+              onChanged: (index) =>
+                  setState(() => _favouritesOnly = index == 1),
+              items: [strings.t(L.allGroups), strings.t(L.favouritesOnly)],
             ),
             const SizedBox(height: Space.m),
             Expanded(
