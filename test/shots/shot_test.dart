@@ -390,7 +390,10 @@ void main() {
         child: const JoesphApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    // A section that shows a live clock (the prayer countdown) never settles,
+    // so the first frames are pumped with a bound rather than waited for.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     // Asset images decode asynchronously; without this the logo is an empty
     // white tile in every capture.
     final appContext = tester.element(find.byType(MaterialApp));
@@ -407,7 +410,10 @@ void main() {
     await tester.pumpAndSettle();
     if (type != null) {
       await type(tester);
-      await tester.pumpAndSettle();
+      // A screen with a live clock (the prayer countdown) never settles, so
+      // the last frames are pumped rather than waited for.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
     await expectLater(
       find.byType(MaterialApp),
@@ -630,9 +636,13 @@ void main() {
         name: 'joesph-prayer-$lang-$theme-v2',
         type: (tester) async {
           await tester.tap(find.text(lang == 'ar' ? 'الصلاة' : 'Prayer').first);
-          await tester.pumpAndSettle();
+          // The prayer screen counts down to the next prayer, so it never
+          // settles: pump a fixed number of frames instead of waiting.
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
           await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
-          await tester.pumpAndSettle();
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
         },
       );
     });
