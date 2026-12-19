@@ -458,8 +458,11 @@ void main() {
 
     // Calendar: one event through the UI.
     await _openSection(tester, AppSection.calendar);
+    // The button on the calendar is موعد جديد; حدث جديد is the title of the
+    // editor it opens, so the run looked for a label that only exists after the
+    // tap it was trying to make.
     expect(
-      await _tapIfPresent(tester, 'حدث جديد'),
+      await _tapIfPresent(tester, 'موعد جديد'),
       isTrue,
       reason: 'the calendar should offer a way to add an event',
     );
