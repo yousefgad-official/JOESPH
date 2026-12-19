@@ -162,8 +162,9 @@ void main() {
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
 
-    await _waitFor(tester, find.textContaining('250'));
-    expect(find.textContaining('250'), findsWidgets);
+    // The interface draws the amount in Arabic-Indic digits.
+    await _waitFor(tester, find.textContaining('٢٥٠'));
+    expect(find.textContaining('٢٥٠'), findsWidgets);
     await _settle(tester);
     await binding.takeScreenshot('android-03-transactions');
 
@@ -188,8 +189,8 @@ void main() {
     await binding.takeScreenshot('android-02b-transfer-form');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
-    await _waitFor(tester, find.textContaining('300'));
-    expect(find.textContaining('300'), findsWidgets);
+    await _waitFor(tester, find.textContaining('٣٠٠'));
+    expect(find.textContaining('٣٠٠'), findsWidgets);
     await _settle(tester);
     await binding.takeScreenshot('android-03b-transfer');
 
