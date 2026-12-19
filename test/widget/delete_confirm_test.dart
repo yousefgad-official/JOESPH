@@ -92,6 +92,12 @@ void main() {
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
     await tester.pumpAndSettle();
+    // The day list comes off a drift stream: a stream read is real async
+    // work, so it needs real time and not only pumped frames.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
     expect(await events(), 1);
 
     await tester.tap(find.text('زيارة الطبيب').first);
@@ -107,6 +113,57 @@ void main() {
     expect(await events(), 1, reason: 'cancelling keeps the event');
 
     await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+    expect(await events(), 0, reason: 'answering yes deletes it');
+  });
+
+  testWidgets('an event is not deleted until the question is answered', (
+    tester,
+  ) async {
+    await openApp(tester);
+
+    await tester.tap(find.text('التقويم والتذكيرات').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('موعد جديد').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'زيارة الطبيب');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
+    await tester.pumpAndSettle();
+    expect(await events(), 1);
+
+    // The row, not the header's new-event action above it: the row can sit
+    // below the fold, and a tap on an off-screen widget lands somewhere else
+    // without any error at all.
+    final row = find
+        .ancestor(
+          of: find.text('زيارة الطبيب'),
+          matching: find.byType(InkWell),
+        )
+        .first;
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      find.byIcon(Icons.delete_outline),
+      findsOneWidget,
+      reason: 'the row opens the saved event, which is what can be deleted',
+    );
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.textContaining('زيارة الطبيب'), findsWidgets);
+
+    await tester.tap(find.widgetWithText(TextButton, 'إلغاء'));
+    await tester.pumpAndSettle();
+    expect(await events(), 1, reason: 'cancelling keeps the event');
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
     await tester.pumpAndSettle();

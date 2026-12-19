@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../common/confirm_delete.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -83,11 +85,11 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
             IconButton(
               tooltip: strings.t('delete'),
               onPressed: () async {
-                await ref
-                    .read(eventRepositoryProvider)
-                    .delete(widget.event!.id);
+                final event = widget.event!;
+                if (!await confirmDelete(context, what: event.title)) return;
+                await ref.read(eventRepositoryProvider).delete(event.id);
                 await NotificationService.cancel(
-                  stableNotificationId(widget.event!.id),
+                  stableNotificationId(event.id),
                 );
                 if (context.mounted) Navigator.of(context).pop();
               },
@@ -341,7 +343,16 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
       updatedAt: now,
     );
     await ref.read(eventRepositoryProvider).save(event);
-    await _syncReminder(event, locale: strings.locale.languageCode);
+    // Not awaited: the event is saved, and the screen must close. Waiting on
+    // the notification plugin leaves the editor open with a saved event
+    // behind it, which is how the same event gets saved twice.
+    unawaited(
+      _syncReminder(event, locale: strings.locale.languageCode).catchError((
+        Object error,
+      ) {
+        debugPrint('the event reminder could not be scheduled: $error');
+      }),
+    );
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('eventSaved'));
