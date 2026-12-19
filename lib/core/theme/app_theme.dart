@@ -123,6 +123,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
+        // A card edge stays a hairline: it is not something the user presses.
+        // The controls below take controlStroke, which is held to 3:1.
         shape: RoundedRectangleBorder(
           borderRadius: Radii.panelBorder,
           side: BorderSide(color: c.border),
@@ -190,11 +192,11 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: Radii.fieldBorder,
-          borderSide: BorderSide(color: c.border),
+          borderSide: BorderSide(color: c.controlStroke),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: Radii.fieldBorder,
-          borderSide: BorderSide(color: c.border),
+          borderSide: BorderSide(color: c.controlStroke),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: Radii.fieldBorder,
@@ -228,7 +230,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: c.textPrimary,
           minimumSize: const Size(0, 52),
-          side: BorderSide(color: c.border),
+          side: BorderSide(color: c.controlStroke),
           textStyle: text.labelLarge,
           shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         ),
@@ -253,7 +255,7 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: c.surfaceAlt,
         selectedColor: c.primary,
-        side: BorderSide(color: c.border),
+        side: BorderSide(color: c.controlStroke),
         shape: const StadiumBorder(),
         labelStyle: text.labelMedium,
         secondaryLabelStyle: text.labelMedium?.copyWith(color: c.onPrimary),
@@ -361,6 +363,7 @@ class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           textStyle: WidgetStatePropertyAll(text.labelMedium),
+          side: WidgetStatePropertyAll(BorderSide(color: c.controlStroke)),
           shape: const WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: Radii.chipBorder),
           ),
