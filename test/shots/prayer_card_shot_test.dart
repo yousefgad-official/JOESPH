@@ -2,19 +2,55 @@
 // between Fajr and sunrise, and after Isha.
 //
 // Run with:  flutter test --update-goldens test/shots/prayer_card_shot_test.dart
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/theme/app_theme.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/domain/models/app_settings.dart';
 import 'package:joesph/features/worship/prayer_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+}
+
 void main() {
   late AppDatabase db;
+
+  setUpAll(() async {
+    // Without the real fonts every Arabic glyph renders as an empty box, and
+    // a screenshot of boxes proves nothing to the person reading it.
+    await _loadFont('Tajawal', [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+      'assets/fonts/Tajawal-ExtraBold.ttf',
+    ]);
+    await _loadFont('Montserrat', [
+      'assets/fonts/Montserrat-Regular.ttf',
+      'assets/fonts/Montserrat-Bold.ttf',
+    ]);
+    final iconFont = File(
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/tmp/flutter'}'
+      '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+    if (iconFont.existsSync()) {
+      await _loadFont('MaterialIcons', [iconFont.path]);
+    }
+  });
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
@@ -43,6 +79,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          theme: AppTheme.light(),
           locale: const Locale('ar'),
           supportedLocales: AppStrings.supportedLocales,
           localizationsDelegates: const [
