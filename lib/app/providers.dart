@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -602,6 +603,10 @@ final qrHistoryProvider = StreamProvider<List<QrScan>>(
 // ---------------------------------------------------------------------------
 // Assistant
 // ---------------------------------------------------------------------------
+
+/// The client the assistant talks through. A test swaps it for one that
+/// records the request, so the assertion is on the bytes that leave the app.
+final httpClientProvider = Provider<http.Client>((ref) => http.Client());
 
 final assistantKeyStoreProvider = Provider<AssistantKeyStore>(
   (ref) => const SecureAssistantKeyStore(),

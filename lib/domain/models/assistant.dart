@@ -56,3 +56,28 @@ List<AssistantMessage> contextWindow(
   List<AssistantMessage> history, {
   int max = 11,
 }) => history.length <= max ? history : history.sublist(history.length - max);
+
+/// The JSON body the assistant puts on the wire. It lives here, on its own, so
+/// a test can read exactly what is sent instead of trusting the widget.
+///
+/// [history] is what was stored before the question was typed; the question is
+/// appended here. Reading the stored history after the insert was the bug: the
+/// stream had not emitted yet, so the model got old messages and no question.
+Map<String, Object?> assistantRequestBody(
+  AssistantConfig config,
+  List<AssistantMessage> history, {
+  required String question,
+  int max = 11,
+}) {
+  final context = history.length <= max - 1
+      ? history
+      : history.sublist(history.length - (max - 1));
+  return {
+    'model': config.model,
+    'messages': [
+      for (final message in context)
+        {'role': message.role, 'content': message.content},
+      {'role': 'user', 'content': question},
+    ],
+  };
+}

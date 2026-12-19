@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
@@ -48,6 +47,10 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
 
     final repository = ref.read(assistantRepositoryProvider);
     final config = ref.read(assistantConfigProvider).value;
+    // Read the stored history before the insert: the stream has not emitted
+    // the new message yet, so the question is appended to this snapshot.
+    final priorHistory =
+        ref.read(assistantMessagesProvider).value ?? const <AssistantMessage>[];
     await repository.addMessage('user', text);
     if (!mounted) return;
     _input.clear();
@@ -69,8 +72,8 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
 
     setState(() => _sending = true);
     try {
-      final history = ref.read(assistantMessagesProvider).value ?? const [];
-      final response = await http
+      final response = await ref
+          .read(httpClientProvider)
           .post(
             config.completionsUri,
             headers: {
@@ -78,13 +81,9 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               if (config.apiKey.trim().isNotEmpty)
                 'Authorization': 'Bearer ${config.apiKey.trim()}',
             },
-            body: jsonEncode({
-              'model': config.model,
-              'messages': [
-                for (final message in contextWindow(history, max: 11))
-                  {'role': message.role, 'content': message.content},
-              ],
-            }),
+            body: jsonEncode(
+              assistantRequestBody(config, priorHistory, question: text),
+            ),
           )
           .timeout(const Duration(seconds: 45));
 
