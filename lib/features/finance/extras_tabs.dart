@@ -12,6 +12,7 @@ import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
 import '../../domain/models/finance_extras.dart';
 import '../../domain/models/txn.dart';
+import '../common/confirm_delete.dart';
 import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
@@ -184,10 +185,13 @@ class DebtsTab extends ConsumerWidget {
               ),
               IconButton(
                 tooltip: strings.t(L.delete),
-                onPressed: () => ref
-                    .read(financeExtrasRepositoryProvider)
-                    .deleteDebt(debt.id),
-                icon: const Icon(Icons.close, size: 18),
+                onPressed: () async {
+                  if (!await confirmDelete(context, what: debt.name)) return;
+                  await ref
+                      .read(financeExtrasRepositoryProvider)
+                      .deleteDebt(debt.id);
+                },
+                icon: const Icon(Icons.delete_outline, size: 18),
               ),
             ],
           ),
@@ -397,10 +401,13 @@ class GoalsTab extends ConsumerWidget {
                   ),
                   IconButton(
                     tooltip: strings.t(L.delete),
-                    onPressed: () => ref
-                        .read(financeExtrasRepositoryProvider)
-                        .deleteGoal(goal.id),
-                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () async {
+                      if (!await confirmDelete(context, what: goal.name)) return;
+                      await ref
+                          .read(financeExtrasRepositoryProvider)
+                          .deleteGoal(goal.id);
+                    },
+                    icon: const Icon(Icons.delete_outline, size: 18),
                   ),
                 ],
               ),
@@ -675,10 +682,17 @@ class RecurringTab extends ConsumerWidget {
                           ),
                           IconButton(
                             tooltip: strings.t(L.delete),
-                            onPressed: () => ref
-                                .read(financeExtrasRepositoryProvider)
-                                .deleteRecurring(rule.id),
-                            icon: const Icon(Icons.close, size: 18),
+                            onPressed: () async {
+                              final what = rule.payee ??
+                                  strings.t(L.recurringTab);
+                              if (!await confirmDelete(context, what: what)) {
+                                return;
+                              }
+                              await ref
+                                  .read(financeExtrasRepositoryProvider)
+                                  .deleteRecurring(rule.id);
+                            },
+                            icon: const Icon(Icons.delete_outline, size: 18),
                           ),
                         ],
                       ),
