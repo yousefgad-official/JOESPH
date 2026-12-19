@@ -119,6 +119,10 @@ jobs:
           cat screenshots/BUILD.txt
       - name: Run on the emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
+        # A drive run that waits on a frame the paused activity never produces
+        # used to hold this step open for over an hour. The ceiling turns that
+        # into a failure that names the step instead.
+        timeout-minutes: 50
         with:
           api-level: 34
           target: google_apis

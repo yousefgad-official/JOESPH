@@ -57,14 +57,18 @@ void main() {
     await binding.takeScreenshot('location-$state-1-before');
 
     await tester.tap(button.first);
-    // The system dialog, the fix and the name lookup all happen outside the
-    // frame this test can settle on, so it waits for the screen to answer.
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+    await tester.pump();
+
+    // The answer comes from the operating system: a dialog, a fix, a name
+    // lookup. While the permission dialog is up the activity is paused and no
+    // frame is produced, so waiting on frames here hangs the run. The wait is a
+    // real one, and a single frame is asked for between the waits.
+    for (var i = 0; i < 12; i++) {
+      await Future<void>.delayed(const Duration(seconds: 5));
+      await tester.pump();
       if (find.text('بيقرا موقعك...').evaluate().isEmpty) break;
     }
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.pump();
     await binding.takeScreenshot('location-$state-2-after');
 
     final expected = switch (state) {
