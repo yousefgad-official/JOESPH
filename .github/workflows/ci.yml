@@ -190,20 +190,30 @@ jobs:
             adb shell settings put global auto_time 0 || true
             adb shell 'date 121901302026.00' || true
             adb shell date
-            # adb root restarts adbd, and a restart drops the port forwards the
-            # previous drive set up. Clear any that survived so this drive
-            # reaches the app it just launched instead of a dead socket.
+            # Each drive has to reach the app it just launched, and nothing
+            # older. The tool reads the VM service announcement out of the
+            # logcat buffer, so a dead process still in that buffer wins and
+            # the run retries a closed socket forever: that is exactly what
+            # happened on 1ad4cc6 and e1bb453, where the retried token belonged
+            # to the previous process. Clearing the buffer, the forwards and the
+            # process itself leaves only one announcement to find.
+            adb logcat -c || true
             adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
             mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png
             adb shell 'date 121906002026.00' || true
             adb shell date
+            adb logcat -c || true
             adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
             mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png
             adb shell 'date 121907002026.00' || true
             adb shell date
+            adb logcat -c || true
             adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
             mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png
             ls -l screenshots
@@ -218,7 +228,9 @@ jobs:
             rm -f reminder-failed app-in-front
             # Wait for the app's notification, not for a stopwatch: the test posts it after the APK is installed, and a fixed sleep photographed a shade that only held the emulator's own messages. Every command on this line is one shell line on purpose: the runner executes each line of this block on its own.
             ( for i in $(seq 1 90); do if adb shell dumpsys notification --noredact 2>/dev/null | grep -q 'pkg=com.joesph.joesph'; then break; fi; sleep 2; done; adb shell cmd statusbar expand-notifications; sleep 4; adb exec-out screencap -p > screenshots/android-11-reminder-shade.png; adb shell dumpsys notification --noredact | grep -B2 -A8 'pkg=com.joesph.joesph' | tee screenshots/notification.txt || true; adb shell cmd statusbar collapse ) &
+            adb logcat -c || true
             adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/reminder_test.dart -d emulator-5554 || touch reminder-failed
             adb shell dumpsys alarm | grep -i joesph | tee screenshots/alarm.txt || true
             if [ -f reminder-failed ]; then echo "the reminder proof failed"; exit 1; fi
