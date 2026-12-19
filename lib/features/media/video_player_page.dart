@@ -8,6 +8,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -379,7 +380,9 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
             Row(
               children: [
                 Text(
-                  '${_clock(_position)} / ${_clock(_duration)}',
+                  '${Numerals.of(_clock(_position), isArabic: AppStrings.of(context).isArabic)}'
+                  ' / '
+                  '${Numerals.of(_clock(_duration), isArabic: AppStrings.of(context).isArabic)}',
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
@@ -418,7 +421,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
-                      '${_speed}x',
+                      '${Numerals.of(_speed.toString(), isArabic: AppStrings.of(context).isArabic)}x',
                       textDirection: TextDirection.ltr,
                       style: const TextStyle(
                         color: Colors.white,

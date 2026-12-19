@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/format/money.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -164,7 +165,7 @@ class DebtsTab extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${debt.iOwe ? strings.t(L.iOwe) : strings.t(L.owedToMe)}'
-                      ' · ${Money(debt.amountMinor, debt.currency).format()}',
+                      ' · ${Numerals.of(Money(debt.amountMinor, debt.currency).format(), isArabic: AppStrings.of(context).isArabic)}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 11,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -355,8 +356,9 @@ class GoalsTab extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${Money(goal.savedMinor, goal.currency).format()} / '
-                    '${Money(goal.targetMinor, goal.currency).format()}',
+                    '${Numerals.of(Money(goal.savedMinor, goal.currency).format(), isArabic: AppStrings.of(context).isArabic)}'
+                    ' / '
+                    '${Numerals.of(Money(goal.targetMinor, goal.currency).format(), isArabic: AppStrings.of(context).isArabic)}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],

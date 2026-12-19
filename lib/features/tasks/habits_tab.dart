@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/notifications/habit_reminders.dart';
@@ -322,7 +323,9 @@ class HabitsTab extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 '${strings.t(L.keptLastFourWeeks)} '
-                '${summary.keptDays} / 28',
+                '${Numerals.count(summary.keptDays, isArabic: AppStrings.of(context).isArabic)}'
+                ' / '
+                '${Numerals.count(28, isArabic: AppStrings.of(context).isArabic)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontSize: 10,
                   color: theme.colorScheme.onSurfaceVariant,

@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/sections.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/dates.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
@@ -672,7 +673,7 @@ class DashboardPage extends ConsumerWidget {
                               ),
                             ),
                             Text(
-                              '${((goal.savedMinor / goal.targetMinor) * 100).clamp(0, 100).round()}%',
+                              '${Numerals.count(((goal.savedMinor / goal.targetMinor) * 100).clamp(0, 100).round(), isArabic: AppStrings.of(context).isArabic)}%',
                               textDirection: TextDirection.ltr,
                               style: theme.textTheme.bodySmall,
                             ),
@@ -742,7 +743,8 @@ class DashboardPage extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '${entry.taken.length}/${entry.medication.times.length}',
+                          '${Numerals.count(entry.taken.length, isArabic: AppStrings.of(context).isArabic)}'
+                          '/${Numerals.count(entry.medication.times.length, isArabic: AppStrings.of(context).isArabic)}',
                           textDirection: TextDirection.ltr,
                           style: theme.textTheme.bodySmall,
                         ),
@@ -778,7 +780,7 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(width: Space.s),
           Text(
-            '$total',
+            Numerals.count(total, isArabic: AppStrings.of(context).isArabic),
             textDirection: TextDirection.ltr,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
@@ -843,7 +845,7 @@ class DashboardPage extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          '${summary.streak}',
+                          Numerals.count(summary.streak, isArabic: AppStrings.of(context).isArabic),
                           textDirection: TextDirection.ltr,
                           style: theme.textTheme.bodySmall,
                         ),
@@ -852,7 +854,8 @@ class DashboardPage extends ConsumerWidget {
                   ),
                 if (summaries.isNotEmpty)
                   Text(
-                    '${done.length}/${summaries.length}',
+                    '${Numerals.count(done.length, isArabic: AppStrings.of(context).isArabic)}'
+                    '/${Numerals.count(summaries.length, isArabic: AppStrings.of(context).isArabic)}',
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

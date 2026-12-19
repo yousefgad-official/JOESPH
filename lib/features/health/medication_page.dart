@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/notifications/medication_reminders.dart';
 import '../../core/notifications/reminder_scheduler.dart';
@@ -299,7 +300,7 @@ class MedicationPage extends ConsumerWidget {
                             const SizedBox(width: 6),
                             Text(
                               '${strings.t(L.medicationRefill)} '
-                              '${medication.stockCount ?? 0}',
+                              '${Numerals.count(medication.stockCount ?? 0, isArabic: AppStrings.of(context).isArabic)}',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 fontSize: 11,
                                 color: theme.colorScheme.error,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/prayer/prayer_times.dart';
@@ -403,7 +404,10 @@ class _DayTimeline extends StatelessWidget {
                 SizedBox(
                   width: 52,
                   child: Text(
-                    '${hour.toString().padLeft(2, '0')}:00',
+                    Numerals.of(
+                      '${hour.toString().padLeft(2, '0')}:00',
+                      isArabic: AppStrings.of(context).isArabic,
+                    ),
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 11,
@@ -530,7 +534,10 @@ class _WeekRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${day.day}',
+                    Numerals.count(
+                      day.day,
+                      isArabic: AppStrings.of(context).isArabic,
+                    ),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -647,7 +654,10 @@ class _YearGrid extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${_countFor(year, month)}',
+                          Numerals.count(
+                            _countFor(year, month),
+                            isArabic: AppStrings.of(context).isArabic,
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 10,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -741,7 +751,10 @@ class _MonthGrid extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                '${day.day}',
+                Numerals.count(
+                  day.day,
+                  isArabic: AppStrings.of(context).isArabic,
+                ),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: isSelected || isToday
                       ? FontWeight.w800

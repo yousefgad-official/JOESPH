@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -94,7 +95,10 @@ class TaskBoard extends StatelessWidget {
                             ),
                             const SizedBox(width: Space.xs),
                             Text(
-                              '${inColumn.length}',
+                              Numerals.count(
+                                inColumn.length,
+                                isArabic: AppStrings.of(context).isArabic,
+                              ),
                               textDirection: TextDirection.ltr,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
@@ -187,9 +191,12 @@ class _Card extends StatelessWidget {
           if (task.dueAt != null) ...[
             const SizedBox(height: 4),
             Text(
-              '${task.dueAt!.year}-'
-              '${task.dueAt!.month.toString().padLeft(2, '0')}-'
-              '${task.dueAt!.day.toString().padLeft(2, '0')}',
+              Numerals.of(
+                '${task.dueAt!.year}-'
+                '${task.dueAt!.month.toString().padLeft(2, '0')}-'
+                '${task.dueAt!.day.toString().padLeft(2, '0')}',
+                isArabic: AppStrings.of(context).isArabic,
+              ),
               textDirection: TextDirection.ltr,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 11,

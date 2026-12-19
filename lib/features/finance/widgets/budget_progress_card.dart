@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/format/numerals.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -59,7 +60,7 @@ class BudgetProgressCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${progress.percent}%',
+                    '${Numerals.count(progress.percent, isArabic: AppStrings.of(context).isArabic)}%',
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: levelColor,

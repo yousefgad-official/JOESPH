@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/format/numerals.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/keys.dart';
 import '../../../core/theme/tokens.dart';
@@ -150,7 +151,10 @@ class _SplitDialogState extends State<_SplitDialog> {
             children: [
               Text(
                 '${strings.t(L.splitRemaining)}: '
-                '${Money(remaining, widget.currency).format()}',
+                '${Numerals.of(
+                  Money(remaining, widget.currency).format(),
+                  isArabic: AppStrings.of(context).isArabic,
+                )}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: remaining == 0
                       ? theme.colorScheme.secondary
