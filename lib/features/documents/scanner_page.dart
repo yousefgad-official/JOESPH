@@ -194,10 +194,14 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
       appBar: AppBar(
         title: Text(strings.t(L.scanTitle)),
         actions: [
-          TextButton(
-            onPressed: _pages.isEmpty || _busy ? null : _save,
-            child: Text(strings.t(L.scanSave)),
-          ),
+          // A disabled primary button with no reason on screen reads as a
+          // broken control. The empty state already says what to do, so the
+          // action appears with the first page.
+          if (_pages.isNotEmpty)
+            TextButton(
+              onPressed: _busy ? null : _save,
+              child: Text(strings.t(L.scanSave)),
+            ),
         ],
       ),
       body: SafeArea(

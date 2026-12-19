@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/providers.dart';
+import '../../core/brand/brand.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/errors/guard.dart';
@@ -303,13 +304,17 @@ class _QrPageState extends ConsumerState<QrPage>
                               data: payload,
                               size: side,
                               backgroundColor: Colors.white,
+                              // The modules keep the brand's navy instead of
+                              // a fixed near-black, and they stay fixed rather
+                              // than following the theme: a QR on a dark
+                              // surface would stop scanning.
                               eyeStyle: const QrEyeStyle(
                                 eyeShape: QrEyeShape.square,
-                                color: Color(0xFF101C2B),
+                                color: Brand.darkNavy,
                               ),
                               dataModuleStyle: const QrDataModuleStyle(
                                 dataModuleShape: QrDataModuleShape.square,
-                                color: Color(0xFF101C2B),
+                                color: Brand.darkNavy,
                               ),
                             ),
                     );

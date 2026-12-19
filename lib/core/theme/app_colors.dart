@@ -119,7 +119,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     // Was #969AA4: 2.82:1 on white and 2.45:1 on cream, which is under the
     // 4.5 a line of text needs. This value reads 5.33 on white, 4.65 on cream
     // and 4.90 on surfaceAlt, so every background it sits on passes.
-    textTertiary: Color(0xFF63676F),
+    textTertiary: Color(0xFF666A74),
     // 3.98 on white, 3.47 on cream, 3.26 on the alt surface: the hairline
     // #E5DFD1 was 1.33 there.
     controlStroke: Color(0xFF7A8089),

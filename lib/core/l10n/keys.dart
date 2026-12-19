@@ -16,6 +16,7 @@ class L {
   static const settings = 'settings';
   static const more = 'more';
   static const navHome = 'navHome';
+  static const navAssistant = 'navAssistant';
   static const navFinance = 'navFinance';
   static const navTasks = 'navTasks';
   static const navCalendar = 'navCalendar';

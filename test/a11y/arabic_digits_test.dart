@@ -209,7 +209,6 @@ void main() {
     (AppSection.calendar, 'calendar'),
     (AppSection.adhkar, 'adhkar'),
     (AppSection.assistant, 'assistant'),
-    (AppSection.agent, 'agent'),
     (AppSection.search, 'search'),
     (AppSection.settings, 'settings'),
     (AppSection.notes, 'notes'),

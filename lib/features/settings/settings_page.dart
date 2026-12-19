@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/sections.dart';
 import '../../core/settings/data_wipe.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
@@ -19,7 +20,6 @@ import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
-import '../agent/agent_page.dart';
 import '../common/brand_mark.dart';
 import '../common/dialog_utils.dart';
 import '../../design/app_card.dart';
@@ -92,9 +92,13 @@ class SettingsPage extends ConsumerWidget {
             icon: Icons.hub_outlined,
             iconColor: context.colors.brand,
             showChevron: true,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AgentPage()),
-            ),
+            // The permissions live inside the assistant now, so the shortcut
+            // opens the assistant's permissions tab instead of a second screen
+            // with the same switches.
+            onTap: () {
+              ref.read(appSectionProvider.notifier).set(AppSection.assistant);
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
           ),
         ),
         _section(

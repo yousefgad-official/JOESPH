@@ -29,7 +29,7 @@ void main() {
   // from the tools sheet, whose label is the bar's last item.
   const bottomBar = <AppSection, String>{
     AppSection.home: L.navHome,
-    AppSection.assistant: S.navChat,
+    AppSection.assistant: L.navAssistant,
     AppSection.search: S.searchTitle,
   };
 
@@ -118,14 +118,19 @@ void main() {
 
     final bar = find.byType(AppBottomBar);
     expect(bar, findsOneWidget);
-    for (final gone in [S.agentTitle]) {
-      expect(
-        find.descendant(of: bar, matching: find.text(strings.t(gone))),
-        findsNothing,
-        reason: 'the bar still shows ${strings.t(gone)}',
-      );
-    }
-    for (final kept in [L.navHome, S.navChat, S.searchTitle, S.navTools]) {
+    // The agent screen is not a section at all any more: its two blocks are
+    // tabs inside the assistant.
+    expect(
+      find.descendant(of: bar, matching: find.text(strings.t(S.agentTitle))),
+      findsNothing,
+      reason: 'the bar still shows ${strings.t(S.agentTitle)}',
+    );
+    await tester.tap(find.text(strings.t(S.navTools)).last);
+    await tester.pumpAndSettle();
+    expect(find.text(strings.t(S.agentTitle)), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    for (final kept in [L.navHome, L.navAssistant, S.searchTitle, S.navTools]) {
       expect(
         find.descendant(of: bar, matching: find.text(strings.t(kept))),
         findsOneWidget,
@@ -133,9 +138,13 @@ void main() {
       );
     }
 
-    // The assistant is a tab, so it opens from the bar and stays on it.
+    // The assistant is a tab, so it opens from the bar and stays on it. Its
+    // own three tabs are inside: the chat, the permissions, the activity log.
     await openSection(tester, strings, AppSection.assistant);
     expect(find.byType(AppBottomBar), findsOneWidget);
+    for (final tab in [S.navChat, S.agentPermissions, S.agentActivity]) {
+      expect(find.text(strings.t(tab)), findsWidgets, reason: strings.t(tab));
+    }
   });
 
   testWidgets('every section opens on a phone with no framework exception', (

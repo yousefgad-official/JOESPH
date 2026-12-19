@@ -667,8 +667,7 @@ void main() {
       (AppSection.calendar, 'calendar'),
       (AppSection.finance, 'finance'),
       (AppSection.assistant, 'assistant'),
-      (AppSection.agent, 'agent'),
-      (AppSection.search, 'search'),
+        (AppSection.search, 'search'),
       (AppSection.settings, 'settings'),
     ]) {
       testWidgets('${screen.$2}-$lang-$theme', (tester) async {

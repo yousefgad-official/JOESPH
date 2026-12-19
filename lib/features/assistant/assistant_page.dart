@@ -17,6 +17,7 @@ import '../../design/app_scaffold.dart';
 import '../../design/app_states.dart';
 import '../../design/app_text_field.dart';
 import '../../domain/models/assistant.dart';
+import '../agent/agent_tabs.dart';
 
 /// The assistant screen. JOESPH brings no key and pays for no API: the user
 /// configures an OpenAI-compatible provider and the request goes straight there.
@@ -188,116 +189,149 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
       ),
       children: [
         Expanded(
-          child: messages.isEmpty
-              ? ListView(
-                  children: [
-                    const SizedBox(height: Space.xl),
-                    AppEmptyState(
-                      icon: configured
-                          ? Icons.forum_outlined
-                          : Icons.key_outlined,
-                      title: s.t(S.aiEmptyTitle),
-                      message: s.t(S.aiEmptyBody),
-                      actionLabel: s.t(S.aiSetup),
-                      onAction: _openSettings,
-                    ),
-                    const SizedBox(height: Space.l),
-                    for (final prompt in [
-                      s.t(S.aiSuggest1),
-                      s.t(S.aiSuggest2),
-                      s.t(S.aiSuggest3),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.s),
-                        child: GestureDetector(
-                          onTap: () {
-                            _input.text = prompt;
-                            _send();
-                          },
-                          child: AppCard(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.l,
-                              vertical: Space.m,
+          child: DefaultTabController(
+            length: 3,
+            child: Column(
+              children: [
+                TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  labelColor: c.brand,
+                  unselectedLabelColor: c.textSecondary,
+                  indicatorColor: c.brand,
+                  tabs: [
+                    Tab(text: s.t(S.navChat)),
+                    Tab(text: s.t(S.agentPermissions)),
+                    Tab(text: s.t(S.agentActivity)),
+                  ],
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      Column(
+                        children: [
+                Expanded(
+                  child: messages.isEmpty
+                      ? ListView(
+                          children: [
+                            const SizedBox(height: Space.xl),
+                            AppEmptyState(
+                              icon: configured
+                                  ? Icons.forum_outlined
+                                  : Icons.key_outlined,
+                              title: s.t(S.aiEmptyTitle),
+                              message: s.t(S.aiEmptyBody),
+                              actionLabel: s.t(S.aiSetup),
+                              onAction: _openSettings,
                             ),
-                            child: Row(
+                            const SizedBox(height: Space.l),
+                            for (final prompt in [
+                              s.t(S.aiSuggest1),
+                              s.t(S.aiSuggest2),
+                              s.t(S.aiSuggest3),
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: Space.s),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    _input.text = prompt;
+                                    _send();
+                                  },
+                                  child: AppCard(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Space.l,
+                                      vertical: Space.m,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.auto_awesome_outlined,
+                                          size: 16,
+                                          color: c.brand,
+                                        ),
+                                        const SizedBox(width: Space.s),
+                                        Expanded(
+                                          child: Text(
+                                            prompt,
+                                            style: text.bodySmall?.copyWith(
+                                              color: c.textSecondary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: Space.l),
+                            Row(
                               children: [
                                 Icon(
-                                  Icons.auto_awesome_outlined,
-                                  size: 16,
-                                  color: c.brand,
+                                  Icons.lock_outline_rounded,
+                                  size: 13,
+                                  color: c.textTertiary,
                                 ),
-                                const SizedBox(width: Space.s),
+                                const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    prompt,
-                                    style: text.bodySmall?.copyWith(
-                                      color: c.textSecondary,
+                                    s.t(S.aiLocalBody),
+                                    style: text.labelSmall?.copyWith(
+                                      color: c.textTertiary,
+                                      letterSpacing: 0,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
+                          ],
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.only(top: Space.s),
+                          itemCount: messages.length + (_sending ? 1 : 0),
+                          separatorBuilder: (_, _) => const SizedBox(height: Space.s),
+                          itemBuilder: (context, index) {
+                            if (index >= messages.length) {
+                              return _ThinkingBubble(label: s.t(S.aiThinking));
+                            }
+                            return _Bubble(message: messages[index]);
+                          },
+                        ),
+                ),
+                const SizedBox(height: Space.s),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        label: s.t(S.aiHint),
+                        showLabel: false,
+                        hint: s.t(S.aiHint),
+                        controller: _input,
+                        maxLines: 4,
+                        minLines: 1,
+                        onSubmitted: (_) => _send(),
+                        suffix: IconButton(
+                          onPressed: _sending ? null : _send,
+                          tooltip: s.t(S.aiSend),
+                          icon: const Icon(Icons.send_rounded, size: 19),
+                          color: c.brand,
                         ),
                       ),
-                    const SizedBox(height: Space.l),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.lock_outline_rounded,
-                          size: 13,
-                          color: c.textTertiary,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            s.t(S.aiLocalBody),
-                            style: text.labelSmall?.copyWith(
-                              color: c.textTertiary,
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.only(top: Space.s),
-                  itemCount: messages.length + (_sending ? 1 : 0),
-                  separatorBuilder: (_, _) => const SizedBox(height: Space.s),
-                  itemBuilder: (context, index) {
-                    if (index >= messages.length) {
-                      return _ThinkingBubble(label: s.t(S.aiThinking));
-                    }
-                    return _Bubble(message: messages[index]);
-                  },
                 ),
-        ),
-        const SizedBox(height: Space.s),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: AppTextField(
-                label: s.t(S.aiHint),
-                showLabel: false,
-                hint: s.t(S.aiHint),
-                controller: _input,
-                maxLines: 4,
-                minLines: 1,
-                onSubmitted: (_) => _send(),
-                suffix: IconButton(
-                  onPressed: _sending ? null : _send,
-                  tooltip: s.t(S.aiSend),
-                  icon: const Icon(Icons.send_rounded, size: 19),
-                  color: c.brand,
+                const SizedBox(height: Space.s),
+                        ],
+                      ),
+                      const AgentPermissionsTab(),
+                      const AgentActivityTab(),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: Space.s),
       ],
     );
   }

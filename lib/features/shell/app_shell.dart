@@ -13,7 +13,6 @@ import '../../design/app_card.dart';
 import '../../design/section_back.dart';
 import '../../design/app_dialog.dart';
 import '../../design/app_nav.dart';
-import '../agent/agent_page.dart';
 import '../assistant/assistant_page.dart';
 import '../search/search_page.dart';
 import '../calendar/calendar_page.dart';
@@ -91,9 +90,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.documents => const DocumentsSection(),
       AppSection.qr => const QrPage(),
       AppSection.assistant => AssistantPage(onOpenMore: _openMore),
-      AppSection.agent => AgentPage(
-        onOpenTasks: () => _select(AppSection.tasks),
-      ),
       AppSection.search => SearchPage(onOpen: _select),
       AppSection.health => const MedicationPage(),
       AppSection.settings => const SettingsPage(),
@@ -180,7 +176,7 @@ class _MobileShell extends StatelessWidget {
             selectedIcon: Icons.home_rounded,
           ),
           AppNavItem(
-            label: s.t(S.navChat),
+            label: s.t(L.navAssistant),
             icon: Icons.smart_toy_outlined,
             selectedIcon: Icons.smart_toy,
           ),

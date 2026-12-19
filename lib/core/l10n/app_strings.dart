@@ -128,6 +128,9 @@ class AppStrings {
     L.assistant: 'المساعد الذكي',
     L.settings: 'الإعدادات',
     L.navHome: 'الرئيسية',
+    // The bar says المساعد, the tab inside it says المحادثة: the same word on
+    // two levels would leave the outer one saying nothing.
+    L.navAssistant: 'المساعد',
     L.navFinance: 'المالية',
     L.navTasks: 'المهام',
     L.navCalendar: 'التقويم',
@@ -757,6 +760,7 @@ class AppStrings {
     L.assistant: 'AI Assistant',
     L.settings: 'Settings',
     L.navHome: 'Home',
+    L.navAssistant: 'Assistant',
     L.navFinance: 'Finance',
     L.navTasks: 'Tasks',
     L.navCalendar: 'Calendar',
