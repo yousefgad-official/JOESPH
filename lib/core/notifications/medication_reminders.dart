@@ -1,3 +1,4 @@
+import '../format/numerals.dart';
 import '../../domain/models/medication.dart';
 import 'notification_service.dart'
     show NotificationKind, stableNotificationId;
@@ -7,6 +8,25 @@ import 'reminder_scheduler.dart';
 /// medicine again replaces its alert instead of stacking a second one.
 int medicationReminderId(String medicationId, String slot) =>
     stableNotificationId('medication:$medicationId:$slot');
+
+/// The words the device shows for one dose: the medicine, its dose if it has
+/// one, and the time.
+///
+/// The time is a clock time the user reads, like a prayer time, so it is drawn
+/// through [Numerals]: an Arabic app that says ٠٨:٠٠ on the screen must not say
+/// 08:00 in the notification that opens it.
+String medicationReminderMessage(
+  Medication medication,
+  String slot, {
+  required bool isArabic,
+}) {
+  final dose = medication.dose;
+  final text =
+      '${medication.name}'
+      '${dose == null || dose.isEmpty ? '' : ' · $dose'}'
+      ' · $slot';
+  return Numerals.of(text, isArabic: isArabic);
+}
 
 /// Turns the medicine list into the alarms the device holds.
 ///

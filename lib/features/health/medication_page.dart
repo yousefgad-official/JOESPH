@@ -8,7 +8,6 @@ import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/notifications/medication_reminders.dart';
-import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/medication.dart';
@@ -118,6 +117,7 @@ class MedicationPage extends ConsumerWidget {
       return;
     }
 
+    final isArabic = strings.isArabic;
     await ref.read(medicationRepositoryProvider).saveMedication(
       Medication(
         id: const Uuid().v4(),
@@ -131,25 +131,33 @@ class MedicationPage extends ConsumerWidget {
       ),
     );
     releaseControllers([name, dose, times, stock, refill]);
-    unawaited(_syncReminders(ref));
+    unawaited(_syncReminders(ref, isArabic));
   }
 
   /// Keeps the device's alarms in step with the medicine list. A reminder that
   /// cannot be scheduled must never undo or block what the user just saved.
-  Future<void> _syncReminders(WidgetRef ref) async {
+  Future<void> _syncReminders(WidgetRef ref, bool isArabic) async {
+    // Read from the container once, up front: this runs unawaited, and the
+    // page can be gone by the time the stream answers. Touching `ref` after
+    // that throws, which is how an unawaited sync turns into an error nobody
+    // sees.
+    final failure = ref.read(medicationReminderFailureProvider.notifier);
+    final scheduler = ref.read(reminderSchedulerProvider);
+    final repository = ref.read(medicationRepositoryProvider);
     try {
-      final medications = await ref
-          .read(medicationRepositoryProvider)
-          .watchMedications()
-          .first;
-      await MedicationReminders(const DeviceReminderScheduler()).sync(
+      final medications = await repository.watchMedications().first;
+      await MedicationReminders(scheduler).sync(
         medications,
         message: (medication, slot) =>
-            '${medication.name}'
-            '${medication.dose == null ? '' : ' · ${medication.dose}'} · $slot',
+            medicationReminderMessage(medication, slot, isArabic: isArabic),
       );
-    } catch (_) {
-      // The screen still shows the medicine; the reminder panel reports state.
+      failure.set(false);
+    } catch (error, stack) {
+      // The medicine is saved and stays on screen; the alarm is not on the
+      // device. That is the user's problem, not a detail to swallow: a dose
+      // that will not ring has to be said out loud, once, on the screen.
+      debugPrint('medication reminders could not be scheduled: $error\n$stack');
+      failure.set(true);
     }
   }
 
@@ -158,6 +166,7 @@ class MedicationPage extends ConsumerWidget {
     final strings = context.strings;
     final theme = Theme.of(context);
     final today = ref.watch(medicationTodayProvider);
+    final reminderFailed = ref.watch(medicationReminderFailureProvider);
     final now = DateTime.now();
     final todayKey = _key(now);
 
@@ -186,10 +195,18 @@ class MedicationPage extends ConsumerWidget {
               padding: EdgeInsets.only(
                 bottom: MediaQuery.paddingOf(context).bottom + 112,
               ),
-              itemCount: today.length,
+              itemCount: today.length + (reminderFailed ? 1 : 0),
               separatorBuilder: (_, _) => const SizedBox(height: Space.s),
               itemBuilder: (context, index) {
-                final entry = today[index];
+                if (reminderFailed && index == 0) {
+                  return _ReminderFailedCard(
+                    message: strings.t(L.medicationReminderFailed),
+                    retryLabel: strings.t(L.retry),
+                    onRetry: () =>
+                        unawaited(_syncReminders(ref, strings.isArabic)),
+                  );
+                }
+                final entry = today[index - (reminderFailed ? 1 : 0)];
                 final medication = entry.medication;
                 return SectionCard(
                   padding: const EdgeInsets.all(Space.m),
@@ -225,6 +242,7 @@ class MedicationPage extends ConsumerWidget {
                           Switch(
                             value: medication.active,
                             onChanged: (value) async {
+                              final isArabic = strings.isArabic;
                               await ref
                                   .read(medicationRepositoryProvider)
                                   .setActive(medication.id, value);
@@ -232,7 +250,7 @@ class MedicationPage extends ConsumerWidget {
                               // medicine back on has to put them back. Not
                               // awaited: the notification plugin can take a
                               // moment, and the switch must not wait on it.
-                              unawaited(_syncReminders(ref));
+                              unawaited(_syncReminders(ref, isArabic));
                             },
                           ),
                         ],
@@ -304,6 +322,51 @@ class MedicationPage extends ConsumerWidget {
                 );
               },
             ),
+    );
+  }
+}
+
+/// Said once, at the top of the list, when the device alarms could not be set.
+/// The medicine is saved either way, so this never blocks or undoes the save;
+/// it just refuses to let a dose go quiet without the user knowing.
+class _ReminderFailedCard extends StatelessWidget {
+  const _ReminderFailedCard({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SectionCard(
+      padding: const EdgeInsets.all(Space.m),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.notifications_off_outlined,
+              color: theme.colorScheme.error, size: 20),
+          const SizedBox(width: Space.s),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: Space.s),
+          AppButton(
+            label: retryLabel,
+            size: AppButtonSize.sm,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
     );
   }
 }

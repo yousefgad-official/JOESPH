@@ -57,8 +57,9 @@ const _allowed = <String, List<String>>{
     '0.2.1 (3)',
     // One LTR legal notice: the year sits inside a line that has to name the
     // brand in Latin, which the brand rules fix. Turning only the year would
-    // leave the notice in two numeral systems in one line. Not yet decided by
-    // Youssef: raised 19 Dec 2026, kept as drawn until he says otherwise.
+    // leave the notice in two numeral systems in one line. Decided by Youssef,
+    // 19 Dec 2026: a copyright year is written Latin by legal convention, and
+    // it is not data the user reads.
     '© 2026 JOESPH — كل الحقوق محفوظة',
   ],
 };

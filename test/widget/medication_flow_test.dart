@@ -6,6 +6,9 @@ import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/domain/models/medication.dart';
+import 'package:joesph/core/notifications/notification_service.dart'
+    show NotificationKind;
+import 'package:joesph/core/notifications/reminder_scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// NOTE for whoever writes the next widget test here: a page built on its own
@@ -60,7 +63,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // The default schedule is two doses a day; the first chip is the morning.
-    final morning = find.text('08:00').first;
+    // The chip reads Arabic-Indic digits now, like a prayer time.
+    final morning = find.text('٠٨:٠٠').first;
     await tester.ensureVisible(morning);
     await tester.pumpAndSettle();
 
@@ -86,4 +90,86 @@ void main() {
       reason: 'the second tap clears the answer instead of recording a skip',
     );
   });
+
+  testWidgets('a reminder that cannot be scheduled says so on the screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          splashDurationProvider.overrideWithValue(Duration.zero),
+          // The device refuses every alarm: the save still has to work, and
+          // the user still has to be told the dose will not ring.
+          reminderSchedulerProvider.overrideWithValue(const _RefusingScheduler()),
+        ],
+        child: const JoesphApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الصحة').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('دواء جديد').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'أموكسيسيلين');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
+    await tester.pumpAndSettle();
+    // The sync reads the medicine list off a drift stream and then calls the
+    // scheduler, so it lands a few turns after the save dialog closes.
+    // The sync reads the medicine list off a drift stream, and a stream read
+    // is real async work: it needs real time, not just pumped frames.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('التذكير مش متسجل'),
+      findsOneWidget,
+      reason: 'a dose that will not ring is said on the screen, not swallowed',
+    );
+    expect(
+      (await db.select(db.medications).get()).single.name,
+      'أموكسيسيلين',
+      reason: 'the medicine is saved either way; the alarm is what failed',
+    );
+  });
+}
+
+/// A device that refuses to hold any alarm.
+class _RefusingScheduler implements ReminderScheduler {
+  const _RefusingScheduler();
+
+  @override
+  Future<void> scheduleDaily({
+    required int id,
+    required String title,
+    required String body,
+    required int hour,
+    required int minute,
+    required NotificationKind kind,
+  }) async => throw StateError('notifications are off');
+
+  @override
+  Future<void> scheduleOnce({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime when,
+    required NotificationKind kind,
+  }) async => throw StateError('notifications are off');
+
+  @override
+  Future<void> cancel(int id) async {}
 }

@@ -6,6 +6,7 @@ import 'package:joesph/domain/models/medication.dart';
 
 class FakeScheduler implements ReminderScheduler {
   final List<String> calls = <String>[];
+  final List<String> bodies = <String>[];
 
   @override
   Future<void> scheduleDaily({
@@ -17,6 +18,7 @@ class FakeScheduler implements ReminderScheduler {
     required NotificationKind kind,
   }) async {
     calls.add('schedule $id $hour:$minute $title');
+    bodies.add(body);
   }
 
   @override
@@ -97,5 +99,50 @@ void main() {
       'cancel ${medicationReminderId('m1', '08:00')}',
       'cancel ${medicationReminderId('m1', '20:00')}',
     ]);
+  });
+
+  group('the words the device shows', () {
+    Medication dosed() => Medication(
+      id: 'm1',
+      name: 'فيتامين د',
+      dose: '50000',
+      times: const ['08:00'],
+      startDate: DateTime(2026, 12, 1),
+      active: true,
+      createdAt: DateTime(2026, 12, 1),
+    );
+
+    test('an Arabic app reads the dose time in Arabic-Indic digits', () {
+      final text = medicationReminderMessage(dosed(), '08:00', isArabic: true);
+
+      expect(text, contains('٠٨:٠٠'));
+      expect(text, isNot(contains('08:00')));
+      // The dose is a number the user reads too, so it goes the same way.
+      expect(text, contains('٥٠٠٠٠'));
+    });
+
+    test('an English app keeps the digits Latin', () {
+      final text = medicationReminderMessage(dosed(), '08:00', isArabic: false);
+
+      expect(text, contains('08:00'));
+      expect(text, contains('50000'));
+    });
+
+    test('a medicine with no dose says just the name and the time', () {
+      final text = medicationReminderMessage(medicine(), '20:00', isArabic: true);
+
+      expect(text, 'أموكسيسيلين · ٢٠:٠٠');
+    });
+
+    test('sync hands that same text to the scheduler', () async {
+      await reminders.sync(
+        [medicine()],
+        message: (medication, slot) =>
+            medicationReminderMessage(medication, slot, isArabic: true),
+        now: today,
+      );
+
+      expect(scheduler.bodies, ['أموكسيسيلين · ٠٨:٠٠', 'أموكسيسيلين · ٢٠:٠٠']);
+    });
   });
 }

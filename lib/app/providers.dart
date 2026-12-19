@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../core/assistant/assistant_key_store.dart';
 import '../core/brand/brand.dart';
 import '../core/format/dates.dart';
+import '../core/notifications/reminder_scheduler.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/drift_account_repository.dart';
 import '../data/repositories/drift_budget_alert_repository.dart';
@@ -733,6 +734,26 @@ final habitSummariesProvider = Provider<List<HabitSummary>>((ref) {
 final medicationRepositoryProvider = Provider<MedicationRepository>(
   (ref) => DriftMedicationRepository(ref.watch(databaseProvider)),
 );
+
+/// The device's alarm calls, swappable so a test can make scheduling fail.
+final reminderSchedulerProvider = Provider<ReminderScheduler>(
+  (ref) => const DeviceReminderScheduler(),
+);
+
+/// True when the last attempt to put the medicine alarms on the device failed.
+/// A dose that will not ring is something the user has to be told, not a
+/// failure to swallow: the medicine is saved either way, the alarm is not.
+class MedicationReminderFailure extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
+final medicationReminderFailureProvider =
+    NotifierProvider<MedicationReminderFailure, bool>(
+      MedicationReminderFailure.new,
+    );
 
 final medicationsProvider = StreamProvider<List<Medication>>(
   (ref) => ref.watch(medicationRepositoryProvider).watchMedications(),

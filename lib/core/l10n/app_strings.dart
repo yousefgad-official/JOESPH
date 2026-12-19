@@ -159,6 +159,8 @@ class AppStrings {
     L.filters: 'تصفية',
     L.error: 'حدث خطأ',
     L.retry: 'إعادة المحاولة',
+    L.medicationReminderFailed:
+        'التذكير مش متسجل — الميعاد مش هيرن. اتأكد إن التطبيق مسموح له بالإشعارات، وجرّب تاني.',
     L.deleteConfirmTitle: 'تأكيد الحذف',
     L.deleteConfirmBody: 'لا يمكن التراجع عن هذا الإجراء.',
     L.deletedItem: 'تم الحذف.',
@@ -784,6 +786,8 @@ class AppStrings {
     L.filters: 'Filters',
     L.error: 'Something went wrong',
     L.retry: 'Retry',
+    L.medicationReminderFailed:
+        'The reminder is not scheduled, so this dose will not ring. Check that the app is allowed to send notifications and try again.',
     L.deleteConfirmTitle: 'Delete?',
     L.deleteConfirmBody: 'This cannot be undone.',
     L.deletedItem: 'Deleted.',

@@ -53,6 +53,9 @@ class L {
   static const filters = 'filters';
   static const error = 'error';
   static const retry = 'retry';
+
+  /// Shown on the medicine list when the device alarms could not be set.
+  static const medicationReminderFailed = 'medicationReminderFailed';
   static const deleteConfirmTitle = 'deleteConfirmTitle';
   static const deleteConfirmBody = 'deleteConfirmBody';
   static const deletedItem = 'deletedItem';
