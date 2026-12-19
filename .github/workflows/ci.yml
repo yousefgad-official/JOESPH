@@ -190,6 +190,7 @@ jobs:
             adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
             # The emulator answers a read only while it has a fresh fix, so the
             # planted position is repeated through the pass.
+            adb emu geo fix 31.3785 31.0409 || true
             ( for i in $(seq 1 90); do adb emu geo fix 31.3785 31.0409 >/dev/null 2>&1 || true; sleep 2; done ) &
             sleep 5
             adb logcat -c || true

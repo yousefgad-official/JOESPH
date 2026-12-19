@@ -115,13 +115,14 @@ class DeviceLocationService implements LocationService {
         return const LocationRefused(LocationFailure.denied);
       }
 
-      // One fix, not a stream: the screen needs a point, not a track.
-      // The platform's own time limit is not always enforced (an emulator with
-      // no fresh fix never answers), so the wait is capped here as well.
+      // One fix, not a stream: the screen needs a point, not a track. High
+      // accuracy asks for the precise provider, which is what the Qibla
+      // direction is drawn from. The platform's own time limit is not always
+      // enforced, so the wait is capped here as well.
       final position =
           await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.medium,
+              accuracy: LocationAccuracy.high,
               timeLimit: Duration(seconds: 25),
             ),
           ).timeout(
