@@ -120,14 +120,28 @@ Future<bool> _scrollTo(
   Finder target, {
   double step = 260,
 }) async {
+  final view = tester.view;
+  final screen = Size(
+    view.physicalSize.width / view.devicePixelRatio,
+    view.physicalSize.height / view.devicePixelRatio,
+  );
   for (var attempt = 0; attempt < 16; attempt++) {
-    if (target.evaluate().isNotEmpty) return true;
+    if (target.evaluate().isNotEmpty) {
+      // Found is not the same as reachable. A ListView builds a screenful of
+      // cache below the fold, so the row exists while its centre is still
+      // outside the viewport: the tap then lands on nothing, the dialog never
+      // opens, and the next step fails on a control that was never pressed.
+      await tester.ensureVisible(target.first);
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(target.first);
+      if (rect.top >= 0 && rect.bottom <= screen.height) return true;
+    }
     final list = find.byType(ListView);
     if (list.evaluate().isEmpty) return false;
     await tester.drag(list.first, Offset(0, -step));
     await tester.pumpAndSettle();
   }
-  return target.evaluate().isNotEmpty;
+  return false;
 }
 
 /// Puts the settings screen back if a dialog left the app somewhere else.
