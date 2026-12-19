@@ -50,7 +50,7 @@ Known limits, stated rather than hidden:
 
 ### What phase 1 contains
 
-- **Shell**: adaptive navigation — bottom bar on phones, collapsible sidebar with `Ctrl+1…0` shortcuts on Windows — navy/gold identity, Cairo type, light and dark themes, splash and About with the exact brand lines.
+- **Shell**: adaptive navigation — bottom bar on phones, collapsible sidebar with `Ctrl+1…0` shortcuts on Windows — cobalt and orange on dark navy and cream, Montserrat for Latin and Tajawal for Arabic, light and dark themes, splash and About with the exact brand lines.
 - **Finance**: accounts (cash, bank, wallet, savings, credit) with computed balances; income, expense and transfer transactions; categories; monthly and per-category budgets with 50/75/90/100% thresholds; dashboard summary; category breakdown and six-month trend charts; month stepper, filters, edit and delete; CSV export.
 - **Money correctness**: amounts are stored as integer minor units (piastres), so no floating point error can reach a balance. Transfers move money between accounts and are excluded from every income and expense total.
 
