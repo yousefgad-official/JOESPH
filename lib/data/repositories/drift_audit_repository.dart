@@ -53,5 +53,13 @@ class DriftAuditRepository implements AuditRepository {
   }
 
   @override
+  Future<int> count() async {
+    final row = await _db
+        .customSelect('SELECT COUNT(*) AS n FROM audit_entries')
+        .getSingle();
+    return row.read<int>('n');
+  }
+
+  @override
   Future<void> clear() => _db.delete(_db.auditEntries).go();
 }

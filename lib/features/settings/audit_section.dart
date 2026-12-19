@@ -5,6 +5,9 @@ import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../design/app_dialog.dart';
+import '../common/destructive.dart';
+import '../common/toast.dart';
 import '../common/section_card.dart';
 
 /// What changed, newest first. The app records its own changes so the user can
@@ -23,7 +26,12 @@ class AuditSection extends ConsumerWidget {
       trailing: entries.isEmpty
           ? null
           : TextButton(
-              onPressed: () => ref.read(auditRepositoryProvider).clear(),
+              // Clearing is destructive, so the label carries the danger ink
+              // instead of the brand colour, and the dialog asks first.
+              style: TextButton.styleFrom(
+                foregroundColor: destructiveTextColor(context),
+              ),
+              onPressed: () => _clearLog(context, ref),
               child: Text(strings.t(L.auditClear)),
             ),
       child: entries.isEmpty
@@ -79,6 +87,34 @@ class AuditSection extends ConsumerWidget {
               ],
             ),
     );
+  }
+
+  /// Asks before the log goes, and says how much goes with it.
+  ///
+  /// The count comes from the repository, not from the list on screen: the
+  /// list stops at twenty rows and the log can hold more.
+  Future<void> _clearLog(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    final total = await ref.read(auditRepositoryProvider).count();
+    if (!context.mounted) return;
+    if (total == 0) {
+      // Nothing to clear: say so instead of asking about zero entries.
+      showToast(context, strings.t(L.auditEmpty));
+      return;
+    }
+    final confirmed = await showAppConfirm(
+      context,
+      title: strings.t(L.auditClearTitle),
+      message: strings
+          .t(L.auditClearMessage)
+          .replaceAll('{n}', Numerals.count(total, isArabic: strings.isArabic)),
+      primaryLabel: strings.t(L.auditClear),
+      destructive: true,
+    );
+    if (!confirmed) return;
+    await ref.read(auditRepositoryProvider).clear();
+    if (!context.mounted) return;
+    showToast(context, strings.t(L.auditCleared));
   }
 
   static IconData _iconFor(String kind) {

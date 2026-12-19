@@ -574,6 +574,11 @@ class AppStrings {
     L.lockForgotConfirm: 'امسح كل حاجة وابدأ من جديد',
     L.auditSection: 'سجل التغييرات',
     L.auditClear: 'امسح السجل',
+    L.auditClearTitle: 'مسح سجل التغييرات؟',
+    // {n} is the number of entries the log actually holds.
+    L.auditClearMessage:
+        'هيتمسح {n} تغيير من السجل نهائيًا، ومش هينفع ترجعهم.',
+    L.auditCleared: 'اتمسح سجل التغييرات',
     L.auditEmpty: 'مفيش تغييرات مسجلة بعد',
     L.auditShowing: 'بيظهر آخر',
     L.auditTxnSaved: 'معاملة اتسجلت',
@@ -1208,6 +1213,11 @@ class AppStrings {
     L.lockForgotConfirm: 'Delete everything and start again',
     L.auditSection: 'Change log',
     L.auditClear: 'Clear the log',
+    L.auditClearTitle: 'Clear the change log?',
+    L.auditClearMessage:
+        '{n} changes will be deleted from the log for good, and cannot be '
+        'brought back.',
+    L.auditCleared: 'The change log was cleared',
     L.auditEmpty: 'No changes recorded yet',
     L.auditShowing: 'Showing the last',
     L.auditTxnSaved: 'Transaction saved',

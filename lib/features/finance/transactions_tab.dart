@@ -7,6 +7,10 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/txn.dart';
+import '../../core/format/money.dart';
+import '../../core/format/numerals.dart';
+import '../../domain/models/category.dart';
+import '../common/confirm_delete.dart';
 import '../common/section_card.dart';
 import '../common/transaction_tile.dart';
 import 'transaction_editor_page.dart';
@@ -162,7 +166,12 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
                               currency: currency,
                               onTap: () =>
                                   openTransactionEditor(context, existing: txn),
-                              onDelete: () => _confirmDelete(txn),
+                              onDelete: () => _confirmDelete(
+                                txn,
+                                txn.categoryId == null
+                                    ? null
+                                    : categories[txn.categoryId],
+                              ),
                             ),
                         ],
                       ),
@@ -185,26 +194,15 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
     });
   }
 
-  Future<void> _confirmDelete(Txn txn) async {
+  /// Names the transaction that is about to go: the amount and its category.
+  /// "Delete this transaction?" makes the user check from memory; the amount on
+  /// the button's dialog lets them see the mistake while it still exists.
+  Future<void> _confirmDelete(Txn txn, Category? category) async {
     final strings = context.strings;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t('deleteConfirmTitle')),
-        content: Text(strings.t('deleteConfirmBody')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t('delete')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    final amount = Money(txn.amountMinor, txn.currency).format();
+    final shown = strings.isArabic ? Numerals.arabic(amount) : amount;
+    final what = category == null ? shown : '$shown · ${category.name}';
+    if (!await confirmDelete(context, what: what)) return;
     await ref.read(transactionRepositoryProvider).delete(txn.id);
     if (!mounted) return;
     showToast(context, strings.t('deletedItem'));

@@ -21,6 +21,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
 import '../common/brand_mark.dart';
+import '../../design/app_dialog.dart';
 import '../common/dialog_utils.dart';
 import '../../design/app_card.dart';
 import '../../design/app_segmented.dart';
@@ -313,24 +314,16 @@ class SettingsPage extends ConsumerWidget {
   /// than showing a screen that pretends to work.
   Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
     final strings = context.strings;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t('deleteAllData')),
-        content: Text(strings.t('deleteAllDataConfirm')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t('delete')),
-          ),
-        ],
-      ),
+    // The one action in the app that wipes everything: it asks through the
+    // system's own confirm, which draws the button in the danger colour.
+    final confirmed = await showAppConfirm(
+      context,
+      title: strings.t('deleteAllData'),
+      message: strings.t('deleteAllDataConfirm'),
+      primaryLabel: strings.t('delete'),
+      destructive: true,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await DataWipe(
       ref.read(settingsRepositoryProvider),
       ref.read(assistantKeyStoreProvider),

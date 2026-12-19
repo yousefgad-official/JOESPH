@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../design/app_segmented.dart';
+import '../../core/format/numerals.dart';
+import '../common/confirm_delete.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -455,24 +457,20 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     final strings = context.strings;
     final existing = widget.existing;
     if (existing == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t('deleteConfirmTitle')),
-        content: Text(strings.t('deleteConfirmBody')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t('delete')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    // The same confirm the rest of the app uses, with the amount and the
+    // category in the title so the row is recognisable before it is gone.
+    final categories = ref.read(categoriesProvider).value ?? const <Category>[];
+    Category? category;
+    for (final candidate in categories) {
+      if (candidate.id == existing.categoryId) {
+        category = candidate;
+        break;
+      }
+    }
+    final amount = Money(existing.amountMinor, existing.currency).format();
+    final shown = strings.isArabic ? Numerals.arabic(amount) : amount;
+    final what = category == null ? shown : '$shown · ${category.name}';
+    if (!await confirmDelete(context, what: what)) return;
     await ref.read(transactionRepositoryProvider).delete(existing.id);
     recordAudit(ref, 'txn.delete',
       strings.t(L.auditTxnDeleted),);

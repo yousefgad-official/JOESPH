@@ -21,6 +21,9 @@ class _StuckAudit implements AuditRepository {
   Stream<List<AuditEntry>> watchRecent({int limit = 100}) => const Stream.empty();
 
   @override
+  Future<int> count() async => 0;
+
+  @override
   Future<void> clear() async {}
 }
 

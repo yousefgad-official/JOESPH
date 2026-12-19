@@ -19,5 +19,9 @@ abstract class AuditRepository {
 
   Stream<List<AuditEntry>> watchRecent({int limit = 100});
 
+  /// How many entries the log holds, all of them: the confirm that guards
+  /// clearing it says the number, and [watchRecent] stops at its limit.
+  Future<int> count();
+
   Future<void> clear();
 }

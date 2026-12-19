@@ -502,6 +502,9 @@ class L {
   static const lockForgotConfirm = 'lockForgotConfirm';
   static const auditSection = 'auditSection';
   static const auditClear = 'auditClear';
+  static const auditClearTitle = 'auditClearTitle';
+  static const auditClearMessage = 'auditClearMessage';
+  static const auditCleared = 'auditCleared';
   static const auditEmpty = 'auditEmpty';
   static const auditShowing = 'auditShowing';
   static const auditTxnSaved = 'auditTxnSaved';

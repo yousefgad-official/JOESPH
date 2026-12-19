@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
 import '../common/money_text.dart';
+import '../common/confirm_delete.dart';
 import '../common/section_card.dart';
 import '../common/async_view.dart';
 import '../common/toast.dart';
@@ -98,24 +99,7 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
 
   Future<void> _confirmDelete(Account account) async {
     final strings = context.strings;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t('deleteConfirmTitle')),
-        content: Text(strings.t('deleteConfirmBody')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t('delete')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    if (!await confirmDelete(context, what: account.name)) return;
     try {
       await ref.read(accountRepositoryProvider).delete(account.id);
     } on AccountInUseException catch (error) {
