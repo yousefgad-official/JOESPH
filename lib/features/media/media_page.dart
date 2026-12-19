@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/media_item.dart';
@@ -70,6 +71,22 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     );
   }
 
+  /// Every call into the player goes through here.
+  ///
+  /// A player failure is not exceptional: a corrupt file, an unsupported
+  /// codec, a revoked permission or a missing platform implementation all
+  /// throw from inside `onPressed`. Left uncaught, the button looks dead and
+  /// the user presses it again. The failure has to become a sentence.
+  Future<bool> _guard(Future<void> Function() action) async {
+    try {
+      await action();
+      return true;
+    } catch (_) {
+      if (mounted) showToast(context, context.strings.t(S.mediaPlayFailed));
+      return false;
+    }
+  }
+
   Future<void> _open(MediaItem item) async {
     _saveProgressNow();
     _positionSub?.cancel();
@@ -97,13 +114,15 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       return;
     }
 
-    await _player.setReleaseMode(ReleaseMode.stop);
-    await _player.setPlaybackRate(item.speed);
-    await _player.play(DeviceFileSource(item.path));
-    if (item.positionMs > 0) {
-      await _player.seek(Duration(milliseconds: item.positionMs));
-    }
-    if (!mounted) return;
+    final started = await _guard(() async {
+      await _player.setReleaseMode(ReleaseMode.stop);
+      await _player.setPlaybackRate(item.speed);
+      await _player.play(DeviceFileSource(item.path));
+      if (item.positionMs > 0) {
+        await _player.seek(Duration(milliseconds: item.positionMs));
+      }
+    });
+    if (!started || !mounted) return;
     setState(() => _playing = true);
 
     // Without this the track length stays at the library's zero, so the seek
@@ -146,13 +165,13 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     final item = _current;
     if (item == null) return;
     if (_playing) {
-      await _player.pause();
+      if (!await _guard(_player.pause)) return;
       _saveProgressNow();
       if (!mounted) return;
       setState(() => _playing = false);
     } else {
       if (_position > Duration.zero) {
-        await _player.resume();
+        if (!await _guard(_player.resume)) return;
         if (!mounted) return;
         setState(() => _playing = true);
       } else {
