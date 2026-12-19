@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('اضغط للتسبيح'), findsOneWidget);
-    expect(find.text('الهدف 33'), findsOneWidget);
+    expect(find.text('الهدف ٣٣'), findsOneWidget);
     expect(find.text('إجمالي التسبيح'), findsOneWidget);
     expect(find.text('الجلسات'), findsOneWidget);
     expect(find.text('لا جلسات بعد'), findsOneWidget);

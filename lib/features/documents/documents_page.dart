@@ -54,22 +54,22 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   Future<void> _addDocuments() async {
     final files = await guardValue<List<PlatformFile>>(
       () => FilePicker.pickFiles(
-      dialogTitle: context.strings.t(L.addDocuments),
-      type: FileType.custom,
-      allowedExtensions: const [
-        'pdf',
-        'doc',
-        'docx',
-        'rtf',
-        'odt',
-        'txt',
-        'md',
-        'csv',
-        'png',
-        'jpg',
-        'jpeg',
-        'webp',
-      ],
+        dialogTitle: context.strings.t(L.addDocuments),
+        type: FileType.custom,
+        allowedExtensions: const [
+          'pdf',
+          'doc',
+          'docx',
+          'rtf',
+          'odt',
+          'txt',
+          'md',
+          'csv',
+          'png',
+          'jpg',
+          'jpeg',
+          'webp',
+        ],
       ),
       onFailure: () {
         if (mounted) showToast(context, context.strings.t(S.actionFailed));
@@ -504,29 +504,41 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             const SizedBox(height: Space.m),
             Expanded(
               child: visible.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppEmptyState(
-                            icon: Icons.folder_open_outlined,
-                            title: strings.t(L.emptyDocuments),
-                            message: strings.t(L.emptyDocumentsHint),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.l,
+                  // The empty state is taller than the space it gets on a
+                  // short phone, and a plain Center could not absorb that: it
+                  // overflowed by 5 once the header took its control's height.
+                  // Scrolling keeps it centred when it fits and reachable when
+                  // it does not.
+                  ? LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: box.maxHeight),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                AppEmptyState(
+                                  icon: Icons.folder_open_outlined,
+                                  title: strings.t(L.emptyDocuments),
+                                  message: strings.t(L.emptyDocumentsHint),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Space.l,
+                                  ),
+                                  child: Text(
+                                    strings.t(L.documentsLocalNote),
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontSize: 11,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            child: Text(
-                              strings.t(L.documentsLocalNote),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
                           ),
-                        ],
+                        ),
                       ),
                     )
                   : ListView.separated(
