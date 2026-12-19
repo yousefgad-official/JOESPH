@@ -11,6 +11,20 @@ class Money implements Comparable<Money> {
 
   static const String defaultCurrency = 'EGP';
 
+  /// The amount as a decimal string with two places, built from the integer
+  /// minor units: a spreadsheet cell gets 1275.50, and the split is done on the
+  /// integer so no binary rounding can turn 1.005 into 1.00.
+  String get amountText {
+    final abs = minor.abs();
+    final whole = abs ~/ 100;
+    final cents = (abs % 100).toString().padLeft(2, '0');
+    return '${minor < 0 ? '-' : ''}$whole.$cents';
+  }
+
+  /// The amount as a number, for a spreadsheet cell. Built from [amountText] so
+  /// the value is the one the user was shown, not a division by 100.
+  double get amount => double.parse(amountText);
+
   static const Map<String, String> currencySymbols = {
     'EGP': 'ج.م',
     'USD': r'$',
