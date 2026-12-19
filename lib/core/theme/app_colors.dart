@@ -14,7 +14,6 @@ const Color _darkSurface = Color(0xFF1C2638);
 const Color _darkPrimary = Color(0xFF6B90FF);
 const Color _darkAccent = Color(0xFFFF784F);
 const Color _darkText = Color(0xFFF5F7FB);
-const Color _darkTextSecondary = Color(0xFFA8B2C4);
 const Color _successDark = Color(0xFF4CBF95);
 const Color _warningDark = Color(0xFFE0A33C);
 const Color _dangerDark = Color(0xFFF0766A);
@@ -129,7 +128,10 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     border: Color(0xFFE5DFD1),
     divider: Color(0xFFEDE8DC),
     textPrimary: Brand.darkNavy,
-    textSecondary: Color(0xFF666A74),
+    // The design system's secondary ink: 7.82 on white, 6.81 on cream, 7.18
+    // on the alt surface. It used to be the same value as textTertiary, so the
+    // two levels of the hierarchy were one colour.
+    textSecondary: Color(0xFF4E525C),
     // Was #969AA4: 2.82:1 on white and 2.45:1 on cream, which is under the
     // 4.5 a line of text needs. This value reads 5.33 on white, 4.65 on cream
     // and 4.90 on surfaceAlt, so every background it sits on passes.
@@ -176,7 +178,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     border: Color(0xFF2B3850),
     divider: Color(0xFF263349),
     textPrimary: _darkText,
-    textSecondary: _darkTextSecondary,
+    textSecondary: Color(0xFFA8B2C4),
     // Was #7C8798: 4.17:1 on the dark surface, under 4.5. This reads 5.39 on
     // the surface, 6.31 on the background and 4.77 on surfaceAlt.
     textTertiary: Color(0xFF8E97A8),
