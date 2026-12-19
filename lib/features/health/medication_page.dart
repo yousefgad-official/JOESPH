@@ -245,7 +245,8 @@ class MedicationPage extends ConsumerWidget {
                           for (final slot in medication.times)
                             FilterChip(
                               label: Text(
-                                slot,
+                                Numerals.of(slot,
+                                    isArabic: strings.isArabic),
                                 style: const TextStyle(
                                   fontFeatures: [FontFeature.tabularFigures()],
                                 ),

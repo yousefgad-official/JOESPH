@@ -48,24 +48,17 @@ final _digit = RegExp(r'[0-9]');
 
 /// Strings that may keep a Latin digit, per surface, with the reason.
 const _allowed = <String, List<String>>{
-  'the medication screen': [
-    // The dose times are the user's own data, stored as HH:MM and drawn as
-    // stored: «08:00 | 20:00». Whether they should read in Arabic-Indic digits
-    // like the prayer times do is a product decision, not a defect to settle
-    // here, so it is named instead of hidden. Reported and waiting.
-    '08:00',
-    '20:00',
-  ],
   'the About card': [
     // The version is an identifier, not a number to read: it has to match
     // pubspec.yaml and the artifact that was built from it, and
     // test/brand/version_test.dart keeps Brand equal to pubspec for that
     // reason. Arabic-Indic digits here would print a version that does not
-    // exist anywhere else.
+    // exist anywhere else. Kept by Youssef's decision, 19 Dec 2026.
     '0.2.1 (3)',
     // One LTR legal notice: the year sits inside a line that has to name the
     // brand in Latin, which the brand rules fix. Turning only the year would
-    // leave the notice in two numeral systems in one line.
+    // leave the notice in two numeral systems in one line. Not yet decided by
+    // Youssef: raised 19 Dec 2026, kept as drawn until he says otherwise.
     '© 2026 JOESPH — كل الحقوق محفوظة',
   ],
 };
