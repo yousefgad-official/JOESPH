@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../common/confirm_delete.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
@@ -70,7 +71,9 @@ class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
             IconButton(
               tooltip: strings.t('delete'),
               onPressed: () async {
-                await ref.read(taskRepositoryProvider).delete(widget.task!.id);
+                final task = widget.task!;
+                if (!await confirmDelete(context, what: task.title)) return;
+                await ref.read(taskRepositoryProvider).delete(task.id);
                 if (context.mounted) Navigator.of(context).pop();
               },
               icon: const Icon(Icons.delete_outline),
