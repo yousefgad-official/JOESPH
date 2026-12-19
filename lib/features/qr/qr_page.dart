@@ -81,10 +81,7 @@ class _QrPageState extends ConsumerState<QrPage>
                 expanded: true,
                 index: _tabs.index,
                 onChanged: (index) => _tabs.animateTo(index),
-                items: [
-                  strings.t(L.qrScanTab),
-                  strings.t(L.qrCreateTab),
-                ],
+                items: [strings.t(L.qrScanTab), strings.t(L.qrCreateTab)],
               ),
             ),
             const SizedBox(height: Space.s),
@@ -115,10 +112,24 @@ class _QrPageState extends ConsumerState<QrPage>
                         child: Text(strings.t(L.qrClearHistory)),
                       ),
                 child: history.isEmpty
-                    ? Text(
-                        strings.t(L.qrEmptyHistory),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.qr_code_2_rounded,
+                              size: 34,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: Space.s),
+                            Text(
+                              strings.t(L.qrEmptyHistory),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     : ListView.separated(
@@ -143,58 +154,64 @@ class _QrPageState extends ConsumerState<QrPage>
     return Column(
       children: [
         Expanded(
-          child: ClipRRect(
-            borderRadius: Radii.cardBorder,
-            // The camera only starts when the user asks for it, so opening this
-            // screen on a device without one (a desktop, or an emulator) never
-            // throws.
-            child: !_scanning
-                ? Container(
-                    color: theme.colorScheme.surfaceContainerLow,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.qr_code_scanner,
-                            size: 46,
-                            color: theme.colorScheme.secondary,
-                          ),
-                          const SizedBox(height: Space.m),
-                          AppButton(
-                            label: strings.t(L.qrScanTab),
-                            icon: Icons.photo_camera_outlined,
-                            size: AppButtonSize.sm,
-                            onPressed: () => setState(() => _scanning = true),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : MobileScanner(
-                    controller: _camera,
-                    errorBuilder: (context, error) => Container(
-                      color: theme.colorScheme.surfaceContainerLow,
-                      padding: const EdgeInsets.all(Space.l),
-                      child: Center(
-                        child: Text(
-                          strings.t(L.qrCameraNote),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: 3 / 4,
+              child: ClipRRect(
+                borderRadius: Radii.cardBorder,
+                // The camera only starts when the user asks for it, so opening this
+                // screen on a device without one (a desktop, or an emulator) never
+                // throws.
+                child: !_scanning
+                    ? Container(
+                        color: theme.colorScheme.surfaceContainerLow,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.qr_code_scanner,
+                                size: 46,
+                                color: theme.colorScheme.secondary,
+                              ),
+                              const SizedBox(height: Space.m),
+                              AppButton(
+                                label: strings.t(L.qrScanTab),
+                                icon: Icons.photo_camera_outlined,
+                                size: AppButtonSize.sm,
+                                onPressed: () =>
+                                    setState(() => _scanning = true),
+                              ),
+                            ],
                           ),
                         ),
+                      )
+                    : MobileScanner(
+                        controller: _camera,
+                        errorBuilder: (context, error) => Container(
+                          color: theme.colorScheme.surfaceContainerLow,
+                          padding: const EdgeInsets.all(Space.l),
+                          child: Center(
+                            child: Text(
+                              strings.t(L.qrCameraNote),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                        onDetect: (capture) {
+                          for (final barcode in capture.barcodes) {
+                            final value = barcode.rawValue;
+                            if (value != null && value.isNotEmpty) {
+                              _save(value, format: barcode.format.name);
+                            }
+                          }
+                        },
                       ),
-                    ),
-                    onDetect: (capture) {
-                      for (final barcode in capture.barcodes) {
-                        final value = barcode.rawValue;
-                        if (value != null && value.isNotEmpty) {
-                          _save(value, format: barcode.format.name);
-                        }
-                      }
-                    },
-                  ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: Space.m),
