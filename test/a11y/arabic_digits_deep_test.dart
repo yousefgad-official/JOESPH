@@ -262,6 +262,44 @@ void main() {
     expectNoLatinDigits(tester, 'the backup settings');
   });
 
+  testWidgets('no Latin digits after a rejected backup password', (tester) async {
+    // The same shape as the PIN below: the message only exists after the field
+    // is refused, so a guard that builds the screen and stops never sees it.
+    await pump(
+      tester,
+      const SingleChildScrollView(child: BackupSection()),
+      size: const Size(412, 3000),
+    );
+    final strings = AppStrings(const Locale('ar'));
+    final open = find.text(strings.t(L.backupCreate));
+    expect(
+      open,
+      findsWidgets,
+      reason: 'the backup section has to offer its create button',
+    );
+    await tester.ensureVisible(open.first);
+    await tester.pumpAndSettle();
+    await tester.tap(open.first);
+    await tester.pumpAndSettle();
+
+    // Three characters: shorter than either minimum, so the app refuses it and
+    // draws the sentence that names the minimum.
+    await tester.enterText(find.byType(TextField).first, 'abc');
+    await tester.tap(find.text(strings.t(L.save)).last);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(AlertDialog),
+      findsOneWidget,
+      reason: 'a refused password keeps the dialog open',
+    );
+    expectNoLatinDigits(
+      tester,
+      'the backup password dialog after a short password',
+      within: find.byType(AlertDialog),
+    );
+  });
+
   testWidgets('no Latin digits after a rejected PIN', (tester) async {
     // The screen guards built each surface in its empty state, and the strings
     // a user reads at the worst moment are the ones that only appear after
