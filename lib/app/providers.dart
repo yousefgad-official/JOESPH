@@ -52,6 +52,9 @@ import '../domain/repositories/settings_repository.dart';
 import '../domain/repositories/transaction_repository.dart';
 import '../domain/repositories/assistant_repository.dart';
 import '../domain/repositories/finance_extras_repository.dart';
+import '../data/repositories/memory_book_repository.dart';
+import '../domain/models/book.dart';
+import '../domain/repositories/book_repository.dart';
 import '../domain/repositories/document_repository.dart';
 import '../domain/repositories/qr_repository.dart';
 import '../domain/repositories/media_repository.dart';
@@ -566,6 +569,20 @@ final documentRepositoryProvider = Provider<DocumentRepository>(
 
 final documentsProvider = StreamProvider<List<DocumentItem>>(
   (ref) => ref.watch(documentRepositoryProvider).watch(),
+);
+
+// ---------------------------------------------------------------------------
+// Reading
+// ---------------------------------------------------------------------------
+
+/// The library holds no books until a catalog link exists. Nothing is bundled
+/// and nothing is invented, so the screen can honestly say it is empty.
+final bookRepositoryProvider = Provider<BookRepository>(
+  (ref) => MemoryBookRepository(),
+);
+
+final booksProvider = StreamProvider<List<Book>>(
+  (ref) => ref.watch(bookRepositoryProvider).watch(),
 );
 
 

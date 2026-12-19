@@ -25,6 +25,8 @@ import 'package:joesph/data/repositories/drift_transaction_repository.dart';
 import 'package:joesph/data/repositories/drift_assistant_repository.dart';
 import 'package:joesph/domain/models/account.dart';
 import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/domain/models/book.dart';
+import 'package:joesph/domain/repositories/book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';
@@ -41,6 +43,61 @@ Future<void> _loadFont(String family, List<String> paths) async {
   await loader.load();
 }
 
+/// Books for the capture only. The app ships an empty library, so this is what
+/// lets the row design (downloaded, downloading, not downloaded) be seen at
+/// all. Titles and page counts come from the user's own list.
+class _FixtureBooks implements BookRepository {
+  static final _books = <Book>[
+    const Book(
+      id: 'b1',
+      title: 'كتاب التوحيد',
+      author: 'محمد بن عبد الوهاب',
+      pages: 168,
+      sizeBytes: 12 * 1024 * 1024,
+      downloaded: true,
+      lastPage: 42,
+    ),
+    const Book(
+      id: 'b2',
+      title: 'صحيح الترغيب والترهيب',
+      author: 'الألباني',
+      pages: 586,
+      sizeBytes: 22 * 1024 * 1024,
+      downloadProgress: 0.42,
+    ),
+    const Book(
+      id: 'b3',
+      title: 'شرح الأربعين النووية',
+      author: 'ابن دقيق العيد',
+      pages: 458,
+      sizeBytes: 18 * 1024 * 1024,
+    ),
+    const Book(
+      id: 'b4',
+      title: 'أذكار الليل والنهار',
+      author: 'ابن القيم',
+      pages: 66,
+      sizeBytes: 6 * 1024 * 1024,
+      hasText: true,
+    ),
+  ];
+
+  @override
+  Stream<List<Book>> watch() => Stream.value(_books);
+
+  @override
+  Future<bool> startDownload(String bookId) async => false;
+
+  @override
+  Future<void> pauseDownload(String bookId) async {}
+
+  @override
+  Future<void> removeDownload(String bookId) async {}
+
+  @override
+  Future<void> saveProgress(String bookId, int page) async {}
+}
+
 class _Section extends AppSectionNotifier {
   _Section(this.section);
   final AppSection section;
@@ -48,6 +105,8 @@ class _Section extends AppSectionNotifier {
   @override
   AppSection build() => section;
 }
+
+var _booksFixture = false;
 
 void main() {
   final now = DateTime(2026, 12, 19, 9, 41);
@@ -321,6 +380,8 @@ void main() {
             ),
           ),
           appSectionProvider.overrideWith(() => _Section(section)),
+          if (_booksFixture)
+            bookRepositoryProvider.overrideWithValue(_FixtureBooks()),
         ],
         child: const JoesphApp(),
       ),
@@ -435,6 +496,40 @@ void main() {
         language: 'ar',
         mode: ThemeMode.light,
         name: 'joesph-${screen.$2}-ar-light-v2',
+      );
+    });
+  }
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
+  ]) {
+    final (lang, theme, mode) = variant;
+    testWidgets('reading-empty-$lang-$theme', (tester) async {
+      await shoot(
+        tester,
+        section: AppSection.documents,
+        language: lang,
+        mode: mode,
+        name: 'joesph-reading-empty-$lang-$theme-v2',
+        type: (tester) async {
+          await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+    testWidgets('reading-library-$lang-$theme', (tester) async {
+      _booksFixture = true;
+      addTearDown(() => _booksFixture = false);
+      await shoot(
+        tester,
+        section: AppSection.documents,
+        language: lang,
+        mode: mode,
+        name: 'joesph-reading-library-$lang-$theme-v2',
+        type: (tester) async {
+          await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
+          await tester.pumpAndSettle();
+        },
       );
     });
   }

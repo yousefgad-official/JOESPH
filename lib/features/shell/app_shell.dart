@@ -17,7 +17,7 @@ import '../search/search_page.dart';
 import '../calendar/calendar_page.dart';
 import '../calendar/event_editor_page.dart';
 import '../dashboard/dashboard_page.dart';
-import '../documents/documents_page.dart';
+import '../documents/documents_section.dart';
 import '../finance/budget_alert_watcher.dart';
 import '../finance/finance_page.dart';
 import '../finance/transaction_editor_page.dart';
@@ -78,7 +78,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.calendar => CalendarPage(onOpenMore: _openMore),
       AppSection.adhkar => const WorshipPage(),
       AppSection.media => const MediaPage(),
-      AppSection.documents => const DocumentsPage(),
+      AppSection.documents => const DocumentsSection(),
       AppSection.qr => const QrPage(),
       AppSection.assistant => AssistantPage(onOpenMore: _openMore),
       AppSection.agent => AgentPage(onOpenTasks: () => _select(AppSection.tasks)),
