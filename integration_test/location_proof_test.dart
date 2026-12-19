@@ -87,6 +87,10 @@ void main() {
       'denied' => 'الإذن مرفوض',
       'deniedForever' => 'إذن الموقع مقفول للتطبيق',
       'servicesOff' => 'خدمات الموقع مقفولة على الجهاز',
+      // The permission is granted and location is on, but the device refuses
+      // the request itself: the screen has to say the read failed instead of
+      // waiting for ever.
+      'noFix' => 'مقدرتش أقرا موقعك',
       _ => throw StateError('unknown PROOF_STATE $state'),
     };
 

@@ -215,6 +215,16 @@ jobs:
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554
             adb shell settings put secure location_mode 3 || true
             adb shell cmd location set-location-enabled true || true
+            # The fifth state: the permission is granted and location is on, but
+            # the platform refuses the request itself. The screen has to say the
+            # read failed within the cap instead of waiting for ever.
+            adb shell appops set com.joesph.joesph android:fine_location ignore || true
+            adb shell appops set com.joesph.joesph android:coarse_location ignore || true
+            adb logcat -c || true
+            adb shell am force-stop com.joesph.joesph || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554
+            adb shell appops set com.joesph.joesph android:fine_location allow || true
+            adb shell appops set com.joesph.joesph android:coarse_location allow || true
             ls -l screenshots
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true
