@@ -110,6 +110,14 @@ class BackupService {
     'assistant_configs': {'api_key'},
   };
 
+  /// Rows that are secrets. The app lock is a credential: it guards one device,
+  /// so it must not travel in a file that leaves that device. It is stored as
+  /// two rows of the settings table rather than as columns, which is why it is
+  /// named here by key and not above by column.
+  static const Map<String, Set<String>> _secretRowKeys = {
+    'settings_entries': {'lock_pin_hash', 'lock_pin_salt'},
+  };
+
   Future<Map<String, List<Map<String, Object?>>>> _dumpTables() {
     // One transaction, so the tables are read from one moment. Read one by one,
     // a write landing between two of them gives a backup where a transaction
@@ -120,13 +128,16 @@ class BackupService {
         final name = table.actualTableName;
         final rows = await _db.customSelect('SELECT * FROM "$name"').get();
         final secrets = _secretColumns[name];
+        final secretKeys = _secretRowKeys[name];
         tables[name] = [
           for (final row in rows)
-            {
-              for (final entry in row.data.entries)
-                if (secrets == null || !secrets.contains(entry.key))
-                  entry.key: entry.value,
-            },
+            if (secretKeys == null ||
+                !secretKeys.contains(row.data['key'] as String?))
+              {
+                for (final entry in row.data.entries)
+                  if (secrets == null || !secrets.contains(entry.key))
+                    entry.key: entry.value,
+              },
         ];
       }
       return tables;
@@ -162,6 +173,15 @@ class BackupService {
           );
         }
       }
+    }
+
+    // A backup written before the PIN was excluded still carries it. A restore
+    // is not a way to put a lock on a device from a file: the rows are dropped
+    // on the way in as well as on the way out.
+    for (final entry in _secretRowKeys.entries) {
+      final rows = data.rows[entry.key];
+      if (rows == null) continue;
+      rows.removeWhere((row) => entry.value.contains(row['key']));
     }
 
     await _db.customStatement('PRAGMA foreign_keys = OFF');
