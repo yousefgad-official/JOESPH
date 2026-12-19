@@ -79,7 +79,8 @@ class DashboardPage extends ConsumerWidget {
 
     return PageScaffold(
       title: _greetingKey(now, strings),
-      subtitle: '${Dates.fullDate(now, locale)} • ${strings.t('homeSubtitle')}',
+      subtitle: '${Numerals.of(Dates.fullDate(now, locale), isArabic: strings.isArabic)}'
+          ' • ${strings.t('homeSubtitle')}',
       actions: [
         IconButton(
           tooltip: strings.t(L.customizeHome),

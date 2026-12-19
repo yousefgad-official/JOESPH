@@ -446,6 +446,11 @@ void main() {
     await db.close();
   });
 
+  /// A screen with a live clock (a `Timer.periodic`, an `AnimationController`
+  /// that repeats) never settles, so `pumpAndSettle` throws "timed out". The
+  /// only ones today are the prayer countdown (prayer_tab.dart:34) and the
+  /// loading skeleton (app_states.dart:174). Capture those with a bounded
+  /// `pump()` instead. Anything new that ticks needs the same treatment.
   Future<void> shoot(
     WidgetTester tester, {
     required AppSection section,
