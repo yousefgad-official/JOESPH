@@ -10,6 +10,7 @@ import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/app_card.dart';
+import '../../design/section_back.dart';
 import '../../design/app_dialog.dart';
 import '../../design/app_nav.dart';
 import '../agent/agent_page.dart';
@@ -88,7 +89,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.adhkar => const WorshipPage(),
       AppSection.media => const MediaPage(),
       AppSection.documents => const DocumentsSection(),
-      AppSection.qr => QrPage(onBack: () => _select(AppSection.home)),
+      AppSection.qr => const QrPage(),
       AppSection.assistant => AssistantPage(onOpenMore: _openMore),
       AppSection.agent => AgentPage(
         onOpenTasks: () => _select(AppSection.tasks),
@@ -109,6 +110,17 @@ class _AppShellState extends ConsumerState<AppShell> {
           key: ValueKey(section),
           child: _pageFor(section),
         );
+        // The four tabs are places the user already is; every other section is
+        // reached from Home or the tools sheet, so it gets a way back.
+        const tabs = <AppSection>[
+          AppSection.home,
+          AppSection.assistant,
+          AppSection.search,
+          AppSection.agent,
+        ];
+        final withBack = tabs.contains(section)
+            ? page
+            : SectionBack(onBack: () => _select(AppSection.home), child: page);
         final shell = isDesktop
             ? _DesktopShell(
                 section: section,
@@ -117,14 +129,14 @@ class _AppShellState extends ConsumerState<AppShell> {
                     setState(() => _railExtended = !_railExtended),
                 onSelect: _select,
                 onCreate: _openCreate,
-                child: page,
+                child: withBack,
               )
             : _MobileShell(
                 section: section,
                 onSelect: _select,
                 onCreate: _openCreate,
                 onOpenTools: _openMore,
-                child: page,
+                child: withBack,
               );
         return BudgetAlertWatcher(child: shell);
       },

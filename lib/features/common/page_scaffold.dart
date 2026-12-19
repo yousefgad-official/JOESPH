@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../design/section_back.dart';
 
 /// A section page inside the shell: header on top, content below.
 ///
@@ -46,7 +47,7 @@ class PageScaffold extends StatelessWidget {
                 // wrapped, which looked broken.
                 if (MediaQuery.sizeOf(context).width < 620 &&
                     actions.isNotEmpty) ...[
-                  _titled(theme),
+                  _titled(theme, context),
                   const SizedBox(height: Space.m),
                   Wrap(
                     spacing: Space.s,
@@ -56,7 +57,7 @@ class PageScaffold extends StatelessWidget {
                 ] else
                   Row(
                     children: [
-                      Expanded(child: _titled(theme)),
+                      Expanded(child: _titled(theme, context)),
                       ...actions,
                     ],
                   ),
@@ -70,14 +71,38 @@ class PageScaffold extends StatelessWidget {
     );
   }
 
-  Widget _titled(ThemeData theme) {
-    if (leading == null) return _titleBlock(theme);
-    return Row(
+  Widget _titled(ThemeData theme, BuildContext context) {
+    final back = SectionBack.maybeOf(context);
+    final resolved =
+        leading ?? (back == null ? null : AppBackButton(onPressed: back));
+    if (resolved == null) return _titleBlock(theme);
+    // The control sits beside the title without changing the header's height:
+    // a taller header pushes the whole page down, which is a bigger change
+    // than the one being made.
+    // Only the title line gives the control room. The subtitle keeps the full
+    // width: narrowing it wrapped a long disclaimer and pushed the page down.
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        leading!,
-        const SizedBox(width: Space.s),
-        Expanded(child: _titleBlock(theme)),
+        Stack(
+          alignment: AlignmentDirectional.topStart,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 44),
+              child: Text(title, style: theme.textTheme.headlineSmall),
+            ),
+            PositionedDirectional(top: 0, start: 0, child: resolved),
+          ],
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ],
     );
   }

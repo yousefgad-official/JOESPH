@@ -4,6 +4,7 @@ import '../core/format/numerals.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/tokens.dart';
 import 'app_button.dart';
+import 'section_back.dart';
 
 /// A screen in the system: the same background, the same side padding, the same
 /// header, on every page.
@@ -38,16 +39,29 @@ class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final top =
-        header ??
-        (title == null
-            ? null
-            : AppPageHeader(
-                title: title!,
-                subtitle: subtitle,
-                leading: leading,
-                actions: actions,
-              ));
+    final back = SectionBack.maybeOf(context);
+    final backButton = back == null ? null : AppBackButton(onPressed: back);
+    // A page that draws its own header gets the way back beside it, so the
+    // arrow is in the same corner on every section that is not a tab.
+    final top = header != null
+        ? (backButton == null
+              ? header
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    backButton,
+                    const SizedBox(width: Space.m),
+                    Expanded(child: header!),
+                  ],
+                ))
+        : (title == null
+              ? null
+              : AppPageHeader(
+                  title: title!,
+                  subtitle: subtitle,
+                  leading: leading ?? backButton,
+                  actions: actions,
+                ));
 
     final content = <Widget>[
       ?top,

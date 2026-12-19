@@ -24,6 +24,7 @@ import 'package:joesph/data/repositories/drift_task_repository.dart';
 import 'package:joesph/data/repositories/drift_transaction_repository.dart';
 import 'package:joesph/data/repositories/drift_assistant_repository.dart';
 import 'package:joesph/domain/models/account.dart';
+import 'package:joesph/domain/models/media_item.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -114,6 +115,51 @@ class _Section extends AppSectionNotifier {
 }
 
 var _booksFixture = false;
+var _mediaFixture = false;
+
+/// A small library of the user's own files: real Arabic titles, real lengths,
+/// one favourite. The screen reads these through the repository provider.
+final _mediaItems = <MediaItem>[
+  MediaItem(
+    id: 'm1',
+    path: '/storage/emulated/0/Download/lecture-4.mp3',
+    title: 'محاضرة التوحيد — الدرس الرابع',
+    kind: MediaKind.audio,
+    durationMs: 3612000,
+    positionMs: 1284000,
+    favourite: true,
+    playedCount: 6,
+    addedAt: DateTime(2026, 12, 10, 20, 15),
+  ),
+  MediaItem(
+    id: 'm2',
+    path: '/storage/emulated/0/Download/alkahf.mp3',
+    title: 'سورة الكهف — تلاوة',
+    kind: MediaKind.audio,
+    durationMs: 2745000,
+    playedCount: 2,
+    addedAt: DateTime(2026, 12, 8, 6, 40),
+  ),
+  MediaItem(
+    id: 'm3',
+    path: '/storage/emulated/0/Download/review.mp4',
+    title: 'مراجعة المشروع — اجتماع',
+    kind: MediaKind.video,
+    durationMs: 1980000,
+    positionMs: 640000,
+    speedPermille: 1500,
+    playedCount: 1,
+    addedAt: DateTime(2026, 12, 5, 13, 5),
+  ),
+  MediaItem(
+    id: 'm4',
+    path: '/storage/emulated/0/Download/english-12.mp3',
+    title: 'تعلم الإنجليزية — الحلقة 12',
+    kind: MediaKind.audio,
+    durationMs: 1236000,
+    addedAt: DateTime(2026, 11, 28, 9, 30),
+  ),
+];
 
 /// The media screen owns an AudioPlayer, and a test has no device audio
 /// service: without this the screen throws before it paints. The stub answers
@@ -504,6 +550,8 @@ void main() {
           ),
           if (_booksFixture)
             bookRepositoryProvider.overrideWithValue(_FixtureBooks()),
+          if (_mediaFixture)
+            mediaItemsProvider.overrideWith((ref) => Stream.value(_mediaItems)),
         ],
         child: const JoesphApp(),
       ),

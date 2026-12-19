@@ -19,11 +19,7 @@ import '../common/destructive.dart';
 /// Reading codes and making them. Everything stays on the device: the history is
 /// a local table, nothing is uploaded.
 class QrPage extends ConsumerStatefulWidget {
-  const QrPage({super.key, this.onBack});
-
-  /// QR is a section, not one of the four tabs, so the shell hands it a way
-  /// back to Home and the screen is not a dead end.
-  final VoidCallback? onBack;
+  const QrPage({super.key});
 
   @override
   ConsumerState<QrPage> createState() => _QrPageState();
@@ -77,18 +73,6 @@ class _QrPageState extends ConsumerState<QrPage>
       onRetry: () => ref.invalidate(qrHistoryProvider),
       builder: (context, history) => PageScaffold(
         title: strings.t(L.qr),
-        leading: widget.onBack == null
-            ? null
-            : AppIconButton(
-                // Back points the way the interface reads: right in Arabic,
-                // left in English. Icons.arrow_back does not flip on its own.
-                icon: Directionality.of(context) == TextDirection.rtl
-                    ? Icons.arrow_forward
-                    : Icons.arrow_back,
-                tone: AppIconButtonTone.surface,
-                tooltip: strings.t(L.back),
-                onPressed: widget.onBack,
-              ),
         child: Column(
           children: [
             AnimatedBuilder(
