@@ -1,7 +1,12 @@
 // Renders the prayer card at the two moments the complaint was about:
 // between Fajr and sunrise, and after Isha.
 //
-// Run with:  flutter test --update-goldens test/shots/prayer_card_shot_test.dart
+// This file does not end in _test.dart on purpose: it is a capture tool, not a
+// test. Its images are rendered here, with these fonts, and a golden made on
+// this machine does not match the runner's text rendering - which turned two
+// capture runs into two CI failures.
+//
+// Run with:  flutter test --update-goldens test/shots/prayer_card_shot.dart
 import 'dart:io';
 
 import 'package:drift/native.dart';
