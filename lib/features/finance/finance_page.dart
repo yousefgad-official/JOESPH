@@ -81,11 +81,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
       final rest = spend
           .skip(4)
           .fold<int>(0, (sum, item) => sum + item.totalMinor);
-      slices.add((
-        label: s.t(S.finOther),
-        minor: rest,
-        color: c.textTertiary,
-      ));
+      slices.add((label: s.t(S.finOther), minor: rest, color: c.textTertiary));
     }
 
     return AppPage(
@@ -170,7 +166,10 @@ class _FinancePageState extends ConsumerState<FinancePage> {
                       Text(
                         Numerals.of(
                           Money(
-                            slices.fold<int>(0, (sum, item) => sum + item.minor),
+                            slices.fold<int>(
+                              0,
+                              (sum, item) => sum + item.minor,
+                            ),
                             currency,
                           ).format(
                             withSymbol: false,
@@ -239,7 +238,9 @@ class _FinancePageState extends ConsumerState<FinancePage> {
           ),
         if (trend.length > 1) ...[
           const SizedBox(height: Space.xxl),
-          AppSectionHeader(title: s.t(S.finTrend)),
+          AppSectionHeader(
+            title: Numerals.of(s.t(S.finTrend), isArabic: s.isArabic),
+          ),
           const SizedBox(height: Space.m),
           AppCard(
             child: AppLineChart(
@@ -337,7 +338,8 @@ class _FinancePageState extends ConsumerState<FinancePage> {
   void _openEditor(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const TransactionEditorPage(initialType: TxnType.expense),
+        builder: (_) =>
+            const TransactionEditorPage(initialType: TxnType.expense),
       ),
     );
   }
@@ -367,7 +369,9 @@ class _BalanceCard extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final onCard = c.isDark ? c.textPrimary : brandWhite;
-    final muted = c.isDark ? c.textSecondary : brandWhite.withValues(alpha: 0.7);
+    final muted = c.isDark
+        ? c.textSecondary
+        : brandWhite.withValues(alpha: 0.7);
 
     return AppCard(
       tone: AppCardTone.navy,
@@ -398,7 +402,10 @@ class _BalanceCard extends StatelessWidget {
             hidden
                 ? '••••••'
                 : Numerals.of(
-                    Money(balance, currency).format(languageCode: s.locale.languageCode),
+                    Money(
+                      balance,
+                      currency,
+                    ).format(languageCode: s.locale.languageCode),
                     isArabic: ar,
                   ),
             style: text.displayMedium?.copyWith(
@@ -416,10 +423,12 @@ class _BalanceCard extends StatelessWidget {
                 value: hidden
                     ? '••••'
                     : Numerals.of(
-                      Money(income, currency)
-                          .format(languageCode: s.locale.languageCode),
-                      isArabic: ar,
-                    ),
+                        Money(
+                          income,
+                          currency,
+                        ).format(languageCode: s.locale.languageCode),
+                        isArabic: ar,
+                      ),
                 tone: c.success,
               ),
               const SizedBox(width: Space.m),
@@ -429,10 +438,12 @@ class _BalanceCard extends StatelessWidget {
                 value: hidden
                     ? '••••'
                     : Numerals.of(
-                      Money(expense, currency)
-                          .format(languageCode: s.locale.languageCode),
-                      isArabic: ar,
-                    ),
+                        Money(
+                          expense,
+                          currency,
+                        ).format(languageCode: s.locale.languageCode),
+                        isArabic: ar,
+                      ),
                 tone: c.accent,
               ),
             ],
@@ -543,8 +554,10 @@ class _BudgetRow extends StatelessWidget {
                 hidden
                     ? '••••'
                     : Numerals.of(
-                        Money(item.remainingMinor.abs(), currency)
-                            .format(languageCode: s.locale.languageCode),
+                        Money(
+                          item.remainingMinor.abs(),
+                          currency,
+                        ).format(languageCode: s.locale.languageCode),
                         isArabic: ar,
                       ),
                 style: text.labelMedium?.copyWith(

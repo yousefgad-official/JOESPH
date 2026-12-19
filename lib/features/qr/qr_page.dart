@@ -80,7 +80,11 @@ class _QrPageState extends ConsumerState<QrPage>
         leading: widget.onBack == null
             ? null
             : AppIconButton(
-                icon: Icons.arrow_back,
+                // Back points the way the interface reads: right in Arabic,
+                // left in English. Icons.arrow_back does not flip on its own.
+                icon: Directionality.of(context) == TextDirection.rtl
+                    ? Icons.arrow_forward
+                    : Icons.arrow_back,
                 tone: AppIconButtonTone.surface,
                 tooltip: strings.t(L.back),
                 onPressed: widget.onBack,
