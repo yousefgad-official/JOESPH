@@ -19,7 +19,11 @@ import '../common/destructive.dart';
 /// Reading codes and making them. Everything stays on the device: the history is
 /// a local table, nothing is uploaded.
 class QrPage extends ConsumerStatefulWidget {
-  const QrPage({super.key});
+  const QrPage({super.key, this.onBack});
+
+  /// QR is a section, not one of the four tabs, so the shell hands it a way
+  /// back to Home and the screen is not a dead end.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<QrPage> createState() => _QrPageState();
@@ -73,6 +77,14 @@ class _QrPageState extends ConsumerState<QrPage>
       onRetry: () => ref.invalidate(qrHistoryProvider),
       builder: (context, history) => PageScaffold(
         title: strings.t(L.qr),
+        leading: widget.onBack == null
+            ? null
+            : AppIconButton(
+                icon: Icons.arrow_back,
+                tone: AppIconButtonTone.surface,
+                tooltip: strings.t(L.back),
+                onPressed: widget.onBack,
+              ),
         child: Column(
           children: [
             AnimatedBuilder(
@@ -92,58 +104,9 @@ class _QrPageState extends ConsumerState<QrPage>
               child: TabBarView(
                 controller: _tabs,
                 children: [
-                  _scanTab(strings, theme),
+                  _scanTab(strings, theme, history),
                   _createTab(strings, theme),
                 ],
-              ),
-            ),
-            const SizedBox(height: Space.m),
-            // With nothing in it the card has no reason to fill the page: it
-            // takes its own height and the empty state stops reading as a gap.
-            Expanded(
-              flex: history.isEmpty ? 0 : 2,
-              child: SectionCard(
-                // The history list scrolls, so the card gives it the height it
-                // has left instead of asking the list for its natural height.
-                expand: history.isNotEmpty,
-                title: strings.t(L.qrHistory),
-                trailing: history.isEmpty
-                    ? null
-                    : TextButton(
-                        onPressed: _confirmClearHistory,
-                        child: Text(strings.t(L.qrClearHistory)),
-                      ),
-                child: history.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.qr_code_2_rounded,
-                              size: 34,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(height: Space.s),
-                            Text(
-                              strings.t(L.qrEmptyHistory),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: EdgeInsets.only(
-                          bottom: MediaQuery.paddingOf(context).bottom + 72,
-                        ),
-                        itemCount: history.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: Space.s),
-                        itemBuilder: (context, index) =>
-                            _historyRow(strings, theme, history[index]),
-                      ),
               ),
             ),
           ],
@@ -152,7 +115,7 @@ class _QrPageState extends ConsumerState<QrPage>
     );
   }
 
-  Widget _scanTab(AppStrings strings, ThemeData theme) {
+  Widget _scanTab(AppStrings strings, ThemeData theme, List<QrScan> history) {
     return Column(
       children: [
         // The camera viewfinder only exists while the camera runs. Idle, the
@@ -232,6 +195,53 @@ class _QrPageState extends ConsumerState<QrPage>
               child: Text(strings.t(L.qrRecord)),
             ),
           ],
+        ),
+        const SizedBox(height: Space.m),
+        // The history card sits inside the tab, at the end of the content: on a
+        // short screen the space that is left stays under the card instead of
+        // opening a gap between the paste field and it.
+        Expanded(
+          flex: history.isEmpty ? 0 : 2,
+          child: SectionCard(
+            expand: history.isNotEmpty,
+            title: strings.t(L.qrHistory),
+            trailing: history.isEmpty
+                ? null
+                : TextButton(
+                    onPressed: _confirmClearHistory,
+                    child: Text(strings.t(L.qrClearHistory)),
+                  ),
+            child: history.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.qr_code_2_rounded,
+                          size: 34,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: Space.s),
+                        Text(
+                          strings.t(L.qrEmptyHistory),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.paddingOf(context).bottom + 72,
+                    ),
+                    itemCount: history.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: Space.s),
+                    itemBuilder: (context, index) =>
+                        _historyRow(strings, theme, history[index]),
+                  ),
+          ),
         ),
       ],
     );

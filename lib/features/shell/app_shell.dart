@@ -88,7 +88,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       AppSection.adhkar => const WorshipPage(),
       AppSection.media => const MediaPage(),
       AppSection.documents => const DocumentsSection(),
-      AppSection.qr => const QrPage(),
+      AppSection.qr => QrPage(onBack: () => _select(AppSection.home)),
       AppSection.assistant => AssistantPage(onOpenMore: _openMore),
       AppSection.agent => AgentPage(
         onOpenTasks: () => _select(AppSection.tasks),

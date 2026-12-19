@@ -12,6 +12,7 @@ class PageScaffold extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.actions = const <Widget>[],
+    this.leading,
     required this.child,
     this.maxContentWidth = 1180,
   });
@@ -19,6 +20,11 @@ class PageScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
   final List<Widget> actions;
+
+  /// Shown before the title, for a screen that is not one of the tabs and
+  /// needs a way back. Null everywhere else, and then the header is exactly
+  /// what it was.
+  final Widget? leading;
   final Widget child;
   final double maxContentWidth;
 
@@ -40,7 +46,7 @@ class PageScaffold extends StatelessWidget {
                 // wrapped, which looked broken.
                 if (MediaQuery.sizeOf(context).width < 620 &&
                     actions.isNotEmpty) ...[
-                  _titleBlock(theme),
+                  _titled(theme),
                   const SizedBox(height: Space.m),
                   Wrap(
                     spacing: Space.s,
@@ -50,7 +56,7 @@ class PageScaffold extends StatelessWidget {
                 ] else
                   Row(
                     children: [
-                      Expanded(child: _titleBlock(theme)),
+                      Expanded(child: _titled(theme)),
                       ...actions,
                     ],
                   ),
@@ -61,6 +67,18 @@ class PageScaffold extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _titled(ThemeData theme) {
+    if (leading == null) return _titleBlock(theme);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        leading!,
+        const SizedBox(width: Space.s),
+        Expanded(child: _titleBlock(theme)),
+      ],
     );
   }
 
