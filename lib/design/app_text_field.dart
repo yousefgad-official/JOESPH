@@ -91,7 +91,9 @@ class _AppTextFieldState extends State<AppTextField> {
         ? c.success
         : _focused
         ? c.brand
-        : c.border;
+        // The field draws its own border, so the theme's enabledBorder never
+        // reaches it: this is where the 12 fields get their ring.
+        : c.controlStroke;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

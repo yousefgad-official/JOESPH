@@ -198,6 +198,10 @@ class _MobileShell extends StatelessWidget {
         onSelect: (i) => i < _destinations.length
             ? onSelect(_destinations[i])
             : onOpenTools(),
+        // The bar draws its add button only when it is given one. The shell
+        // handed the callback to this widget and never passed it on, so on a
+        // phone there was no way to open the add sheet at all.
+        onCreate: onCreate,
         createLabel: s.t(S.addSheetTitle),
       ),
     );
@@ -305,7 +309,9 @@ class _CreateGrid extends StatelessWidget {
       crossAxisCount: 3,
       mainAxisSpacing: Space.m,
       crossAxisSpacing: Space.m,
-      childAspectRatio: 1.05,
+      // A square tile: at 1.05 the icon, the gap and a two-line label were
+      // 1.5 points taller than the tile and the last line was clipped.
+      childAspectRatio: 1.0,
       physics: const NeverScrollableScrollPhysics(),
       children: [
         for (final option in options)

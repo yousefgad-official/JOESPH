@@ -147,6 +147,21 @@ void main() {
     }
   });
 
+  testWidgets('the bar carries the add button, and it opens the sheet', (
+    tester,
+  ) async {
+    final strings = await pumpPhone(tester);
+
+    // The shell handed the callback down and the bar never got it, so on a
+    // phone there was no way to open the add sheet at all.
+    final add = find.byIcon(Icons.add_rounded);
+    expect(add, findsOneWidget, reason: 'no add button on the phone bar');
+
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.text(strings.t(S.addSheetTitle)), findsWidgets);
+  });
+
   testWidgets('every section opens on a phone with no framework exception', (
     tester,
   ) async {

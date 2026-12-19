@@ -432,7 +432,7 @@ class _BalanceCard extends StatelessWidget {
                         ).format(languageCode: s.locale.languageCode),
                         isArabic: ar,
                       ),
-                tone: c.success,
+                tone: c.flowSuccess,
               ),
               const SizedBox(width: Space.m),
               _FlowChip(
@@ -447,7 +447,7 @@ class _BalanceCard extends StatelessWidget {
                         ).format(languageCode: s.locale.languageCode),
                         isArabic: ar,
                       ),
-                tone: c.accent,
+                tone: c.flowAccent,
               ),
             ],
           ),

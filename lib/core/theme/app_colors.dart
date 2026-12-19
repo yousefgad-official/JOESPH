@@ -37,6 +37,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     required this.textSecondary,
     required this.textTertiary,
     required this.accentInk,
+    required this.flowSuccess,
+    required this.flowAccent,
     required this.controlStroke,
     required this.primary,
     required this.onPrimary,
@@ -73,6 +75,12 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
+
+  /// Inks for a chip drawn on the balance card, which is navy in both themes
+  /// with a white 8% overlay behind it. The success and accent inks read 2.25
+  /// and 3.26 there; these read 4.47 and 3.98.
+  final Color flowSuccess;
+  final Color flowAccent;
 
   /// The accent's ink when it sits on [accentSoft]: the brand orange itself
   /// reads 2.44 there, under both the 4.5 a label needs and the 3 an icon
@@ -139,6 +147,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     accentSoft: Color(0xFFFDE9E4),
     // 4.97 on the tint and 6.39 on white, for text and icons alike.
     accentInk: Color(0xFFA83A1C),
+    flowSuccess: Color(0xFF4CBF95),
+    flowAccent: Color(0xFFFF7A57),
     success: Brand.successGreen,
     successSoft: Color(0xFFE2F1EB),
     warning: Brand.warningAmber,
@@ -185,6 +195,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     accentSoft: Color(0xFF3A2620),
     // The brand orange already reads 4.53 on the dark tint.
     accentInk: Brand.accentOrange,
+    flowSuccess: Color(0xFF4CBF95),
+    flowAccent: Color(0xFFFF7A57),
     success: _successDark,
     successSoft: Color(0xFF16302A),
     warning: _warningDark,
@@ -214,6 +226,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     Color? textSecondary,
     Color? textTertiary,
     Color? accentInk,
+    Color? flowSuccess,
+    Color? flowAccent,
     Color? controlStroke,
     Color? primary,
     Color? onPrimary,
@@ -243,6 +257,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
       accentInk: accentInk ?? this.accentInk,
+      flowSuccess: flowSuccess ?? this.flowSuccess,
+      flowAccent: flowAccent ?? this.flowAccent,
       controlStroke: controlStroke ?? this.controlStroke,
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
@@ -278,6 +294,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textSecondary: c(textSecondary, other.textSecondary),
       textTertiary: c(textTertiary, other.textTertiary),
       accentInk: c(accentInk, other.accentInk),
+      flowSuccess: c(flowSuccess, other.flowSuccess),
+      flowAccent: c(flowAccent, other.flowAccent),
       controlStroke: c(controlStroke, other.controlStroke),
       primary: c(primary, other.primary),
       onPrimary: c(onPrimary, other.onPrimary),

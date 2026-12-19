@@ -70,7 +70,7 @@ class SplashPage extends StatelessWidget {
                       color: Brand.accentOrange.withValues(alpha: 0.55),
                     ),
                     const SizedBox(height: 16),
-                    const DeveloperCredit(),
+                    const DeveloperCredit(color: Brand.pureWhite),
                   ],
                 ),
               ),

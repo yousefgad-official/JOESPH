@@ -119,9 +119,18 @@ class BrandWordmark extends StatelessWidget {
 
 /// The developer credit, exactly as the user wrote it.
 class DeveloperCredit extends StatelessWidget {
-  const DeveloperCredit({super.key, this.alignment = TextAlign.center});
+  const DeveloperCredit({
+    super.key,
+    this.alignment = TextAlign.center,
+    this.color,
+  });
 
   final TextAlign alignment;
+
+  /// The credit's colour when it sits on a surface the theme does not own. On
+  /// the splash it was the theme's secondary ink on cobalt: 1.06:1, the user's
+  /// own name on his own launch screen.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +151,7 @@ class DeveloperCredit extends StatelessWidget {
             fontFamilyFallback: Brand.fontFallback,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: scheme.onSurfaceVariant,
+            color: color ?? scheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 2),
@@ -154,7 +163,7 @@ class DeveloperCredit extends StatelessWidget {
             fontFamilyFallback: Brand.fontFallback,
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
-            color: scheme.onSurfaceVariant,
+            color: color ?? scheme.onSurfaceVariant,
           ),
         ),
       ],
