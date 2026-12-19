@@ -58,6 +58,22 @@ void main() {
       contains(expected),
       reason: 'at ${now.hour}:${now.minute} the next moment is $expected',
     );
+    // Sunrise is in the list, but it is not a prayer: the line must not call it
+    // one, and every other moment must.
+    if (expected == 'الشروق') {
+      expect(
+        text.contains('الصلاة القادمة'),
+        isFalse,
+        reason: 'sunrise is not a prayer; the line reads «القادم · الشروق»',
+      );
+      expect(text.contains('القادم'), isTrue);
+    } else {
+      expect(
+        text.contains('الصلاة القادمة'),
+        isTrue,
+        reason: '$expected is a prayer',
+      );
+    }
 
     await binding.takeScreenshot('android-52-prayer');
   });

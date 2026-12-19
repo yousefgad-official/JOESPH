@@ -102,6 +102,10 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     );
     final nextLabel = next.label;
     final nextTime = next.time;
+    // Sunrise sits in the list because people want to see it, but it is not a
+    // prayer: when it is the next moment the line says «القادم» and not
+    // «الصلاة القادمة».
+    final nextIsPrayer = nextLabel != strings.t(L.sunrise);
 
     return ListView(
       padding: EdgeInsets.only(
@@ -148,7 +152,8 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
-                        '${strings.t(L.nextPrayer)} · $nextLabel ${_clock(nextTime)}',
+                        '${strings.t(nextIsPrayer ? L.nextPrayer : L.nextMoment)}'
+                        ' · $nextLabel ${_clock(nextTime)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

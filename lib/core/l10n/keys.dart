@@ -369,6 +369,7 @@ class L {
   static const qibla = 'qibla';
   static const prayerCalcNote = 'prayerCalcNote';
   static const nextPrayer = 'nextPrayer';
+  static const nextMoment = 'nextMoment';
   static const prayerCity = 'prayerCity';
   static const prayerMethodLabel = 'prayerMethodLabel';
   static const qiblaNote = 'qiblaNote';

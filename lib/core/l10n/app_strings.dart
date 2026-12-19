@@ -400,6 +400,7 @@ class AppStrings {
     L.adhkarRemindersNote: 'تنبيهين في اليوم: الصبح وبعد العصر.',
 
     L.nextPrayer: 'الصلاة القادمة',
+    L.nextMoment: 'القادم',
     L.prayerCity: 'المدينة',
     L.prayerMethodLabel: 'طريقة الحساب',
     L.qiblaNote: 'الدرجة من الشمال الحقيقي. اجعل أعلى الهاتف نحو الشمال ثم اتّبع السهم.',
@@ -964,6 +965,7 @@ class AppStrings {
     L.adhkarRemindersNote: 'Two alerts a day: the morning and the evening.',
 
     L.nextPrayer: 'Next prayer',
+    L.nextMoment: 'Next',
     L.prayerCity: 'City',
     L.prayerMethodLabel: 'Calculation method',
     L.qiblaNote: 'Degrees from true north. Point the top of the phone north, then follow the arrow.',

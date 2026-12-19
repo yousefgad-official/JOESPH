@@ -161,7 +161,11 @@ jobs:
             adb shell 'date 121906002026.00' || true
             adb shell date
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-fajr.png
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png
+            adb shell 'date 121907002026.00' || true
+            adb shell date
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png
             ls -l screenshots
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true
