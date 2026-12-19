@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/adhkar.dart';
@@ -227,31 +228,40 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
               ),
               const SizedBox(width: Space.s),
               Expanded(
-                child: Text(
-                  _favouritesOnly
-                      ? strings.t(L.favouritesOnly)
-                      : strings.t(_group.titleKey),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _favouritesOnly
+                            ? strings.t(L.favouritesOnly)
+                            : strings.t(_group.titleKey),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    // The dot belongs to the chapter name, so it sits against
+                    // it instead of floating between the name and the count.
+                    if (_otherChapterHasLeftover(counts))
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 5),
+                        child: Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.secondary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (_otherChapterHasLeftover(counts))
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: Space.s),
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.secondary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
               Text(
-                '${strings.t(L.remainingCount)} ${_remainingInChapter(counts)}',
+                '${strings.t(L.remainingCount)} '
+                '${Numerals.count(_remainingInChapter(counts), isArabic: strings.isArabic)}',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -300,7 +310,10 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
                   Text(
                     // A word, not a slash: in RTL a slash flips the two numbers
                     // and reads as the wrong progress.
-                    '${strings.t(L.dayProgress)} · $done ${strings.t(L.ofTotal)} $total',
+                    '${strings.t(L.dayProgress)} · '
+                    '${Numerals.count(done, isArabic: strings.isArabic)} '
+                    '${strings.t(L.ofTotal)} '
+                    '${Numerals.count(total, isArabic: strings.isArabic)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -502,7 +515,8 @@ class _DhikrCard extends ConsumerWidget {
                 label: Text(
                   complete
                       ? strings.t(L.completedToday)
-                      : '${strings.t(L.remainingCount)} $remaining',
+                      : '${strings.t(L.remainingCount)} '
+                            '${Numerals.count(remaining, isArabic: strings.isArabic)}',
                 ),
               ),
             ],
