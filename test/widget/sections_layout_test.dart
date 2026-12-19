@@ -27,12 +27,9 @@ void main() {
 
   // The tabs the bar carries, with the bar's own labels. Everything else opens
   // from the tools sheet, whose label is the bar's last item.
-  //
-  // The client took "الوكيل" and "محادثة" off the bar, so the assistant is no
-  // longer a tab: it is opened from Home and from a search result, and this
-  // walk reaches it the way the app does, through the sheet row it keeps.
   const bottomBar = <AppSection, String>{
     AppSection.home: L.navHome,
+    AppSection.assistant: S.navChat,
     AppSection.search: S.searchTitle,
   };
 
@@ -114,21 +111,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the bar carries the client tabs and not the two he took off', (
+  testWidgets('the bar carries four tabs and no separate agent section', (
     tester,
   ) async {
     final strings = await pumpPhone(tester);
 
     final bar = find.byType(AppBottomBar);
     expect(bar, findsOneWidget);
-    for (final gone in [S.agentTitle, S.navChat]) {
+    for (final gone in [S.agentTitle]) {
       expect(
         find.descendant(of: bar, matching: find.text(strings.t(gone))),
         findsNothing,
         reason: 'the bar still shows ${strings.t(gone)}',
       );
     }
-    for (final kept in [L.navHome, S.searchTitle, S.navTools]) {
+    for (final kept in [L.navHome, S.navChat, S.searchTitle, S.navTools]) {
       expect(
         find.descendant(of: bar, matching: find.text(strings.t(kept))),
         findsOneWidget,
@@ -136,8 +133,7 @@ void main() {
       );
     }
 
-    // Off the bar is not gone: the sheet still opens the assistant, which is
-    // how a thumb reaches it now.
+    // The assistant is a tab, so it opens from the bar and stays on it.
     await openSection(tester, strings, AppSection.assistant);
     expect(find.byType(AppBottomBar), findsOneWidget);
   });

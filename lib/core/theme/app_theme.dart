@@ -236,6 +236,10 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: c.brand,
+          // Material's default disabled ink is the surface colour at 38%,
+          // which on the page reads under 2:1: a grey that looks like a broken
+          // label rather than a button waiting for something to do.
+          disabledForegroundColor: c.textTertiary,
           textStyle: text.labelLarge,
           shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         ),

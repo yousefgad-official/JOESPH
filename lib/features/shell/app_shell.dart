@@ -111,9 +111,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           child: _pageFor(section),
         );
         // The tabs are places the user already is; every other section is
-        // reached from Home or the tools sheet, so it gets a way back. The
-        // assistant stays here after it left the bar: Home and a search result
-        // both open it, and it must not grow a back arrow on the way.
+        // reached from Home or the tools sheet, so it gets a way back.
         const tabs = <AppSection>[
           AppSection.home,
           AppSection.assistant,
@@ -161,11 +159,10 @@ class _MobileShell extends StatelessWidget {
   final Widget child;
 
   /// The bar's tabs, in its order. The last item opens the tools sheet instead
-  /// of a section, so it is not in this list. The client took "الوكيل" and
-  /// "محادثة" off the bar: the agent screen is gone from it, and the assistant
-  /// is opened from Home or a search result.
+  /// of a section, so it is not in this list.
   static const _destinations = <AppSection>[
     AppSection.home,
+    AppSection.assistant,
     AppSection.search,
   ];
 
@@ -181,6 +178,11 @@ class _MobileShell extends StatelessWidget {
             label: s.t(L.navHome),
             icon: Icons.home_outlined,
             selectedIcon: Icons.home_rounded,
+          ),
+          AppNavItem(
+            label: s.t(S.navChat),
+            icon: Icons.smart_toy_outlined,
+            selectedIcon: Icons.smart_toy,
           ),
           AppNavItem(
             label: s.t(S.searchTitle),
