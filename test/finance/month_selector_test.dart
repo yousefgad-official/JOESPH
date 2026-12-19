@@ -104,9 +104,21 @@ void main() {
     expect(find.text(strings.t(L.pastMonth)), findsNothing);
 
     // One month back: November's 3,000, and the screen says it is a past month.
-    // The header's own back button also answers to "back", so the chevron
-    // is found by its icon: in Arabic the previous month is the right arrow.
-    await tester.tap(find.byIcon(Icons.chevron_right).first);
+    // Tapped by where it sits, not by which icon constant it uses: in Arabic
+    // the month goes back from the right-hand button, and the assertion is
+    // that the right-hand button is the one that goes back.
+    final arrows = find.byWidgetPredicate(
+      (w) =>
+          w is Icon &&
+          (w.icon == Icons.chevron_left || w.icon == Icons.chevron_right),
+    );
+    expect(arrows, findsNWidgets(2));
+    final rects = [
+      for (final e in arrows.evaluate())
+        tester.getRect(find.byWidget(e.widget)),
+    ];
+    rects.sort((a, b) => a.left.compareTo(b.left));
+    await tester.tapAt(rects.last.center);
     await settle(tester);
     expect(find.text('نوفمبر ٢٠٢٦'), findsWidgets);
     expect(find.textContaining('٣,٠٠٠.٠٠'), findsWidgets);

@@ -46,7 +46,6 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
     final accounts = ref.watch(accountsProvider).value ?? const [];
     final categories = ref.watch(categoriesByIdProvider);
     final locale = strings.locale.languageCode;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final month = Dates.parsePeriodKey(_periodKey) ?? DateTime.now();
 
     return Column(
@@ -56,7 +55,10 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
             IconButton(
               tooltip: strings.t('back'),
               onPressed: () => _shiftMonth(-1),
-              icon: Icon(isRtl ? Icons.chevron_right : Icons.chevron_left),
+              // The row follows the text direction and Flutter mirrors the
+              // chevron with it: swapping here as well cancelled the mirror
+              // and pointed both month arrows the wrong way.
+              icon: const Icon(Icons.chevron_left),
             ),
             Expanded(
               child: Center(
@@ -69,7 +71,7 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
             IconButton(
               tooltip: strings.t(L.next),
               onPressed: () => _shiftMonth(1),
-              icon: Icon(isRtl ? Icons.chevron_left : Icons.chevron_right),
+              icon: const Icon(Icons.chevron_right),
             ),
           ],
         ),

@@ -28,6 +28,7 @@ import '../common/section_card.dart';
 import '../common/stat_tile.dart';
 import '../common/transaction_tile.dart';
 import '../finance/budget_editor_page.dart';
+import '../finance/extras_tabs.dart';
 import '../finance/transaction_editor_page.dart';
 import '../finance/widgets/category_pie_chart.dart';
 
@@ -82,7 +83,8 @@ class DashboardPage extends ConsumerWidget {
     return PageScaffold(
       leading: const BrandLogo(size: 40),
       title: _greetingKey(now, strings),
-      subtitle: '${Numerals.of(Dates.fullDate(now, locale), isArabic: strings.isArabic)}'
+      subtitle:
+          '${Numerals.of(Dates.fullDate(now, locale), isArabic: strings.isArabic)}'
           ' • ${strings.t('homeSubtitle')}',
       actions: [
         IconButton(
@@ -249,30 +251,30 @@ class DashboardPage extends ConsumerWidget {
   List<Widget> _quickActionsOf(BuildContext context) {
     final strings = context.strings;
     return [
-          _QuickAction(
-            icon: Icons.remove_circle_outline,
-            label: strings.t('addExpense'),
-            onTap: () =>
-                openTransactionEditor(context, initialType: TxnType.expense),
-          ),
-          _QuickAction(
-            icon: Icons.add_circle_outline,
-            label: strings.t('addIncome'),
-            onTap: () =>
-                openTransactionEditor(context, initialType: TxnType.income),
-          ),
-          _QuickAction(
-            icon: Icons.swap_horiz,
-            label: strings.t('transfer'),
-            onTap: () =>
-                openTransactionEditor(context, initialType: TxnType.transfer),
-          ),
-          _QuickAction(
-            icon: Icons.track_changes,
-            label: strings.t('addBudget'),
-            onTap: () => openBudgetEditor(context),
-          ),
-        ];
+      _QuickAction(
+        icon: Icons.remove_circle_outline,
+        label: strings.t('addExpense'),
+        onTap: () =>
+            openTransactionEditor(context, initialType: TxnType.expense),
+      ),
+      _QuickAction(
+        icon: Icons.add_circle_outline,
+        label: strings.t('addIncome'),
+        onTap: () =>
+            openTransactionEditor(context, initialType: TxnType.income),
+      ),
+      _QuickAction(
+        icon: Icons.swap_horiz,
+        label: strings.t('transfer'),
+        onTap: () =>
+            openTransactionEditor(context, initialType: TxnType.transfer),
+      ),
+      _QuickAction(
+        icon: Icons.track_changes,
+        label: strings.t('addBudget'),
+        onTap: () => openBudgetEditor(context),
+      ),
+    ];
   }
 
   /// The month at a glance. The balance and what was spent sit in the header
@@ -346,9 +348,11 @@ class DashboardPage extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = start;
-                          i < start + columns && i < tiles.length;
-                          i++) ...[
+                      for (
+                        var i = start;
+                        i < start + columns && i < tiles.length;
+                        i++
+                      ) ...[
                         if (i > start) const SizedBox(width: Space.m),
                         Expanded(child: tiles[i]),
                       ],
@@ -506,7 +510,8 @@ class DashboardPage extends ConsumerWidget {
     final tasks = ref.watch(tasksProvider).value ?? const [];
     final due = [
       for (final task in tasks)
-        if (!task.isDone && (task.isDueOn(today) || task.isOverdue(today))) task,
+        if (!task.isDone && (task.isDueOn(today) || task.isOverdue(today)))
+          task,
     ];
     return SectionCard(
       title: strings.t(L.dashTasksToday),
@@ -515,10 +520,7 @@ class DashboardPage extends ConsumerWidget {
         child: Text(strings.t('viewAll')),
       ),
       child: due.isEmpty
-          ? _EmptyLine(
-              icon: Icons.task_alt,
-              text: strings.t(L.dashNothingYet),
-            )
+          ? _EmptyLine(icon: Icons.task_alt, text: strings.t(L.dashNothingYet))
           : Column(
               children: [
                 for (final task in due.take(5))
@@ -591,7 +593,10 @@ class DashboardPage extends ConsumerWidget {
                         Text(
                           event.allDay
                               ? strings.t(L.recurringEntry)
-                              : Dates.time(event.startsAt, strings.locale.languageCode),
+                              : Dates.time(
+                                  event.startsAt,
+                                  strings.locale.languageCode,
+                                ),
                           textDirection: TextDirection.ltr,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.secondary,
@@ -614,6 +619,26 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
+  /// Opens one of the extra finance screens the dashboard summarises. The
+  /// three cards below the fold used to send every "view all" to the finance
+  /// screen, which never mentioned debts, goals or recurring rules: the tab
+  /// that can edit them was written and unreachable.
+  void _openExtras(BuildContext context, String title, Widget child) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _billsCard(
     BuildContext context,
     WidgetRef ref,
@@ -623,11 +648,21 @@ class DashboardPage extends ConsumerWidget {
     final theme = Theme.of(context);
     final currency = ref.watch(currencyProvider);
     final rules = ref.watch(recurringRulesProvider).value ?? const [];
-    final active = [for (final rule in rules) if (rule.active) rule];
+    final active = [
+      for (final rule in rules)
+        if (rule.active) rule,
+    ];
     return SectionCard(
       title: strings.t(L.dashUpcomingBills),
       trailing: TextButton(
-        onPressed: () => onNavigate(AppSection.finance),
+        // The card lists what is coming and this opened the finance screen,
+        // which had no mention of a recurring rule at all. It opens the one
+        // screen that can add, edit and pause them.
+        onPressed: () => _openExtras(
+          context,
+          strings.t(L.dashUpcomingBills),
+          const RecurringTab(),
+        ),
         child: Text(strings.t('viewAll')),
       ),
       child: active.isEmpty
@@ -677,7 +712,8 @@ class DashboardPage extends ConsumerWidget {
     return SectionCard(
       title: strings.t(L.debtsTab),
       trailing: TextButton(
-        onPressed: () => onNavigate(AppSection.finance),
+        onPressed: () =>
+            _openExtras(context, strings.t(L.debtsTab), const DebtsTab()),
         child: Text(strings.t('viewAll')),
       ),
       child: debts.isEmpty
@@ -724,7 +760,8 @@ class DashboardPage extends ConsumerWidget {
     return SectionCard(
       title: strings.t(L.goalsTab),
       trailing: TextButton(
-        onPressed: () => onNavigate(AppSection.finance),
+        onPressed: () =>
+            _openExtras(context, strings.t(L.goalsTab), const GoalsTab()),
         child: Text(strings.t('viewAll')),
       ),
       child: goals.isEmpty
@@ -883,7 +920,10 @@ class DashboardPage extends ConsumerWidget {
     final strings = context.strings;
     final theme = Theme.of(context);
     final summaries = ref.watch(habitSummariesProvider);
-    final done = [for (final s in summaries) if (s.doneToday) s];
+    final done = [
+      for (final s in summaries)
+        if (s.doneToday) s,
+    ];
     return SectionCard(
       title: strings.t(L.dashHabitsToday),
       trailing: TextButton(
@@ -892,10 +932,7 @@ class DashboardPage extends ConsumerWidget {
         child: Text(strings.t('viewAll')),
       ),
       child: summaries.isEmpty
-          ? _EmptyLine(
-              icon: Icons.repeat,
-              text: strings.t(L.dashNothingYet),
-            )
+          ? _EmptyLine(icon: Icons.repeat, text: strings.t(L.dashNothingYet))
           : Column(
               children: [
                 for (final summary in summaries.take(5))
@@ -1308,7 +1345,8 @@ class _ProgressCard extends StatelessWidget {
                             ),
                           ),
                           TextSpan(
-                            text: ' ${s.t(S.dashOf)} '
+                            text:
+                                ' ${s.t(S.dashOf)} '
                                 '${Numerals.count(planned, isArabic: ar)}',
                             style: text.bodyLarge?.copyWith(
                               color: c.textSecondary,
@@ -1336,7 +1374,8 @@ class _ProgressCard extends StatelessWidget {
             children: [
               _MiniStat(
                 icon: Icons.check_circle_outline_rounded,
-                value: '${Numerals.count(done, isArabic: ar)}/'
+                value:
+                    '${Numerals.count(done, isArabic: ar)}/'
                     '${Numerals.count(planned, isArabic: ar)}',
                 label: s.t(S.dashTasksDone),
                 tone: c.brand,

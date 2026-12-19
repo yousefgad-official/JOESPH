@@ -120,11 +120,9 @@ class _FinancePageState extends ConsumerState<FinancePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(s.t(S.finTitle), style: text.headlineMedium),
-                const SizedBox(height: 2),
-                Text(
-                  Numerals.of(Dates.monthYear(now, locale), isArabic: ar),
-                  style: text.bodySmall?.copyWith(color: c.textSecondary),
-                ),
+                // The month used to sit here as grey text as well as in the
+                // strip below: the same fact twice on one screen, and only one
+                // of the two can be changed. The strip owns it now.
               ],
             ),
           ),
@@ -152,7 +150,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
           month: month,
           isCurrent: month.year == now.year && month.month == now.month,
           locale: locale,
-          isRtl: Directionality.of(context) == TextDirection.rtl,
+          isRtl: ar,
           onShift: (delta) => ref.read(monthProvider.notifier).shift(delta),
           onToday: () => ref.read(monthProvider.notifier).reset(),
         ),
@@ -791,50 +789,64 @@ class _MonthSelector extends StatelessWidget {
     final s = context.strings;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        IconButton(
-          tooltip: s.t('back'),
-          onPressed: () => onShift(-1),
-          icon: Icon(isRtl ? Icons.chevron_right : Icons.chevron_left),
-        ),
-        Expanded(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  Dates.monthYear(month, locale),
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                // A past month says so in words, not only in a different
-                // number: the way back appears the moment the user leaves
-                // this month, and the label names it.
-                if (!isCurrent)
+    // ignore: avoid_print
+    print(
+      'STRIP isRtl=$isRtl ambient=${Directionality.of(context)} chevronLeft=${Icons.chevron_left.codePoint.toRadixString(16)} chevronRight=${Icons.chevron_right.codePoint.toRadixString(16)}',
+    );
+    // The strip lays itself out in a known direction rather than inheriting
+    // one: the arrows and their order have to agree, and a mismatch between
+    // the ambient direction and the icons is exactly what made them disagree.
+    return Directionality(
+      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: s.t('back'),
+            onPressed: () => onShift(-1),
+            // Direction-agnostic on purpose: the row is laid out in the
+            // text direction and Flutter mirrors the chevron with it, so a
+            // second swap here would cancel the mirroring and point the
+            // arrows the wrong way.
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    s.t(L.pastMonth),
-                    style: text.labelSmall?.copyWith(color: c.textTertiary),
+                    Dates.monthYear(month, locale),
+                    style: text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              ],
+                  // A past month says so in words, not only in a different
+                  // number: the way back appears the moment the user leaves
+                  // this month, and the label names it.
+                  if (!isCurrent)
+                    Text(
+                      s.t(L.pastMonth),
+                      style: text.labelSmall?.copyWith(color: c.textTertiary),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-        IconButton(
-          tooltip: s.t(L.next),
-          onPressed: () => onShift(1),
-          icon: Icon(isRtl ? Icons.chevron_left : Icons.chevron_right),
-        ),
-        if (!isCurrent)
-          TextButton.icon(
-            onPressed: onToday,
-            icon: const Icon(Icons.history, size: 18),
-            label: Text(s.t(L.thisMonth)),
-          )
-        else
-          const SizedBox(width: 48),
-      ],
+          IconButton(
+            tooltip: s.t(L.next),
+            onPressed: () => onShift(1),
+            icon: const Icon(Icons.chevron_right),
+          ),
+          if (!isCurrent)
+            TextButton.icon(
+              onPressed: onToday,
+              icon: const Icon(Icons.history, size: 18),
+              label: Text(s.t(L.thisMonth)),
+            )
+          else
+            const SizedBox(width: 48),
+        ],
+      ),
     );
   }
 }
