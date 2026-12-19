@@ -173,12 +173,12 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: Space.s),
           Text(
-            '${Brand.name} v${Brand.appVersion}',
+            Brand.name,
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
             style: theme.textTheme.bodySmall?.copyWith(
               fontSize: 10,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],

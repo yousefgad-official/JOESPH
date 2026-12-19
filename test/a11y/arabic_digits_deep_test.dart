@@ -49,17 +49,12 @@ final _digit = RegExp(r'[0-9]');
 /// Strings that may keep a Latin digit, per surface, with the reason.
 const _allowed = <String, List<String>>{
   'the About card': [
-    // The version is an identifier, not a number to read: it has to match
-    // pubspec.yaml and the artifact that was built from it, and
-    // test/brand/version_test.dart keeps Brand equal to pubspec for that
-    // reason. Arabic-Indic digits here would print a version that does not
-    // exist anywhere else. Kept by Youssef's decision, 19 Dec 2026.
-    '0.2.1 (3)',
     // One LTR legal notice: the year sits inside a line that has to name the
     // brand in Latin, which the brand rules fix. Turning only the year would
     // leave the notice in two numeral systems in one line. Decided by Youssef,
     // 19 Dec 2026: a copyright year is written Latin by legal convention, and
-    // it is not data the user reads.
+    // it is not data the user reads. The build number used to be here too; it
+    // is off the screen now, so the exception went with it.
     '© 2026 JOESPH — كل الحقوق محفوظة',
   ],
 };

@@ -66,17 +66,6 @@ class SplashPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     const DeveloperCredit(),
-                    const SizedBox(height: 8),
-                    Text(
-                      'v${Brand.appVersion}',
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                        fontFamily: Brand.fontLatin,
-                        fontFamilyFallback: Brand.fontFallback,
-                        fontSize: 11,
-                        color: Colors.white.withValues(alpha: 0.45),
-                      ),
-                    ),
                   ],
                 ),
               ),

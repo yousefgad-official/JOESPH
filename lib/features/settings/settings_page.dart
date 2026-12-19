@@ -252,24 +252,9 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Space.l),
-              Row(
-                children: [
-                  Text(
-                    strings.t('version'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '${Brand.appVersion} (${Brand.buildNumber})',
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+              // No build number on the screen: the user does not read it, and
+              // it is the one thing that has to match pubspec rather than the
+              // interface. It stays in BUILD.txt and in the artifact.
               const Divider(height: Space.xl),
               Text(
                 strings.t('developerCreditLabel'),

@@ -595,7 +595,6 @@ class AppStrings {
         'مش بيتصل بالشبكة إلا لو إنت فعّلت المساعد وحطيت مفتاح مزوّدك، وساعتها '
         'سؤالك بيروح للمزوّد ده وبس.',
     L.aboutSection: 'حول التطبيق',
-    L.version: 'الإصدار',
     L.developerCreditLabel: 'المطوّر',
     L.deleteAllData: 'حذف كل البيانات',
     L.deleteAllDataConfirm:
@@ -1226,7 +1225,6 @@ class AppStrings {
         'The app only uses the network if you set up the assistant with your '
         'own provider key, and then only your question goes to that provider.',
     L.aboutSection: 'About',
-    L.version: 'Version',
     L.developerCreditLabel: 'Developer',
     L.deleteAllData: 'Delete all data',
     L.deleteAllDataConfirm:
