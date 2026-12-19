@@ -1,0 +1,72 @@
+// Renders the prayer card at the two moments the complaint was about:
+// between Fajr and sunrise, and after Isha.
+//
+// Run with:  flutter test --update-goldens test/shots/prayer_card_shot_test.dart
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/app/providers.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/features/worship/prayer_tab.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    await DriftCategoryRepository(db).ensureDefaults();
+  });
+
+  tearDown(() async => db.close());
+
+  Future<void> shot(WidgetTester tester, DateTime moment, String name) async {
+    tester.view.physicalSize = const Size(1236, 2745);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          todayProvider.overrideWithValue(moment),
+          settingsProvider.overrideWith(
+            (ref) => Stream.value(
+              const AppSettings(languageCode: 'ar', themeMode: ThemeMode.light),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Scaffold(body: PrayerTab(now: moment)),
+        ),
+      ),
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await expectLater(
+      find.byType(PrayerTab),
+      matchesGoldenFile('goldens/prayer-card-$name.png'),
+    );
+  }
+
+  testWidgets('between Fajr and sunrise', (tester) async {
+    await shot(tester, DateTime(2026, 12, 19, 6, 0), 'fajr-to-sunrise');
+  });
+
+  testWidgets('after Isha', (tester) async {
+    await shot(tester, DateTime(2026, 12, 19, 23, 0), 'after-isha');
+  });
+}

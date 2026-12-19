@@ -406,6 +406,9 @@ class L {
   static const prayerTimes = 'prayerTimes';
   static const fajr = 'fajr';
   static const sunrise = 'sunrise';
+
+  /// Under the sunrise time: it ends Fajr, it is not a prayer.
+  static const sunriseNote = 'sunriseNote';
   static const dhuhr = 'dhuhr';
   static const asr = 'asr';
   static const maghrib = 'maghrib';

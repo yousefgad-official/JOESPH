@@ -103,14 +103,62 @@ void main() {
       expect(next.time, DateTime(2026, 12, 19, 5, 13));
     });
 
-    test('06:00 is after Fajr and before sunrise, so sunrise is next', () {
+    // Sunrise is in the day, but it is not a prayer: the card must name the
+    // next prayer, or the times read as wrong.
+    final prayers = <({String label, DateTime time})>[
+      for (final entry in entries)
+        if (entry.label != 'الشروق') entry,
+    ];
+
+    test('06:00 is after Fajr and before sunrise, so Dhuhr is next', () {
       final next = nextPrayerMoment(
-        entries: entries,
+        entries: prayers,
         now: DateTime(2026, 12, 19, 6, 0),
         fajrLabel: 'الفجر',
         tomorrowFajr: tomorrowFajr,
       );
-      expect(next.label, 'الشروق');
+      expect(next.label, 'الظهر');
+      expect(next.time, DateTime(2026, 12, 19, 11, 52));
+    });
+
+    test('between two prayers the next prayer is the one ahead', () {
+      final next = nextPrayerMoment(
+        entries: prayers,
+        now: DateTime(2026, 12, 19, 12, 30),
+        fajrLabel: 'الفجر',
+        tomorrowFajr: tomorrowFajr,
+      );
+      expect(next.label, 'العصر');
+    });
+
+    test('a summer day with +3 keeps the same order and still names a prayer', () {
+      final july = computePrayerTimes(
+        date: DateTime(2026, 7, 15),
+        latitude: 31.0409,
+        longitude: 31.3785,
+        utcOffset: const Duration(hours: 3),
+      );
+      final summerPrayers = <({String label, DateTime time})>[
+        (label: 'الفجر', time: july.fajr),
+        (label: 'الظهر', time: july.dhuhr),
+        (label: 'العصر', time: july.asr),
+        (label: 'المغرب', time: july.maghrib),
+        (label: 'العشاء', time: july.isha),
+      ];
+      final next = nextPrayerMoment(
+        entries: summerPrayers,
+        now: DateTime(2026, 7, 15, 6, 0),
+        fajrLabel: 'الفجر',
+        tomorrowFajr: computePrayerTimes(
+          date: DateTime(2026, 7, 16),
+          latitude: 31.0409,
+          longitude: 31.3785,
+          utcOffset: const Duration(hours: 3),
+        ).fajr,
+      );
+      expect(next.label, 'الظهر');
+      expect(july.fajr.isBefore(july.dhuhr), isTrue);
+      expect(july.maghrib.isBefore(july.isha), isTrue);
     });
 
     test('23:00 is after the last prayer, so tomorrow Fajr is next', () {

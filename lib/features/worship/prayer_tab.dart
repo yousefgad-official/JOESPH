@@ -17,7 +17,11 @@ import '../common/section_card.dart';
 /// device. No network, no server, and every screen says the times are a
 /// calculation rather than a mosque's announcement.
 class PrayerTab extends ConsumerStatefulWidget {
-  const PrayerTab({super.key});
+  const PrayerTab({super.key, this.now});
+
+  /// The moment the screen reads the clock at. Left null in the app; a test
+  /// sets it to stand at a particular time of day.
+  final DateTime? now;
 
   @override
   ConsumerState<PrayerTab> createState() => _PrayerTabState();
@@ -25,7 +29,7 @@ class PrayerTab extends ConsumerStatefulWidget {
 
 class _PrayerTabState extends ConsumerState<PrayerTab> {
   Timer? _ticker;
-  DateTime _now = DateTime.now();
+  late DateTime _now = widget.now ?? DateTime.now();
 
   @override
   void initState() {
@@ -89,11 +93,15 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
       (label: strings.t(L.isha), time: times.isha, icon: Icons.bedtime_outlined),
     ];
 
-    // The next moment is the first one still ahead today, or Fajr tomorrow.
-    // Fajr is one of the six and is considered like the rest.
+    // The next prayer is the first prayer still ahead today, or Fajr tomorrow.
+    // Sunrise is in the list because people want to see it, but it is not a
+    // prayer: it must never be named «الصلاة القادمة», or the card reads like
+    // the times are wrong.
     final next = nextPrayerMoment(
       entries: [
-        for (final entry in entries) (label: entry.label, time: entry.time),
+        for (final entry in entries)
+          if (entry.label != strings.t(L.sunrise))
+            (label: entry.label, time: entry.time),
       ],
       now: _now,
       fajrLabel: strings.t(L.fajr),
@@ -107,10 +115,6 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     );
     final nextLabel = next.label;
     final nextTime = next.time;
-    // Sunrise sits in the list because people want to see it, but it is not a
-    // prayer: when it is the next moment the line says «القادم» and not
-    // «الصلاة القادمة».
-    final nextIsPrayer = nextLabel != strings.t(L.sunrise);
 
     return ListView(
       padding: EdgeInsets.only(
@@ -157,7 +161,7 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
-                        '${strings.t(nextIsPrayer ? L.nextPrayer : L.nextMoment)}'
+                        '${strings.t(L.nextPrayer)}'
                         ' · $nextLabel '
                         '${_clock(nextTime, isArabic: strings.isArabic)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -183,16 +187,29 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                       Icon(entry.icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(width: Space.s),
                       Expanded(
-                        child: Text(
-                          entry.label,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: entry.label == nextLabel
-                                ? FontWeight.w800
-                                : FontWeight.w500,
-                            color: entry.label == nextLabel
-                                ? theme.colorScheme.secondary
-                                : null,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.label,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: entry.label == nextLabel
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
+                                color: entry.label == nextLabel
+                                    ? theme.colorScheme.secondary
+                                    : null,
+                              ),
+                            ),
+                            if (entry.label == strings.t(L.sunrise))
+                              Text(
+                                strings.t(L.sunriseNote),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 10,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       Text(
