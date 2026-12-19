@@ -174,6 +174,19 @@ class _QrPageState extends ConsumerState<QrPage>
                                 size: 46,
                                 color: theme.colorScheme.secondary,
                               ),
+                              const SizedBox(height: Space.s),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.l,
+                                ),
+                                child: Text(
+                                  strings.t(L.qrCameraNote),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
                               const SizedBox(height: Space.m),
                               AppButton(
                                 label: strings.t(L.qrScanTab),
@@ -233,14 +246,6 @@ class _QrPageState extends ConsumerState<QrPage>
               child: Text(strings.t(L.qrRecord)),
             ),
           ],
-        ),
-        const SizedBox(height: Space.s),
-        Text(
-          strings.t(L.qrCameraNote),
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 11,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
         ),
       ],
     );
