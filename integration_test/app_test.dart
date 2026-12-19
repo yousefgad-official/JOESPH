@@ -485,10 +485,23 @@ void main() {
     await tester.tap(find.text('شهر').first);
     await tester.pumpAndSettle();
 
-    // Adhkar: open the section from the more sheet and count one dhikr.
+    // Adhkar: open the section from the more sheet. The tab lists the book's
+    // chapters with the daily ones first, so the capture shows that list and
+    // then one chapter opened on its first dhikr.
     await _openSection(tester, AppSection.adhkar);
     await _settle(tester);
     await binding.takeScreenshot('android-12-adhkar');
+    await tester.tap(find.textContaining('أذكار الصباح والمساء').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12a-adhkar-chapter');
+    // The takhrij the book prints under the dhikr: one small line that opens.
+    await tester.tap(find.textContaining('التخريج').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12c-adhkar-footnote');
+    await tester.tap(find.textContaining('التخريج').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('المتبقي').first);
     await tester.pumpAndSettle();
     // Scroll the first card fully into view so the capture shows the whole card
@@ -497,6 +510,13 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-12b-adhkar-counted');
+
+    // Back to the section itself: the tasbeeh tab lives there, not on the
+    // chapter page that is open on top of it. The page's back control is the
+    // app's own arrow, not the Material one pageBack() looks for, so the route
+    // is popped directly.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
 
     // Tasbeeh: tap the circle a few times.
     await tester.tap(find.text('المسبحة').first);
