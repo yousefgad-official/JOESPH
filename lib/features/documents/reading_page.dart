@@ -143,13 +143,13 @@ class _Summary extends StatelessWidget {
           ),
           Expanded(
             child: AppKeyValue(
-              label: strings.t(L.bookDownloaded),
+              label: strings.t(L.bookOnDevice),
               value: Numerals.count(onDevice, isArabic: isArabic),
             ),
           ),
           Expanded(
             child: AppKeyValue(
-              label: strings.t(L.bookNotDownloaded),
+              label: strings.t(L.bookFileMissing),
               value: Numerals.count(books.length - onDevice, isArabic: isArabic),
             ),
           ),

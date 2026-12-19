@@ -260,6 +260,7 @@ class L {
   static const readerGoToPage = 'readerGoToPage';
   static const bookAddFromDevice = 'bookAddFromDevice';
   static const bookFileMissing = 'bookFileMissing';
+  static const bookOnDevice = 'bookOnDevice';
   static const bookFileMissingWhy = 'bookFileMissingWhy';
   static const bookRemove = 'bookRemove';
   static const readingTab = 'readingTab';

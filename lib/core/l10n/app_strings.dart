@@ -279,6 +279,7 @@ class AppStrings {
     L.readerGoToPage: 'روح لصفحة',
     L.bookAddFromDevice: 'ضيف كتاب من جهازك',
     L.bookFileMissing: 'الملف مش موجود',
+    L.bookOnDevice: 'على الجهاز',
     L.bookFileMissingWhy: 'الملف اتشال من الجهاز. ضيفه تاني من ملفاتك عشان تقرأه.',
     L.bookRemove: 'شيل الكتاب من المكتبة',
     L.readingTab: 'القراءة',
@@ -880,6 +881,7 @@ class AppStrings {
     L.readerGoToPage: 'Go to page',
     L.bookAddFromDevice: 'Add a book from your device',
     L.bookFileMissing: 'File missing',
+    L.bookOnDevice: 'On device',
     L.bookFileMissingWhy:
         'The file was removed from the device. Add it again from your files to read it.',
     L.bookRemove: 'Remove from the library',
