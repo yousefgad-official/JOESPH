@@ -7,7 +7,6 @@ import '../../app/providers.dart';
 import '../common/confirm_delete.dart';
 import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
-import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../domain/models/calendar_event.dart';
@@ -72,7 +71,6 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final theme = Theme.of(context);
     final locale = strings.locale.languageCode;
 
     return Scaffold(
@@ -234,26 +232,9 @@ class _EventEditorPageState extends ConsumerState<EventEditorPage> {
                     alignLabelWithHint: true,
                   ),
                 ),
-                const SizedBox(height: Space.l),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 14,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        strings.t(L.upcomingBody),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 11,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                // The list's empty-state sentence used to be drawn here, so
+                // the editor promised "they will appear here" about a screen
+                // the user was not standing on.
                 const SizedBox(height: Space.l),
               ],
             ),

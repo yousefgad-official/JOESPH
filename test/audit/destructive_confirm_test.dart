@@ -12,10 +12,6 @@ import 'package:joesph/data/repositories/drift_audit_repository.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/features/settings/audit_section.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 
 void main() {
   late AppDatabase db;
@@ -106,31 +102,29 @@ void main() {
     expect(AppButtonVariant.danger, isNot(AppButtonVariant.primary));
   });
 
-  // Every place that can empty or delete data goes through the one confirm.
-  // A raw AlertDialog with its own FilledButton draws the brand colour and
-  // asks nothing that names what is going.
-  test('no destructive flow builds its own dialog', () {
-    const guarded = {
-      'lib/features/settings/audit_section.dart': 'showAppConfirm(',
-      'lib/features/settings/settings_page.dart': 'showAppConfirm(',
-      'lib/features/finance/transactions_tab.dart': 'confirmDelete(',
-      'lib/features/finance/transaction_editor_page.dart': 'confirmDelete(',
-      'lib/features/finance/accounts_tab.dart': 'confirmDelete(',
-    };
-    for (final entry in guarded.entries) {
-      final source = File(entry.key).readAsStringSync();
-      expect(
-        source.contains(entry.value),
-        isTrue,
-        reason: '${entry.key} must ask through ${entry.value}',
-      );
-      expect(
-        source.contains("title: Text(strings.t('deleteConfirmTitle'))") ||
-            source.contains("title: Text(strings.t('deleteAllData'))"),
-        isFalse,
-        reason: '${entry.key} still builds its own delete dialog',
-      );
+  // Every place that can delete data goes through the one confirm. A raw
+  // AlertDialog with its own FilledButton draws the brand colour and asks
+  // nothing that names what is going.
+  //
+  // The whole tree is scanned, not a list of files: a list stays right today
+  // and goes wrong the first time a screen is added, which is how a guard
+  // quietly stops guarding.
+  test('no file in lib hand-builds a destructive dialog', () {
+    final offenders = <String>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final source = entity.readAsStringSync();
+      if (!source.contains('AlertDialog(')) continue;
+      final handBuilt = source.contains("Text(strings.t('delete'))") ||
+          source.contains("title: Text(strings.t('deleteAllData'))") ||
+          source.contains("title: Text(strings.t('deleteConfirmTitle'))");
+      if (handBuilt) offenders.add(entity.path);
     }
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'these build their own delete dialog: $offenders',
+    );
   });
 
   // A store emptied in one call without a question in the same file is the

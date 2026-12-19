@@ -197,6 +197,7 @@ class L {
   static const emptyNotes = 'emptyNotes';
   static const emptyNotesHint = 'emptyNotesHint';
   static const noteSaved = 'noteSaved';
+  static const noteSavedShort = 'noteSavedShort';
   static const allNotes = 'allNotes';
   static const noFolder = 'noFolder';
 

@@ -43,6 +43,11 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   /// after the delete puts the note straight back.
   bool _deleted = false;
 
+  /// Whether the last autosave has landed. The editor saves by itself, so
+  /// without a mark a user who is used to a save button walks away unsure.
+  /// It is a quiet line in the bar, not a button: nothing to press.
+  bool _saved = false;
+
   bool get _isTrashed => widget.note?.isTrashed ?? false;
 
   @override
@@ -75,6 +80,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
 
   void _scheduleSave() {
     _debounce?.cancel();
+    // Typing again means the note on disk is behind the note on screen.
+    if (_saved) setState(() => _saved = false);
     _debounce = Timer(const Duration(milliseconds: 500), _save);
   }
 
@@ -101,6 +108,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             updatedAt: DateTime.now(),
           ),
         );
+    if (mounted && !_saved) setState(() => _saved = true);
   }
 
   @override
@@ -123,6 +131,22 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
+            // The note saves itself, so the bar says when the last save landed.
+            // It is a mark, not a control: nothing to press, and it goes away
+            // the moment the user types again.
+            if (_saved)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: Space.s),
+                  child: Text(
+                    strings.t('noteSavedShort'),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
             IconButton(
               tooltip: _pinned ? strings.t('unpin') : strings.t('pin'),
               onPressed: () {
