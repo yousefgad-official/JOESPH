@@ -237,7 +237,6 @@ class L {
   static const reminder = 'reminder';
   static const noReminder = 'noReminder';
   static const eventSaved = 'eventSaved';
-  static const emptyDay = 'emptyDay';
   static const agenda = 'agenda';
   static const reminder15 = 'reminder15';
   static const reminder60 = 'reminder60';
