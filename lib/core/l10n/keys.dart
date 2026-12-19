@@ -551,6 +551,9 @@ class L {
   static const customizeHomeReset = 'customizeHomeReset';
   static const fileSort = 'fileSort';
   static const sortNewest = 'sortNewest';
+  static const kindWordShort = 'kindWordShort';
+  static const kindTextShort = 'kindTextShort';
+  static const kindImageShort = 'kindImageShort';
   static const sortOldest = 'sortOldest';
   static const sortName = 'sortName';
   static const sortSize = 'sortSize';
