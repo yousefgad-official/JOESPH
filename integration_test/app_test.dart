@@ -28,12 +28,12 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens a section the way a thumb does: the المزيد sheet on a phone, whose rows
+/// Opens a section the way a thumb does: the الأدوات sheet on a phone, whose rows
 /// carry the section's own icon. Labels are Arabic copy and get reworded; the
 /// icon comes from the same enum the sheet draws from, so a rename cannot fail
 /// the device run after its screenshots.
 Future<void> _openSection(WidgetTester tester, AppSection section) async {
-  final more = find.text('المزيد');
+  final more = find.text('الأدوات');
   if (more.evaluate().isNotEmpty) {
     await tester.tap(more.first);
     await tester.pumpAndSettle();
@@ -81,8 +81,8 @@ Future<bool> _scrollTo(
 /// Puts the settings screen back if a dialog left the app somewhere else.
 Future<void> _ensureSettings(WidgetTester tester) async {
   if (find.byType(ListView).evaluate().isNotEmpty) return;
-  if (find.text('المزيد').evaluate().isNotEmpty) {
-    await tester.tap(find.text('المزيد').first);
+  if (find.text('الأدوات').evaluate().isNotEmpty) {
+    await tester.tap(find.text('الأدوات').last);
     await tester.pumpAndSettle();
   }
   if (find.text('الإعدادات').evaluate().isNotEmpty) {
@@ -124,8 +124,7 @@ void main() {
       tester.element(find.byType(Scaffold).first),
     );
 
-    await tester.tap(find.text('المالية').first);
-    await tester.pumpAndSettle();
+    await _openSection(tester, AppSection.finance);
 
     await tester.tap(find.text('الحسابات').first);
     await tester.pumpAndSettle();
@@ -210,8 +209,7 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-01-dashboard');
 
-    await tester.tap(find.text('المالية').first);
-    await tester.pumpAndSettle();
+    await _openSection(tester, AppSection.finance);
     await tester.tap(find.text('التقارير').first);
     await tester.pumpAndSettle();
     await _settle(tester);
@@ -425,12 +423,10 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-28-auto-backup');
 
-    await tester.tap(find.text('المالية').first);
-    await tester.pumpAndSettle();
+    await _openSection(tester, AppSection.finance);
 
     // Notes and tasks: create one of each through the UI.
-    await tester.tap(find.text('المهام').first);
-    await tester.pumpAndSettle();
+    await _openSection(tester, AppSection.tasks);
     await tester.tap(find.text('ملاحظة جديدة').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'خطة الأسبوع');
@@ -456,8 +452,7 @@ void main() {
     await binding.takeScreenshot('android-09-tasks');
 
     // Calendar: one event through the UI.
-    await tester.tap(find.text('التقويم').first);
-    await tester.pumpAndSettle();
+    await _openSection(tester, AppSection.calendar);
     await tester.tap(find.text('حدث جديد').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'موعد طبيب الأسنان');
