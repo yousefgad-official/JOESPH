@@ -139,6 +139,13 @@ jobs:
           cat screenshots/BUILD.txt
       - name: Run on the emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
+        # A ceiling, not a stopwatch. This step finished in 8 and 11 minutes on
+        # runs that worked, so 25 leaves more than twice the slower of those
+        # before it gives up. It sat silent for 31 and 57 minutes on two runs
+        # that had hung, so 25 ends those instead of burning an hour. The
+        # screenshots already taken are still uploaded: the artifact step below
+        # runs on always().
+        timeout-minutes: 25
         with:
           api-level: 34
           target: google_apis
