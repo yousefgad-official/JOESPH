@@ -321,7 +321,7 @@ void main() {
     // pass twice.
     final audit = DriftAuditRepository(db, now: () => now);
     await audit.record('task', 'أضفت مهمة: مراجعة تقرير المشروع');
-    await audit.record('finance', 'سجلت مصروف: سوبر ماركت سعودي 1450');
+    await audit.record('finance', 'سجلت مصروف: سوبر ماركت سعودي ١٤٥٠');
     await audit.record('agent_permission', 'قراءة المالية: اتفعلت');
 
     final budgets = DriftBudgetRepository(db);

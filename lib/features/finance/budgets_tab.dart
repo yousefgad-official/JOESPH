@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../common/section_card.dart';
 import 'budget_editor_page.dart';
@@ -49,9 +51,33 @@ class BudgetsTabState extends ConsumerState<BudgetsTab> {
           ),
           const SizedBox(height: Space.s),
         ],
-        // No "تنبيه عند" line: the budget does not send a notification, and
-        // a card that names thresholds the app never fires is a promise it
-        // does not keep.
+        // The thresholds are real: BudgetAlertLevel holds them and
+        // BudgetAlertWatcher, mounted in the shell, raises the pill and the
+        // system notification when one is crossed. The line says so plainly
+        // instead of listing numbers with no verb.
+        const SizedBox(height: Space.s),
+        Row(
+          children: [
+            Icon(
+              Icons.notifications_active_outlined,
+              size: 14,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                Numerals.of(
+                  strings.t(L.budgetAlertPromise),
+                  isArabic: strings.isArabic,
+                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

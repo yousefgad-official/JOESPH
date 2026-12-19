@@ -121,10 +121,7 @@ class L {
   static const uncategorised = 'uncategorised';
   static const otherCategories = 'otherCategories';
   static const monthlyBudget = 'monthlyBudget';
-  static const alertLevel50 = 'alertLevel50';
-  static const alertLevel75 = 'alertLevel75';
-  static const alertLevel90 = 'alertLevel90';
-  static const alertLevel100 = 'alertLevel100';
+  static const budgetAlertPromise = 'budgetAlertPromise';
   static const allAccounts = 'allAccounts';
   static const accountSaved = 'accountSaved';
   static const budgetSaved = 'budgetSaved';
