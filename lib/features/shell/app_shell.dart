@@ -110,13 +110,14 @@ class _AppShellState extends ConsumerState<AppShell> {
           key: ValueKey(section),
           child: _pageFor(section),
         );
-        // The four tabs are places the user already is; every other section is
-        // reached from Home or the tools sheet, so it gets a way back.
+        // The tabs are places the user already is; every other section is
+        // reached from Home or the tools sheet, so it gets a way back. The
+        // assistant stays here after it left the bar: Home and a search result
+        // both open it, and it must not grow a back arrow on the way.
         const tabs = <AppSection>[
           AppSection.home,
           AppSection.assistant,
           AppSection.search,
-          AppSection.agent,
         ];
         final withBack = tabs.contains(section)
             ? page
@@ -159,13 +160,13 @@ class _MobileShell extends StatelessWidget {
   final VoidCallback onOpenTools;
   final Widget child;
 
-  /// The five tabs the brief names, in its order. The fifth opens the tools
-  /// sheet instead of a section, so it is not in this list.
+  /// The bar's tabs, in its order. The last item opens the tools sheet instead
+  /// of a section, so it is not in this list. The client took "الوكيل" and
+  /// "محادثة" off the bar: the agent screen is gone from it, and the assistant
+  /// is opened from Home or a search result.
   static const _destinations = <AppSection>[
     AppSection.home,
-    AppSection.assistant,
     AppSection.search,
-    AppSection.agent,
   ];
 
   @override
@@ -182,19 +183,9 @@ class _MobileShell extends StatelessWidget {
             selectedIcon: Icons.home_rounded,
           ),
           AppNavItem(
-            label: s.t(S.navChat),
-            icon: Icons.chat_bubble_outline_rounded,
-            selectedIcon: Icons.chat_bubble_rounded,
-          ),
-          AppNavItem(
             label: s.t(S.searchTitle),
             icon: Icons.search_rounded,
             selectedIcon: Icons.search_rounded,
-          ),
-          AppNavItem(
-            label: s.t(S.agentTitle),
-            icon: Icons.hub_outlined,
-            selectedIcon: Icons.hub_rounded,
           ),
           AppNavItem(
             label: s.t(S.navTools),

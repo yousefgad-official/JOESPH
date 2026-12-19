@@ -12,6 +12,7 @@ import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_qr_repository.dart';
+import 'package:joesph/design/app_nav.dart';
 import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,17 +25,15 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   late AppDatabase db;
 
-  // The four tabs the bar carries today, with the bar's own labels. Everything
-  // else opens from the tools sheet, whose label is the bar's fifth item.
+  // The tabs the bar carries, with the bar's own labels. Everything else opens
+  // from the tools sheet, whose label is the bar's last item.
   //
-  // The bar itself is under review: it moved finance, tasks and calendar into
-  // the sheet, and the client has not ruled on it yet. If it goes back to tabs
-  // this map grows and nothing else here changes.
+  // The client took "الوكيل" and "محادثة" off the bar, so the assistant is no
+  // longer a tab: it is opened from Home and from a search result, and this
+  // walk reaches it the way the app does, through the sheet row it keeps.
   const bottomBar = <AppSection, String>{
     AppSection.home: L.navHome,
-    AppSection.assistant: S.navChat,
     AppSection.search: S.searchTitle,
-    AppSection.agent: S.agentTitle,
   };
 
   // An asset load is real file IO, which a widget test does not run: the
@@ -114,6 +113,34 @@ void main() {
     }
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the bar carries the client tabs and not the two he took off', (
+    tester,
+  ) async {
+    final strings = await pumpPhone(tester);
+
+    final bar = find.byType(AppBottomBar);
+    expect(bar, findsOneWidget);
+    for (final gone in [S.agentTitle, S.navChat]) {
+      expect(
+        find.descendant(of: bar, matching: find.text(strings.t(gone))),
+        findsNothing,
+        reason: 'the bar still shows ${strings.t(gone)}',
+      );
+    }
+    for (final kept in [L.navHome, S.searchTitle, S.navTools]) {
+      expect(
+        find.descendant(of: bar, matching: find.text(strings.t(kept))),
+        findsOneWidget,
+        reason: 'the bar lost ${strings.t(kept)}',
+      );
+    }
+
+    // Off the bar is not gone: the sheet still opens the assistant, which is
+    // how a thumb reaches it now.
+    await openSection(tester, strings, AppSection.assistant);
+    expect(find.byType(AppBottomBar), findsOneWidget);
+  });
 
   testWidgets('every section opens on a phone with no framework exception', (
     tester,

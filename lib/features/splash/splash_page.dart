@@ -11,7 +11,12 @@ class SplashPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Brand.darkNavy,
-      body: DecoratedBox(
+      // The gradient has to cover the window, not the width of the word inside
+      // it: a DecoratedBox with no size of its own took the Column's width, and
+      // the navy Scaffold showed as a hard strip down the side of the very
+      // first screen.
+      body: SizedBox.expand(
+        child: DecoratedBox(
         decoration: const BoxDecoration(
           // Cobalt into the dark navy: the two colours the icon is drawn with,
           // so the launch window the system paints and the first frame are one
@@ -71,6 +76,7 @@ class SplashPage extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
       ),
     );
