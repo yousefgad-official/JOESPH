@@ -5,6 +5,18 @@
 /// unsupported codec, a revoked permission, a platform implementation that is
 /// not there. Thrown from inside `onPressed`, the button looks dead and the
 /// user presses it again, which is worse than an error message.
+Future<T?> guardValue<T>(
+  Future<T> Function() action, {
+  required void Function() onFailure,
+}) async {
+  try {
+    return await action();
+  } catch (_) {
+    onFailure();
+    return null;
+  }
+}
+
 Future<bool> guard(
   Future<void> Function() action, {
   required void Function() onFailure,

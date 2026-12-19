@@ -179,7 +179,8 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   }
 
   Future<void> _addFiles() async {
-    final files = await FilePicker.pickFiles(
+    final files = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(
       dialogTitle: context.strings.t(L.addFiles),
       type: FileType.custom,
       allowedExtensions: const [
@@ -195,8 +196,12 @@ class _MediaPageState extends ConsumerState<MediaPage> {
         'mov',
         'webm',
       ],
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, context.strings.t(S.actionFailed));
+      },
     );
-    if (files.isEmpty) return;
+    if (files == null || files.isEmpty) return;
     final repository = ref.read(mediaRepositoryProvider);
     var added = 0;
     for (final file in files) {

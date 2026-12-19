@@ -8,8 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../app/providers.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/scanner/page_image.dart';
 import '../../core/scanner/scan_pdf.dart';
 import '../../core/theme/tokens.dart';
@@ -92,10 +94,16 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
   }
 
   Future<void> _addFromFiles() async {
-    final picked = await FilePicker.pickFiles(
-      dialogTitle: context.strings.t(L.scanAddPages),
-      type: FileType.image,
+    final picked = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(
+        dialogTitle: context.strings.t(L.scanAddPages),
+        type: FileType.image,
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, context.strings.t(S.actionFailed));
+      },
     );
+    if (picked == null) return;
     final paths = [
       for (final file in picked)
         if (file.path != null) file.path!,

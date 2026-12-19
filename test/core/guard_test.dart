@@ -18,4 +18,34 @@ void main() {
     expect(ok, isFalse);
     expect(failures, 1);
   });
+
+  test('a synchronous throw is caught too', () async {
+    var failures = 0;
+    final ok = await guard(
+      () => throw ArgumentError('no plugin'),
+      onFailure: () => failures++,
+    );
+    expect(ok, isFalse);
+    expect(failures, 1);
+  });
+
+  test('a value that comes back is handed to the caller', () async {
+    var failures = 0;
+    final picked = await guardValue(
+      () async => <String>['srt'],
+      onFailure: () => failures++,
+    );
+    expect(picked, ['srt']);
+    expect(failures, 0);
+  });
+
+  test('a value that throws becomes nothing, and the failure is reported', () async {
+    var failures = 0;
+    final picked = await guardValue<String>(
+      () async => throw StateError('the picker is not there'),
+      onFailure: () => failures++,
+    );
+    expect(picked, isNull);
+    expect(failures, 1);
+  });
 }

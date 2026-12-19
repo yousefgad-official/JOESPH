@@ -8,8 +8,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../common/toast.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/design.dart';
@@ -40,12 +43,17 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
 
   Future<void> _addFromDevice(BuildContext context, WidgetRef ref) async {
     final strings = context.strings;
-    final files = await FilePicker.pickFiles(
-      dialogTitle: strings.t(L.bookAddFromDevice),
-      type: FileType.custom,
-      allowedExtensions: const ['pdf'],
+    final files = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(
+        dialogTitle: strings.t(L.bookAddFromDevice),
+        type: FileType.custom,
+        allowedExtensions: const ['pdf'],
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, strings.t(S.actionFailed));
+      },
     );
-    if (files.isEmpty) return;
+    if (files == null || files.isEmpty) return;
     final repository = ref.read(bookRepositoryProvider);
     setState(() => _adding = true);
     try {

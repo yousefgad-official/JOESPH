@@ -8,8 +8,10 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../app/providers.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/media_item.dart';
 import '../common/toast.dart';
@@ -101,8 +103,8 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     _subscriptions.add(
       _player.stream.completed.listen((done) async {
         if (!done || !mounted) return;
-        await _player.pause();
-        await _player.seek(Duration.zero);
+        await _guard(_player.pause);
+        await _guard(() => _player.seek(Duration.zero));
         if (!mounted) return;
         setState(() {
           _playing = false;
@@ -196,8 +198,18 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     super.dispose();
   }
 
+  /// A decoder that refuses the file, a missing codec or a platform without
+  /// the plugin all throw. Left unguarded the button looks dead, the user
+  /// presses it again, and the second press makes it worse.
+  Future<bool> _guard(Future<void> Function() action) => guard(
+    action,
+    onFailure: () {
+      if (mounted) showToast(context, context.strings.t(S.actionFailed));
+    },
+  );
+
   Future<void> _togglePlay() async {
-    await _player.playOrPause();
+    await _guard(_player.playOrPause);
   }
 
   Future<void> _seekRelative(int seconds) async {
@@ -205,26 +217,41 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
     final clamped = target < Duration.zero
         ? Duration.zero
         : (target > _duration ? _duration : target);
-    await _player.seek(clamped);
+    await _guard(() => _player.seek(clamped));
+  }
+
+  Future<void> _seekTo(int milliseconds) async {
+    await _guard(() => _player.seek(Duration(milliseconds: milliseconds)));
+  }
+
+  Future<void> _setVolume(double volume) async {
+    await _guard(() => _player.setVolume(volume));
   }
 
   Future<void> _setSpeed(double speed) async {
     setState(() => _speed = speed);
-    await _player.setRate(speed);
+    await _guard(() => _player.setRate(speed));
   }
 
   Future<void> _pickSubtitle() async {
     final strings = context.strings;
-    final files = await FilePicker.pickFiles(
-      dialogTitle: strings.t(L.videoSubtitle),
-      type: FileType.custom,
-      allowedExtensions: const ['srt', 'vtt'],
+    final files = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(
+        dialogTitle: strings.t(L.videoSubtitle),
+        type: FileType.custom,
+        allowedExtensions: const ['srt', 'vtt'],
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, strings.t(S.actionFailed));
+      },
     );
-    if (files.isEmpty) return;
+    if (files == null || files.isEmpty) return;
     final path = files.single.path;
     if (path == null) return;
-    await _player.setSubtitleTrack(SubtitleTrack.uri(path));
-    if (mounted) {
+    final loaded = await _guard(
+      () => _player.setSubtitleTrack(SubtitleTrack.uri(path)),
+    );
+    if (loaded && mounted) {
       setState(() => _subtitleName = files.single.name);
       showToast(context, strings.t(L.videoSubtitleLoaded));
     }
@@ -250,7 +277,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
         ],
       ),
     );
-    if (chosen != null) await _player.setAudioTrack(chosen);
+    if (chosen != null) await _guard(() => _player.setAudioTrack(chosen));
   }
 
   @override
@@ -318,7 +345,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
                                 .clamp(0.0, 0.8);
                           }
                         });
-                        if (onRight) _player.setVolume(_volume * 100);
+                        if (onRight) _setVolume(_volume * 100);
                       },
                       child: Stack(
                         fit: StackFit.expand,
@@ -373,8 +400,7 @@ class _VideoPlayerPageState extends ConsumerState<VideoPlayerPage> {
               max: _duration.inMilliseconds <= 0
                   ? 1
                   : _duration.inMilliseconds.toDouble(),
-              onChanged: (value) =>
-                  _player.seek(Duration(milliseconds: value.round())),
+              onChanged: (value) => _seekTo(value.round()),
             ),
             Row(
               children: [

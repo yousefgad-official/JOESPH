@@ -307,13 +307,18 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       return;
     }
     files.sort((a, b) => b.path.compareTo(a.path));
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(files.first.path)],
-        subject: files.first.uri.pathSegments.last,
+    final shared = await guard(
+      () => SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(files.first.path)],
+          subject: files.first.uri.pathSegments.last,
+        ),
       ),
+      onFailure: () {
+        if (mounted) showToast(context, context.strings.t(S.actionFailed));
+      },
     );
-    if (!mounted) return;
+    if (!shared || !mounted) return;
     showToast(context, strings.t(L.autoBackupShare));
   }
 
@@ -372,12 +377,17 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   Future<void> _importJson() async {
     final strings = context.strings;
-    final picked = await FilePicker.pickFiles(
-      dialogTitle: strings.t(L.jsonImport),
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
+    final picked = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(
+        dialogTitle: strings.t(L.jsonImport),
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, strings.t(S.actionFailed));
+      },
     );
-    if (picked.isEmpty || picked.first.path == null) return;
+    if (picked == null || picked.isEmpty || picked.first.path == null) return;
     final bytes = Uint8List.fromList(
       await File(picked.first.path!).readAsBytes(),
     );
@@ -447,9 +457,13 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   Future<void> _restore() async {
     final strings = context.strings;
-    final picked =
-        await FilePicker.pickFiles(dialogTitle: strings.t(L.backupRestore));
-    if (picked.isEmpty || picked.first.path == null) return;
+    final picked = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(dialogTitle: strings.t(L.backupRestore)),
+      onFailure: () {
+        if (mounted) showToast(context, strings.t(S.actionFailed));
+      },
+    );
+    if (picked == null || picked.isEmpty || picked.first.path == null) return;
     final file = File(picked.first.path!);
     final bytes = Uint8List.fromList(await file.readAsBytes());
     if (!mounted) return;

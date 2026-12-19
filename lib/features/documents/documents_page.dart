@@ -51,7 +51,8 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   }
 
   Future<void> _addDocuments() async {
-    final files = await FilePicker.pickFiles(
+    final files = await guardValue<List<PlatformFile>>(
+      () => FilePicker.pickFiles(
       dialogTitle: context.strings.t(L.addDocuments),
       type: FileType.custom,
       allowedExtensions: const [
@@ -68,8 +69,12 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         'jpeg',
         'webp',
       ],
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, context.strings.t(S.actionFailed));
+      },
     );
-    if (files.isEmpty) return;
+    if (files == null || files.isEmpty) return;
     final repository = ref.read(documentRepositoryProvider);
     // The picker leaves its copy in the app cache, and Android clears that
     // cache whenever it likes. The file is copied into the app's own storage
@@ -169,8 +174,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       await openPdf(context, path: item.path, title: item.title);
       return;
     }
-    final result = await OpenFilex.open(item.path);
-    if (!mounted) return;
+    final result = await guardValue(
+      () => OpenFilex.open(item.path),
+      onFailure: () {
+        if (mounted) showToast(context, context.strings.t(S.actionFailed));
+      },
+    );
+    if (!mounted || result == null) return;
     if (result.type != ResultType.done) {
       showToast(context, context.strings.t(L.pdfViewerNote));
     }

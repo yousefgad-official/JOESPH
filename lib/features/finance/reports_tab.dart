@@ -10,6 +10,7 @@ import '../../core/format/dates.dart';
 import '../../core/export/xlsx.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/txn.dart';
@@ -84,6 +85,8 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
       );
       if (!mounted) return;
       showToast(context, '${strings.t('exportCsvDone')} ${file.path}');
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(S.actionFailed));
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -159,6 +162,8 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
       );
       if (!mounted) return;
       showToast(context, '${strings.t('exportCsvDone')} ${file.path}');
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(S.actionFailed));
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
