@@ -483,6 +483,12 @@ class L {
   static const lockPinWrong = 'lockPinWrong';
   static const lockEnabled = 'lockEnabled';
   static const lockDisabled = 'lockDisabled';
+  static const lockForgot = 'lockForgot';
+  static const lockForgotTitle = 'lockForgotTitle';
+  static const lockForgotBody = 'lockForgotBody';
+  static const lockForgotType = 'lockForgotType';
+  static const lockForgotWord = 'lockForgotWord';
+  static const lockForgotConfirm = 'lockForgotConfirm';
   static const auditSection = 'auditSection';
   static const auditClear = 'auditClear';
   static const auditEmpty = 'auditEmpty';
