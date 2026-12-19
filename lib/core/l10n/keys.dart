@@ -145,6 +145,7 @@ class L {
   static const categoryRequired = 'categoryRequired';
   static const accountRequired = 'accountRequired';
   static const accountHasMovements = 'accountHasMovements';
+  static const accountHasRules = 'accountHasRules';
   static const accountArchiveHint = 'accountArchiveHint';
   static const transactionSaved = 'transactionSaved';
 

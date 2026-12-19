@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -117,11 +118,23 @@ class AccountsTabState extends ConsumerState<AccountsTab> {
     if (confirmed != true) return;
     try {
       await ref.read(accountRepositoryProvider).delete(account.id);
-    } on AccountInUseException {
+    } on AccountInUseException catch (error) {
       if (!mounted) return;
+      // Say what is actually in the way. "Movements" was the only reason named
+      // before, so an account held back by a recurring rule got a message about
+      // movements it did not have.
+      final ar = context.strings.isArabic;
+      final reasons = <String>[
+        if (error.hasMovements)
+          '${strings.t(L.accountHasMovements)} '
+              '(${Numerals.count(error.movementCount, isArabic: ar)})',
+        if (error.hasRecurringRules)
+          '${strings.t(L.accountHasRules)} '
+              '(${Numerals.count(error.recurringRuleCount, isArabic: ar)})',
+      ];
       showToast(
         context,
-        '${strings.t(L.accountHasMovements)} ${strings.t(L.accountArchiveHint)}',
+        '${reasons.join(' ')}\n${strings.t(L.accountArchiveHint)}',
       );
     }
   }
