@@ -312,6 +312,21 @@ jobs:
           Start-Sleep -Seconds 10
           if (-not $p.HasExited) { $p.Kill() }
 
+      - name: The toast screenshot has to exist
+        # The capture above may fail (a runner does not always paint a system
+        # toast), but a green run with no proof file is the decoration this
+        # workflow exists to avoid: "the notification appears" would be
+        # unchecked. The gate is on the evidence, not on the step. Checked
+        # against the last three successful runs first: windows-toast.png was
+        # there in all three, at 254 KB, so this gate does not cry wolf.
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "screenshots/windows-toast.png")) {
+            throw "the toast screenshot is missing: the notification claim is unproven"
+          }
+          $size = (Get-Item "screenshots/windows-toast.png").Length
+          if ($size -lt 10000) { throw "windows-toast.png is $size bytes, which is not a screenshot" }
+
       - name: Build the installer
         shell: pwsh
         run: |
