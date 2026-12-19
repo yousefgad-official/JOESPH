@@ -35,7 +35,7 @@ class CalendarPage extends ConsumerWidget {
         ref.watch(calendarRangeEventsProvider).value ?? const <CalendarEvent>[];
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final hijriSuffix = settings.calendarHijri
-        ? ' · ${toHijri(selected).label}'
+        ? ' · ${Numerals.of(toHijri(selected).label, isArabic: AppStrings.of(context).isArabic)}'
         : '';
 
     final dayEvents = _eventsOn(events, selected);

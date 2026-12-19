@@ -125,7 +125,10 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
         SectionCard(
           title: strings.t(L.prayerTimes),
           trailing: Text(
-            hijri.label,
+            Numerals.of(
+              hijri.label,
+              isArabic: AppStrings.of(context).isArabic,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.secondary,
               fontWeight: FontWeight.w700,
