@@ -36,7 +36,7 @@ void main() {
   testWidgets('the today card survives a look at another month', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1440, 1400);
+    tester.view.physicalSize = const Size(1440, 2200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     addTearDown(() async {
@@ -61,6 +61,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // The home list builds lazily, and after the merge the calendar card is the
+    // sixth one down. The window is tall enough to hold it, so the card is
+    // really built and the assertion below is about the card, not the viewport.
     expect(find.text('موعد طبيب الأسنان'), findsOneWidget);
 
     // The calendar screen browsed to March.

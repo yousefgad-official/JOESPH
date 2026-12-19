@@ -34,7 +34,7 @@ void main() {
   tearDown(() async => db.close());
 
   testWidgets('sharing with no backup says there is none', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1600);
+    tester.view.physicalSize = const Size(412, 915);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     addTearDown(() async {
@@ -53,16 +53,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Settings is behind the tools tab, like every section off the bar.
-    await tester.tap(find.byIcon(Icons.grid_view_outlined));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('الإعدادات').last,
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('الإعدادات').last);
+    // Settings is not one of the four tabs and not in the tools sheet: it has
+    // its own button in the home app bar.
+    await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await tester.pumpAndSettle();
 
     final button = find.text('ابعت آخر نسخة لنفسك');
