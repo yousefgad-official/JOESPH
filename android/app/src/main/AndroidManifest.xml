@@ -7,6 +7,12 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- "Use my location" on the prayer screen: the position is read once, at
+         the moment of the press, so only the while-in-use permission is asked
+         for. There is no ACCESS_BACKGROUND_LOCATION anywhere in this app and
+         the manifest test fails if one is ever added. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
         android:label="JOESPH"
         android:name="${applicationName}"
