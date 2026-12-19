@@ -33,6 +33,16 @@ class AssistantConfig {
   bool get isConfigured =>
       baseUrl.trim().isNotEmpty && model.trim().isNotEmpty;
 
+  /// Google's OpenAI-compatible endpoint and the model the app offers for it.
+  /// The user pastes a key of their own; the app ships no key, and none is
+  /// written anywhere in the repository or the build.
+  static const String geminiBaseUrl =
+      'https://generativelanguage.googleapis.com/v1beta/openai/';
+  static const String geminiModel = 'gemini-2.5-flash';
+
+  /// Where a key of the user's own comes from.
+  static const String geminiKeyPage = 'aistudio.google.com/apikey';
+
   /// The key travels in a header on every request, so the endpoint has to be
   /// encrypted. Plain http would put the user's key on the wire in clear.
   bool get isSecure => Uri.tryParse(baseUrl.trim())?.scheme == 'https';
