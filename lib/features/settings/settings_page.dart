@@ -78,14 +78,9 @@ class SettingsPage extends ConsumerWidget {
                   }
                 },
               ),
-              const SizedBox(height: Space.s),
-              _unavailable(context, S.setProfileWhy),
             ],
           ),
         ),
-        _section(context, S.setJoe, _unavailable(context, S.setJoeWhy)),
-        _section(context, S.setModels, _unavailable(context, S.setModelsWhy)),
-        _section(context, S.setMemory, _unavailable(context, S.setMemoryWhy)),
         _section(
           context,
           S.setAgentPerms,
@@ -100,12 +95,6 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
         ),
-        _section(
-          context,
-          S.setIntegrations,
-          _unavailable(context, S.setIntegrationsWhy),
-        ),
-        _section(context, S.setVoice, _unavailable(context, S.setVoiceWhy)),
         _section(
           context,
           S.setNotifications,
@@ -232,7 +221,6 @@ class SettingsPage extends ConsumerWidget {
             ],
           ),
         ),
-        _section(context, S.setApi, _unavailable(context, S.setApiWhy)),
         _section(
           context,
           S.setAbout,
@@ -330,40 +318,6 @@ class SettingsPage extends ConsumerWidget {
 
   /// A section the app has nothing behind yet. It says so and says why, rather
   /// than showing a screen that pretends to work.
-  Widget _unavailable(BuildContext context, String reasonKey) {
-    final theme = Theme.of(context);
-    final c = context.colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.schedule_rounded, size: 18, color: c.textTertiary),
-        const SizedBox(width: Space.s),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.strings.t(S.setNotAvailable),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                context.strings.t(reasonKey),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: c.textTertiary,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-
   Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
     final strings = context.strings;
     final confirmed = await showDialog<bool>(
