@@ -14,6 +14,7 @@ import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/pdf/branded_pdf.dart';
 import '../../domain/finance/totals.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
 import '../../design/design.dart';
@@ -404,6 +405,16 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                 isDense: true,
                 hintText: strings.t(L.searchDocuments),
                 prefixIcon: const Icon(Icons.search, size: 20),
+                // This field is not an AppTextField, so the theme's borders do
+                // not reach it and it drew as a white patch on the cream page.
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: Radii.fieldBorder,
+                  borderSide: BorderSide(color: context.colors.controlStroke),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: Radii.fieldBorder,
+                  borderSide: BorderSide(color: context.colors.controlStroke),
+                ),
               ),
               onChanged: (value) => setState(() => _query = value),
             ),

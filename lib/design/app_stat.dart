@@ -37,6 +37,10 @@ class AppStatTile extends StatelessWidget {
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final accent = tone ?? c.brand;
+    // A tint of the ink at 12% behind the ink itself reads 2.45 when the tone
+    // is the brand orange. The tint stays the accent; the glyph on it takes the
+    // ink that is measured against it.
+    final ink = tone == null || tone == c.accent ? c.accentInk : accent;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -51,7 +55,7 @@ class AppStatTile extends StatelessWidget {
                   color: accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, size: 16, color: accent),
+                child: Icon(icon, size: 16, color: ink),
               ),
               const SizedBox(width: Space.s),
             ],

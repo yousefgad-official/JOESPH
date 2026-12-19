@@ -218,9 +218,10 @@ class SettingsPage extends ConsumerWidget {
                 onPressed: () => _confirmDeleteAll(context, ref),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: context.colors.danger,
-                  side: BorderSide(
-                    color: context.colors.danger.withValues(alpha: 0.4),
-                  ),
+                  // The theme's outlined buttons take controlStroke; this one
+                  // set its own at 40% and read 1.80 on white. The danger ink
+                  // itself is 4.9, so it draws the ring too.
+                  side: BorderSide(color: context.colors.danger),
                 ),
                 icon: const Icon(Icons.delete_forever_outlined, size: 18),
                 label: Text(strings.t('deleteAllData')),
