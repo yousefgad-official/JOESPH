@@ -62,7 +62,13 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     if (_location.isReading) return;
     setState(() => _location = const LocationControlState.reading());
     final reader = ref.read(prayerLocationReaderProvider);
-    final attempt = await reader.readOnce();
+    // The service caps every step it owns, and this caps the lot: whatever
+    // happens inside, the card stops saying it is reading and says why. A
+    // spinner with no end is worse than a line the user can act on.
+    final attempt = await reader.readOnce().timeout(
+      const Duration(seconds: 60),
+      onTimeout: () => const LocationRefused(LocationFailure.noAnswer),
+    );
     if (!mounted) return;
     switch (attempt) {
       case final LocationFound found:

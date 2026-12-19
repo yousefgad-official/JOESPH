@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -34,6 +35,26 @@ class _ScriptedDevice implements LocationService {
 
   @override
   Future<void> openLocationSettings() async => locationSettingsOpened += 1;
+}
+
+/// A device that is asked and never answers: the dialog stays open, or the
+/// app was put in the background while it was up. The screen has to leave the
+/// reading state on its own instead of spinning for ever.
+class _SilentDevice implements LocationService {
+  int reads = 0;
+  int appSettingsOpened = 0;
+
+  @override
+  Future<LocationAttempt> readOnce() {
+    reads += 1;
+    return Completer<LocationAttempt>().future;
+  }
+
+  @override
+  Future<void> openAppSettings() async => appSettingsOpened += 1;
+
+  @override
+  Future<void> openLocationSettings() async {}
 }
 
 class _ScriptedNamer implements PlaceNamer {
@@ -183,6 +204,43 @@ void main() {
       expect(device.locationSettingsOpened, 1);
     },
   );
+
+  testWidgets('a device that never answers stops saying it is reading', (
+    tester,
+  ) async {
+    final device = _SilentDevice();
+    await openPrayerTab(tester, device: device);
+
+    await tester.tap(find.text('استخدم موقعي'));
+    await tester.pump();
+    expect(
+      find.text('بيقرا موقعك...'),
+      findsWidgets,
+      reason: 'the press starts the read',
+    );
+
+    // The backstop the card puts on the whole read. Without it the card says
+    // "reading" until the app is killed, which is worse than a line the user
+    // can act on.
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pump();
+
+    expect(device.reads, 1, reason: 'one press, one read');
+    expect(
+      find.text('بيقرا موقعك...'),
+      findsNothing,
+      reason: 'a spinner with no end is not an answer',
+    );
+    expect(find.textContaining('مفيش رد على طلب الإذن'), findsOneWidget);
+    await tester.tap(find.text('افتح إعدادات التطبيق'));
+    await tester.pump();
+    expect(device.appSettingsOpened, 1);
+
+    // Nothing was recorded: silence is not a position.
+    final stored = await settings.read();
+    expect(stored.prayerLocationSource, PrayerLocationSource.manual);
+    expect(stored.prayerCity, 'المنصورة');
+  });
 
   testWidgets('a refused permission keeps the manual city and can be retried', (
     tester,

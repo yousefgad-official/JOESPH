@@ -475,6 +475,8 @@ class AppStrings {
         'خدمات الموقع مقفولة على الجهاز كله. افتح إعدادات الموقع وفعّلها.',
     L.locationFailedNote:
         'مقدرتش أقرا موقعك. المواقيت على المدينة اللي اخترتها.',
+    L.locationNoAnswerNote:
+        'مفيش رد على طلب الإذن. دوس «استخدم موقعي» تاني، أو افتح إعدادات التطبيق.',
     L.openAppSettings: 'افتح إعدادات التطبيق',
     L.openLocationSettings: 'افتح إعدادات الموقع',
     L.locationFromDevice: 'محسوبة من موقع جهازك',
@@ -1119,6 +1121,8 @@ class AppStrings {
         'Location is switched off for the whole device. Open the location settings and turn it on.',
     L.locationFailedNote:
         'The position could not be read. The times follow the city you picked.',
+    L.locationNoAnswerNote:
+        'No answer to the permission request. Tap "Use my location" again, or open the app settings.',
     L.openAppSettings: 'Open app settings',
     L.openLocationSettings: 'Open location settings',
     L.locationFromDevice: 'Worked out from this device position',

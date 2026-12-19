@@ -425,6 +425,7 @@ class L {
   static const locationDeniedForeverNote = 'locationDeniedForeverNote';
   static const locationServicesOffNote = 'locationServicesOffNote';
   static const locationFailedNote = 'locationFailedNote';
+  static const locationNoAnswerNote = 'locationNoAnswerNote';
   static const openAppSettings = 'openAppSettings';
   static const openLocationSettings = 'openLocationSettings';
   static const locationFromDevice = 'locationFromDevice';

@@ -22,6 +22,12 @@ enum LocationFailure {
   /// The read started and produced nothing: no fix in time, or the platform
   /// refused it. [LocationRefused.detail] carries what the platform said.
   readFailed,
+
+  /// The permission was asked for and the device never answered: the dialog was
+  /// left open, or the app was put in the background while it was up. Waiting
+  /// for that answer for ever leaves the screen reading with no way out, which
+  /// is worse than saying so and offering the settings.
+  noAnswer,
 }
 
 /// A point read once from the device.
@@ -101,7 +107,22 @@ class DeviceLocationService implements LocationService {
 
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
+        // The answer comes from a person looking at a dialog. If it never
+        // comes, the screen has to stop saying it is reading and say that
+        // instead: an unanswered request is not a refusal, so it gets its own
+        // reason and its own line.
+        var answered = true;
+        permission = await Geolocator.requestPermission().timeout(
+          const Duration(seconds: 15),
+          onTimeout: () {
+            answered = false;
+            return LocationPermission.denied;
+          },
+        );
+        // A refusal is an answer and keeps its own line; only silence is this.
+        if (!answered) {
+          return const LocationRefused(LocationFailure.noAnswer);
+        }
       }
       if (permission == LocationPermission.deniedForever) {
         return const LocationRefused(LocationFailure.deniedForever);

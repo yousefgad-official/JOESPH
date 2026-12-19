@@ -278,23 +278,31 @@ jobs:
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554 || echo 'location: servicesOff' >> proofs-failed
 
-            # 5. noFix: the permission is granted and location is on, but no
-            #    provider answers, which is the state a phone indoors is in. The
-            #    read has to give up and say so instead of waiting for a fix that
-            #    never comes. appops ignore would have made the permission itself
-            #    read as denied and the dialog would have opened instead.
+            # 5. noFix: the permission is granted and location is on, but the
+            #    platform answers with nothing, which is the state a phone
+            #    indoors is in. The read has to give up and say so instead of
+            #    waiting for a fix that never comes.
+            #    Turning the providers down is not enough: run 50506305601 gave
+            #    location_mode 2 and the app still answered with the position
+            #    planted for the granted pass, cached by the system, so the state
+            #    it was meant to be in never existed. An ignored app op is the
+            #    one switch that makes the platform hand back no location at all
+            #    while the permission itself stays granted.
             touch /tmp/proof-loop-stop || true
             sleep 3
             rm -f /tmp/proof-loop-stop || true
             adb shell input keyevent 4 || true
             adb shell cmd location set-location-enabled true || true
-            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; adb shell settings put secure location_mode 2 >/dev/null 2>&1 || true; sleep 2; done ) &
+            adb shell settings put secure location_mode 3 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph FINE_LOCATION ignore >/dev/null 2>&1 || true; adb shell appops set com.joesph.joesph COARSE_LOCATION ignore >/dev/null 2>&1 || true; sleep 2; done ) &
             sleep 5
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554 || echo 'location: noFix' >> proofs-failed
             touch /tmp/proof-loop-stop || true
+            adb shell appops set com.joesph.joesph FINE_LOCATION allow || true
+            adb shell appops set com.joesph.joesph COARSE_LOCATION allow || true
             adb shell settings put secure location_mode 3 || true
             adb shell cmd location set-location-enabled true || true
             # A failed drive leaves its screenshot unwritten, so the move that

@@ -77,6 +77,8 @@ class LocationControl extends StatelessWidget {
             return strings.t(L.locationServicesOffNote);
           case LocationFailure.denied:
             return strings.t(L.locationDeniedNote);
+          case LocationFailure.noAnswer:
+            return strings.t(L.locationNoAnswerNote);
           case LocationFailure.readFailed:
           case null:
             return strings.t(L.locationFailedNote);
@@ -136,7 +138,8 @@ class LocationControl extends StatelessWidget {
             ),
           ],
         ),
-        if (state.failure == LocationFailure.deniedForever)
+        if (state.failure == LocationFailure.deniedForever ||
+            state.failure == LocationFailure.noAnswer)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
