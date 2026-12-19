@@ -92,14 +92,11 @@ void main() {
 
     await openSection(tester, 'المالية');
 
-    await tester.tap(find.text('المعاملات').first);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('إضافة معاملة').first);
+    await tester.tap(find.text('حركة جديدة').first);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).first, '150.50');
-    await tester.tap(find.byIcon(Icons.sell_outlined));
+    await tester.tap(find.text('اختر التصنيف'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('طعام ومشروبات').last);
     await tester.pumpAndSettle();
@@ -108,7 +105,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تم حفظ المعاملة.'), findsOneWidget);
-    expect(find.textContaining('150.50'), findsWidgets);
+    // The screen prints money in Arabic-Indic digits.
+    expect(find.textContaining('١٥٠.٥٠'), findsWidgets);
   });
 
   testWidgets('switches to the desktop shell on a wide window', (tester) async {
@@ -124,9 +122,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     await openSection(tester, 'المالية');
-    await tester.tap(find.text('المعاملات').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('إضافة معاملة').first);
+    await tester.tap(find.text('حركة جديدة').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('حفظ'));
@@ -138,7 +134,7 @@ void main() {
   testWidgets('creates a note through the UI and keeps it', (tester) async {
     await pumpApp(tester);
 
-    await openSection(tester, 'المهام');
+    await openSection(tester, 'الملاحظات والمهام');
 
     await tester.tap(find.text('ملاحظة جديدة').first);
     await tester.pumpAndSettle();
@@ -162,9 +158,6 @@ void main() {
 
     await openSection(tester, 'المهام');
 
-    await tester.tap(find.text('كل المهام').first);
-    await tester.pumpAndSettle();
-
     await tester.tap(find.text('مهمة جديدة').first);
     await tester.pumpAndSettle();
 
@@ -174,10 +167,11 @@ void main() {
 
     expect(find.text('مراجعة الحسابات'), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.radio_button_unchecked).first);
+    // The round control on the row is the one that completes it.
+    await tester.tap(find.byType(AppCheckCircle).first);
     await tester.pumpAndSettle();
 
-    // A completed task leaves the today view.
+    // A completed task leaves the open list.
     expect(find.text('مراجعة الحسابات'), findsNothing);
   });
 }
