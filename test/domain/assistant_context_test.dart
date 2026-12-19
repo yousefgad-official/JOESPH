@@ -20,11 +20,11 @@ void main() {
     expect(window.last.content, 'رسالة 2');
   });
 
-  test('a long conversation sends the newest ten, in order', () {
+  test('a long conversation sends the question and the ten before it', () {
     final history = [for (var i = 0; i < 25; i++) message(i)];
     final window = contextWindow(history);
-    expect(window.length, 10);
-    expect(window.first.content, 'رسالة 15');
+    expect(window.length, 11, reason: 'ten of context plus the question');
+    expect(window.first.content, 'رسالة 14');
     expect(window.last.content, 'رسالة 24', reason: 'the newest message is in');
   });
 

@@ -44,11 +44,15 @@ class AssistantConfig {
   }
 }
 
-/// What the model is sent as context: the last [max] messages, oldest first.
+/// What the model is sent as context, oldest first.
 ///
 /// The stored history is oldest-first, so taking the first ten would send the
 /// oldest ten and leave the question the user just typed out of the request.
+///
+/// The window is the question just typed plus the ten messages before it: the
+/// screen tells the user their question travels with the last ten messages,
+/// and that sentence has to be true. Eleven in total, then.
 List<AssistantMessage> contextWindow(
   List<AssistantMessage> history, {
-  int max = 10,
+  int max = 11,
 }) => history.length <= max ? history : history.sublist(history.length - max);
