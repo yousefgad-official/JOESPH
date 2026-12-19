@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/format/money.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -164,7 +165,7 @@ class DebtsTab extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${debt.iOwe ? strings.t(L.iOwe) : strings.t(L.owedToMe)}'
-                      ' · ${Money(debt.amountMinor, debt.currency).format()}',
+                      ' · ${Numerals.of(Money(debt.amountMinor, debt.currency).format(), isArabic: strings.isArabic)}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 11,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -355,8 +356,8 @@ class GoalsTab extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${Money(goal.savedMinor, goal.currency).format()} / '
-                    '${Money(goal.targetMinor, goal.currency).format()}',
+                    '${Numerals.of(Money(goal.savedMinor, goal.currency).format(), isArabic: strings.isArabic)} / '
+                    '${Numerals.of(Money(goal.targetMinor, goal.currency).format(), isArabic: strings.isArabic)}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -373,18 +374,23 @@ class GoalsTab extends ConsumerWidget {
               const SizedBox(height: Space.s),
               Row(
                 children: [
-                  Text(
-                    goal.reached
-                        ? strings.t(L.goalReached)
-                        : '${strings.t(L.remainingCount)} '
-                              '${Money(goal.remaining, goal.currency).format()}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: goal.reached
-                          ? theme.colorScheme.secondary
-                          : theme.colorScheme.onSurfaceVariant,
+                  // Arabic-Indic digits are wider than Latin ones, and the
+                  // amount plus the button overflowed the row by 70 pixels
+                  // once the amount started reading in them. The text takes
+                  // what is left and wraps instead of pushing the button off.
+                  Expanded(
+                    child: Text(
+                      goal.reached
+                          ? strings.t(L.goalReached)
+                          : '${strings.t(L.remainingCount)} '
+                                '${Numerals.of(Money(goal.remaining, goal.currency).format(), isArabic: strings.isArabic)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: goal.reached
+                            ? theme.colorScheme.secondary
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   TextButton(
                     onPressed: () => deposit(context, ref, goal),
                     child: Text(strings.t(L.addToGoal)),
@@ -651,7 +657,7 @@ class RecurringTab extends ConsumerWidget {
                                   // The rule's own currency: a rule written in
                                   // dollars showed the app's currency symbol
                                   // once the user changed the setting.
-                                  '${Money(rule.amountMinor, rule.currency).format()}'
+                                  '${Numerals.of(Money(rule.amountMinor, rule.currency).format(), isArabic: strings.isArabic)}'
                                   ' · ${Dates.fullDate(rule.nextRunAt, 'ar')}',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     fontSize: 11,

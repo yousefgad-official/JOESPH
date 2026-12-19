@@ -213,7 +213,7 @@ class MedicationPage extends ConsumerWidget {
                                   '${medication.dose ?? ''}'
                                   '${medication.dose == null ? '' : ' · '}'
                                   '${Numerals.of(strings.t(L.medicationAdherence), isArabic: strings.isArabic)} '
-                                  '${entry.adherencePercent}%',
+                                  '${Numerals.of('${entry.adherencePercent}%', isArabic: strings.isArabic)}',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     fontSize: 11,
                                     color: theme.colorScheme.onSurfaceVariant,
