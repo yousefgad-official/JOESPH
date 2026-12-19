@@ -36,6 +36,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/app/sections.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/l10n/keys.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
 import 'package:joesph/data/repositories/drift_assistant_repository.dart';
@@ -60,7 +62,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Latin digits that are allowed on purpose, keyed by screen name. Every entry
 /// is a decision, not an oversight: name the string and say why.
-const Map<String, List<String>> _allowed = {};
+const Map<String, List<String>> _allowed = {
+  // A copyright notice is a legal line drawn left to right, with the year as
+  // the ASCII year next to a Latin brand name. Converting the digits would
+  // break the one line on the screen that is deliberately not Arabic.
+  'settings-bottom': ['© 2026 JOESPH — كل الحقوق محفوظة'],
+};
 
 final _digit = RegExp(r'[0-9]');
 
@@ -279,6 +286,98 @@ void main() {
         isEmpty,
         reason:
             'Latin digits on the Arabic $name screen: '
+            '${offenders.toSet().join(' | ')}',
+      );
+    });
+  }
+
+  // The sections above are what the bar and the tools sheet open. The rest of
+  // the app sits one tap further in — a tab inside a section, or a card at the
+  // bottom of a long page — and a screen the gate never opens is where a Latin
+  // number can sit for months. The tasbeeh counter did exactly that: the whole
+  // screen counted 0 · 33 · 1000 in Latin while this file was green.
+  //
+  // Each entry says where the tap goes and why that surface is not a section.
+  const surfaces = <(AppSection, String, String?, String)>[
+    (AppSection.adhkar, 'tasbeeh', L.tasbeehTab, 'the counter is a tab'),
+    (AppSection.adhkar, 'prayer-times', L.prayerTab, 'the times are a tab'),
+    (AppSection.notes, 'habits', L.habitsTab, 'habits are a tab'),
+    (AppSection.settings, 'settings-bottom', null, 'the change log is at the end'),
+  ];
+
+  for (final (section, name, tabLabel, why) in surfaces) {
+    testWidgets('no Latin digits on the Arabic $name surface ($why)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            splashDurationProvider.overrideWithValue(Duration.zero),
+            todayProvider.overrideWithValue(now),
+            settingsProvider.overrideWith(
+              (ref) => Stream.value(
+                const AppSettings(languageCode: 'ar', themeMode: ThemeMode.light),
+              ),
+            ),
+            appSectionProvider.overrideWith(() => _Section(section)),
+            adhkarLibraryProvider.overrideWith(
+              (ref) => [
+                ...AdhkarLibrary.parse(
+                  File(AdhkarLibrary.assetPath).readAsStringSync(),
+                ),
+                ...AdhkarLibrary.parseExtra(
+                  File(AdhkarLibrary.extraAssetPath).readAsStringSync(),
+                ),
+              ],
+            ),
+          ],
+          child: const JoesphApp(),
+        ),
+      );
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+
+      final strings = tester.element(find.byType(Scaffold).first).strings;
+      if (tabLabel != null) {
+        await tester.tap(find.text(strings.t(tabLabel)).last);
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+      } else {
+        // The change log is the last card: scroll to it the way a thumb does.
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+      }
+
+      final fields = {
+        for (final e in tester.allWidgets.whereType<EditableText>())
+          e.controller.text,
+      };
+      final offenders = <String>[];
+      for (final text in tester.allWidgets.whereType<Text>()) {
+        final value = text.data ?? text.textSpan?.toPlainText();
+        if (value == null) continue;
+        if (!_digit.hasMatch(value)) continue;
+        if (fields.contains(value)) continue;
+        if ((_allowed[name] ?? const []).contains(value)) continue;
+        offenders.add(value.replaceAll('\n', ' ⏎ '));
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'Latin digits on the Arabic $name surface: '
             '${offenders.toSet().join(' | ')}',
       );
     });

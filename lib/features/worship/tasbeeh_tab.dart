@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -70,7 +71,9 @@ class TasbeehTab extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '${state.count}',
+                    // A counter the user stares at: the number reads in the
+                    // screen's own digits, like every other number in the app.
+                    Numerals.of('${state.count}', isArabic: strings.isArabic),
                     style: theme.textTheme.displayMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       fontSize: 64,
@@ -79,7 +82,8 @@ class TasbeehTab extends ConsumerWidget {
                   ),
                   const SizedBox(height: Space.xs),
                   Text(
-                    '${strings.t(L.tasbeehTarget)} ${state.target}',
+                    '${strings.t(L.tasbeehTarget)} '
+                    '${Numerals.of('${state.target}', isArabic: strings.isArabic)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -105,7 +109,9 @@ class TasbeehTab extends ConsumerWidget {
           children: [
             for (final preset in _presets)
               ChoiceChip(
-                label: Text('$preset'),
+                label: Text(
+                  Numerals.of('$preset', isArabic: strings.isArabic),
+                ),
                 selected: state.target == preset,
                 onSelected: (_) => ref
                     .read(worshipRepositoryProvider)
@@ -139,7 +145,10 @@ class TasbeehTab extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${state.lifetime}',
+                      Numerals.of(
+                        '${state.lifetime}',
+                        isArabic: strings.isArabic,
+                      ),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),

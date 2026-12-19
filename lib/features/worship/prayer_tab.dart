@@ -58,8 +58,12 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     final hours = delta.inHours;
     final minutes = delta.inMinutes % 60;
     final strings = context.strings;
-    if (hours == 0) return '$minutes ${strings.t(L.minutesShort)}';
-    return '$hours ${strings.t(L.hourShort)} $minutes ${strings.t(L.minutesShort)}';
+    // A countdown the user reads every day: the numbers are drawn in the
+    // screen's own digits, not left as the raw ints.
+    String n(int value) => Numerals.of('$value', isArabic: strings.isArabic);
+    if (hours == 0) return '${n(minutes)} ${strings.t(L.minutesShort)}';
+    return '${n(hours)} ${strings.t(L.hourShort)} '
+        '${n(minutes)} ${strings.t(L.minutesShort)}';
   }
 
   @override
@@ -124,7 +128,10 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
         SectionCard(
           title: strings.t(L.prayerTimes),
           trailing: Text(
-            hijri.label,
+            // The Hijri label is built in the model as «10 رجب 1448 هـ»: a
+            // string with numbers inside, so the digits are converted where it
+            // is drawn, not where it is made.
+            Numerals.of(hijri.label, isArabic: strings.isArabic),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.secondary,
               fontWeight: FontWeight.w700,
