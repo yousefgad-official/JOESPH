@@ -266,6 +266,9 @@ class AppStrings {
     L.allGroups: 'الكل',
     L.favouritesOnly: 'المفضلة',
     L.repetition: 'التكرار',
+    L.prayerUseMyLocation: 'استخدم موقعي',
+    L.prayerUseMyLocationWhy:
+        'مش متاح لسه: محتاج إذن الموقع وقراءة الموقع من الجهاز. اختار مدينتك من القائمة دلوقتي.',
     L.readerOutline: 'الفهرس',
     L.readerNoOutline:
         'الكتاب ده صور مسح من غير فهرس رقمي — استخدم شريط الصفحات تحت.',
@@ -860,6 +863,9 @@ class AppStrings {
     L.allGroups: 'All',
     L.favouritesOnly: 'Favourites',
     L.repetition: 'Repetitions',
+    L.prayerUseMyLocation: 'Use my location',
+    L.prayerUseMyLocationWhy:
+        'Not available yet: it needs location permission and a reading from the device. Pick your city from the list for now.',
     L.readerOutline: 'Contents',
     L.readerNoOutline:
         'This book is scanned images with no digital contents. Use the page slider below.',

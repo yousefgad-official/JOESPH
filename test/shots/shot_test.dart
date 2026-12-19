@@ -617,4 +617,25 @@ void main() {
       );
     });
   }
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
+  ]) {
+    final (lang, theme, mode) = variant;
+    testWidgets('prayer-$lang-$theme', (tester) async {
+      await shoot(
+        tester,
+        section: AppSection.adhkar,
+        language: lang,
+        mode: mode,
+        name: 'joesph-prayer-$lang-$theme-v2',
+        type: (tester) async {
+          await tester.tap(find.text(lang == 'ar' ? 'الصلاة' : 'Prayer').first);
+          await tester.pumpAndSettle();
+          await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+  }
 }
