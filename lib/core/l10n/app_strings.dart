@@ -102,6 +102,8 @@ class AppStrings {
     L.kindWordShort: 'وورد',
     L.kindTextShort: 'نصي',
     L.kindImageShort: 'صورة',
+    L.emptyMedicationsHint:
+        'سجّل الدوا وجرعته، والتطبيق يذكّرك في وقته — من غير ما يشخّص ولا يغيّر الجرعة.',
     L.sortOldest: 'الأقدم إضافة',
     L.sortName: 'الاسم',
     L.sortSize: 'الحجم',
@@ -668,6 +670,8 @@ class AppStrings {
     L.kindWordShort: 'Word',
     L.kindTextShort: 'Text',
     L.kindImageShort: 'Image',
+    L.emptyMedicationsHint:
+        'Add a medicine and its dose and the app reminds you on time. It never diagnoses or changes a dose.',
     L.sortOldest: 'Oldest first',
     L.sortName: 'Name',
     L.sortSize: 'Size',

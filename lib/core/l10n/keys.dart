@@ -554,6 +554,7 @@ class L {
   static const kindWordShort = 'kindWordShort';
   static const kindTextShort = 'kindTextShort';
   static const kindImageShort = 'kindImageShort';
+  static const emptyMedicationsHint = 'emptyMedicationsHint';
   static const sortOldest = 'sortOldest';
   static const sortName = 'sortName';
   static const sortSize = 'sortSize';
