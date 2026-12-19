@@ -228,7 +228,6 @@ void main() {
     final directory = Directory.systemTemp.createTempSync('joesph_v12');
     final file = File('${directory.path}${Platform.pathSeparator}v12.sqlite');
 
-    final created = DateTime(2026, 12, 1);
     final v12 = AppDatabase(NativeDatabase(file));
     await DriftDocumentRepository(v12).add(
       path: '/data/user/0/app/files/doc-1.pdf',
