@@ -354,6 +354,21 @@ class BackupPreview {
   int get schemaVersion => (manifest['schemaVersion'] as int?) ?? 0;
 }
 
+/// Writes [bytes] to [file] without ever leaving a half-written file behind.
+///
+/// A direct write can be cut short by the app being killed or the disk filling
+/// up, and what it leaves at that path is a truncated backup that looks like a
+/// real one. The bytes go to a temporary file in the same directory and are
+/// renamed over the target, and a rename on one filesystem either happened or
+/// did not.
+Future<File> writeFileAtomically(File file, List<int> bytes) async {
+  final parent = file.parent;
+  if (!await parent.exists()) await parent.create(recursive: true);
+  final temporary = File('${file.path}.part');
+  await temporary.writeAsBytes(bytes, flush: true);
+  return temporary.rename(file.path);
+}
+
 /// Writes the encrypted bytes into [directory] and returns the file.
 Future<File> writeBackupFile({
   required Uint8List bytes,
@@ -367,6 +382,5 @@ Future<File> writeBackupFile({
       '${stamp.hour.toString().padLeft(2, '0')}'
       '${stamp.minute.toString().padLeft(2, '0')}.joesph';
   final file = File('${directory.path}${Platform.pathSeparator}$name');
-  await file.writeAsBytes(bytes, flush: true);
-  return file;
+  return writeFileAtomically(file, bytes);
 }

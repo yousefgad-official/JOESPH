@@ -80,7 +80,7 @@ class AutoBackup {
         .split('.')
         .first;
     final file = File('${folder.path}/auto-$stamp.joesph');
-    await file.writeAsBytes(bytes, flush: true);
+    await writeFileAtomically(file, bytes);
     await prune(folder);
     return file;
   }

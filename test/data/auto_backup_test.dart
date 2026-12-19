@@ -132,4 +132,42 @@ void main() {
       throwsA(isA<BackupFormatException>()),
     );
   });
+
+  test('a write that fails leaves the copy it was replacing intact', () async {
+    final directory = await Directory.systemTemp.createTemp('joesph-atomic');
+    addTearDown(() => directory.delete(recursive: true));
+
+    final target = File('${directory.path}/backup.joesph');
+    await target.writeAsBytes([1, 1, 1]);
+    // Make the temporary path impossible: a directory sits where it would go,
+    // which is what a full disk or a killed process amounts to for the file.
+    Directory('${target.path}.part').createSync();
+
+    await expectLater(
+      writeFileAtomically(target, [2, 2, 2]),
+      throwsA(anything),
+    );
+    expect(
+      await target.readAsBytes(),
+      [1, 1, 1],
+      reason:
+          'the good copy is not touched until the new one is complete; a '
+          'direct write truncates it first and leaves half a backup behind',
+    );
+  });
+
+  test('a finished write leaves no temporary file behind', () async {
+    final directory = await Directory.systemTemp.createTemp('joesph-atomic');
+    addTearDown(() => directory.delete(recursive: true));
+
+    final target = File('${directory.path}/backup.joesph');
+    await writeFileAtomically(target, [9, 9, 9]);
+
+    expect(await target.readAsBytes(), [9, 9, 9]);
+    expect(
+      File('${target.path}.part').existsSync(),
+      isFalse,
+      reason: 'the temporary file is renamed, not copied and forgotten',
+    );
+  });
 }
