@@ -512,8 +512,10 @@ void main() {
     await binding.takeScreenshot('android-12b-adhkar-counted');
 
     // Back to the section itself: the tasbeeh tab lives there, not on the
-    // chapter page that is open on top of it.
-    await tester.pageBack();
+    // chapter page that is open on top of it. The page's back control is the
+    // app's own arrow, not the Material one pageBack() looks for, so the route
+    // is popped directly.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
 
     // Tasbeeh: tap the circle a few times.
