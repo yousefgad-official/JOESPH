@@ -62,10 +62,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Which line the card draws depends on the clock, so the clock is read
-    // before the card is looked for. Sunrise sits in the list but is not a
-    // prayer: the card reads «القادم · الشروق» for it and «الصلاة القادمة» for
-    // every prayer. Looking only for «الصلاة القادمة» made the run red between
-    // dawn and sunrise while the screen was right.
+    // before the card is looked for. Sunrise is in the times list but it is
+    // not a prayer, so the card never names it as the next prayer: between
+    // dawn and sunrise the card reads «الصلاة القادمة · الظهر». A user reading
+    // «القادم · الشروق» there concluded the times were wrong.
     //
     // The city defaults are the ones the app opens with on a fresh install, so
     // the expected label comes from the same calculation the screen uses.
@@ -78,13 +78,17 @@ void main() {
     );
     final expected = now.isBefore(times.fajr)
         ? 'الفجر'
-        : now.isBefore(times.sunrise)
-        ? 'الشروق'
-        : 'الظهر';
+        : now.isBefore(times.dhuhr)
+        ? 'الظهر'
+        : now.isBefore(times.asr)
+        ? 'العصر'
+        : now.isBefore(times.maghrib)
+        ? 'المغرب'
+        : now.isBefore(times.isha)
+        ? 'العشاء'
+        : 'الفجر';
 
-    final card = find.textContaining(
-      expected == 'الشروق' ? 'القادم' : 'الصلاة القادمة',
-    );
+    final card = find.textContaining('الصلاة القادمة');
     expect(
       card,
       findsWidgets,
@@ -93,7 +97,7 @@ void main() {
           '${now.minute} it names $expected',
     );
 
-    // The line that both names the next moment and carries the word the rule
+    // The line that both names the next prayer and carries the words the rule
     // gives it. Picking the first match would let the times list answer for
     // the card.
     final lines = tester
@@ -103,26 +107,15 @@ void main() {
     expect(
       lines,
       isNotEmpty,
-      reason: 'at ${now.hour}:${now.minute} the next moment is $expected, and '
+      reason: 'at ${now.hour}:${now.minute} the next prayer is $expected, and '
           'no line on the screen says so',
     );
     final text = lines.first.data ?? '';
-    // Sunrise is in the list, but it is not a prayer: the line must not call it
-    // one, and every other moment must.
-    if (expected == 'الشروق') {
-      expect(
-        text.contains('الصلاة القادمة'),
-        isFalse,
-        reason: 'sunrise is not a prayer; the line reads «القادم · الشروق»',
-      );
-      expect(text.contains('القادم'), isTrue);
-    } else {
-      expect(
-        text.contains('الصلاة القادمة'),
-        isTrue,
-        reason: '$expected is a prayer',
-      );
-    }
+    expect(
+      text.contains('الشروق'),
+      isFalse,
+      reason: 'sunrise is not a prayer and is never named as the next one',
+    );
 
     // The exact strings on the screen, in the log, so the numbers are quoted
     // from the widget tree and not read off a picture.
