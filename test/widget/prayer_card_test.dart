@@ -82,4 +82,17 @@ void main() {
     expect(find.textContaining('الفجر'), findsWidgets);
     expect(find.textContaining('الشروق'), findsWidgets);
   });
+
+  // The boundary the fix could quietly break: Fajr is minutes away, so the
+  // card has to name it and not the prayer after it.
+  testWidgets('a minute before Fajr the card still names Fajr', (tester) async {
+    await pumpAt(tester, DateTime(2026, 12, 19, 5, 13));
+
+    expect(find.textContaining('الصلاة القادمة'), findsOneWidget);
+    expect(
+      find.textContaining('الصلاة القادمة · الفجر'),
+      findsOneWidget,
+      reason: 'Fajr is one minute away; it is the next prayer',
+    );
+  });
 }

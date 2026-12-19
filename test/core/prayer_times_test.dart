@@ -121,6 +121,17 @@ void main() {
       expect(next.time, DateTime(2026, 12, 19, 11, 52));
     });
 
+    test('one minute before Fajr the next prayer is Fajr, not the one after', () {
+      final next = nextPrayerMoment(
+        entries: prayers,
+        now: DateTime(2026, 12, 19, 5, 12),
+        fajrLabel: 'الفجر',
+        tomorrowFajr: tomorrowFajr,
+      );
+      expect(next.label, 'الفجر');
+      expect(next.time, DateTime(2026, 12, 19, 5, 13));
+    });
+
     test('between two prayers the next prayer is the one ahead', () {
       final next = nextPrayerMoment(
         entries: prayers,
