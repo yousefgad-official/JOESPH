@@ -153,6 +153,13 @@ jobs:
             # set from the shell, because the card reads the real clock.
             adb root || true
             sleep 3
+            # The emulator boots in UTC. The card works the times out from the
+            # device's own zone, so without this the screenshots show Cairo's
+            # times shifted by two hours.
+            adb shell 'setprop persist.sys.timezone Africa/Cairo' || true
+            adb shell 'setprop persist.sys.timezone Africa/Cairo' || true
+            adb shell settings put global auto_time_zone 0 || true
+            adb shell date
             adb shell settings put global auto_time 0 || true
             adb shell 'date 121901302026.00' || true
             adb shell date
