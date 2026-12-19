@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/numerals.dart';
@@ -35,10 +37,17 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     super.dispose();
   }
 
+  /// Remembers the page, so the book reopens where it was left and the library
+  /// row shows how far it got.
+  void _remember() {
+    ref.read(bookRepositoryProvider).saveProgress(widget.book.id, _page);
+  }
+
   void _goTo(int page) {
     final target = page.clamp(1, widget.book.pages);
     _pages.jumpToPage(target - 1);
     setState(() => _page = target);
+    _remember();
   }
 
   @override
@@ -74,7 +83,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                 bookmarked: _bookmarks.contains(_page),
                 readingMode: _readingMode,
                 ink: ink,
-                onBack: () => Navigator.of(context).maybePop(),
+                onBack: () {
+                _remember();
+                Navigator.of(context).maybePop();
+              },
                 onBookmark: () => setState(() {
                   if (!_bookmarks.add(_page)) _bookmarks.remove(_page);
                 }),
@@ -87,7 +99,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                   controller: _pages,
                   reverse: bookIsRtl,
                   itemCount: widget.book.pages,
-                  onPageChanged: (index) => setState(() => _page = index + 1),
+                  onPageChanged: (index) {
+                  setState(() => _page = index + 1);
+                  _remember();
+                },
                   itemBuilder: (context, index) => Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: Space.s,

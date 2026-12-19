@@ -270,5 +270,7 @@ String bookSize(int bytes) {
   if (bytes <= 0) return '';
   if (bytes < 1024) return '$bytes B';
   if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(0)} MB';
+  // One decimal, from the file's own byte count: the user is deciding whether
+  // to spend a download, so 10.8 MB must not read as 11 MB.
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
