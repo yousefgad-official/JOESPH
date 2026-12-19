@@ -298,7 +298,9 @@ class DashboardPage extends ConsumerWidget {
           currency: currency,
           style: theme.textTheme.titleLarge,
         ),
-        footnote: '${accounts.length} ${strings.t('accounts')}',
+        footnote:
+            '${Numerals.count(accounts.length, isArabic: strings.isArabic)} '
+            '${strings.t('accounts')}',
       ),
       StatTile(
         dense: true,
@@ -322,7 +324,8 @@ class DashboardPage extends ConsumerWidget {
               ),
         footnote: budget == null
             ? strings.t('noBudgets')
-            : '${budget.percent}% ${strings.t('spent')}',
+            : '${Numerals.count(budget.percent, isArabic: strings.isArabic)}% '
+                  '${strings.t('spent')}',
       ),
     ];
 
@@ -748,7 +751,7 @@ class DashboardPage extends ConsumerWidget {
                               ),
                             ),
                             Text(
-                              '${((goal.savedMinor / goal.targetMinor) * 100).clamp(0, 100).round()}%',
+                              '${Numerals.count(((goal.savedMinor / goal.targetMinor) * 100).clamp(0, 100).round(), isArabic: strings.isArabic)}%',
                               textDirection: TextDirection.ltr,
                               style: theme.textTheme.bodySmall,
                             ),
@@ -1257,7 +1260,8 @@ class _ProgressCard extends StatelessWidget {
     final ar = s.isArabic;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    final percent = '${(progress * 100).round()}%';
+    final percent =
+        '${Numerals.count((progress * 100).round(), isArabic: ar)}%';
 
     return AppCard(
       padding: const EdgeInsets.all(Space.l),

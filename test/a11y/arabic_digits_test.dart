@@ -1,0 +1,199 @@
+// The Arabic digit gate.
+//
+// Every screen is rendered in Arabic and every string in the widget tree is
+// read. A Latin digit anywhere fails the test unless the screen and the string
+// are named in [_allowed]. The user's rule: on an Arabic screen a number is
+// written in Arabic-Indic digits. It broke three times in one day (a trend
+// label, a badge, the header date), so a test holds it instead of an eye.
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:joesph/app/app.dart';
+import 'package:joesph/app/providers.dart';
+import 'package:joesph/app/sections.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/data/repositories/drift_budget_repository.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_event_repository.dart';
+import 'package:joesph/data/repositories/drift_habit_repository.dart';
+import 'package:joesph/data/repositories/drift_task_repository.dart';
+import 'package:joesph/data/repositories/drift_transaction_repository.dart';
+import 'package:joesph/domain/models/account.dart';
+import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/domain/models/budget.dart';
+import 'package:joesph/domain/models/calendar_event.dart';
+import 'package:joesph/domain/models/habit.dart';
+import 'package:joesph/domain/models/task_item.dart';
+import 'package:joesph/domain/models/txn.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Latin digits that are allowed on purpose, keyed by screen name. Every entry
+/// is a decision, not an oversight: name the string and say why.
+const Map<String, List<String>> _allowed = {};
+
+final _digit = RegExp(r'[0-9]');
+
+/// A small but real set of records: an account with two transactions, a task
+/// with a due date, an event, a habit and a budget. Without them the screens
+/// draw empty states, and an empty state has almost no numbers to check.
+Future<void> _seed(AppDatabase db, DateTime now) async {
+  await DriftAccountRepository(db).save(
+    Account(
+      id: 'acc-bank',
+      name: 'البنك الأهلي',
+      type: AccountType.bank,
+      openingBalanceMinor: 1950000,
+      currency: 'EGP',
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  final cats = await DriftCategoryRepository(db).getCategories();
+  final expense = cats.where((c) => c.kind.name == 'expense').toList();
+  final txns = DriftTransactionRepository(db);
+  Future<void> txn(String id, TxnType type, int minor, int day, String payee) =>
+      txns.save(
+        Txn(
+          id: id,
+          type: type,
+          amountMinor: minor,
+          currency: 'EGP',
+          occurredAt: DateTime(2026, 12, day, 12),
+          accountId: 'acc-bank',
+          categoryId: type == TxnType.expense && expense.isNotEmpty
+              ? expense.first.id
+              : null,
+          payee: payee,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+  await txn('t1', TxnType.income, 1850000, 1, 'الراتب');
+  await txn('t2', TxnType.expense, 145000, 3, 'سوبر ماركت');
+  await DriftTaskRepository(db).save(
+    TaskItem(
+      id: 'k1',
+      title: 'مراجعة تقرير المشروع',
+      priority: TaskPriority.high,
+      status: TaskStatus.open,
+      dueAt: DateTime(2026, 12, 19, 11),
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  await DriftEventRepository(db).save(
+    CalendarEvent(
+      id: 'e1',
+      title: 'اجتماع الفريق',
+      startsAt: DateTime(2026, 12, 19, 10),
+      endsAt: DateTime(2026, 12, 19, 11),
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  await DriftHabitRepository(db).saveHabit(
+    Habit(id: 'h1', name: 'قراءة', schedule: '1111111', createdAt: now),
+  );
+  await DriftBudgetRepository(db).save(
+    Budget(
+      id: 'b1',
+      periodKey: '2026-12',
+      limitMinor: 900000,
+      currency: 'EGP',
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+}
+
+class _Section extends AppSectionNotifier {
+  _Section(this.section);
+  final AppSection section;
+  @override
+  AppSection build() => section;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+  final now = DateTime(2026, 12, 19, 9);
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    await _seed(db, now);
+  });
+
+  tearDown(() async => db.close());
+
+  /// The screens the app can open, each rendered in Arabic.
+  const screens = <(AppSection, String)>[
+    (AppSection.home, 'dashboard'),
+    (AppSection.tasks, 'tasks'),
+    (AppSection.finance, 'finance'),
+    (AppSection.calendar, 'calendar'),
+    (AppSection.adhkar, 'adhkar'),
+    (AppSection.assistant, 'assistant'),
+    (AppSection.agent, 'agent'),
+    (AppSection.search, 'search'),
+    (AppSection.settings, 'settings'),
+    (AppSection.notes, 'notes'),
+    (AppSection.health, 'health'),
+    (AppSection.media, 'media'),
+    (AppSection.documents, 'documents'),
+    (AppSection.qr, 'qr'),
+  ];
+
+  for (final (section, name) in screens) {
+    testWidgets('no Latin digits on the Arabic $name screen', (tester) async {
+      tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 2));
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            splashDurationProvider.overrideWithValue(Duration.zero),
+            todayProvider.overrideWithValue(now),
+            settingsProvider.overrideWith(
+              (ref) => Stream.value(
+                const AppSettings(languageCode: 'ar', themeMode: ThemeMode.light),
+              ),
+            ),
+            appSectionProvider.overrideWith(() => _Section(section)),
+          ],
+          child: const JoesphApp(),
+        ),
+      );
+      // Bounded pumps: a screen with a live clock never settles.
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+
+      final fields = {
+        for (final e in tester.allWidgets.whereType<EditableText>())
+          e.controller.text,
+      };
+      final offenders = <String>[];
+      for (final text in tester.allWidgets.whereType<Text>()) {
+        final value = text.data ?? text.textSpan?.toPlainText();
+        if (value == null) continue;
+        if (!_digit.hasMatch(value)) continue;
+        if (fields.contains(value)) continue;
+        if ((_allowed[name] ?? const []).contains(value)) continue;
+        offenders.add(value.replaceAll('\n', ' ⏎ '));
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'Latin digits on the Arabic $name screen: '
+            '${offenders.toSet().join(' | ')}',
+      );
+    });
+  }
+}

@@ -172,7 +172,10 @@ class AgentPage extends ConsumerWidget {
                         title: task.title,
                         subtitle: task.dueAt == null
                             ? s.t(S.agentNoDue)
-                            : Dates.dayMonth(task.dueAt!, s.locale.languageCode),
+                            : Numerals.of(
+                                Dates.dayMonth(task.dueAt!, s.locale.languageCode),
+                                isArabic: s.isArabic,
+                              ),
                         icon: Icons.radio_button_unchecked_rounded,
                         iconColor: c.brand,
                         onTap: onOpenTasks,
@@ -227,8 +230,8 @@ class AgentPage extends ConsumerWidget {
                       AppListTile(
                         title: entry.detail,
                         subtitle:
-                            '${Dates.dayMonth(entry.at, s.locale.languageCode)}'
-                            ' · ${Dates.time(entry.at, s.locale.languageCode)}',
+                            '${Numerals.of(Dates.dayMonth(entry.at, s.locale.languageCode), isArabic: s.isArabic)}'
+                            ' · ${Numerals.of(Dates.time(entry.at, s.locale.languageCode), isArabic: s.isArabic)}',
                         icon: Icons.bolt_rounded,
                         iconColor: c.textSecondary,
                         dense: true,
