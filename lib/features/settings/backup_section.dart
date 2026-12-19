@@ -105,8 +105,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                 if (password.text.length < minLength) {
                   setState(
                     () => error = minLength > 8
-                        ? strings.t(L.autoBackupPasswordShort)
-                        : strings.t(L.backupPasswordShort),
+                        ? Numerals.of(strings.t(L.autoBackupPasswordShort), isArabic: strings.isArabic)
+                        : Numerals.of(strings.t(L.backupPasswordShort), isArabic: strings.isArabic),
                   );
                   return;
                 }
@@ -616,7 +616,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               // The copy carries a Latin digit on purpose: the strings keep
               // Latin and the screen writes them in the interface's digits.
               Numerals.of(
-                strings.t(L.autoBackupNote),
+                Numerals.of(strings.t(L.autoBackupNote), isArabic: strings.isArabic),
                 isArabic: strings.isArabic,
               ),
               style: theme.textTheme.bodySmall?.copyWith(

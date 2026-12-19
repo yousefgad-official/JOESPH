@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/settings/data_wipe.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
@@ -410,7 +411,12 @@ class _LockSection extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 if (!PinLock.isAcceptable(pin.text)) {
-                  setState(() => error = strings.t(L.lockPinShort));
+                  setState(
+                    () => error = Numerals.of(
+                      strings.t(L.lockPinShort),
+                      isArabic: strings.isArabic,
+                    ),
+                  );
                   return;
                 }
                 if (pin.text != again.text) {

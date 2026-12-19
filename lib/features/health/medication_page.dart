@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/notifications/medication_reminders.dart';
 import '../../core/notifications/reminder_scheduler.dart';
@@ -211,7 +212,7 @@ class MedicationPage extends ConsumerWidget {
                                 Text(
                                   '${medication.dose ?? ''}'
                                   '${medication.dose == null ? '' : ' · '}'
-                                  '${strings.t(L.medicationAdherence)} '
+                                  '${Numerals.of(strings.t(L.medicationAdherence), isArabic: strings.isArabic)} '
                                   '${entry.adherencePercent}%',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     fontSize: 11,
