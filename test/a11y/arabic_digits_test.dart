@@ -1,5 +1,28 @@
 // The Arabic digit gate.
 //
+// WHAT IT COVERS: the fourteen sections reachable through AppSection, each
+// rendered with real records in a real (in-memory) database. An empty screen
+// passes a text gate without testing anything, which is how a Latin 21:24 in
+// the media library slipped through a green run, so the seed below is part of
+// the gate and not decoration.
+//
+// WHAT IT DOES NOT COVER, and why (an exception list, not an oversight):
+//
+//  - The 24 screens pushed with MaterialPageRoute (note, task, event and
+//    transaction editors, the adhkar chapter page, the reader, the media
+//    player). They need a tap to open, which a rendering test does not do;
+//    the independent tap-through review covers them by pressing every
+//    control on every screen.
+//  - The 34 sheets and dialogs (the add sheet, the tools sheet, the home
+//    customiser, the pickers). Same reason.
+//  - Media and documents: the rows in the database point at files on disk,
+//    and the numbers on those screens (a duration, a page count, a size) come
+//    from the file itself. A fixture row without a file renders the empty
+//    state, so those two screens are checked with real files in the shots.
+//  - The assistant's not-configured state: it needs a second render with no
+//    API key. Until that exists here, it is checked by
+//    test/widget/assistant_settings_note_test.dart.
+//
 // Every screen is rendered in Arabic and every string in the widget tree is
 // read. A Latin digit anywhere fails the test unless the screen and the string
 // are named in [_allowed]. The user's rule: on an Arabic screen a number is
@@ -15,6 +38,9 @@ import 'package:joesph/app/providers.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/data/repositories/drift_assistant_repository.dart';
+import 'package:joesph/data/repositories/drift_audit_repository.dart';
+import 'package:joesph/data/repositories/drift_note_repository.dart';
 import 'package:joesph/data/repositories/drift_budget_repository.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_event_repository.dart';
@@ -27,6 +53,7 @@ import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';
+import 'package:joesph/domain/models/note.dart';
 import 'package:joesph/domain/models/task_item.dart';
 import 'package:joesph/domain/models/txn.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +135,51 @@ Future<void> _seed(AppDatabase db, DateTime now) async {
       updatedAt: now,
     ),
   );
+  // A second, finished task and a second event: a column or a counter that
+  // only ever sees one row can read "1" and look right while being wrong.
+  await DriftTaskRepository(db).save(
+    TaskItem(
+      id: 'k2',
+      title: 'مراجعة تقرير المشروع',
+      priority: TaskPriority.low,
+      status: TaskStatus.done,
+      dueAt: DateTime(2026, 12, 19, 9),
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  await DriftEventRepository(db).save(
+    CalendarEvent(
+      id: 'e2',
+      title: 'موعد دكتور الأسنان',
+      startsAt: DateTime(2026, 12, 19, 13),
+      endsAt: DateTime(2026, 12, 19, 14),
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  final notes = DriftNoteRepository(db);
+  await notes.saveFolder(
+    Folder(id: 'f1', name: 'شغل', createdAt: now),
+  );
+  await notes.save(
+    Note(
+      id: 'n1',
+      title: 'ملاحظات الاجتماع',
+      body: 'المراجعة يوم ١٩ والتسليم بعدها.',
+      folderId: 'f1',
+      tags: const ['شغل'],
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+  final assistant = DriftAssistantRepository(db);
+  await assistant.addMessage('user', 'إيه أكتر حاجة صرفت فيها الشهر ده؟');
+  await assistant.addMessage('assistant', 'أكتر بند هو الإيجار.');
+  final audit = DriftAuditRepository(db);
+  await audit.record('task', 'أضفت مهمة: مراجعة تقرير المشروع');
+  await audit.record('finance', 'سجلت مصروف: سوبر ماركت');
 }
 
 class _Section extends AppSectionNotifier {
