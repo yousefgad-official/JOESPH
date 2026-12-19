@@ -8,6 +8,7 @@ import 'package:joesph/app/providers.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/core/l10n/keys.dart';
+import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_qr_repository.dart';
@@ -23,12 +24,17 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   late AppDatabase db;
 
-  // The bottom bar's own labels, which differ from the full section names.
+  // The four tabs the bar carries today, with the bar's own labels. Everything
+  // else opens from the tools sheet, whose label is the bar's fifth item.
+  //
+  // The bar itself is under review: it moved finance, tasks and calendar into
+  // the sheet, and the client has not ruled on it yet. If it goes back to tabs
+  // this map grows and nothing else here changes.
   const bottomBar = <AppSection, String>{
     AppSection.home: L.navHome,
-    AppSection.finance: L.navFinance,
-    AppSection.notes: L.navTasks,
-    AppSection.calendar: L.navCalendar,
+    AppSection.assistant: S.navChat,
+    AppSection.search: S.searchTitle,
+    AppSection.agent: S.agentTitle,
   };
 
   // An asset load is real file IO, which a widget test does not run: the
@@ -88,9 +94,23 @@ void main() {
       // The bar sits after the page in the tree, so its label is the last one.
       await tester.tap(find.text(strings.t(bottomLabel)).last);
     } else {
-      await tester.tap(find.text(strings.t(L.more)).last);
+      await tester.tap(find.text(strings.t(S.navTools)).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(strings.t(section.labelKey)).last);
+      // The sheet builds its rows lazily, so a section near its end does not
+      // exist until the list is scrolled to it, the way a thumb would.
+      final rowText = find.text(strings.t(section.labelKey));
+      await tester.scrollUntilVisible(
+        rowText,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(Scrollable),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(rowText.last);
     }
     await tester.pumpAndSettle();
   }
