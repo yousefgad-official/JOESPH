@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data/storage_migration.dart';
 import '../../app/sections.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -44,6 +45,16 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   bool _railExtended = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Files the picker left in the cache are moved into the app's storage once,
+    // quietly, after the first frame. A failure here never stops the app.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      StorageMigration(ref.read(databaseProvider)).runOnce();
+    });
+  }
 
   void _select(AppSection section) {
     ref.read(appSectionProvider.notifier).set(section);
