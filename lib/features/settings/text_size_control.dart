@@ -17,7 +17,12 @@ class TextSizeControl extends StatelessWidget {
 
   static const double min = 0.85;
   static const double max = 1.45;
-  static const int steps = 6;
+
+  /// Twelve divisions of 5% each, so 100% is one of the stops. With six
+  /// divisions the stops were 85, 95, 105 ... and the app's own default of
+  /// 100% was not on the slider: settings showed 105% while the app ran at
+  /// 100%, and the first touch jumped the value.
+  static const int steps = 12;
 
   final double value;
   final ValueChanged<double> onChanged;
