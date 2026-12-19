@@ -470,6 +470,16 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           ),
         ],
         const SizedBox(height: Space.m),
+        // What leaves the device, and who bills it. The merge that rebuilt
+        // this sheet dropped it, and the note is the only place the user is
+        // told that the last ten messages travel with every question.
+        Text(
+          strings.t(L.assistantContextNote),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: Space.m),
         Text(
           strings.t(L.assistantKeyNote),
           style: Theme.of(
