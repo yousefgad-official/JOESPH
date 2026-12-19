@@ -160,6 +160,11 @@ jobs:
             adb shell settings put global auto_time 0 || true
             adb shell 'date 121901302026.00' || true
             adb shell date
+            # A drive run reads the VM service line out of logcat. A line left
+            # behind by a stopped app sends it to a dead port and it retries
+            # forever, so the log is cleared and the old instance stopped first.
+            adb logcat -c || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
             mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png
             adb shell 'date 121906002026.00' || true
@@ -179,18 +184,26 @@ jobs:
             adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
             adb emu geo fix 31.3785 31.0409 || true
             sleep 5
+            adb logcat -c || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554
             adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
             adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
+            adb logcat -c || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554
             adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set,user-fixed || true
             adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set,user-fixed || true
             ( sh tools/ci/deny-location-dialog.sh & )
+            adb logcat -c || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=denied -d emulator-5554
             adb shell settings put secure location_mode 0 || true
             adb shell cmd location set-location-enabled false || true
+            adb logcat -c || true
+            adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554
             adb shell settings put secure location_mode 3 || true
             adb shell cmd location set-location-enabled true || true
