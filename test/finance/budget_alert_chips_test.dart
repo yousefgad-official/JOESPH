@@ -64,18 +64,14 @@ void main() {
     }
   });
 
-  test('nothing in the budget screens names an alert threshold', () {
-    for (final path in [
-      'lib/features/finance/budget_editor_page.dart',
-      'lib/features/finance/budgets_tab.dart',
-      'lib/features/finance/widgets/budget_progress_card.dart',
-    ]) {
-      final source = File(path).readAsStringSync();
-      expect(
-        source.contains('alertAt'),
-        isFalse,
-        reason: '$path still names an alert the app does not send',
-      );
-    }
+  // Only the editor: the thresholds themselves are real (BudgetAlertLevel
+  // holds them and BudgetAlertWatcher fires them from the shell), and the card
+  // is right to say so. What was wrong is a row of chips the user could tap
+  // that stored nothing.
+  test('the editor no longer draws the dead threshold chips', () {
+    final source =
+        File('lib/features/finance/budget_editor_page.dart').readAsStringSync();
+    expect(source.contains('alertAt'), isFalse);
+    expect(source.contains('Chip('), isFalse);
   });
 }
