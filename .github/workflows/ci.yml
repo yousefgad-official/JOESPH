@@ -180,6 +180,12 @@ jobs:
             # operating system, and the test names the state it expects so a run
             # that lands in another one fails instead of photographing the wrong
             # thing. A position planted in the emulator is Al Mansurah's.
+            # A fresh install drops every permission, and flutter drive installs
+            # its own debug build. Installing that build once here means drive's
+            # install is an update over the same signature, so the permission
+            # state set below survives it instead of being reset to "not asked".
+            flutter build apk --debug
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk || true
             adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
             adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
             # The emulator answers a read only while it has a fresh fix, so the
