@@ -98,12 +98,14 @@ class _QrPageState extends ConsumerState<QrPage>
               ),
             ),
             const SizedBox(height: Space.m),
+            // With nothing in it the card has no reason to fill the page: it
+            // takes its own height and the empty state stops reading as a gap.
             Expanded(
-              flex: 2,
+              flex: history.isEmpty ? 0 : 2,
               child: SectionCard(
                 // The history list scrolls, so the card gives it the height it
                 // has left instead of asking the list for its natural height.
-                expand: true,
+                expand: history.isNotEmpty,
                 title: strings.t(L.qrHistory),
                 trailing: history.isEmpty
                     ? null
@@ -153,80 +155,64 @@ class _QrPageState extends ConsumerState<QrPage>
   Widget _scanTab(AppStrings strings, ThemeData theme) {
     return Column(
       children: [
-        Expanded(
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: 3 / 4,
-              child: ClipRRect(
-                borderRadius: Radii.cardBorder,
-                // The camera only starts when the user asks for it, so opening this
-                // screen on a device without one (a desktop, or an emulator) never
-                // throws.
-                child: !_scanning
-                    ? Container(
-                        color: theme.colorScheme.surfaceContainerLow,
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.qr_code_scanner,
-                                size: 46,
-                                color: theme.colorScheme.secondary,
-                              ),
-                              const SizedBox(height: Space.s),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Space.l,
-                                ),
-                                child: Text(
-                                  strings.t(L.qrCameraNote),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: Space.m),
-                              AppButton(
-                                label: strings.t(L.qrScanTab),
-                                icon: Icons.photo_camera_outlined,
-                                size: AppButtonSize.sm,
-                                onPressed: () =>
-                                    setState(() => _scanning = true),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : MobileScanner(
-                        controller: _camera,
-                        errorBuilder: (context, error) => Container(
-                          color: theme.colorScheme.surfaceContainerLow,
-                          padding: const EdgeInsets.all(Space.l),
-                          child: Center(
-                            child: Text(
-                              strings.t(L.qrCameraNote),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ),
-                        onDetect: (capture) {
-                          for (final barcode in capture.barcodes) {
-                            final value = barcode.rawValue;
-                            if (value != null && value.isNotEmpty) {
-                              _save(value, format: barcode.format.name);
-                            }
-                          }
-                        },
+        // The camera viewfinder only exists while the camera runs. Idle, the
+        // screen shows a card at its own height: a 3:4 preview with no preview
+        // in it is an empty frame pretending to be one.
+        if (!_scanning)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(Space.l),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: Radii.cardBorder,
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.qr_code_scanner,
+                  size: 40,
+                  color: theme.colorScheme.secondary,
+                ),
+                const SizedBox(height: Space.m),
+                AppButton(
+                  label: strings.t(L.qrScanTab),
+                  icon: Icons.photo_camera_outlined,
+                  size: AppButtonSize.sm,
+                  onPressed: () => setState(() => _scanning = true),
+                ),
+              ],
+            ),
+          )
+        else
+          Expanded(
+            child: ClipRRect(
+              borderRadius: Radii.cardBorder,
+              child: MobileScanner(
+                controller: _camera,
+                errorBuilder: (context, error) => Container(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  padding: const EdgeInsets.all(Space.l),
+                  child: Center(
+                    child: Text(
+                      strings.t(L.qrCameraNote),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
+                    ),
+                  ),
+                ),
+                onDetect: (capture) {
+                  for (final barcode in capture.barcodes) {
+                    final value = barcode.rawValue;
+                    if (value != null && value.isNotEmpty) {
+                      _save(value, format: barcode.format.name);
+                    }
+                  }
+                },
               ),
             ),
           ),
-        ),
         const SizedBox(height: Space.m),
         Row(
           children: [

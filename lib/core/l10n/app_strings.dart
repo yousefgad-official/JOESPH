@@ -374,7 +374,7 @@ class AppStrings {
     L.qrCopied: 'تم النسخ',
     L.qrSaveImage: 'حفظ كصورة',
     L.qrPayloadHint: 'النص أو الرابط',
-    L.assistantNotConfigured: 'المساعد غير مُهيأ بعد. أضف مزودك الخاص (عنوان الخدمة والموديل والمفتاح) من زر الإعدادات، ولن يعمل قبل ذلك.',
+    L.assistantNotConfigured: 'المساعد مش مفعّل بعد. ضيف مزوّدك (عنوان الخدمة والموديل والمفتاح) من زر الإعدادات، ومش هيشتغل قبل كده.',
     L.assistantReady: 'المساعد جاهز. اكتب سؤالك تحت.',
     L.assistantContextNote:
         'كل سؤال بيتبعت مع آخر 10 رسائل عشان السياق، والتكلفة بتتحسب على مزوّد الخدمة اللي إنت حاطط مفتاحه.',
@@ -990,7 +990,7 @@ class AppStrings {
     L.qrCopied: 'Copied',
     L.qrSaveImage: 'Save as image',
     L.qrPayloadHint: 'Text or link',
-    L.assistantNotConfigured: 'The assistant is not set up yet. Add your own provider (base URL, model and key) from the settings button; it will not answer before that.',
+    L.assistantNotConfigured: 'The assistant is not active yet. Add your provider (base URL, model and key) from the settings button; it will not answer before that.',
     L.assistantReady: 'The assistant is ready. Type your question below.',
     L.assistantContextNote:
         'Each question is sent with the last 10 messages for context. Your provider bills you on the key you entered.',
