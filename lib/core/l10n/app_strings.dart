@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'keys.dart';
+import 'screens_strings.dart';
 
 /// Arabic is the default language; English is fully supported.
 ///
@@ -15,14 +16,15 @@ class AppStrings {
 
   String t(String key) {
     final map = isArabic ? _ar : _en;
-    return map[key] ?? _en[key] ?? key;
+    final extra = isArabic ? screensAr : screensEn;
+    return map[key] ?? extra[key] ?? _en[key] ?? screensEn[key] ?? key;
   }
 
   static const List<Locale> supportedLocales = [Locale('ar'), Locale('en')];
 
   /// Exposed for the localization parity test.
-  static const Map<String, String> arabic = _ar;
-  static const Map<String, String> english = _en;
+  static Map<String, String> get arabic => {..._ar, ...screensAr};
+  static Map<String, String> get english => {..._en, ...screensEn};
 
   static const LocalizationsDelegate<AppStrings> delegate = _AppStringsDelegate();
 
@@ -97,6 +99,11 @@ class AppStrings {
     L.customizeHomeReset: 'رجّع الافتراضي',
     L.fileSort: 'الترتيب',
     L.sortNewest: 'الأحدث إضافة',
+    L.kindWordShort: 'وورد',
+    L.kindTextShort: 'نصي',
+    L.kindImageShort: 'صورة',
+    L.emptyMedicationsHint:
+        'سجّل الدوا وجرعته، والتطبيق يذكّرك في وقته — من غير ما يشخّص ولا يغيّر الجرعة.',
     L.sortOldest: 'الأقدم إضافة',
     L.sortName: 'الاسم',
     L.sortSize: 'الحجم',
@@ -261,6 +268,48 @@ class AppStrings {
     L.allGroups: 'الكل',
     L.favouritesOnly: 'المفضلة',
     L.repetition: 'التكرار',
+    L.prayerUseMyLocation: 'استخدم موقعي',
+    L.prayerUseMyLocationWhy:
+        'مش متاح لسه: محتاج إذن الموقع وقراءة الموقع من الجهاز. اختار مدينتك من القائمة دلوقتي.',
+    L.readerFileFailed:
+        'الملف مش موجود على الجهاز، أو مش قادر يتفتح. ضيفه تاني من ملفاتك.',
+    L.readerPreview: 'الصفحة بتترسم من الملف على الجهاز.',
+    L.readerBookmarks: 'العلامات',
+    L.readerOutline: 'الفهرس',
+    L.readerNoOutline:
+        'الكتاب ده صور مسح من غير فهرس رقمي — استخدم شريط الصفحات تحت.',
+    L.readerBookmark: 'علامة مرجعية',
+    L.readerReadingMode: 'وضع القراءة',
+    L.readerEnginePending:
+        'محرك عرض PDF لسه مش مربوط — الصفحة هتترسم هنا زي ما هي في الملف.',
+    L.readerGoToPage: 'روح لصفحة',
+    L.bookAddFromDevice: 'ضيف كتاب من جهازك',
+    L.bookAdding: 'بضيف الكتاب وقراءة صفحاته...',
+    L.bookCopyFailed:
+        'مش قادر أنسخ الملف جوه التطبيق (ممكن المساحة مش كفاية)، فالكتاب ماتضافش.',
+    L.documentCopyFailed:
+        'فيه ملفات ماتضافتش: مش قادر أنسخها جوه التطبيق (ممكن المساحة مش كفاية).',
+    L.bookFileMissing: 'الملف مش موجود',
+    L.bookOnDevice: 'على الجهاز',
+    L.bookFileMissingWhy: 'الملف اتشال من الجهاز. ضيفه تاني من ملفاتك عشان تقرأه.',
+    L.bookRemove: 'شيل الكتاب من المكتبة',
+    L.readingTab: 'القراءة',
+    L.documentsTab: 'المستندات',
+    L.booksEmpty: 'مفيش كتب لسه',
+    L.booksEmptyHint: 'ضيف ملف PDF من جهازك، وهيتقرأ جوّه التطبيق.',
+    L.bookNotDownloaded: 'مش متحمّل',
+    L.bookDownload: 'تحميل',
+    L.bookPause: 'إيقاف مؤقت',
+    L.bookResume: 'يكمّل',
+    L.bookDownloaded: 'محمّل',
+    L.bookContinue: 'استكمال القراءة',
+    L.bookRemoveDownload: 'امسح التحميل',
+    L.bookPagesUnit: 'صفحة',
+    L.bookLibrarySource:
+        'الكتب بتتضاف من ملفات جهازك — مش متضمنة جوه التطبيق.',
+    L.bookDownloadUnavailable: 'مفيش رابط مكتبة متحدد لسه، فالتحميل مش متاح.',
+    L.readMore: 'اقرأ المزيد',
+    L.chooseChapter: 'اختر الباب',
     L.remainingCount: 'المتبقي',
     L.completedToday: 'أتممتها اليوم',
     L.resetToday: 'تصفير اليوم',
@@ -664,6 +713,11 @@ class AppStrings {
     L.customizeHomeReset: 'Back to the default',
     L.fileSort: 'Sort',
     L.sortNewest: 'Newest first',
+    L.kindWordShort: 'Word',
+    L.kindTextShort: 'Text',
+    L.kindImageShort: 'Image',
+    L.emptyMedicationsHint:
+        'Add a medicine and its dose and the app reminds you on time. It never diagnoses or changes a dose.',
     L.sortOldest: 'Oldest first',
     L.sortName: 'Name',
     L.sortSize: 'Size',
@@ -829,6 +883,49 @@ class AppStrings {
     L.allGroups: 'All',
     L.favouritesOnly: 'Favourites',
     L.repetition: 'Repetitions',
+    L.prayerUseMyLocation: 'Use my location',
+    L.prayerUseMyLocationWhy:
+        'Not available yet: it needs location permission and a reading from the device. Pick your city from the list for now.',
+    L.readerFileFailed:
+        'The file is not on the device, or it cannot be opened. Add it again from your files.',
+    L.readerPreview: 'The page is drawn from the file on the device.',
+    L.readerBookmarks: 'Bookmarks',
+    L.readerOutline: 'Contents',
+    L.readerNoOutline:
+        'This book is scanned images with no digital contents. Use the page slider below.',
+    L.readerBookmark: 'Bookmark',
+    L.readerReadingMode: 'Reading mode',
+    L.readerEnginePending:
+        'The PDF engine is not connected yet. The page will be drawn here exactly as it is in the file.',
+    L.readerGoToPage: 'Go to page',
+    L.bookAddFromDevice: 'Add a book from your device',
+    L.bookAdding: 'Adding the book and reading its pages...',
+    L.bookCopyFailed:
+        'The file could not be copied into the app (storage may be full), so the book was not added.',
+    L.documentCopyFailed:
+        'Some files were not added: they could not be copied into the app (storage may be full).',
+    L.bookFileMissing: 'File missing',
+    L.bookOnDevice: 'On device',
+    L.bookFileMissingWhy:
+        'The file was removed from the device. Add it again from your files to read it.',
+    L.bookRemove: 'Remove from the library',
+    L.readingTab: 'Reading',
+    L.documentsTab: 'Documents',
+    L.booksEmpty: 'No books yet',
+    L.booksEmptyHint: 'Add a PDF from your device and read it inside the app.',
+    L.bookNotDownloaded: 'Not downloaded',
+    L.bookDownload: 'Download',
+    L.bookPause: 'Pause',
+    L.bookResume: 'Resume',
+    L.bookDownloaded: 'Downloaded',
+    L.bookContinue: 'Continue reading',
+    L.bookRemoveDownload: 'Remove download',
+    L.bookPagesUnit: 'pages',
+    L.bookLibrarySource:
+        'Books are added from your own files. None are bundled with the app.',
+    L.bookDownloadUnavailable: 'No library link is set yet, so downloading is unavailable.',
+    L.readMore: 'Read more',
+    L.chooseChapter: 'Choose a chapter',
     L.remainingCount: 'Remaining',
     L.completedToday: 'Completed today',
     L.resetToday: 'Reset today',

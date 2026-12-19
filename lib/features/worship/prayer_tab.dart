@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/prayer/prayer_cities.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../core/theme/tokens.dart';
+import 'prayer_location_slot.dart';
 import '../common/section_card.dart';
 
 /// Prayer times, the Hijri date and the Qibla direction, all worked out on the
@@ -40,8 +42,11 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     super.dispose();
   }
 
-  String _clock(DateTime time) =>
-      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  String _clock(DateTime time, {required bool isArabic}) => Numerals.of(
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}',
+    isArabic: isArabic,
+  );
 
   String _remaining(DateTime target) {
     final delta = target.difference(_now);
@@ -153,7 +158,8 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                     Expanded(
                       child: Text(
                         '${strings.t(nextIsPrayer ? L.nextPrayer : L.nextMoment)}'
-                        ' · $nextLabel ${_clock(nextTime)}',
+                        ' · $nextLabel '
+                        '${_clock(nextTime, isArabic: strings.isArabic)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -190,7 +196,7 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                         ),
                       ),
                       Text(
-                        _clock(entry.time),
+                        _clock(entry.time, isArabic: strings.isArabic),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: entry.label == nextLabel
@@ -239,7 +245,10 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${bearing.round()}° · ${compassLabel(bearing)}',
+                      Numerals.of(
+                        '${bearing.round()}° · ${compassLabel(bearing)}',
+                        isArabic: strings.isArabic,
+                      ),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -263,6 +272,8 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
           title: strings.t(L.prayerCity),
           child: Column(
             children: [
+              const PrayerLocationSlot(),
+              const SizedBox(height: Space.m),
               DropdownButtonFormField<String>(
                 initialValue: PrayerCity.all.any((c) => c.name == city) ? city : null,
                 isExpanded: true,

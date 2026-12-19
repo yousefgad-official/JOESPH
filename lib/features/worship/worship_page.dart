@@ -1,4 +1,4 @@
-import '../../core/brand/brand.dart';
+import '../../design/design.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,32 +32,20 @@ class _WorshipPageState extends ConsumerState<WorshipPage>
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final theme = Theme.of(context);
     return PageScaffold(
       title: strings.t(L.adhkar),
       child: Column(
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TabBar(
-              controller: _controller,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              dividerColor: Colors.transparent,
-              labelColor: theme.colorScheme.secondary,
-              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-              indicatorColor: theme.colorScheme.secondary,
-              indicatorSize: TabBarIndicatorSize.label,
-              labelStyle: const TextStyle(
-                fontFamily: Brand.fontLatin,
-                fontFamilyFallback: Brand.fontFallback,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
-              tabs: [
-                Tab(text: strings.t(L.adhkarTab)),
-                Tab(text: strings.t(L.tasbeehTab)),
-                Tab(text: strings.t(L.prayerTab)),
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) => AppSegmentedTabs(
+              expanded: true,
+              index: _controller.index,
+              onChanged: (i) => _controller.animateTo(i),
+              items: [
+                strings.t(L.adhkarTab),
+                strings.t(L.tasbeehTab),
+                strings.t(L.prayerTab),
               ],
             ),
           ),

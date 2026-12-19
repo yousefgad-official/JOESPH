@@ -21,14 +21,14 @@ Future<void> showMoreSheet(
             horizontal: Space.m,
             vertical: Space.s,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          // Every section but home, in a list that scrolls: ten rows do not
+          // fit a short phone, and a section that cannot be reached from the
+          // bar has to be reachable from here.
+          child: ListView(
+            shrinkWrap: true,
             children: [
               for (final section in AppSection.values)
-                if (section != AppSection.home &&
-                    section != AppSection.finance &&
-                    section != AppSection.notes &&
-                    section != AppSection.calendar)
+                if (section != AppSection.home)
                   ListTile(
                     shape: const RoundedRectangleBorder(
                       borderRadius: Radii.cardBorder,

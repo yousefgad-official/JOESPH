@@ -1,156 +1,653 @@
-import '../../core/brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
+import '../../core/format/dates.dart';
+import '../../core/format/money.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
-import '../../core/l10n/keys.dart';
+import '../../core/l10n/category_labels.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
-import '../common/page_scaffold.dart';
-import 'accounts_tab.dart';
-import 'budgets_tab.dart';
-import 'extras_tabs.dart';
-import 'reports_tab.dart';
-import 'transactions_tab.dart';
+import '../../design/app_button.dart';
+import '../../design/app_card.dart';
+import '../../design/app_charts.dart';
+import '../../design/app_list_tile.dart';
+import '../../design/app_progress.dart';
+import '../../design/app_scaffold.dart';
+import '../../design/app_states.dart';
+import '../../domain/models/budget.dart';
+import '../../domain/models/txn.dart';
+import '../finance/transaction_editor_page.dart';
 
-/// Finance and budget: accounts, transactions, budgets and reports in one
-/// section, with a single primary action that follows the open tab.
+/// The finance screen: what you have, where it went, and what is left.
 class FinancePage extends ConsumerStatefulWidget {
-  const FinancePage({super.key});
+  const FinancePage({super.key, this.onOpenMore});
+
+  final VoidCallback? onOpenMore;
 
   @override
   ConsumerState<FinancePage> createState() => _FinancePageState();
 }
 
-class _FinancePageState extends ConsumerState<FinancePage>
-    with SingleTickerProviderStateMixin {
-  late final TabController _controller = TabController(length: 7, vsync: this);
-
-  final _accountsKey = GlobalKey<AccountsTabState>();
-  final _transactionsKey = GlobalKey<TransactionsTabState>();
-  final _budgetsKey = GlobalKey<BudgetsTabState>();
-  final _reportsKey = GlobalKey<ReportsTabState>();
-
-  final _debtsTab = const DebtsTab();
-  final _goalsTab = const GoalsTab();
-  final _recurringTab = const RecurringTab();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(() {
-      if (!_controller.indexIsChanging) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _FinancePageState extends ConsumerState<FinancePage> {
+  bool _hidden = false;
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
-    final theme = Theme.of(context);
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final locale = s.locale.languageCode;
 
-    final action = switch (_controller.index) {
-      0 => FilledButton.icon(
-        onPressed: () => _accountsKey.currentState?.addAccount(),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(strings.t('addAccount')),
-      ),
-      1 => FilledButton.icon(
-        onPressed: () => _transactionsKey.currentState?.addTransaction(),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(strings.t('addTransaction')),
-      ),
-      2 => FilledButton.icon(
-        onPressed: () => _budgetsKey.currentState?.addBudget(),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(strings.t('addBudget')),
-      ),
-      3 => OutlinedButton.icon(
-        onPressed: () => _reportsKey.currentState?.exportCsv(),
-        icon: const Icon(Icons.download_outlined, size: 18),
-        label: Text(strings.t('exportCsv')),
-      ),
-      4 => FilledButton.icon(
-        onPressed: () => _debtsTab.addDebt(context, ref),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(strings.t(L.newDebt)),
-      ),
-      5 => FilledButton.icon(
-        onPressed: () => _goalsTab.addGoal(context, ref),
-        icon: const Icon(Icons.add, size: 18),
-        label: Text(strings.t(L.newGoal)),
-      ),
-      _ => OutlinedButton.icon(
-        onPressed: () => _recurringTab.addRule(context, ref),
-        icon: const Icon(Icons.repeat, size: 18),
-        label: Text(strings.t(L.recurringEntry)),
-      ),
-    };
+    final now = ref.watch(todayProvider);
+    final currency = ref.watch(currencyProvider);
+    final totals = ref.watch(monthTotalsProvider);
+    final balance = ref.watch(totalBalanceProvider);
+    final spend = ref.watch(categorySpendProvider);
+    final budgets = ref.watch(budgetProgressProvider);
+    final recent = ref.watch(recentTransactionsProvider).value ?? const <Txn>[];
+    final categories = ref.watch(categoriesByIdProvider);
+    final trend = ref.watch(trendProvider).value ?? const <MonthlyTotals>[];
 
-    return PageScaffold(
-      title: strings.t('finance'),
-      subtitle: strings.t('transfersNotCounted'),
-      actions: [action],
-      child: Column(
+    String money(int minor) => _hidden
+        ? '••••'
+        : Numerals.of(
+            Money(minor, currency).format(languageCode: s.locale.languageCode),
+            isArabic: ar,
+          );
+
+    // One list feeds the donut and the legend, so every slice has exactly one
+    // legend row and the rows add up to the month's total. Whatever does not
+    // fit in the first four rows is folded into one "other" slice instead of
+    // disappearing from the screen.
+    final slices = <({String label, int minor, Color color})>[
+      for (var i = 0; i < spend.length && i < 4; i++)
+        (
+          label: spend[i].label.isEmpty
+              ? s.t(S.finOther)
+              : categoryLabel(
+                  id: spend[i].categoryId,
+                  storedName: spend[i].label,
+                  strings: s,
+                ),
+          minor: spend[i].totalMinor,
+          color: c.chartPalette[i % c.chartPalette.length],
+        ),
+    ];
+    if (spend.length > 4) {
+      final rest = spend
+          .skip(4)
+          .fold<int>(0, (sum, item) => sum + item.totalMinor);
+      slices.add((
+        label: s.t(S.finOther),
+        minor: rest,
+        color: c.textTertiary,
+      ));
+    }
+
+    return AppPage(
+      header: Row(
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TabBar(
-              controller: _controller,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              dividerColor: Colors.transparent,
-              labelColor: theme.colorScheme.secondary,
-              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-              indicatorColor: theme.colorScheme.secondary,
-              indicatorSize: TabBarIndicatorSize.label,
-              // Seven tabs will not fit a phone; a tighter padding lets more of
-              // them show and keeps the cut at a tab edge instead of mid-word.
-              labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-              labelStyle: const TextStyle(
-                fontFamily: Brand.fontLatin,
-                fontFamilyFallback: Brand.fontFallback,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontFamily: Brand.fontLatin,
-                fontFamilyFallback: Brand.fontFallback,
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
-              ),
-              tabs: [
-                Tab(text: strings.t('accounts')),
-                Tab(text: strings.t('transactions')),
-                Tab(text: strings.t('budgets')),
-                Tab(text: strings.t('reports')),
-                Tab(text: strings.t(L.debtsTab)),
-                Tab(text: strings.t(L.goalsTab)),
-                Tab(text: strings.t(L.recurringTab)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.t(S.finTitle), style: text.headlineMedium),
+                const SizedBox(height: 2),
+                Text(
+                  Numerals.of(Dates.monthYear(now, locale), isArabic: ar),
+                  style: text.bodySmall?.copyWith(color: c.textSecondary),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: Space.s),
-          Expanded(
-            child: TabBarView(
-              controller: _controller,
-              children: [
-                AccountsTab(key: _accountsKey),
-                TransactionsTab(key: _transactionsKey),
-                BudgetsTab(key: _budgetsKey),
-                ReportsTab(key: _reportsKey),
-                _debtsTab,
-                _goalsTab,
-                _recurringTab,
-              ],
+          if (widget.onOpenMore != null) ...[
+            AppIconButton(
+              icon: Icons.grid_view_rounded,
+              tone: AppIconButtonTone.surface,
+              tooltip: s.t(S.moreTitle),
+              onPressed: widget.onOpenMore,
             ),
+            const SizedBox(width: Space.s),
+          ],
+          AppIconButton(
+            icon: Icons.add_rounded,
+            tone: AppIconButtonTone.brand,
+            tooltip: s.t(S.finNewTxn),
+            onPressed: () => _openEditor(context),
           ),
         ],
       ),
+      children: [
+        _BalanceCard(
+          balance: balance,
+          income: totals.incomeMinor,
+          expense: totals.expenseMinor,
+          hidden: _hidden,
+          currency: currency,
+          onToggleHidden: () => setState(() => _hidden = !_hidden),
+        ),
+        const SizedBox(height: Space.xxl),
+        AppSectionHeader(
+          title: s.t(S.finByCategory),
+          subtitle: spend.isEmpty ? null : s.t(S.finMonthSpent),
+        ),
+        const SizedBox(height: Space.m),
+        if (spend.isEmpty)
+          AppCard(
+            child: AppEmptyState(
+              icon: Icons.pie_chart_outline_rounded,
+              title: s.t(S.finNoTxn),
+              message: s.t(S.finNoTxnBody),
+              compact: true,
+              actionLabel: s.t(S.finNewTxn),
+              onAction: () => _openEditor(context),
+            ),
+          )
+        else
+          AppCard(
+            child: Row(
+              children: [
+                AppDonut(
+                  size: 120,
+                  stroke: 16,
+                  segments: [
+                    for (final slice in slices)
+                      AppDonutSegment(
+                        value: slice.minor.toDouble(),
+                        color: slice.color,
+                      ),
+                  ],
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // The centre states the amount the slices add up to, not
+                      // how many categories there are: a number with no unit
+                      // reads as a mystery.
+                      Text(
+                        Numerals.of(
+                          Money(
+                            slices.fold<int>(0, (sum, item) => sum + item.minor),
+                            currency,
+                          ).format(
+                            withSymbol: false,
+                            languageCode: s.locale.languageCode,
+                          ),
+                          isArabic: ar,
+                        ),
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                      Text(
+                        s.t(S.finByCategory).split(' ').first,
+                        style: text.labelSmall?.copyWith(
+                          color: c.textTertiary,
+                          letterSpacing: 0,
+                          fontSize: 9,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.l),
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (final slice in slices)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: slice.color,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: Space.s),
+                              Expanded(
+                                child: Text(
+                                  slice.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall,
+                                ),
+                              ),
+                              const SizedBox(width: Space.s),
+                              Text(
+                                money(slice.minor),
+                                style: text.labelSmall?.copyWith(
+                                  color: c.textSecondary,
+                                  letterSpacing: 0,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (trend.length > 1) ...[
+          const SizedBox(height: Space.xxl),
+          AppSectionHeader(title: s.t(S.finTrend)),
+          const SizedBox(height: Space.m),
+          AppCard(
+            child: AppLineChart(
+              values: [
+                for (final month in trend) month.expenseMinor.toDouble(),
+              ],
+              labels: [
+                for (final month in trend)
+                  Dates.monthShort(
+                    DateTime.parse('${month.periodKey}-01'),
+                    locale,
+                  ),
+              ],
+              height: 110,
+              tone: AppProgressTone.accent,
+            ),
+          ),
+        ],
+        const SizedBox(height: Space.xxl),
+        AppSectionHeader(
+          title: s.t(S.finBudgets),
+          actionLabel: budgets.isEmpty ? null : s.t(S.dashSeeAll),
+        ),
+        const SizedBox(height: Space.m),
+        if (budgets.isEmpty)
+          AppCard(
+            child: AppEmptyState(
+              icon: Icons.savings_outlined,
+              title: s.t(S.finNoBudget),
+              message: s.t(S.finNoBudgetBody),
+              compact: true,
+            ),
+          )
+        else
+          for (final item in budgets.take(3)) ...[
+            _BudgetRow(item: item, currency: currency, hidden: _hidden),
+            const SizedBox(height: Space.s),
+          ],
+        const SizedBox(height: Space.xxl),
+        AppSectionHeader(
+          title: s.t(S.finRecent),
+          actionLabel: recent.isEmpty ? null : s.t(S.dashSeeAll),
+        ),
+        const SizedBox(height: Space.m),
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: Space.xs),
+          child: recent.isEmpty
+              ? AppEmptyState(
+                  icon: Icons.receipt_long_outlined,
+                  title: s.t(S.finNoTxn),
+                  message: s.t(S.finNoTxnBody),
+                  compact: true,
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < recent.length; i++) ...[
+                      if (i > 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Space.l,
+                          ),
+                          child: Divider(color: c.divider, height: 1),
+                        ),
+                      _TxnRow(
+                        txn: recent[i],
+                        label:
+                            recent[i].payee ??
+                            categories[recent[i].categoryId]?.name ??
+                            s.t(S.finNoTxn),
+                        currency: currency,
+                        hidden: _hidden,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                TransactionEditorPage(existing: recent[i]),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+        const SizedBox(height: Space.l),
+        AppButton(
+          label: s.t(S.finNewTxn),
+          icon: Icons.add_rounded,
+          expanded: true,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => _openEditor(context),
+        ),
+      ],
+    );
+  }
+
+  void _openEditor(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const TransactionEditorPage(initialType: TxnType.expense),
+      ),
+    );
+  }
+}
+
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({
+    required this.balance,
+    required this.income,
+    required this.expense,
+    required this.hidden,
+    required this.currency,
+    required this.onToggleHidden,
+  });
+
+  final int balance;
+  final int income;
+  final int expense;
+  final bool hidden;
+  final String currency;
+  final VoidCallback onToggleHidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final onCard = c.isDark ? c.textPrimary : brandWhite;
+    final muted = c.isDark ? c.textSecondary : brandWhite.withValues(alpha: 0.7);
+
+    return AppCard(
+      tone: AppCardTone.navy,
+      padding: const EdgeInsets.all(Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                s.t(S.finTotalBalance),
+                style: text.labelMedium?.copyWith(color: muted),
+              ),
+              const Spacer(),
+              AppIconButton(
+                icon: hidden
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                tone: AppIconButtonTone.plain,
+                size: 34,
+                tooltip: s.t(hidden ? S.finShow : S.finHide),
+                onPressed: onToggleHidden,
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.s),
+          Text(
+            hidden
+                ? '••••••'
+                : Numerals.of(
+                    Money(balance, currency).format(languageCode: s.locale.languageCode),
+                    isArabic: ar,
+                  ),
+            style: text.displayMedium?.copyWith(
+              color: onCard,
+              fontSize: 30,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: Space.l),
+          Row(
+            children: [
+              _FlowChip(
+                icon: Icons.south_west_rounded,
+                label: s.t(S.finIncome),
+                value: hidden
+                    ? '••••'
+                    : Numerals.of(
+                      Money(income, currency)
+                          .format(languageCode: s.locale.languageCode),
+                      isArabic: ar,
+                    ),
+                tone: c.success,
+              ),
+              const SizedBox(width: Space.m),
+              _FlowChip(
+                icon: Icons.north_east_rounded,
+                label: s.t(S.finExpense),
+                value: hidden
+                    ? '••••'
+                    : Numerals.of(
+                      Money(expense, currency)
+                          .format(languageCode: s.locale.languageCode),
+                      isArabic: ar,
+                    ),
+                tone: c.accent,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// The card's own ink: white on navy, so it does not depend on the theme.
+const Color brandWhite = Color(0xFFFFFFFF);
+
+class _FlowChip extends StatelessWidget {
+  const _FlowChip({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.tone,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.s,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(Radii.sm),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 15, color: tone),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: text.labelSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      letterSpacing: 0,
+                      fontSize: 10,
+                    ),
+                  ),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelMedium?.copyWith(
+                      color: Colors.white,
+                      letterSpacing: 0,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BudgetRow extends StatelessWidget {
+  const _BudgetRow({
+    required this.item,
+    required this.currency,
+    required this.hidden,
+  });
+
+  final BudgetProgress item;
+  final String currency;
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final over = item.isOverBudget;
+    return AppCard(
+      padding: const EdgeInsets.all(Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.categoryLabel ?? s.t(S.finBudgetTitle),
+                  style: text.titleSmall,
+                ),
+              ),
+              Text(
+                hidden
+                    ? '••••'
+                    : Numerals.of(
+                        Money(item.remainingMinor.abs(), currency)
+                            .format(languageCode: s.locale.languageCode),
+                        isArabic: ar,
+                      ),
+                style: text.labelMedium?.copyWith(
+                  color: over ? c.danger : c.textPrimary,
+                  letterSpacing: 0,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          AppProgressBar(
+            value: item.ratio,
+            height: 8,
+            tone: over
+                ? AppProgressTone.danger
+                : item.ratio > 0.85
+                ? AppProgressTone.warning
+                : AppProgressTone.brand,
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Text(
+                s.t(over ? S.finOver : S.finLeft),
+                style: text.labelSmall?.copyWith(
+                  color: over ? c.danger : c.textTertiary,
+                  letterSpacing: 0,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                Numerals.of('${item.percent}%', isArabic: ar),
+                style: text.labelSmall?.copyWith(
+                  color: c.textSecondary,
+                  letterSpacing: 0,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TxnRow extends StatelessWidget {
+  const _TxnRow({
+    required this.txn,
+    required this.label,
+    required this.currency,
+    required this.hidden,
+    required this.onTap,
+  });
+
+  final Txn txn;
+  final String label;
+  final String currency;
+  final bool hidden;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final income = txn.type == TxnType.income;
+
+    return AppListTile(
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: income ? c.successSoft : c.accentSoft,
+          borderRadius: BorderRadius.circular(Radii.sm),
+        ),
+        child: Icon(
+          income ? Icons.south_west_rounded : Icons.north_east_rounded,
+          size: 18,
+          color: income ? c.success : c.accent,
+        ),
+      ),
+      title: label,
+      subtitle: Numerals.of(
+        Dates.dayMonth(txn.occurredAt, s.locale.languageCode),
+        isArabic: ar,
+      ),
+      trailing: Text(
+        hidden
+            ? '••••'
+            : Numerals.of(
+                Money(
+                  income ? txn.amountMinor : -txn.amountMinor,
+                  currency,
+                ).format(signed: true),
+                isArabic: ar,
+              ),
+        style: text.labelMedium?.copyWith(
+          color: income ? c.success : c.textPrimary,
+          letterSpacing: 0,
+        ),
+      ),
+      onTap: onTap,
     );
   }
 }

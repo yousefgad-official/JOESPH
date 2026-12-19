@@ -12,6 +12,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/medication.dart';
 import '../common/dialog_utils.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 
@@ -163,33 +164,21 @@ class MedicationPage extends ConsumerWidget {
       title: strings.t(L.health),
       subtitle: strings.t(L.medicationDisclaimer),
       actions: [
-        FilledButton.icon(
+        AppButton(
+          label: strings.t(L.newMedication),
+          icon: Icons.add,
+          size: AppButtonSize.sm,
           onPressed: () => addMedication(context, ref),
-          icon: const Icon(Icons.add, size: 18),
-          label: Text(strings.t(L.newMedication)),
         ),
       ],
       child: today.isEmpty
           ? Center(
-              child: SectionCard(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.medication_outlined,
-                        size: 40, color: theme.colorScheme.secondary),
-                    const SizedBox(height: Space.m),
-                    Text(
-                      strings.t(L.emptyMedications),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: Space.m),
-                    FilledButton.icon(
-                      onPressed: () => addMedication(context, ref),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(strings.t(L.newMedication)),
-                    ),
-                  ],
-                ),
+              // One offer to add a medicine, in the header. The empty card used
+              // to repeat the same button, so the screen asked twice.
+              child: AppEmptyState(
+                icon: Icons.medication_outlined,
+                title: strings.t(L.emptyMedications),
+                message: strings.t(L.emptyMedicationsHint),
               ),
             )
           : ListView.separated(

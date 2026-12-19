@@ -13,6 +13,7 @@ import 'package:joesph/data/repositories/drift_habit_repository.dart';
 import 'package:joesph/domain/models/medication.dart';
 import 'package:joesph/data/repositories/drift_medication_repository.dart';
 import 'package:joesph/data/repositories/drift_audit_repository.dart';
+import 'package:joesph/data/repositories/drift_document_repository.dart';
 
 /// The app shipped v1 with finance only. v2 adds notes, tasks and the calendar.
 /// This test proves the upgrade path keeps the user's money data and adds the
@@ -157,7 +158,9 @@ void main() {
     await DriftAuditRepository(upgraded).record('test', 'migration');
     expect((await DriftAuditRepository(upgraded).watchRecent().first).length, 1);
 
-    expect(upgraded.schemaVersion, 12);
+    // The schema has moved past 12 since this test was written; what it is
+    // about is the v1 rows surviving, not the number.
+    expect(upgraded.schemaVersion, 13);
   });
 
   test('upgrading v11 to v12 keeps the recurring rule and adds its due day',
@@ -217,6 +220,37 @@ void main() {
       isNull,
       reason: 'the old rule had no due day, and the upgrade must not invent one',
     );
-    expect(upgraded.schemaVersion, 12);
+    expect(upgraded.schemaVersion, 13);
+  });
+
+  test('upgrading v12 to v13 adds the reading library and keeps documents',
+      () async {
+    final directory = Directory.systemTemp.createTempSync('joesph_v12');
+    final file = File('${directory.path}${Platform.pathSeparator}v12.sqlite');
+
+    final v12 = AppDatabase(NativeDatabase(file));
+    await DriftDocumentRepository(v12).add(
+      path: '/data/user/0/app/files/doc-1.pdf',
+      title: 'عقد',
+      sizeBytes: 4096,
+    );
+    // Shape it the way v12 was: no books table at all.
+    await v12.customStatement('DROP TABLE IF EXISTS books');
+    await v12.customStatement('PRAGMA user_version = 12');
+    await v12.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(() async {
+      await upgraded.close();
+      directory.deleteSync(recursive: true);
+    });
+
+    // The table v13 promises exists, and the document the user added in v12 is
+    // still there with the path the app copied into its own storage.
+    await upgraded.customStatement('SELECT COUNT(*) FROM books');
+    final document = (await upgraded.select(upgraded.documents).get()).single;
+    expect(document.title, 'عقد');
+    expect(document.path, '/data/user/0/app/files/doc-1.pdf');
+    expect(upgraded.schemaVersion, 13);
   });
 }

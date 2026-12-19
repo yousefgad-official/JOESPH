@@ -1,375 +1,356 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../brand/brand.dart';
+import 'app_colors.dart';
 import 'tokens.dart';
 
-/// Semantic colours that are not part of the Material colour scheme.
-@immutable
-class JoesphColors extends ThemeExtension<JoesphColors> {
-  const JoesphColors({
-    required this.success,
-    required this.warning,
-    required this.danger,
-    required this.accent,
-    required this.chartPalette,
-    required this.cardBorder,
-  });
+export 'app_colors.dart';
 
-  final Color success;
-  final Color warning;
-  final Color danger;
-  final Color accent;
-  final List<Color> chartPalette;
-  final Color cardBorder;
-
-  static const JoesphColors dark = JoesphColors(
-    success: Brand.successGreen,
-    warning: Brand.warningAmber,
-    danger: Brand.dangerRed,
-    accent: Brand.accentOrange,
-    cardBorder: Color(0x1FD9A441),
-    chartPalette: [
-      Color(0xFFD9A441),
-      Color(0xFF4E79A7),
-      Color(0xFF23865A),
-      Color(0xFFC44747),
-      Color(0xFF8C6BB1),
-      Color(0xFFC88724),
-      Color(0xFF2E9CA8),
-      Color(0xFFA96E16),
-    ],
-  );
-
-  static const JoesphColors light = JoesphColors(
-    success: Brand.successGreen,
-    warning: Color(0xFF8A5C0C),
-    danger: Brand.dangerRed,
-    accent: Brand.orangeDeep,
-    cardBorder: Color(0x1A101C2B),
-    chartPalette: [
-      Color(0xFFD9A441),
-      Color(0xFF263B59),
-      Color(0xFF23865A),
-      Color(0xFFC44747),
-      Color(0xFF7A5AA0),
-      Color(0xFFC88724),
-      Color(0xFF2E9CA8),
-      Color(0xFFA96E16),
-    ],
-  );
-
-  @override
-  JoesphColors copyWith({
-    Color? success,
-    Color? warning,
-    Color? danger,
-    Color? accent,
-    List<Color>? chartPalette,
-    Color? cardBorder,
-  }) {
-    return JoesphColors(
-      success: success ?? this.success,
-      warning: warning ?? this.warning,
-      danger: danger ?? this.danger,
-      accent: accent ?? this.accent,
-      chartPalette: chartPalette ?? this.chartPalette,
-      cardBorder: cardBorder ?? this.cardBorder,
-    );
-  }
-
-  @override
-  JoesphColors lerp(ThemeExtension<JoesphColors>? other, double t) {
-    if (other is! JoesphColors) return this;
-    return JoesphColors(
-      success: Color.lerp(success, other.success, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
-      danger: Color.lerp(danger, other.danger, t)!,
-      accent: Color.lerp(accent, other.accent, t)!,
-      cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
-      chartPalette: t < 0.5 ? chartPalette : other.chartPalette,
-    );
-  }
-}
-
-extension JoesphColorsContext on BuildContext {
-  JoesphColors get colors =>
-      Theme.of(this).extension<JoesphColors>() ?? JoesphColors.light;
-}
-
+/// The two themes, built from the same tokens.
+///
+/// A theme is built for a language, because the type changes with it: Arabic is
+/// set in Tajawal, English in Montserrat. Nothing else changes, so the two
+/// languages are one design.
 class AppTheme {
   const AppTheme._();
 
-  static const String fontFamily = Brand.fontLatin;
-  static const List<String> fontFallback = Brand.fontFallback;
+  static String fontFamily(String languageCode) =>
+      languageCode == 'ar' ? Brand.fontArabic : Brand.fontLatin;
 
-  static ThemeData light() {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: Brand.cobalt,
-      onPrimary: Brand.pureWhite,
-      primaryContainer: Color(0xFFDDE4FD),
-      onPrimaryContainer: Color(0xFF10204F),
-      // The accent orange is a fill colour: as text on white it is 3.1:1. In
-      // the light theme it is darkened to 5.9:1 for words, and a fill carries
-      // the dark navy on top of it (5.3:1).
-      secondary: Brand.orangeDeep,
-      onSecondary: Brand.pureWhite,
-      secondaryContainer: Color(0xFFFBDDD6),
-      onSecondaryContainer: Color(0xFF6B2210),
-      tertiary: Brand.cobalt,
+  static ThemeData light({String languageCode = 'ar'}) =>
+      _build(JoesphColors.light, languageCode);
+
+  static ThemeData dark({String languageCode = 'ar'}) =>
+      _build(JoesphColors.dark, languageCode);
+
+  /// The type scale. Nine steps, no more: a screen that needs a tenth size is
+  /// a screen with a hierarchy problem.
+  static TextTheme textTheme(String family, JoesphColors c) {
+    final isAr = family == Brand.fontArabic;
+    // Arabic sits lower on the line than Latin at the same point size, so the
+    // line height is opened up a little rather than the size being pushed.
+    final lh = isAr ? 1.09 : 1.0;
+    TextStyle s(
+      double size,
+      double height,
+      FontWeight weight, {
+      double? tracking,
+      Color? color,
+    }) => TextStyle(
+      fontFamily: family,
+      fontFamilyFallback: const [Brand.fontArabic, Brand.fontLatin],
+      fontSize: size,
+      height: (height / size) * lh,
+      fontWeight: weight,
+      letterSpacing: tracking,
+      color: color ?? c.textPrimary,
+    );
+
+    return TextTheme(
+      displayLarge: s(34, 42, FontWeight.w700),
+      displayMedium: s(28, 36, FontWeight.w700),
+      displaySmall: s(24, 32, FontWeight.w700),
+      headlineLarge: s(24, 32, FontWeight.w700),
+      headlineMedium: s(20, 28, FontWeight.w700),
+      headlineSmall: s(18, 26, FontWeight.w600),
+      titleLarge: s(17, 26, FontWeight.w600),
+      titleMedium: s(16, 24, FontWeight.w600),
+      titleSmall: s(15, 22, FontWeight.w600),
+      bodyLarge: s(15, 24, FontWeight.w400),
+      bodyMedium: s(14, 22, FontWeight.w400),
+      bodySmall: s(13, 20, FontWeight.w400),
+      labelLarge: s(14, 20, FontWeight.w600),
+      labelMedium: s(12, 17, FontWeight.w600),
+      labelSmall: s(11, 15, FontWeight.w600, tracking: 0.06),
+    ).apply(
+      bodyColor: c.textPrimary,
+      displayColor: c.textPrimary,
+      decorationColor: c.textSecondary,
+    );
+  }
+
+  static ThemeData _build(JoesphColors c, String languageCode) {
+    final family = fontFamily(languageCode);
+    final text = textTheme(family, c);
+    final isDark = c.isDark;
+
+    final scheme = ColorScheme(
+      brightness: isDark ? Brightness.dark : Brightness.light,
+      primary: c.primary,
+      onPrimary: c.onPrimary,
+      primaryContainer: c.primarySoft,
+      onPrimaryContainer: c.textPrimary,
+      secondary: c.brand,
+      onSecondary: c.onBrand,
+      secondaryContainer: c.brandSoft,
+      onSecondaryContainer: c.textPrimary,
+      tertiary: c.accent,
       onTertiary: Brand.pureWhite,
-      error: Brand.dangerRed,
+      error: c.danger,
       onError: Brand.pureWhite,
-      surface: Brand.pureWhite,
-      onSurface: Brand.darkNavy,
-      surfaceContainerHighest: Brand.cream,
-      onSurfaceVariant: Color(0xFF4A4F5A),
-      outline: Color(0xFFCFC9BC),
-      outlineVariant: Color(0xFFE7E1D4),
-      shadow: Color(0x1A1C1E25),
+      surface: c.surface,
+      onSurface: c.textPrimary,
+      surfaceContainerHighest: c.surfaceAlt,
+      onSurfaceVariant: c.textSecondary,
+      outline: c.border,
+      outlineVariant: c.divider,
+      shadow: c.shadow,
     );
-    return _base(scheme, JoesphColors.light).copyWith(
-      scaffoldBackgroundColor: Brand.cream,
-    );
-  }
 
-  static ThemeData dark() {
-    const scheme = ColorScheme(
-      brightness: Brightness.dark,
-      primary: Brand.cobalt,
-      onPrimary: Brand.pureWhite,
-      primaryContainer: Color(0xFF1B2A6B),
-      onPrimaryContainer: Color(0xFFDDE4FD),
-      secondary: Brand.accentOrange,
-      onSecondary: Brand.darkNavy,
-      secondaryContainer: Color(0xFF3A2A28),
-      onSecondaryContainer: Color(0xFFFFD9CF),
-      tertiary: Color(0xFF9DB4FF),
-      onTertiary: Brand.darkNavy,
-      error: Color(0xFFF08A85),
-      onError: Brand.darkNavy,
-      surface: Brand.surfaceDark,
-      onSurface: Brand.pureWhite,
-      surfaceContainerHighest: Brand.surfaceDarkElevated,
-      onSurfaceVariant: Color(0xFFB9BDC7),
-      outline: Color(0xFF44485A),
-      outlineVariant: Color(0xFF33374A),
-      shadow: Color(0x66000000),
-    );
-    return _base(scheme, JoesphColors.dark).copyWith(
-      scaffoldBackgroundColor: Brand.darkNavy,
-    );
-  }
-
-  static ThemeData _base(ColorScheme scheme, JoesphColors colors) {
-    final isDark = scheme.brightness == Brightness.dark;
-    // The accent as a word or an icon: the full orange on a dark surface, the
-    // darkened one on a light surface, where 3.1:1 is not readable.
-    final accent = isDark ? Brand.accentOrange : Brand.orangeDeep;
     final base = ThemeData(
       useMaterial3: true,
+      brightness: isDark ? Brightness.dark : Brightness.light,
       colorScheme: scheme,
-      fontFamily: fontFamily,
-      fontFamilyFallback: fontFallback,
-      extensions: [colors],
+      fontFamily: family,
+      fontFamilyFallback: const [Brand.fontArabic, Brand.fontLatin],
+      textTheme: text,
+      extensions: [c],
+      scaffoldBackgroundColor: c.bg,
+      canvasColor: c.bg,
+      splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
 
-    final textTheme = base.textTheme
-        .apply(
-          fontFamily: fontFamily,
-          fontFamilyFallback: fontFallback,
-          bodyColor: scheme.onSurface,
-          displayColor: scheme.onSurface,
-        )
-        .copyWith(
-          headlineMedium: base.textTheme.headlineMedium?.copyWith(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0,
-          ),
-          titleLarge: base.textTheme.titleLarge?.copyWith(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w700,
-          ),
-          titleMedium: base.textTheme.titleMedium?.copyWith(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w600,
-          ),
-          labelLarge: base.textTheme.labelLarge?.copyWith(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w600,
-          ),
-        );
-
     return base.copyWith(
-      textTheme: textTheme,
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant,
+        color: c.divider,
         thickness: 1,
         space: 1,
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface,
+        color: c.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: Radii.panelBorder,
-          side: BorderSide(color: colors.cardBorder),
+          side: BorderSide(color: c.border),
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: isDark ? Brand.darkNavy : Brand.pureWhite,
-        foregroundColor: scheme.onSurface,
+        backgroundColor: c.bg,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: c.textPrimary,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: scheme.onSurface,
-          fontSize: 20,
-        ),
+        titleTextStyle: text.titleLarge,
+        iconTheme: IconThemeData(color: c.textPrimary, size: 22),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: isDark ? Brand.surfaceDark : Brand.pureWhite,
-        indicatorColor: accent.withValues(alpha: isDark ? 0.22 : 0.18),
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
         elevation: 0,
-        height: 68,
+        height: Layout.bottomBarHeight,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontFamily: fontFamily,
+          (states) => text.labelSmall?.copyWith(
             fontSize: 11,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? accent
-                : scheme.onSurfaceVariant,
+                ? c.brand
+                : c.textTertiary,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            size: 22,
+            size: 23,
             color: states.contains(WidgetState.selected)
-                ? accent
-                : scheme.onSurfaceVariant,
+                ? c.brand
+                : c.textTertiary,
           ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: isDark ? Brand.surfaceDark : Brand.pureWhite,
-        indicatorColor: accent.withValues(alpha: isDark ? 0.22 : 0.18),
-        selectedIconTheme: IconThemeData(color: accent),
-        unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
-        selectedLabelTextStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontFamilyFallback: fontFallback,
-          fontWeight: FontWeight.w700,
-          color: accent,
-          fontSize: 12,
-        ),
-        unselectedLabelTextStyle: TextStyle(
-          fontFamily: fontFamily,
-          color: scheme.onSurfaceVariant,
-          fontSize: 12,
+        backgroundColor: c.surface,
+        indicatorColor: c.brandSoft,
+        selectedIconTheme: IconThemeData(color: c.brand),
+        unselectedIconTheme: IconThemeData(color: c.textTertiary),
+        selectedLabelTextStyle: text.labelMedium?.copyWith(color: c.brand),
+        unselectedLabelTextStyle: text.labelMedium?.copyWith(
+          color: c.textSecondary,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? Brand.surfaceDarkElevated : Brand.pureWhite,
+        fillColor: c.surfaceAlt,
+        hintStyle: text.bodyMedium?.copyWith(color: c.textTertiary),
+        labelStyle: text.bodyMedium?.copyWith(color: c.textSecondary),
+        helperStyle: text.bodySmall?.copyWith(color: c.textTertiary),
+        errorStyle: text.bodySmall?.copyWith(color: c.danger),
+        prefixIconColor: c.textTertiary,
+        suffixIconColor: c.textTertiary,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: Space.l,
           vertical: Space.m,
         ),
         border: OutlineInputBorder(
-          borderRadius: Radii.cardBorder,
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderRadius: Radii.fieldBorder,
+          borderSide: BorderSide(color: c.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: Radii.cardBorder,
-          borderSide: BorderSide(color: scheme.outlineVariant),
+          borderRadius: Radii.fieldBorder,
+          borderSide: BorderSide(color: c.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: Radii.cardBorder,
-          borderSide: BorderSide(color: accent, width: 1.6),
+          borderRadius: Radii.fieldBorder,
+          borderSide: BorderSide(color: c.brand, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: Radii.cardBorder,
-          borderSide: BorderSide(color: scheme.error),
+          borderRadius: Radii.fieldBorder,
+          borderSide: BorderSide(color: c.danger),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: Radii.fieldBorder,
+          borderSide: BorderSide(color: c.danger, width: 1.6),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: Radii.fieldBorder,
+          borderSide: BorderSide(color: c.divider),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: Brand.cobalt,
-          foregroundColor: Brand.pureWhite,
-          minimumSize: const Size(0, 48),
-          textStyle: const TextStyle(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-          shape: const RoundedRectangleBorder(borderRadius: Radii.cardBorder),
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
+          disabledBackgroundColor: c.primarySoft,
+          disabledForegroundColor: c.textTertiary,
+          minimumSize: const Size(0, 52),
+          textStyle: text.labelLarge?.copyWith(fontSize: 15),
+          shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: scheme.onSurface,
-          minimumSize: const Size(0, 48),
-          side: BorderSide(color: scheme.outline),
-          shape: const RoundedRectangleBorder(borderRadius: Radii.cardBorder),
-          textStyle: const TextStyle(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w600,
-            fontSize: 15,
-          ),
+          foregroundColor: c.textPrimary,
+          minimumSize: const Size(0, 52),
+          side: BorderSide(color: c.border),
+          textStyle: text.labelLarge,
+          shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: accent,
-          textStyle: const TextStyle(
-            fontFamily: fontFamily,
-            fontWeight: FontWeight.w600,
-          ),
+          foregroundColor: c.brand,
+          textStyle: text.labelLarge,
+          shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         ),
       ),
-      chipTheme: base.chipTheme.copyWith(
-        backgroundColor: isDark ? Brand.surfaceDarkElevated : Brand.cream,
-        side: BorderSide(color: colors.cardBorder),
-        shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
-        labelStyle: TextStyle(
-          fontFamily: fontFamily,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: c.textPrimary,
+          minimumSize: const Size(Layout.touchTarget, Layout.touchTarget),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: c.surfaceAlt,
+        selectedColor: c.primary,
+        side: BorderSide(color: c.border),
+        shape: const StadiumBorder(),
+        labelStyle: text.labelMedium,
+        secondaryLabelStyle: text.labelMedium?.copyWith(color: c.onPrimary),
+        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 6),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(borderRadius: Radii.panelBorder),
+        titleTextStyle: text.headlineSmall,
+        contentTextStyle: text.bodyMedium?.copyWith(color: c.textSecondary),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: c.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl)),
+        ),
+        dragHandleColor: c.border,
+        showDragHandle: false,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? Brand.surfaceDarkElevated : Brand.darkNavy,
-        contentTextStyle: const TextStyle(
-          fontFamily: fontFamily,
-          color: Brand.pureWhite,
+        backgroundColor: isDark ? c.surfaceAlt : Brand.darkNavy,
+        contentTextStyle: text.bodyMedium?.copyWith(color: Brand.pureWhite),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.smBorder),
+        elevation: 0,
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: c.textSecondary,
+        textColor: c.textPrimary,
+        titleTextStyle: text.titleSmall,
+        subtitleTextStyle: text.bodySmall?.copyWith(color: c.textSecondary),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.mdBorder),
+        contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.onBrand : c.surface,
         ),
-        shape: const RoundedRectangleBorder(borderRadius: Radii.cardBorder),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.brand : c.surfaceAlt,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.brand : c.border,
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.primary : Colors.transparent,
+        ),
+        checkColor: WidgetStatePropertyAll(c.onPrimary),
+        side: BorderSide(color: c.border, width: 1.6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? c.primary : c.border,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.brand,
+        linearTrackColor: c.surfaceAlt,
+        circularTrackColor: Colors.transparent,
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: c.textPrimary,
+        unselectedLabelColor: c.textTertiary,
+        labelStyle: text.labelLarge,
+        unselectedLabelStyle: text.labelLarge?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+        indicatorColor: c.primary,
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: Colors.transparent,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: isDark ? c.surfaceAlt : Brand.darkNavy,
+          borderRadius: Radii.xsBorder,
+        ),
+        textStyle: text.labelSmall?.copyWith(
+          color: Brand.pureWhite,
+          letterSpacing: 0,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.s,
+        ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          textStyle: const WidgetStatePropertyAll(
-            TextStyle(
-              fontFamily: fontFamily,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),
-          ),
+          textStyle: WidgetStatePropertyAll(text.labelMedium),
           shape: const WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: Radii.cardBorder),
+            RoundedRectangleBorder(borderRadius: Radii.chipBorder),
           ),
         ),
       ),
+      splashColor: c.brand.withValues(alpha: 0.06),
+      highlightColor: c.brand.withValues(alpha: 0.04),
     );
   }
 }

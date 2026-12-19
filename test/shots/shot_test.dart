@@ -1,0 +1,639 @@
+// Renders the real app to PNG files: one image per screen and variant.
+//
+// Run with:  flutter test --update-goldens test/shots/shot_test.dart
+//
+// The images come from the real widget tree: the shell, the providers, the
+// widgets the user runs, reading a seeded local database. They are not mock-ups.
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:joesph/app/app.dart';
+import 'package:joesph/app/providers.dart';
+import 'package:joesph/app/sections.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/data/repositories/drift_audit_repository.dart';
+import 'package:joesph/data/repositories/drift_budget_repository.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_event_repository.dart';
+import 'package:joesph/data/repositories/drift_habit_repository.dart';
+import 'package:joesph/data/repositories/drift_task_repository.dart';
+import 'package:joesph/data/repositories/drift_transaction_repository.dart';
+import 'package:joesph/data/repositories/drift_assistant_repository.dart';
+import 'package:joesph/domain/models/account.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/theme/app_theme.dart';
+import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/features/documents/reader_page.dart';
+import 'package:joesph/domain/models/book.dart';
+import 'package:joesph/data/repositories/memory_book_repository.dart';
+import 'package:joesph/domain/models/budget.dart';
+import 'package:joesph/domain/models/calendar_event.dart';
+import 'package:joesph/domain/models/habit.dart';
+import 'package:joesph/domain/models/task_item.dart';
+import 'package:joesph/domain/models/txn.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+}
+
+/// Books for the capture only. The app ships an empty library, so this is what
+/// lets the row design (a book on the device, a book whose file went missing)
+/// be seen at all. Titles, authors, page counts and sizes are the user's own.
+class _FixtureBooks extends MemoryBookRepository {
+  _FixtureBooks()
+    : super(
+        books: const [
+          Book(
+            id: 'b1',
+            title: 'كتاب التوحيد',
+            author: 'محمد بن عبد الوهاب',
+            pages: 168,
+            sizeBytes: 3250586,
+            filePath: '/device/books/tawheed.pdf',
+            lastPage: 42,
+          ),
+          Book(
+            id: 'b2',
+            title: 'صحيح الترغيب والترهيب',
+            author: 'ابن رجب الحنبلي',
+            pages: 586,
+            sizeBytes: 11324621,
+            filePath: '/device/books/targheeb.pdf',
+            lastPage: 120,
+          ),
+          Book(
+            id: 'b3',
+            title: 'شرح الأربعين النووية',
+            author: 'ابن عثيمين',
+            pages: 458,
+            sizeBytes: 9017754,
+            filePath: '/device/books/arbaeen.pdf',
+          ),
+          Book(
+            id: 'b4',
+            title: 'رياض الصالحين',
+            author: 'النووي',
+            pages: 552,
+            sizeBytes: 12373197,
+          ),
+        ],
+      );
+
+  static Book get sample => const Book(
+    id: 'b1',
+    title: 'كتاب التوحيد',
+    author: 'محمد بن عبد الوهاب',
+    pages: 168,
+    sizeBytes: 3250586,
+    filePath: '/device/books/tawheed.pdf',
+    lastPage: 42,
+  );
+}
+
+class _Section extends AppSectionNotifier {
+  _Section(this.section);
+  final AppSection section;
+
+  @override
+  AppSection build() => section;
+}
+
+var _booksFixture = false;
+
+void main() {
+  final now = DateTime(2026, 12, 19, 9, 41);
+  late AppDatabase db;
+
+  setUpAll(() async {
+    await _loadFont('Tajawal', [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+      'assets/fonts/Tajawal-ExtraBold.ttf',
+    ]);
+    await _loadFont('Montserrat', [
+      'assets/fonts/Montserrat-Regular.ttf',
+      'assets/fonts/Montserrat-Medium.ttf',
+      'assets/fonts/Montserrat-SemiBold.ttf',
+      'assets/fonts/Montserrat-Bold.ttf',
+      'assets/fonts/Montserrat-ExtraBold.ttf',
+    ]);
+    // The icon font ships with the SDK, not with the app: a widget test has to
+    // load it or every icon renders as an empty box.
+    final iconFont = File(
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/sdk/flutter'}'
+      '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
+    if (iconFont.existsSync()) {
+      await _loadFont('MaterialIcons', [iconFont.path]);
+    }
+  });
+
+  setUp(() async {
+    debugDisableShadows = false;
+    db = AppDatabase(NativeDatabase.memory());
+    await DriftCategoryRepository(db).ensureDefaults();
+
+    final accounts = DriftAccountRepository(db);
+    await accounts.save(
+      Account(
+        id: 'acc-cash',
+        name: 'المحفظة النقدية',
+        type: AccountType.cash,
+        openingBalanceMinor: 420000,
+        currency: 'EGP',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await accounts.save(
+      Account(
+        id: 'acc-bank',
+        name: 'البنك الأهلي',
+        type: AccountType.bank,
+        openingBalanceMinor: 1950000,
+        currency: 'EGP',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final categories = await DriftCategoryRepository(db).getCategories();
+    final expenseCats = categories
+        .where((c) => c.kind.name == 'expense')
+        .toList();
+    String cat(int i) =>
+        expenseCats.isEmpty ? '' : expenseCats[i % expenseCats.length].id;
+
+    final txns = DriftTransactionRepository(db);
+    Future<void> add(
+      String id,
+      TxnType type,
+      int minor,
+      int day,
+      String payee,
+      int catIndex,
+    ) => txns.save(
+      Txn(
+        id: id,
+        type: type,
+        amountMinor: minor,
+        currency: 'EGP',
+        occurredAt: DateTime(2026, 12, day, 12),
+        accountId: 'acc-bank',
+        categoryId: type == TxnType.expense ? cat(catIndex) : null,
+        payee: payee,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await add('t1', TxnType.income, 1850000, 1, 'الراتب', 0);
+    await add('t2', TxnType.expense, 145000, 3, 'سوبر ماركت سعودي', 0);
+    await add('t3', TxnType.expense, 38000, 5, 'كافيه دي نور', 1);
+    await add('t4', TxnType.expense, 62000, 8, 'بنزين', 2);
+    await add('t5', TxnType.expense, 550000, 10, 'إيجار الشقة', 3);
+    await add('t6', TxnType.expense, 24000, 14, 'اشتراك الإنترنت', 4);
+    await add('t7', TxnType.expense, 17500, 16, 'أوبر', 5);
+
+    // Real records through the real repository, so the agent's activity list
+    // shows what the app actually wrote, not text invented for a picture.
+    final audit = DriftAuditRepository(db);
+    await audit.record('task', 'أضفت مهمة: مراجعة تقرير المشروع');
+    await audit.record('finance', 'سجلت مصروف: سوبر ماركت سعودي 1450');
+    await audit.record('agent_permission', 'قراءة المالية: اتفعلت');
+
+    final budgets = DriftBudgetRepository(db);
+    await budgets.save(
+      Budget(
+        id: 'b1',
+        periodKey: '2026-12',
+        limitMinor: 900000,
+        currency: 'EGP',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    for (var i = 0; i < 2 && i < expenseCats.length; i++) {
+      await budgets.save(
+        Budget(
+          id: 'b${i + 2}',
+          periodKey: '2026-12',
+          categoryId: expenseCats[i].id,
+          limitMinor: i == 0 ? 400000 : 120000,
+          currency: 'EGP',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+
+    final tasks = DriftTaskRepository(db);
+    final projects = [
+      Project(
+        id: 'p1',
+        name: 'شغل',
+        colorHex: '#2857EC',
+        createdAt: now,
+      ),
+      Project(
+        id: 'p2',
+        name: 'بيت',
+        colorHex: '#F06647',
+        createdAt: now,
+      ),
+    ];
+    for (final project in projects) {
+      await tasks.saveProject(project);
+    }
+    Future<void> task(
+      String id,
+      String title,
+      int? hour,
+      TaskPriority priority,
+      TaskStatus status,
+      String project,
+      int day,
+    ) => tasks.save(
+      TaskItem(
+        id: id,
+        title: title,
+        projectId: project,
+        priority: priority,
+        status: status,
+        dueAt: DateTime(2026, 12, day, hour ?? 12),
+        completedAt: status == TaskStatus.done ? now : null,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await task('k1', 'مراجعة تقرير المشروع', 11, TaskPriority.high, TaskStatus.open, 'p1', 19);
+    await task('k2', 'مكالمة مع أحمد عن العرض', 14, TaskPriority.normal, TaskStatus.open, 'p1', 19);
+    await task('k3', 'دفع فاتورة الكهرباء', 20, TaskPriority.high, TaskStatus.open, 'p2', 17);
+    await task('k4', 'تمرين الجيم', 18, TaskPriority.normal, TaskStatus.done, 'p2', 19);
+    await task('k5', 'قراءة ٢٠ صفحة', 22, TaskPriority.low, TaskStatus.open, 'p2', 20);
+    await task('k6', 'ترتيب المكتب', 10, TaskPriority.low, TaskStatus.done, 'p2', 19);
+
+    final events = DriftEventRepository(db);
+    Future<void> event(
+      String id,
+      String title,
+      int startHour,
+      int endHour,
+      String? place,
+    ) => events.save(
+      CalendarEvent(
+        id: id,
+        title: title,
+        location: place,
+        startsAt: DateTime(2026, 12, 19, startHour),
+        endsAt: DateTime(2026, 12, 19, endHour),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await event('e1', 'اجتماع الفريق', 10, 11, 'أونلاين');
+    await event('e2', 'موعد دكتور الأسنان', 13, 14, 'عيادة النيل');
+    await event('e3', 'عشاء مع العيلة', 20, 22, 'المنصورة');
+
+    final habits = DriftHabitRepository(db);
+    for (final habit in [
+      ('h1', 'قراءة', '1111111'),
+      ('h2', 'رياضة', '1010100'),
+      ('h3', 'ماء ٢ لتر', '1111111'),
+    ]) {
+      await habits.saveHabit(
+        Habit(
+          id: habit.$1,
+          name: habit.$2,
+          schedule: habit.$3,
+          createdAt: now,
+        ),
+      );
+    }
+    for (var back = 0; back < 5; back++) {
+      for (final id in ['h1', 'h3']) {
+        await habits.setDone(
+          id,
+          '2026-12-${(19 - back).toString().padLeft(2, '0')}',
+          true,
+        );
+      }
+    }
+
+    final assistant = DriftAssistantRepository(db);
+    await assistant.addMessage(
+      'user',
+      'إيه أكتر حاجة صرفت فيها الشهر ده؟',
+    );
+    await assistant.addMessage(
+      'assistant',
+      'أكتر بند هو الإيجار: ٥٬٥٠٠ ج.م من أصل ٩٬٨٥٠ ج.م صرفتهم الشهر ده، '
+          'وبعده السوبر ماركت بـ ١٬٤٥٠ ج.م.',
+    );
+    await assistant.addMessage('user', 'فاضل كام في ميزانية الشهر؟');
+    await assistant.addMessage(
+      'assistant',
+      'فاضل ٢٬٦٥٠ ج.م من ميزانية ١٢٬٥٠٠ ج.م، يعني استهلكت حوالي ٧٩٪.',
+    );
+  });
+
+  tearDown(() async {
+    debugDisableShadows = true;
+    await db.close();
+  });
+
+  Future<void> shoot(
+    WidgetTester tester, {
+    required AppSection section,
+    required String language,
+    required ThemeMode mode,
+    required String name,
+    Future<void> Function(WidgetTester tester)? type,
+  }) async {
+    tester.view.physicalSize = const Size(393 * 3, 852 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          splashDurationProvider.overrideWithValue(Duration.zero),
+          todayProvider.overrideWithValue(now),
+          settingsProvider.overrideWith(
+            (ref) => Stream.value(
+              AppSettings(languageCode: language, themeMode: mode),
+            ),
+          ),
+          appSectionProvider.overrideWith(() => _Section(section)),
+          if (_booksFixture)
+            bookRepositoryProvider.overrideWithValue(_FixtureBooks()),
+        ],
+        child: const JoesphApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Asset images decode asynchronously; without this the logo is an empty
+    // white tile in every capture.
+    final appContext = tester.element(find.byType(MaterialApp));
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage('assets/brand/app_icon.png'),
+        appContext,
+      );
+    });
+    await tester.pumpAndSettle();
+    // Let a transient snackbar (a budget alert, for instance) expire before the
+    // frame is captured: the screenshot is of the screen, not of a notification.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    if (type != null) {
+      await type(tester);
+      await tester.pumpAndSettle();
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+    // Restored inside the test body: the framework checks its painting debug
+    // flags after the body returns, before tearDown runs.
+    debugDisableShadows = true;
+  }
+
+
+  /// Captures one screen on its own, for a page that is pushed rather than
+  /// reached through the shell tabs (the reader, for instance).
+  Future<void> shootScreen(
+    WidgetTester tester, {
+    required Widget screen,
+    required String language,
+    required ThemeMode mode,
+    required String name,
+    Future<void> Function(WidgetTester tester)? type,
+  }) async {
+    tester.view.physicalSize = const Size(393 * 3, 852 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => Stream.value(
+              AppSettings(languageCode: language, themeMode: mode),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(languageCode: language),
+          darkTheme: AppTheme.dark(languageCode: language),
+          themeMode: mode,
+          locale: Locale(language),
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: screen,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    if (type != null) {
+      await type(tester);
+      await tester.pumpAndSettle();
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+    debugDisableShadows = true;
+  }
+
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('ar', 'dark', ThemeMode.dark),
+    ('en', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
+  ]) {
+    final (lang, theme, mode) = variant;
+    for (final screen in const [
+      (AppSection.home, 'dashboard'),
+      (AppSection.tasks, 'tasks'),
+      (AppSection.calendar, 'calendar'),
+      (AppSection.finance, 'finance'),
+      (AppSection.assistant, 'assistant'),
+      (AppSection.agent, 'agent'),
+      (AppSection.search, 'search'),
+      (AppSection.settings, 'settings'),
+    ]) {
+      testWidgets('${screen.$2}-$lang-$theme', (tester) async {
+        await shoot(
+          tester,
+          section: screen.$1,
+          language: lang,
+          mode: mode,
+          name: 'joesph-${screen.$2}-$lang-$theme-v2',
+        );
+      });
+    }
+  }
+  testWidgets('search-query-ar-light', (tester) async {
+    await shoot(
+      tester,
+      section: AppSection.search,
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-search-query-ar-light-v2',
+      type: (tester) async {
+        await tester.enterText(find.byType(TextField).first, 'مشروع');
+        await tester.pump(const Duration(milliseconds: 300));
+      },
+    );
+  });
+  testWidgets('settings-scrolled-ar-light', (tester) async {
+    await shoot(
+      tester,
+      section: AppSection.settings,
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-settings-lower-ar-light-v2',
+      type: (tester) async {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+        await tester.pump(const Duration(milliseconds: 400));
+      },
+    );
+  });
+  testWidgets('settings-middle-ar-light', (tester) async {
+    await shoot(
+      tester,
+      section: AppSection.settings,
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-settings-middle-ar-light-v2',
+      type: (tester) async {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -760));
+        await tester.pump(const Duration(milliseconds: 400));
+      },
+    );
+  });
+  for (final screen in const [
+    (AppSection.notes, 'notes'),
+    (AppSection.documents, 'documents'),
+    (AppSection.health, 'health'),
+    (AppSection.adhkar, 'adhkar'),
+  ]) {
+    testWidgets('${screen.$2}-ar-light', (tester) async {
+      await shoot(
+        tester,
+        section: screen.$1,
+        language: 'ar',
+        mode: ThemeMode.light,
+        name: 'joesph-${screen.$2}-ar-light-v2',
+      );
+    });
+  }
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
+  ]) {
+    final (lang, theme, mode) = variant;
+    testWidgets('reading-empty-$lang-$theme', (tester) async {
+      await shoot(
+        tester,
+        section: AppSection.documents,
+        language: lang,
+        mode: mode,
+        name: 'joesph-reading-empty-$lang-$theme-v2',
+        type: (tester) async {
+          await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+    testWidgets('reading-library-$lang-$theme', (tester) async {
+      _booksFixture = true;
+      addTearDown(() => _booksFixture = false);
+      await shoot(
+        tester,
+        section: AppSection.documents,
+        language: lang,
+        mode: mode,
+        name: 'joesph-reading-library-$lang-$theme-v2',
+        type: (tester) async {
+          await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+  }
+  // The reader is a pushed screen, so it is captured on its own.
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light, false),
+    ('ar', 'dark', ThemeMode.dark, true),
+  ]) {
+    final (lang, theme, mode, readingMode) = variant;
+    testWidgets('reader-$lang-$theme', (tester) async {
+      await shootScreen(
+        tester,
+        screen: ReaderPage(book: _FixtureBooks.sample, previewOnly: true),
+        language: lang,
+        mode: mode,
+        name: 'joesph-reader-$lang-$theme-v2',
+        type: readingMode
+            ? (tester) async {
+                await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+                await tester.pumpAndSettle();
+              }
+            : null,
+      );
+    });
+  }
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
+  ]) {
+    final (lang, theme, mode) = variant;
+    testWidgets('prayer-$lang-$theme', (tester) async {
+      await shoot(
+        tester,
+        section: AppSection.adhkar,
+        language: lang,
+        mode: mode,
+        name: 'joesph-prayer-$lang-$theme-v2',
+        type: (tester) async {
+          await tester.tap(find.text(lang == 'ar' ? 'الصلاة' : 'Prayer').first);
+          await tester.pumpAndSettle();
+          await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+          await tester.pumpAndSettle();
+        },
+      );
+    });
+  }
+}

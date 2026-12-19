@@ -9,6 +9,7 @@ import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/lock/biometric.dart';
 import '../../core/lock/pin_lock.dart';
 import '../../core/notifications/notification_service.dart';
@@ -17,9 +18,12 @@ import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
+import '../agent/agent_page.dart';
 import '../common/brand_mark.dart';
 import '../common/dialog_utils.dart';
-import '../common/page_scaffold.dart';
+import '../../design/app_card.dart';
+import '../../design/app_list_tile.dart';
+import '../../design/app_scaffold.dart';
 import '../common/section_card.dart';
 import 'text_size_control.dart';
 import 'audit_section.dart';
@@ -37,240 +41,328 @@ class SettingsPage extends ConsumerWidget {
         ref.watch(settingsProvider).value ?? const AppSettings();
     final repository = ref.read(settingsRepositoryProvider);
 
-    return PageScaffold(
-      title: strings.t('settings'),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: Space.xl),
-        children: [
-          SectionCard(
-            title: strings.t('appearance'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.t('language'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+    return AppPage(
+      header: AppPageHeader(
+        title: strings.t('settings'),
+        subtitle: strings.t(S.setSubtitle),
+      ),
+      children: [
+        _section(
+          context,
+          S.setAccount,
+          Column(
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: settings.currency,
+                decoration: InputDecoration(
+                  labelText: strings.t('currency'),
+                  prefixIcon: const Icon(Icons.payments_outlined),
                 ),
-                const SizedBox(height: Space.s),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: 'ar',
-                      label: Text(strings.t('arabic')),
-                    ),
-                    ButtonSegment(
-                      value: 'en',
-                      label: Text(strings.t('english')),
-                    ),
-                  ],
-                  selected: {settings.languageCode},
-                  onSelectionChanged: (selection) => repository.write(
-                    settings.copyWith(languageCode: selection.first),
-                  ),
-                ),
-                const SizedBox(height: Space.l),
-                Text(
-                  strings.t('theme'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: Space.s),
-                SegmentedButton<ThemeMode>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      label: Text(strings.t('themeSystem')),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      label: Text(strings.t('themeLight')),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      label: Text(strings.t('themeDark')),
-                    ),
-                  ],
-                  selected: {settings.themeMode},
-                  onSelectionChanged: (selection) => repository.write(
-                    settings.copyWith(themeMode: selection.first),
-                  ),
-                ),
-                const SizedBox(height: Space.l),
-                TextSizeControl(
-                  value: settings.textScale,
-                  onChanged: (value) => repository.write(
-                    settings.copyWith(textScale: value),
-                  ),
-                ),
-                const SizedBox(height: Space.l),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: settings.calendarHijri,
-                  onChanged: (value) => repository.write(
-                    settings.copyWith(calendarHijri: value),
-                  ),
-                  title: Text(strings.t(L.calendarHijri)),
-                  subtitle: Text(
-                    strings.t(L.hijriNote),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: Space.l),
-                DropdownButtonFormField<String>(
-                  initialValue: settings.currency,
-                  decoration: InputDecoration(
-                    labelText: strings.t('currency'),
-                    prefixIcon: const Icon(Icons.payments_outlined),
-                  ),
-                  items: [
-                    for (final currency in Money.supportedCurrencies)
-                      DropdownMenuItem(
-                        value: currency,
-                        child: Text(
-                          '$currency · ${Money.currencySymbols[currency] ?? ''}',
-                          textDirection: TextDirection.ltr,
-                        ),
+                items: [
+                  for (final currency in Money.supportedCurrencies)
+                    DropdownMenuItem(
+                      value: currency,
+                      // The Arabic symbol belongs on an Arabic screen only.
+                      // An English screen names the currency by its code.
+                      child: Text(
+                        strings.isArabic
+                            ? '$currency · ${Money.currencySymbols[currency] ?? ''}'
+                            : currency,
+                        textDirection: TextDirection.ltr,
                       ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      repository.write(settings.copyWith(currency: value));
-                    }
-                  },
-                ),
-              ],
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    repository.write(settings.copyWith(currency: value));
+                  }
+                },
+              ),
+              const SizedBox(height: Space.s),
+              _unavailable(context, S.setProfileWhy),
+            ],
+          ),
+        ),
+        _section(context, S.setJoe, _unavailable(context, S.setJoeWhy)),
+        _section(context, S.setModels, _unavailable(context, S.setModelsWhy)),
+        _section(context, S.setMemory, _unavailable(context, S.setMemoryWhy)),
+        _section(
+          context,
+          S.setAgentPerms,
+          AppListTile(
+            title: strings.t(S.agentPermissions),
+            subtitle: strings.t(S.agentSubtitle),
+            icon: Icons.hub_outlined,
+            iconColor: context.colors.brand,
+            showChevron: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AgentPage()),
             ),
           ),
-          const SizedBox(height: Space.l),
-          SectionCard(
-            title: strings.t('aboutSection'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const BrandLogo(size: 56, radius: 14),
-                    const SizedBox(width: Space.l),
-                    Expanded(
-                      child: BrandWordmark(
-                        wordmarkSize: 26,
-                        descriptorSize: 9,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        showTagline: true,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.l),
-                Text(
-                  strings.t('aboutBody'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.6,
+        ),
+        _section(
+          context,
+          S.setIntegrations,
+          _unavailable(context, S.setIntegrationsWhy),
+        ),
+        _section(context, S.setVoice, _unavailable(context, S.setVoiceWhy)),
+        _section(
+          context,
+          S.setNotifications,
+          const _ReminderSection(),
+        ),
+        _section(
+          context,
+          S.setLanguage,
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: 'ar', label: Text(strings.t('arabic'))),
+              ButtonSegment(value: 'en', label: Text(strings.t('english'))),
+            ],
+            selected: {settings.languageCode},
+            onSelectionChanged: (selection) => repository.write(
+              settings.copyWith(languageCode: selection.first),
+            ),
+          ),
+        ),
+        _section(
+          context,
+          S.setAppearance,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegmentedButton<ThemeMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text(strings.t('themeSystem')),
                   ),
-                ),
-                const SizedBox(height: Space.l),
-                Row(
-                  children: [
-                    Text(
-                      strings.t('version'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${Brand.appVersion} (${Brand.buildNumber})',
-                      textDirection: TextDirection.ltr,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const Divider(height: Space.xl),
-                Text(
-                  strings.t('developerCreditLabel'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text(strings.t('themeLight')),
                   ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: Text(strings.t('themeDark')),
+                  ),
+                ],
+                selected: {settings.themeMode},
+                onSelectionChanged: (selection) => repository.write(
+                  settings.copyWith(themeMode: selection.first),
                 ),
-                const SizedBox(height: Space.s),
-                const DeveloperCredit(alignment: TextAlign.start),
-                const SizedBox(height: Space.m),
-                Text(
-                  '© ${Brand.releaseYear} ${Brand.name} — ${strings.t('rights')}',
-                  textDirection: TextDirection.ltr,
+              ),
+              const SizedBox(height: Space.l),
+              TextSizeControl(
+                value: settings.textScale,
+                onChanged: (value) =>
+                    repository.write(settings.copyWith(textScale: value)),
+              ),
+              const SizedBox(height: Space.m),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: settings.calendarHijri,
+                onChanged: (value) => repository.write(
+                  settings.copyWith(calendarHijri: value),
+                ),
+                title: Text(strings.t(L.calendarHijri)),
+                subtitle: Text(
+                  strings.t(L.hijriNote),
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontSize: 11,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: Space.l),
-          const _ReminderSection(),
-          const SizedBox(height: Space.l),
-          _LockSection(),
-          const SizedBox(height: Space.l),
-          const BackupSection(),
-          const SizedBox(height: Space.l),
-          const AuditSection(),
-          const SizedBox(height: Space.l),
-          SectionCard(
-            title: strings.t('dataSection'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 16,
-                      color: context.colors.success,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        strings.t(L.privacyNote),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          height: 1.5,
-                        ),
+        ),
+        _section(
+          context,
+          S.setSecurity,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _LockSection(),
+              const Divider(height: Space.xl),
+              const AuditSection(),
+            ],
+          ),
+        ),
+        _section(
+          context,
+          S.setStorage,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const BackupSection(),
+              const SizedBox(height: Space.l),
+              Row(
+                children: [
+                  Icon(
+                    Icons.shield_outlined,
+                    size: 16,
+                    color: context.colors.success,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      strings.t(L.privacyNote),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.5,
                       ),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.l),
+              OutlinedButton.icon(
+                onPressed: () => _confirmDeleteAll(context, ref),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.colors.danger,
+                  side: BorderSide(
+                    color: context.colors.danger.withValues(alpha: 0.4),
+                  ),
                 ),
-                const SizedBox(height: Space.l),
-                OutlinedButton.icon(
-                  onPressed: () => _confirmDeleteAll(context, ref),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: context.colors.danger,
-                    side: BorderSide(
-                      color: context.colors.danger.withValues(alpha: 0.4),
+                icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                label: Text(strings.t('deleteAllData')),
+              ),
+            ],
+          ),
+        ),
+        _section(context, S.setApi, _unavailable(context, S.setApiWhy)),
+        _section(
+          context,
+          S.setAbout,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const BrandLogo(size: 56, radius: 14),
+                  const SizedBox(width: Space.l),
+                  Expanded(
+                    child: BrandWordmark(
+                      wordmarkSize: 26,
+                      descriptorSize: 9,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      showTagline: true,
                     ),
                   ),
-                  icon: const Icon(Icons.delete_forever_outlined, size: 18),
-                  label: Text(strings.t('deleteAllData')),
+                ],
+              ),
+              const SizedBox(height: Space.l),
+              Text(
+                strings.t('aboutBody'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.6,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: Space.l),
+              Row(
+                children: [
+                  Text(
+                    strings.t('version'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${Brand.appVersion} (${Brand.buildNumber})',
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: Space.xl),
+              Text(
+                strings.t('developerCreditLabel'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: Space.s),
+              const DeveloperCredit(alignment: TextAlign.start),
+              const SizedBox(height: Space.m),
+              Text(
+                '\u00a9 ${Brand.releaseYear} ${Brand.name} \u2014 '
+                '${strings.t('rights')}',
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: Space.l),
+        ),
+      ],
+    );
+  }
 
-        ],
+  /// One titled card. The order of these cards is the order of the sections in
+  /// the brief, so a reader can find a section where it is expected.
+  Widget _section(BuildContext context, String titleKey, Widget child) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.l),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.strings.t(titleKey),
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: Space.m),
+            child,
+          ],
+        ),
       ),
     );
   }
+
+  /// A section the app has nothing behind yet. It says so and says why, rather
+  /// than showing a screen that pretends to work.
+  Widget _unavailable(BuildContext context, String reasonKey) {
+    final theme = Theme.of(context);
+    final c = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.schedule_rounded, size: 18, color: c.textTertiary),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.strings.t(S.setNotAvailable),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                context.strings.t(reasonKey),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: c.textTertiary,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
 
   Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
     final strings = context.strings;

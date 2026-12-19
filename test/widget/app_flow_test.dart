@@ -2,12 +2,23 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:joesph/app/app.dart';
+import 'package:joesph/design/design.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/domain/models/account.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The shell keeps five tabs; every other section is behind the tools sheet.
+/// The tests drive the real route instead of tapping a label that no longer
+/// sits in the bar.
+Future<void> openSection(WidgetTester tester, String label) async {
+  await tester.tap(find.byIcon(Icons.grid_view_outlined));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).first);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   late AppDatabase db;
@@ -65,11 +76,13 @@ void main() {
       Directionality.of(tester.element(find.byType(Scaffold).first)),
       TextDirection.rtl,
     );
-    expect(find.text('إجمالي الرصيد'), findsOneWidget);
+    // The redesigned dashboard names the balance and the month's two sides
+    // with its own labels, and the shell draws its own bar and rail.
+    expect(find.text('الرصيد'), findsOneWidget);
     expect(find.text('دخل الشهر'), findsOneWidget);
     expect(find.text('مصروف الشهر'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(AppBottomBar), findsOneWidget);
+    expect(find.byType(AppSidebar), findsNothing);
   });
 
   testWidgets('records an expense end to end through the real UI', (
@@ -77,8 +90,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('المالية').first);
-    await tester.pumpAndSettle();
+    await openSection(tester, 'المالية');
 
     await tester.tap(find.text('المعاملات').first);
     await tester.pumpAndSettle();
@@ -102,17 +114,16 @@ void main() {
   testWidgets('switches to the desktop shell on a wide window', (tester) async {
     await pumpApp(tester, size: const Size(1440, 900));
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('إجمالي الرصيد'), findsOneWidget);
+    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(AppBottomBar), findsNothing);
+    expect(find.text('الرصيد'), findsOneWidget);
   });
 
   testWidgets('rejects an empty amount instead of saving nothing', (
     tester,
   ) async {
     await pumpApp(tester);
-    await tester.tap(find.text('المالية').first);
-    await tester.pumpAndSettle();
+    await openSection(tester, 'المالية');
     await tester.tap(find.text('المعاملات').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة معاملة').first);
@@ -127,8 +138,7 @@ void main() {
   testWidgets('creates a note through the UI and keeps it', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('المهام').first);
-    await tester.pumpAndSettle();
+    await openSection(tester, 'المهام');
 
     await tester.tap(find.text('ملاحظة جديدة').first);
     await tester.pumpAndSettle();
@@ -150,8 +160,7 @@ void main() {
   testWidgets('creates and completes a task through the UI', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('المهام').first);
-    await tester.pumpAndSettle();
+    await openSection(tester, 'المهام');
 
     await tester.tap(find.text('كل المهام').first);
     await tester.pumpAndSettle();

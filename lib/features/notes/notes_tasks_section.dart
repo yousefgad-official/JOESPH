@@ -1,8 +1,8 @@
-import '../../core/brand/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import '../tasks/habits_tab.dart';
 import '../tasks/tasks_page.dart';
@@ -29,32 +29,20 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final theme = Theme.of(context);
     return PageScaffold(
       title: strings.t('notesTasks'),
       child: Column(
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TabBar(
-              controller: _controller,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              dividerColor: Colors.transparent,
-              labelColor: theme.colorScheme.secondary,
-              unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-              indicatorColor: theme.colorScheme.secondary,
-              indicatorSize: TabBarIndicatorSize.label,
-              labelStyle: const TextStyle(
-                fontFamily: Brand.fontLatin,
-                fontFamilyFallback: Brand.fontFallback,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
-              tabs: [
-                Tab(text: strings.t('allNotes')),
-                Tab(text: strings.t('allOpen')),
-                Tab(text: strings.t('habitsTab')),
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) => AppSegmentedTabs(
+              expanded: true,
+              index: _controller.index,
+              onChanged: (i) => _controller.animateTo(i),
+              items: [
+                strings.t('allNotes'),
+                strings.t('allOpen'),
+                strings.t('habitsTab'),
               ],
             ),
           ),

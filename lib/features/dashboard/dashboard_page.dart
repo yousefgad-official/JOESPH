@@ -9,6 +9,16 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/format/numerals.dart';
+import '../../core/format/money.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../../core/theme/app_colors.dart';
+import '../../design/app_button.dart';
+import '../../design/app_card.dart';
+import '../../design/app_progress.dart';
+import '../../design/app_stat.dart';
+import '../../domain/models/calendar_event.dart';
+import '../../domain/models/task_item.dart';
 import '../../domain/models/dashboard_layout.dart';
 import '../../domain/models/txn.dart';
 import '../common/money_text.dart';
@@ -36,6 +46,37 @@ class DashboardPage extends ConsumerWidget {
     final now = ref.watch(todayProvider);
     final locale = strings.locale.languageCode;
 
+    // The progress card at the top of the home screen, from the same rows the
+    // cards below it read: what was planned today, what got done, and the
+    // habits that are still standing.
+    final tasks = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
+    final events =
+        ref.watch(todayEventsProvider).value ?? const <CalendarEvent>[];
+    final habits = ref.watch(habitSummariesProvider);
+    final openToday = tasks
+        .where(
+          (t) =>
+              !t.isDone &&
+              (t.isDueOn(now) || t.isOverdue(now) || t.dueAt == null),
+        )
+        .toList();
+    final doneToday = tasks.where((t) {
+      if (!t.isDone || t.completedAt == null) return false;
+      final done = t.completedAt!;
+      return done.year == now.year &&
+          done.month == now.month &&
+          done.day == now.day;
+    }).toList();
+    final planned = openToday.length + doneToday.length;
+    final progress = planned == 0 ? 0.0 : doneToday.length / planned;
+    final habitsDone = habits.where((h) => h.doneToday).length;
+    final streak = habits.isEmpty
+        ? 0
+        : habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b);
+    final money = ref.watch(currencyProvider);
+    final balanceMinor = ref.watch(totalBalanceProvider);
+    final colors = context.colors;
+
     return PageScaffold(
       title: _greetingKey(now, strings),
       subtitle: '${Dates.fullDate(now, locale)} • ${strings.t('homeSubtitle')}',
@@ -55,12 +96,36 @@ class DashboardPage extends ConsumerWidget {
         // Room at the end of the list so a confirmation pill never lands on a card.
         padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
         children: [
+          _ProgressCard(
+            progress: progress,
+            done: doneToday.length,
+            planned: planned,
+            events: events.length,
+            habitsDone: habitsDone,
+            habitsTotal: habits.length,
+            streak: streak,
+          ),
+          const SizedBox(height: Space.m),
+          AppStatTile(
+            label: strings.t(S.dashBalance),
+            value: Numerals.of(
+              Money(balanceMinor, money).format(languageCode: locale),
+              isArabic: strings.isArabic,
+            ),
+            caption: strings.t(S.dashBalanceOpening),
+            icon: Icons.account_balance_wallet_outlined,
+            tone: colors.brand,
+            onTap: () => onNavigate(AppSection.finance),
+          ),
+          const SizedBox(height: Space.l),
           _quickActions(context),
           const SizedBox(height: Space.l),
           for (final card in layout.visible) ...[
             _card(context, ref, card, onNavigate),
             const SizedBox(height: Space.l),
           ],
+          _AssistantCard(onNavigate: onNavigate),
+          const SizedBox(height: Space.l),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1154,6 +1219,235 @@ class _NetWorthLine extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard({
+    required this.progress,
+    required this.done,
+    required this.planned,
+    required this.events,
+    required this.habitsDone,
+    required this.habitsTotal,
+    required this.streak,
+  });
+
+  final double progress;
+  final int done;
+  final int planned;
+  final int events;
+  final int habitsDone;
+  final int habitsTotal;
+  final int streak;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final ar = s.isArabic;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final percent = '${(progress * 100).round()}%';
+
+    return AppCard(
+      padding: const EdgeInsets.all(Space.l),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              AppProgressRing(
+                value: progress,
+                size: 92,
+                stroke: 9,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      Numerals.of(percent, isArabic: ar),
+                      style: text.titleMedium?.copyWith(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.l),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s.t(S.dashProgress), style: text.titleMedium),
+                    const SizedBox(height: Space.s),
+                    // One paragraph, so "٢ من ٥" can never break across lines:
+                    // the count is the big figure and the rest rides its
+                    // baseline.
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: Numerals.count(done, isArabic: ar),
+                            style: text.displaySmall?.copyWith(
+                              fontSize: 30,
+                              height: 1.05,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextSpan(
+                            text: ' ${s.t(S.dashOf)} '
+                                '${Numerals.count(planned, isArabic: ar)}',
+                            style: text.bodyLarge?.copyWith(
+                              color: c.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      maxLines: 1,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      s.t(S.dashTodayTasks),
+                      style: text.bodySmall?.copyWith(color: c.textTertiary),
+                      maxLines: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          Container(height: 1, color: c.divider),
+          const SizedBox(height: Space.m),
+          Row(
+            children: [
+              _MiniStat(
+                icon: Icons.check_circle_outline_rounded,
+                value: '${Numerals.count(done, isArabic: ar)}/'
+                    '${Numerals.count(planned, isArabic: ar)}',
+                label: s.t(S.dashTasksDone),
+                tone: c.brand,
+              ),
+              _MiniStat(
+                icon: Icons.event_available_outlined,
+                value: Numerals.count(events, isArabic: ar),
+                label: s.t(S.dashEvents),
+                tone: c.textSecondary,
+              ),
+              _MiniStat(
+                icon: Icons.local_fire_department_outlined,
+                value: habitsTotal == 0
+                    ? '—'
+                    : '${Numerals.count(habitsDone, isArabic: ar)}/'
+                          '${Numerals.count(habitsTotal, isArabic: ar)}',
+                label: s.t(S.dashHabits),
+                tone: c.accent,
+              ),
+              _MiniStat(
+                icon: Icons.bolt_rounded,
+                value: Numerals.count(streak, isArabic: ar),
+                label: s.t(S.dashStreak),
+                tone: c.warning,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.tone,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: tone),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.titleSmall?.copyWith(fontSize: 14),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelSmall?.copyWith(
+              color: c.textTertiary,
+              fontSize: 10,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AssistantCard extends StatelessWidget {
+  const _AssistantCard({required this.onNavigate});
+
+  final ValueChanged<AppSection> onNavigate;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return AppCard(
+      tone: AppCardTone.surface,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: c.brandSoft,
+              borderRadius: BorderRadius.circular(Radii.md),
+            ),
+            child: Icon(Icons.auto_awesome_rounded, color: c.brand, size: 22),
+          ),
+          const SizedBox(width: Space.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.t(S.dashAssistant), style: text.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  s.t(S.dashAssistantBody),
+                  style: text.bodySmall?.copyWith(color: c.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.s),
+          AppButton(
+            label: s.t(S.dashAssistantAction),
+            onPressed: () => onNavigate(AppSection.assistant),
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.sm,
           ),
         ],
       ),

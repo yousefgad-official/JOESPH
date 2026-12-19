@@ -14,11 +14,11 @@ import '../../core/pdf/branded_pdf.dart';
 import '../../domain/finance/totals.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import 'pdf_reader_page.dart';
 import 'scanner_page.dart';
 import '../common/dialog_utils.dart';
-import '../common/section_card.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
 import '../common/destructive.dart';
@@ -69,17 +69,42 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     );
     if (files.isEmpty) return;
     final repository = ref.read(documentRepositoryProvider);
+    // The picker leaves its copy in the app cache, and Android clears that
+    // cache whenever it likes. The file is copied into the app's own storage
+    // so a document the user added is still there next month.
+    final directory = await ref.read(documentsDirectoryProvider)();
+    final stored = Directory('${directory.path}/files');
+    if (!stored.existsSync()) stored.createSync(recursive: true);
+    var added = 0;
+    var failed = 0;
     for (final file in files) {
       final path = file.path;
       if (path == null) continue;
-      await repository.add(
-        path: path,
-        title: file.name,
-        sizeBytes: file.lengthSync() ?? 0,
+      final copy = File(
+        '${stored.path}/doc-${DateTime.now().microsecondsSinceEpoch}-'
+        '${file.name}',
       );
+      try {
+        await File(path).copy(copy.path);
+      } catch (_) {
+        failed++;
+        continue;
+      }
+      await repository.add(
+        path: copy.path,
+        title: file.name,
+        sizeBytes: copy.lengthSync(),
+      );
+      added++;
     }
     if (!mounted) return;
-    showToast(context, context.strings.t(L.addDocuments));
+    showToast(
+      context,
+      failed == 0
+          ? context.strings.t(L.addDocuments)
+          : context.strings.t(L.documentCopyFailed),
+    );
+    if (added == 0 && failed > 0) return;
   }
 
   /// Writes a branded PDF of this month's money summary into the app's own
@@ -271,14 +296,6 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     await ref.read(documentRepositoryProvider).remove(item.id);
   }
 
-  String _kindLabel(AppStrings strings, DocumentKind kind) => switch (kind) {
-    DocumentKind.pdf => 'PDF',
-    DocumentKind.word => strings.t(L.documentsWord),
-    DocumentKind.text => strings.t(L.documentsText),
-    DocumentKind.image => strings.t(L.documentsImage),
-    DocumentKind.other => strings.t(L.documentsOther),
-  };
-
   String _size(int bytes) {
     if (bytes <= 0) return '';
     if (bytes < 1024) return '$bytes B';
@@ -293,6 +310,20 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     DocumentKind.image => Icons.image_outlined,
     DocumentKind.other => Icons.insert_drive_file_outlined,
   };
+
+  /// One group of chips on its own line, scrolled sideways when it outgrows the
+  /// width instead of wrapping into the next group.
+  Widget _chipRow(List<Widget> chips) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (var i = 0; i < chips.length; i++) ...[
+          if (i > 0) const SizedBox(width: Space.s),
+          chips[i],
+        ],
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -325,23 +356,26 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         title: strings.t(L.documents),
         actions: [
           // One primary action per screen: opening the scanner. Adding files and
-          // exporting are outlined so the eye has one place to go first.
-          FilledButton.icon(
+          // exporting sit quieter beside it.
+          AppButton(
+            label: strings.t(L.scanOpen),
+            icon: Icons.document_scanner_outlined,
+            size: AppButtonSize.sm,
             onPressed: () => ScannerPage.open(context),
-            icon: const Icon(Icons.document_scanner_outlined, size: 18),
-            label: Text(strings.t(L.scanOpen)),
           ),
-          const SizedBox(width: Space.s),
-          OutlinedButton.icon(
+          AppButton(
+            label: strings.t(L.addDocuments),
+            icon: Icons.note_add_outlined,
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.sm,
             onPressed: _addDocuments,
-            icon: const Icon(Icons.note_add_outlined, size: 18),
-            label: Text(strings.t(L.addDocuments)),
           ),
-          const SizedBox(width: Space.s),
-          OutlinedButton.icon(
+          AppButton(
+            label: strings.t(L.exportPdf),
+            icon: Icons.picture_as_pdf_outlined,
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.sm,
             onPressed: _exportSummary,
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-            label: Text(strings.t(L.exportPdf)),
           ),
         ],
         child: Column(
@@ -357,96 +391,105 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
               onChanged: (value) => setState(() => _query = value),
             ),
             const SizedBox(height: Space.m),
-            Wrap(
-              spacing: Space.s,
-              children: [
-                ChoiceChip(
-                  label: Text(strings.t(L.allGroups)),
-                  selected: !_favouritesOnly,
-                  onSelected: (_) => setState(() => _favouritesOnly = false),
+            // Three groups, three rows. A filter, a file type and a sort are
+            // different questions; one wrapped block made them read as seven
+            // chips of the same kind.
+            _chipRow([
+              AppChip(
+                label: strings.t(L.allGroups),
+                selected: !_favouritesOnly && !_recentOnly,
+                onTap: () => setState(() {
+                  _favouritesOnly = false;
+                  _recentOnly = false;
+                }),
+              ),
+              AppChip(
+                label: strings.t(L.favouritesOnly),
+                selected: _favouritesOnly,
+                onTap: () => setState(() => _favouritesOnly = true),
+              ),
+              AppChip(
+                label: strings.t(L.recentFiles),
+                selected: _recentOnly,
+                onTap: () => setState(() => _recentOnly = !_recentOnly),
+              ),
+            ]),
+            const SizedBox(height: Space.s),
+            _chipRow([
+              for (final kind in const [
+                DocumentKind.pdf,
+                DocumentKind.word,
+                DocumentKind.text,
+                DocumentKind.image,
+              ])
+                AppChip(
+                  // One short word each, so the four types fit one line on a
+                  // phone instead of a fifth chip hanging off the edge.
+                  label: switch (kind) {
+                    DocumentKind.pdf => 'PDF',
+                    DocumentKind.word => strings.t(L.kindWordShort),
+                    DocumentKind.text => strings.t(L.kindTextShort),
+                    DocumentKind.image => strings.t(L.kindImageShort),
+                    DocumentKind.other => strings.t(L.documentsOther),
+                  },
+                  compact: true,
+                  selected: _kind == kind,
+                  onTap: () =>
+                      setState(() => _kind = _kind == kind ? null : kind),
                 ),
-                ChoiceChip(
-                  label: Text(strings.t(L.favouritesOnly)),
-                  selected: _favouritesOnly,
-                  onSelected: (_) => setState(() => _favouritesOnly = true),
-                ),
-                ChoiceChip(
-                  label: Text(strings.t(L.recentFiles)),
-                  selected: _recentOnly,
-                  onSelected: (value) => setState(() => _recentOnly = value),
-                ),
-                for (final kind in const [
-                  DocumentKind.pdf,
-                  DocumentKind.word,
-                  DocumentKind.text,
-                  DocumentKind.image,
-                ])
-                  Tooltip(
-                    message: _kindLabel(strings, kind),
-                    child: FilterChip(
-                      label: Icon(_icon(kind), size: 16),
-                      selected: _kind == kind,
-                      onSelected: (selected) =>
-                          setState(() => _kind = selected ? kind : null),
+            ]),
+            const SizedBox(height: Space.s),
+            // Sorting is a menu, not a filter: it never hides a row, it only
+            // reorders the ones on screen.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PopupMenuButton<_Sort>(
+                tooltip: strings.t(L.fileSort),
+                initialValue: _sort,
+                onSelected: (value) => setState(() => _sort = value),
+                itemBuilder: (context) => [
+                  for (final option in _Sort.values)
+                    PopupMenuItem(
+                      value: option,
+                      child: Text(switch (option) {
+                        _Sort.newest => strings.t(L.sortNewest),
+                        _Sort.oldest => strings.t(L.sortOldest),
+                        _Sort.name => strings.t(L.sortName),
+                        _Sort.size => strings.t(L.sortSize),
+                      }),
                     ),
-                  ),
-                PopupMenuButton<_Sort>(
-                  tooltip: strings.t(L.fileSort),
-                  initialValue: _sort,
-                  onSelected: (value) => setState(() => _sort = value),
-                  itemBuilder: (context) => [
-                    for (final option in _Sort.values)
-                      PopupMenuItem(
-                        value: option,
-                        child: Text(switch (option) {
-                          _Sort.newest => strings.t(L.sortNewest),
-                          _Sort.oldest => strings.t(L.sortOldest),
-                          _Sort.name => strings.t(L.sortName),
-                          _Sort.size => strings.t(L.sortSize),
-                        }),
-                      ),
-                  ],
-                  child: Chip(
-                    avatar: const Icon(Icons.sort, size: 16),
-                    label: Text(switch (_sort) {
-                      _Sort.newest => strings.t(L.sortNewest),
-                      _Sort.oldest => strings.t(L.sortOldest),
-                      _Sort.name => strings.t(L.sortName),
-                      _Sort.size => strings.t(L.sortSize),
-                    }),
-                  ),
+                ],
+                child: AppChip(
+                  label:
+                      '${strings.t(L.fileSort)}: '
+                      '${switch (_sort) {
+                        _Sort.newest => strings.t(L.sortNewest),
+                        _Sort.oldest => strings.t(L.sortOldest),
+                        _Sort.name => strings.t(L.sortName),
+                        _Sort.size => strings.t(L.sortSize),
+                      }}',
+                  icon: Icons.sort,
+                  compact: true,
                 ),
-              ],
+              ),
             ),
             const SizedBox(height: Space.m),
             Expanded(
               child: visible.isEmpty
                   ? Center(
-                      child: SectionCard(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.folder_open_outlined,
-                              size: 42,
-                              color: theme.colorScheme.secondary,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppEmptyState(
+                            icon: Icons.folder_open_outlined,
+                            title: strings.t(L.emptyDocuments),
+                            message: strings.t(L.emptyDocumentsHint),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.l,
                             ),
-                            const SizedBox(height: Space.m),
-                            Text(
-                              strings.t(L.emptyDocuments),
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: Space.s),
-                            Text(
-                              strings.t(L.emptyDocumentsHint),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                height: 1.6,
-                              ),
-                            ),
-                            const SizedBox(height: Space.m),
-                            Text(
+                            child: Text(
                               strings.t(L.documentsLocalNote),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -454,8 +497,8 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     )
                   : ListView.separated(
