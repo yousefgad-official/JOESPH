@@ -386,7 +386,7 @@ const Map<String, String> screensAr = {
   S.finNewTxn: 'حركة جديدة',
   S.finNoTxn: 'مفيش حركات الشهر ده',
   S.finNoTxnBody: 'أول ما تسجل مصروف أو دخل هتلاقيه هنا.',
-  S.finTrend: 'آخر ٦ شهور',
+  S.finTrend: 'آخر 6 شهور',
   S.finLeft: 'فاضل',
   S.finOver: 'تجاوزت',
   S.finNoBudget: 'مفيش ميزانية متظبطة',
