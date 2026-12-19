@@ -63,13 +63,24 @@ void main() {
     // lookup. While the permission dialog is up the activity is paused and no
     // frame is produced, so waiting on frames here hangs the run. The wait is a
     // real one, and a single frame is asked for between the waits.
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 18; i++) {
       await Future<void>.delayed(const Duration(seconds: 5));
       await tester.pump();
       if (find.text('بيقرا موقعك...').evaluate().isEmpty) break;
     }
     await tester.pump();
     await binding.takeScreenshot('location-$state-2-after');
+
+    // What the screen says, in the log, so a failed state names itself.
+    for (final text in tester.widgetList<Text>(find.byType(Text))) {
+      final data = text.data ?? '';
+      if (data.contains('موقع') ||
+          data.contains('الإذن') ||
+          data.contains('خدمات')) {
+        // ignore: avoid_print
+        print('LOCATION SCREEN [$state]: $data');
+      }
+    }
 
     final expected = switch (state) {
       'granted' => 'المواقيت والقبلة محسوبة من موقعك الحالي',

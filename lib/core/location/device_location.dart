@@ -116,12 +116,18 @@ class DeviceLocationService implements LocationService {
       }
 
       // One fix, not a stream: the screen needs a point, not a track.
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 25),
-        ),
-      );
+      // The platform's own time limit is not always enforced (an emulator with
+      // no fresh fix never answers), so the wait is capped here as well.
+      final position =
+          await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.medium,
+              timeLimit: Duration(seconds: 25),
+            ),
+          ).timeout(
+            const Duration(seconds: 35),
+            onTimeout: () => throw TimeoutException('no fix from the device'),
+          );
       return LocationFound(
         LocationFix(
           latitude: position.latitude,
@@ -163,10 +169,12 @@ class DevicePlaceNamer implements PlaceNamer {
   @override
   Future<String?> cityNameFor(double latitude, double longitude) async {
     try {
-      final marks = await geocoding.Geocoding().placemarkFromCoordinates(
-        latitude,
-        longitude,
-      );
+      // The platform geocoder can sit on a request for minutes when it has no
+      // network answer. A name is a convenience, so it gets a short leash and
+      // the coordinates go ahead without it.
+      final marks = await geocoding.Geocoding()
+          .placemarkFromCoordinates(latitude, longitude)
+          .timeout(const Duration(seconds: 8));
       for (final mark in marks) {
         for (final candidate in <String?>[
           mark.locality,
