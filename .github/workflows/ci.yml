@@ -83,6 +83,20 @@ jobs:
             echo "::error::ANDROID_KEYSTORE_BASE64 is not set; refusing to build an unsigned release"
             exit 1
           fi
+      - name: Cache Gradle
+        # A 429 from repo.maven.apache.org killed a whole run on 2026-12-20:
+        # three retries inside a minute hit the same rate limit three times.
+        # The cache is the fix - the first run downloads, the rest do not ask
+        # Maven anything - and the retries below are the fallback, not the
+        # mechanism.
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties', 'android/**/libs.versions.toml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - run: flutter pub get
       - run: dart run build_runner build
       - name: Build release APK
@@ -107,7 +121,10 @@ jobs:
             fi
             echo "attempt ${attempt}/3 failed: flutter build apk exited ${code}"
             if [ "$attempt" -lt 3 ]; then
-              sleep 20
+              # Backs off instead of hammering: a rate limit needs a window to
+              # clear, and three attempts twenty seconds apart ask the same
+              # server the same question in the same minute.
+              sleep $((attempt * 60))
             fi
           done
           echo "::error::the release APK did not build in 3 attempts"

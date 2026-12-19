@@ -9,7 +9,9 @@ import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/export/xlsx.dart';
 import '../../core/format/money.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -36,7 +38,9 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
     final strings = context.strings;
     final repository = ref.read(transactionRepositoryProvider);
     final accounts = await ref.read(accountRepositoryProvider).getAccounts();
-    final categories = await ref.read(categoryRepositoryProvider).getCategories();
+    final categories = await ref
+        .read(categoryRepositoryProvider)
+        .getCategories();
     final month = ref.read(monthProvider);
 
     final txns = await repository.listBetween(
@@ -72,8 +76,7 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
       }
 
       final directory = await getApplicationDocumentsDirectory();
-      final fileName =
-          'joesph-transactions-${Dates.periodKey(month)}.csv';
+      final fileName = 'joesph-transactions-${Dates.periodKey(month)}.csv';
       final file = File('${directory.path}${Platform.pathSeparator}$fileName');
       await file.writeAsString(buffer.toString(), flush: true);
 
@@ -97,7 +100,9 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
     final strings = context.strings;
     final repository = ref.read(transactionRepositoryProvider);
     final accounts = await ref.read(accountRepositoryProvider).getAccounts();
-    final categories = await ref.read(categoryRepositoryProvider).getCategories();
+    final categories = await ref
+        .read(categoryRepositoryProvider)
+        .getCategories();
     final month = ref.read(monthProvider);
 
     final txns = await repository.listBetween(
@@ -153,8 +158,7 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
           files: [
             XFile(
               file.path,
-              mimeType:
-                  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ),
           ],
           subject: fileName,
@@ -248,7 +252,9 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
         SectionCard(
           title: strings.t('incomeVsExpense'),
           trailing: Text(
-            strings.t('lastSixMonths'),
+            // "Last 6 months" carries a digit, and this screen was
+            // unreachable, so the digit gate never saw it.
+            Numerals.of(strings.t('lastSixMonths'), isArabic: strings.isArabic),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -272,6 +278,35 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
                   ),
                 )
               : CategoryPieChart(spend: spend, currency: currency),
+        ),
+        const SizedBox(height: Space.l),
+        // The two export methods were written and never called: the screen
+        // had no button for them, so a report you cannot take out of the app
+        // was the whole feature. Excel first - it is the format the user
+        // works in - and CSV underneath for anything that reads a table.
+        SectionCard(
+          title: strings.t(L.reports),
+          child: Column(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _exporting ? null : exportXlsx,
+                  icon: const Icon(Icons.table_view_outlined, size: 18),
+                  label: Text(strings.t(L.exportXlsx)),
+                ),
+              ),
+              const SizedBox(height: Space.s),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _exporting ? null : exportCsv,
+                  icon: const Icon(Icons.description_outlined, size: 18),
+                  label: Text(strings.t(L.exportCsv)),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: Space.l),
         Text(

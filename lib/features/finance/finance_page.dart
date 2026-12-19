@@ -24,6 +24,7 @@ import '../../domain/models/txn.dart';
 import '../finance/account_editor_page.dart';
 import '../finance/budget_editor_page.dart';
 import '../finance/budgets_tab.dart';
+import '../finance/reports_tab.dart';
 import '../finance/transactions_tab.dart';
 import '../finance/transaction_editor_page.dart';
 
@@ -135,6 +136,16 @@ class _FinancePageState extends ConsumerState<FinancePage> {
             ),
             const SizedBox(width: Space.s),
           ],
+          AppIconButton(
+            // The monthly report and its exports were written and had no
+            // door: nothing in the app opened this screen.
+            icon: Icons.insights_outlined,
+            tone: AppIconButtonTone.surface,
+            tooltip: s.t(L.reports),
+            onPressed: () =>
+                _openTab(context, s.t(L.reports), const ReportsTab()),
+          ),
+          const SizedBox(width: Space.s),
           AppIconButton(
             icon: Icons.add_rounded,
             tone: AppIconButtonTone.brand,
@@ -789,10 +800,6 @@ class _MonthSelector extends StatelessWidget {
     final s = context.strings;
     final c = context.colors;
     final text = Theme.of(context).textTheme;
-    // ignore: avoid_print
-    print(
-      'STRIP isRtl=$isRtl ambient=${Directionality.of(context)} chevronLeft=${Icons.chevron_left.codePoint.toRadixString(16)} chevronRight=${Icons.chevron_right.codePoint.toRadixString(16)}',
-    );
     // The strip lays itself out in a known direction rather than inheriting
     // one: the arrows and their order have to agree, and a mismatch between
     // the ambient direction and the icons is exactly what made them disagree.
