@@ -42,6 +42,18 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
   await tester.pumpAndSettle();
 }
 
+/// How many steps the run could not take, and which. A step is skipped when
+/// the control it needs is not on the screen — a redesign removed it. The run
+/// counts them so a screen that quietly loses a control fails the proof instead
+/// of leaving it green with less coverage than it claims.
+int _skipped = 0;
+final List<String> _skippedLabels = <String>[];
+
+/// The number of skips the app is known to have. Adding a control back lowers
+/// it; a redesign that removes one raises it. It is written here so a change is
+/// a decision with a number, not a log line nobody reads.
+const int _expectedSkips = 0;
+
 /// Taps a control if it is on the screen, and says so in the log if it is not.
 ///
 /// The device proof opens what the app has and photographs it. A label that a
@@ -51,6 +63,8 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
 Future<bool> _tapIfPresent(WidgetTester tester, String label) async {
   final target = find.text(label);
   if (target.evaluate().isEmpty) {
+    _skipped++;
+    _skippedLabels.add(label);
     // ignore: avoid_print
     print('STEP SKIPPED: no "$label" on this screen');
     return false;
@@ -130,6 +144,8 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('records real data on the device', (tester) async {
+    _skipped = 0;
+    _skippedLabels.clear();
     await app.main();
     await tester.pumpAndSettle(const Duration(seconds: 30));
 
@@ -586,6 +602,18 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-16-qr');
 
+    // The proof reports its own coverage. A control that a redesign removed is
+    // not a crash, but it is not nothing either: the count is compared with the
+    // number written at the top of this file, so a screen that quietly loses a
+    // step fails here and names it.
+    // ignore: avoid_print
+    print('STEPS skipped=$_skipped ${_skippedLabels.join(' | ')}');
+    expect(
+      _skipped,
+      _expectedSkips,
+      reason: 'a step the run used to take no longer finds its control: '
+          '${_skippedLabels.join(' | ')}',
+    );
   });
 }
 
