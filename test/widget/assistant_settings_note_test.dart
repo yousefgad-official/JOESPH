@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.text('المساعد الذكي').first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.tune).first);
+    await tester.tap(find.byIcon(Icons.tune_rounded).first);
     await tester.pumpAndSettle();
 
     expect(

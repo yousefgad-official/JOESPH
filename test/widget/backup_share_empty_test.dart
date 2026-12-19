@@ -53,7 +53,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('الإعدادات').first);
+    // Settings is behind the tools tab, like every section off the bar.
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات').last,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات').last);
     await tester.pumpAndSettle();
 
     final button = find.text('ابعت آخر نسخة لنفسك');

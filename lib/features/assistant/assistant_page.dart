@@ -81,7 +81,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             body: jsonEncode({
               'model': config.model,
               'messages': [
-                for (final message in history.take(10))
+                for (final message in contextWindow(history))
                   {'role': message.role, 'content': message.content},
               ],
             }),

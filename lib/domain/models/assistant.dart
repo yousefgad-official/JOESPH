@@ -43,3 +43,12 @@ class AssistantConfig {
     return Uri.parse('$base/chat/completions');
   }
 }
+
+/// What the model is sent as context: the last [max] messages, oldest first.
+///
+/// The stored history is oldest-first, so taking the first ten would send the
+/// oldest ten and leave the question the user just typed out of the request.
+List<AssistantMessage> contextWindow(
+  List<AssistantMessage> history, {
+  int max = 10,
+}) => history.length <= max ? history : history.sublist(history.length - max);

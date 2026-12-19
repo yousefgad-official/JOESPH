@@ -72,7 +72,7 @@ void main() {
       }
     }
 
-    await tester.tap(find.text('المزيد').last);
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await advance();
     await tester.tap(find.byIcon(AppSection.documents.icon).last);
     await advance();
