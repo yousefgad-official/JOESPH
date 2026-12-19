@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/prayer/prayer_times.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/domain/models/app_settings.dart';
@@ -86,7 +87,17 @@ void main() {
   // The boundary the fix could quietly break: Fajr is minutes away, so the
   // card has to name it and not the prayer after it.
   testWidgets('a minute before Fajr the card still names Fajr', (tester) async {
-    await pumpAt(tester, DateTime(2026, 12, 19, 5, 13));
+    // Fajr is worked out from the device's own offset, so the moment has to be
+    // derived here too: a hardcoded 05:13 is right in Cairo and wrong on a
+    // runner running in UTC, where Fajr falls at 03:14.
+    final day = DateTime(2026, 12, 19, 12);
+    final fajr = computePrayerTimes(
+      date: day,
+      latitude: 31.0409,
+      longitude: 31.3785,
+      utcOffset: day.timeZoneOffset,
+    ).fajr;
+    await pumpAt(tester, fajr.subtract(const Duration(minutes: 1)));
 
     expect(find.textContaining('الصلاة القادمة'), findsOneWidget);
     expect(
