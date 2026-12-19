@@ -343,6 +343,9 @@ class L {
   static const qrHistory = 'qrHistory';
   static const qrManualHint = 'qrManualHint';
   static const qrRecord = 'qrRecord';
+  static const qrOpen = 'qrOpen';
+  static const qrOpenTitle = 'qrOpenTitle';
+  static const qrOpenBody = 'qrOpenBody';
   static const qrGenerate = 'qrGenerate';
   static const qrEmptyHistory = 'qrEmptyHistory';
   static const qrClearHistory = 'qrClearHistory';

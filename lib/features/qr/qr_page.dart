@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../core/brand/brand.dart';
@@ -53,6 +54,34 @@ class _QrPageState extends ConsumerState<QrPage>
     _create.dispose();
     _tabs.dispose();
     super.dispose();
+  }
+
+  /// Opens a link the code carried, after saying where it goes.
+  ///
+  /// A code can hold anything, and the one thing the user cannot see is where
+  /// it leads: the address is shown before anything leaves the app, and the
+  /// open happens only if they say yes.
+  Future<void> _openLink(String payload) async {
+    final strings = context.strings;
+    final uri = Uri.tryParse(payload.trim());
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return;
+    final host = uri.host;
+    final confirmed = await showAppConfirm(
+      context,
+      title: strings.t(L.qrOpenTitle),
+      message: strings.t(L.qrOpenBody).replaceFirst('{}', host),
+      primaryLabel: strings.t(L.qrOpen),
+      secondaryLabel: strings.t(L.cancel),
+      icon: Icons.open_in_new,
+    );
+    if (!confirmed || !mounted) return;
+    final opened = await guard(
+      () => launchUrl(uri, mode: LaunchMode.externalApplication),
+      onFailure: () {
+        if (mounted) showToast(context, strings.t(S.actionFailed));
+      },
+    );
+    if (!opened && mounted) showToast(context, strings.t(S.actionFailed));
   }
 
   Future<void> _save(String payload, {String format = 'qr'}) async {
@@ -419,6 +448,12 @@ class _QrPageState extends ConsumerState<QrPage>
             style: theme.textTheme.bodyMedium,
           ),
         ),
+        if (scan.kind == QrKind.link)
+          IconButton(
+            tooltip: strings.t(L.qrOpen),
+            onPressed: () => _openLink(scan.payload),
+            icon: const Icon(Icons.open_in_new, size: 16),
+          ),
         IconButton(
           tooltip: strings.t(L.copy),
           onPressed: () async {
