@@ -74,9 +74,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     _amountController = TextEditingController(
       text: existing == null
           ? ''
-          : Money(existing.amountMinor, existing.currency).format(
-              withSymbol: false,
-            ),
+          : Money(
+              existing.amountMinor,
+              existing.currency,
+            ).format(withSymbol: false),
     );
     _payeeController = TextEditingController(text: existing?.payee ?? '');
     _noteController = TextEditingController(text: existing?.note ?? '');
@@ -125,7 +126,11 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final currency = ref.watch(currencyProvider);
-    final accounts = ref.watch(accountsProvider).value ?? const [];
+    // An archived account takes no new movements: offering it would let the
+    // user file money into something the app has stopped showing.
+    final accounts = (ref.watch(accountsProvider).value ?? const [])
+        .where((account) => !account.archived)
+        .toList();
     final categories = ref.watch(categoriesProvider).value ?? const [];
 
     if (_accountId == null && accounts.isNotEmpty) {
@@ -226,7 +231,9 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                     initialValue: _accountId,
                     decoration: InputDecoration(
                       labelText: strings.t('selectAccount'),
-                      prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
+                      prefixIcon: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                      ),
                       errorText: _accountError,
                     ),
                     items: [
@@ -294,7 +301,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                     controller: _payeeController,
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: '${strings.t('payee')} (${strings.t('optional')})',
+                      labelText:
+                          '${strings.t('payee')} (${strings.t('optional')})',
                       hintText: strings.t('payeeHint'),
                       prefixIcon: const Icon(Icons.storefront_outlined),
                     ),
@@ -304,7 +312,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                     controller: _noteController,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      labelText: '${strings.t('note')} (${strings.t('optional')})',
+                      labelText:
+                          '${strings.t('note')} (${strings.t('optional')})',
                       hintText: strings.t('noteHint'),
                       alignLabelWithHint: true,
                     ),
@@ -446,8 +455,11 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
       showToast(context, strings.t(L.saveFailed));
       return;
     }
-    recordAudit(ref, 'txn.save',
-      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',);
+    recordAudit(
+      ref,
+      'txn.save',
+      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',
+    );
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('transactionSaved'));
@@ -472,8 +484,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     final what = category == null ? shown : '$shown · ${category.name}';
     if (!await confirmDelete(context, what: what)) return;
     await ref.read(transactionRepositoryProvider).delete(existing.id);
-    recordAudit(ref, 'txn.delete',
-      strings.t(L.auditTxnDeleted),);
+    recordAudit(ref, 'txn.delete', strings.t(L.auditTxnDeleted));
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('deletedItem'));

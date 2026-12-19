@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -144,8 +145,9 @@ class AppSectionNotifier extends Notifier<AppSection> {
   void set(AppSection section) => state = section;
 }
 
-final appSectionProvider =
-    NotifierProvider<AppSectionNotifier, AppSection>(AppSectionNotifier.new);
+final appSectionProvider = NotifierProvider<AppSectionNotifier, AppSection>(
+  AppSectionNotifier.new,
+);
 
 final monthProvider = Provider<DateTime>(
   (ref) => Dates.startOfMonth(ref.watch(todayProvider)),
@@ -280,13 +282,22 @@ final budgetProgressProvider = Provider<List<BudgetProgress>>((ref) {
 /// Income and expense for the current month. The arithmetic itself lives in
 /// the domain, so every screen reads the same rule.
 final monthTotalsProvider = Provider<MonthTotals>(
-  (ref) => totalsOf(ref.watch(monthTransactionsProvider).value ?? const <Txn>[]),
+  (ref) =>
+      totalsOf(ref.watch(monthTransactionsProvider).value ?? const <Txn>[]),
 );
 
+/// What the user has, across the accounts still in use.
+///
+/// An archived account is one the user put away: its movements stay in the
+/// record, but counting it here would show money in an account the app has
+/// stopped offering. The archive action lived in a screen nothing reached
+/// until now, so nothing ever wrote the flag and nothing had to read it.
 final totalBalanceProvider = Provider<int>((ref) {
   final balances =
       ref.watch(accountBalancesProvider).value ?? const <AccountBalance>[];
-  return balances.fold<int>(0, (sum, item) => sum + item.balanceMinor);
+  return balances
+      .where((item) => !item.account.archived)
+      .fold<int>(0, (sum, item) => sum + item.balanceMinor);
 });
 
 final overallBudgetProvider = Provider<BudgetProgress?>((ref) {
@@ -460,8 +471,9 @@ class CalendarMonthNotifier extends Notifier<DateTime> {
   void set(DateTime month) => state = Dates.startOfMonth(month);
 }
 
-final calendarMonthProvider =
-    NotifierProvider<CalendarMonthNotifier, DateTime>(CalendarMonthNotifier.new);
+final calendarMonthProvider = NotifierProvider<CalendarMonthNotifier, DateTime>(
+  CalendarMonthNotifier.new,
+);
 
 class SelectedDayNotifier extends Notifier<DateTime> {
   @override
@@ -470,8 +482,9 @@ class SelectedDayNotifier extends Notifier<DateTime> {
   void set(DateTime day) => state = Dates.startOfDay(day);
 }
 
-final selectedDayProvider =
-    NotifierProvider<SelectedDayNotifier, DateTime>(SelectedDayNotifier.new);
+final selectedDayProvider = NotifierProvider<SelectedDayNotifier, DateTime>(
+  SelectedDayNotifier.new,
+);
 
 final monthEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   final month = ref.watch(calendarMonthProvider);
@@ -512,7 +525,6 @@ final calendarRangeEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   return ref.watch(eventRepositoryProvider).watchRange(start, end);
 });
 
-
 // ---------------------------------------------------------------------------
 // Adhkar and tasbeeh
 // ---------------------------------------------------------------------------
@@ -523,9 +535,8 @@ final worshipRepositoryProvider = Provider<WorshipRepository>(
 
 /// How many times each dhikr was said today.
 final adhkarDayProvider = StreamProvider<Map<String, int>>(
-  (ref) => ref
-      .watch(worshipRepositoryProvider)
-      .watchDay(ref.watch(todayProvider)),
+  (ref) =>
+      ref.watch(worshipRepositoryProvider).watchDay(ref.watch(todayProvider)),
 );
 
 final adhkarFavouritesProvider = StreamProvider<Set<String>>(
@@ -540,7 +551,6 @@ final tasbeehSessionsProvider = StreamProvider<List<TasbeehSession>>(
   (ref) => ref.watch(worshipRepositoryProvider).watchSessions(),
 );
 
-
 // ---------------------------------------------------------------------------
 // Media library
 // ---------------------------------------------------------------------------
@@ -552,7 +562,6 @@ final mediaRepositoryProvider = Provider<MediaRepository>(
 final mediaItemsProvider = StreamProvider<List<MediaItem>>(
   (ref) => ref.watch(mediaRepositoryProvider).watch(),
 );
-
 
 // ---------------------------------------------------------------------------
 // Documents
@@ -587,7 +596,6 @@ final booksProvider = StreamProvider<List<Book>>(
   (ref) => ref.watch(bookRepositoryProvider).watch(),
 );
 
-
 // ---------------------------------------------------------------------------
 // QR
 // ---------------------------------------------------------------------------
@@ -599,7 +607,6 @@ final qrRepositoryProvider = Provider<QrRepository>(
 final qrHistoryProvider = StreamProvider<List<QrScan>>(
   (ref) => ref.watch(qrRepositoryProvider).watch(),
 );
-
 
 // ---------------------------------------------------------------------------
 // Assistant
@@ -627,7 +634,6 @@ final assistantMessagesProvider = StreamProvider<List<AssistantMessage>>(
 final assistantConfigProvider = StreamProvider<AssistantConfig>(
   (ref) => ref.watch(assistantRepositoryProvider).watchConfig(),
 );
-
 
 // ---------------------------------------------------------------------------
 // Finance extras: debts, savings goals, recurring rules, splits, net worth
@@ -695,7 +701,9 @@ final habitSummariesProvider = Provider<List<HabitSummary>>((ref) {
         final days = byHabit[habit.id] ?? const <String>{};
         final doneToday = days.contains(key(today));
         var streak = 0;
-        var cursor = doneToday ? today : today.subtract(const Duration(days: 1));
+        var cursor = doneToday
+            ? today
+            : today.subtract(const Duration(days: 1));
         while (days.contains(key(cursor))) {
           streak += 1;
           cursor = cursor.subtract(const Duration(days: 1));
@@ -706,8 +714,7 @@ final habitSummariesProvider = Provider<List<HabitSummary>>((ref) {
         DateTime? previous;
         for (final day in sorted) {
           final parsed = DateTime.parse(day);
-          if (previous != null &&
-              parsed.difference(previous).inDays == 1) {
+          if (previous != null && parsed.difference(previous).inDays == 1) {
             run += 1;
           } else {
             run = 1;
@@ -765,8 +772,10 @@ final medicationLogsProvider = StreamProvider<List<MedicationLog>>(
 
 /// Today's doses and the last seven days' adherence for each medicine.
 final medicationTodayProvider = Provider<List<MedicationToday>>((ref) {
-  final medications = ref.watch(medicationsProvider).value ?? const <Medication>[];
-  final logs = ref.watch(medicationLogsProvider).value ?? const <MedicationLog>[];
+  final medications =
+      ref.watch(medicationsProvider).value ?? const <Medication>[];
+  final logs =
+      ref.watch(medicationLogsProvider).value ?? const <MedicationLog>[];
   final now = ref.watch(todayProvider);
   String key(DateTime day) =>
       '${day.year.toString().padLeft(4, '0')}-'
@@ -787,7 +796,9 @@ final medicationTodayProvider = Provider<List<MedicationToday>>((ref) {
           expected += medication.times.length;
           final dayKey = key(day);
           for (final log in logs) {
-            if (log.medicationId != medication.id || log.day != dayKey) continue;
+            if (log.medicationId != medication.id || log.day != dayKey) {
+              continue;
+            }
             if (log.status == DoseStatus.taken) {
               kept += 1;
               if (dayKey == todayKey) taken.add(log.slot);
@@ -800,7 +811,9 @@ final medicationTodayProvider = Provider<List<MedicationToday>>((ref) {
           medication: medication,
           taken: taken,
           skipped: skipped,
-          adherencePercent: expected == 0 ? 0 : ((kept / expected) * 100).round(),
+          adherencePercent: expected == 0
+              ? 0
+              : ((kept / expected) * 100).round(),
         );
       }(),
   ];

@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
+import '../../core/l10n/keys.dart';
+import '../../domain/repositories/account_repository.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/account.dart';
+import '../common/confirm_delete.dart';
 import '../common/toast.dart';
 
 Future<void> openAccountEditor(BuildContext context, {Account? existing}) {
@@ -41,9 +45,10 @@ class _AccountEditorPageState extends ConsumerState<AccountEditorPage> {
     _balanceController = TextEditingController(
       text: existing == null
           ? ''
-          : Money(existing.openingBalanceMinor, existing.currency).format(
-              withSymbol: false,
-            ),
+          : Money(
+              existing.openingBalanceMinor,
+              existing.currency,
+            ).format(withSymbol: false),
     );
     _type = existing?.type ?? AccountType.cash;
   }
@@ -60,13 +65,35 @@ class _AccountEditorPageState extends ConsumerState<AccountEditorPage> {
     final strings = context.strings;
     final currency = ref.watch(currencyProvider);
 
+    final existing = widget.existing;
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.existing == null
-              ? strings.t('addAccount')
-              : strings.t('editAccount'),
+          existing == null ? strings.t('addAccount') : strings.t('editAccount'),
         ),
+        actions: [
+          if (existing != null) ...[
+            // The account screen could create an account and never remove
+            // one: the only delete lived in a tab nothing reached. Archive
+            // first, because the refusal message already tells the user to.
+            IconButton(
+              tooltip: existing.archived
+                  ? strings.t(L.restore)
+                  : strings.t(L.archive),
+              onPressed: () => _toggleArchived(existing),
+              icon: Icon(
+                existing.archived
+                    ? Icons.unarchive_outlined
+                    : Icons.archive_outlined,
+              ),
+            ),
+            IconButton(
+              tooltip: strings.t(L.delete),
+              onPressed: () => _delete(existing),
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ],
+        ],
       ),
       body: SafeArea(
         child: Center(
@@ -121,8 +148,10 @@ class _AccountEditorPageState extends ConsumerState<AccountEditorPage> {
                       labelText: strings.t('openingBalance'),
                       // The code "EGP" is a key, not a label: the screen
                       // shows the currency the way the amounts do.
-                      helperText: Money(0, currency)
-                          .symbolFor(strings.locale.languageCode),
+                      helperText: Money(
+                        0,
+                        currency,
+                      ).symbolFor(strings.locale.languageCode),
                       prefixIcon: const Icon(Icons.payments_outlined),
                       errorText: _balanceError,
                     ),
@@ -144,6 +173,49 @@ class _AccountEditorPageState extends ConsumerState<AccountEditorPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _toggleArchived(Account account) async {
+    final strings = context.strings;
+    await ref
+        .read(accountRepositoryProvider)
+        .setArchived(account.id, archived: !account.archived);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    showToast(context, strings.t(account.archived ? L.restore : L.archived));
+  }
+
+  Future<void> _delete(Account account) async {
+    final strings = context.strings;
+    if (!await confirmDelete(context, what: account.name)) return;
+    if (!mounted) return;
+    try {
+      await ref.read(accountRepositoryProvider).delete(account.id);
+    } on AccountInUseException catch (error) {
+      if (!mounted) return;
+      // A raw database error is what the caller got before this message
+      // existed, and it is the reason the delete never shipped: it has to
+      // travel with the button.
+      final ar = strings.isArabic;
+      final reasons = <String>[
+        if (error.hasMovements)
+          '${strings.t(L.accountHasMovements)} '
+              '(${Numerals.count(error.movementCount, isArabic: ar)})',
+        if (error.hasRecurringRules)
+          '${strings.t(L.accountHasRules)} '
+              '(${Numerals.count(error.recurringRuleCount, isArabic: ar)})',
+      ];
+      showToast(
+        context,
+        '${reasons.join(' ')}'
+        '\n'
+        '${strings.t(L.accountArchiveHint)}',
+      );
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    showToast(context, strings.t(L.deletedItem));
   }
 
   String _typeLabel(AppStrings strings, AccountType type) => switch (type) {
