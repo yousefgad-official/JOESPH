@@ -15,7 +15,6 @@ class S {
   static const addEvent = 'addEvent';
   static const addNote = 'addNote';
   static const addTransfer = 'addTransfer';
-  static const navMore = 'navMore';
   static const moreTitle = 'moreTitle';
 
   // Greeting.
@@ -224,7 +223,6 @@ const Map<String, String> screensAr = {
   S.addEvent: 'موعد',
   S.addNote: 'ملاحظة',
   S.addTransfer: 'تحويل',
-  S.navMore: 'المزيد',
   S.moreTitle: 'كل الأقسام',
 
   S.greetingMorning: 'صباح الخير',
@@ -431,7 +429,6 @@ const Map<String, String> screensEn = {
   S.addEvent: 'Event',
   S.addNote: 'Note',
   S.addTransfer: 'Transfer',
-  S.navMore: 'More',
   S.moreTitle: 'All sections',
 
   S.greetingMorning: 'Good morning',
