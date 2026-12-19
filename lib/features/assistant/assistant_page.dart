@@ -136,6 +136,18 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
                   hintText: 'https://api.example.com/v1',
                 ),
               ),
+              const SizedBox(height: Space.s),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () {
+                    baseUrl.text = AssistantConfig.geminiBaseUrl;
+                    model.text = AssistantConfig.geminiModel;
+                  },
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                  label: Text(strings.t(L.assistantGeminiPreset)),
+                ),
+              ),
               const SizedBox(height: Space.m),
               TextField(
                 controller: model,
@@ -156,6 +168,13 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
               const SizedBox(height: Space.m),
               Text(
                 strings.t(L.assistantKeyNote),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: Space.s),
+              Text(
+                // Where a key of the user's own comes from, so the screen does
+                // not depend on this app ever shipping one.
+                strings.t(L.assistantKeySource),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: Space.s),
