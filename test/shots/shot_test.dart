@@ -751,6 +751,26 @@ void main() {
       );
     });
   }
+  // The library with the user's own files in it, so the rows are reviewed as
+  // they will look, not only the empty state.
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
+  ]) {
+    final (lang, theme, mode) = variant;
+    testWidgets('media-library-$lang-$theme', (tester) async {
+      _mediaFixture = true;
+      addTearDown(() => _mediaFixture = false);
+      await shoot(
+        tester,
+        section: AppSection.media,
+        language: lang,
+        mode: mode,
+        name: 'joesph-media-library-$lang-$theme-v2',
+      );
+    });
+  }
+
   // The reader is a pushed screen, so it is captured on its own.
   for (final variant in const [
     ('ar', 'light', ThemeMode.light, false),
