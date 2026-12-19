@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import 'numerals.dart';
+
 /// Date helpers that keep month arithmetic in one place.
 class Dates {
   const Dates._();
@@ -75,20 +77,32 @@ class Dates {
   ];
 
   static String monthYear(DateTime value, String locale) => locale == 'ar'
-      ? '${arabicMonths[value.month - 1]} ${value.year}'
+      ? Numerals.of(
+          '${arabicMonths[value.month - 1]} ${value.year}',
+          isArabic: true,
+        )
       : DateFormat.yMMMM('en').format(value);
 
   static String monthShort(DateTime value, String locale) =>
       locale == 'ar' ? arabicMonths[value.month - 1] : DateFormat.MMM('en').format(value);
 
   static String dayMonth(DateTime value, String locale) => locale == 'ar'
-      ? '${value.day} ${arabicMonths[value.month - 1]}'
+      ? Numerals.of(
+          '${value.day} ${arabicMonths[value.month - 1]}',
+          isArabic: true,
+        )
       : DateFormat('d MMM', 'en').format(value);
 
   static String fullDate(DateTime value, String locale) => locale == 'ar'
-      ? '${arabicWeekdays[value.weekday - 1]}، ${value.day} ${arabicMonths[value.month - 1]} ${value.year}'
+      ? Numerals.of(
+          '${arabicWeekdays[value.weekday - 1]}، ${value.day} '
+          '${arabicMonths[value.month - 1]} ${value.year}',
+          isArabic: true,
+        )
       : DateFormat.yMMMEd('en').format(value);
 
-  static String time(DateTime value, String locale) =>
-      DateFormat.Hm(locale).format(value);
+  static String time(DateTime value, String locale) => Numerals.of(
+    DateFormat.Hm(locale).format(value),
+    isArabic: locale == 'ar',
+  );
 }

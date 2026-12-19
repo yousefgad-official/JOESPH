@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format/numerals.dart';
+
 import '../../core/format/money.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -35,7 +37,10 @@ class MoneyText extends StatelessWidget {
       }
     }
     return Text(
-      Money(minor, currency).format(withSymbol: withSymbol, signed: signed),
+      Numerals.of(
+        Money(minor, currency).format(withSymbol: withSymbol, signed: signed),
+        isArabic: Directionality.of(context) == TextDirection.rtl,
+      ),
       textDirection: TextDirection.ltr,
       style: (style ?? theme.textTheme.titleMedium)?.copyWith(
         color: color ?? style?.color,

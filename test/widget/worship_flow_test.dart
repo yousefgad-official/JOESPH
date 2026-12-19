@@ -70,7 +70,9 @@ void main() {
 
     // Counting itself is driven on the device by the integration run; here the
     // chapter has to open with its cards, its counters and the day progress.
-    expect(find.textContaining('x1'), findsWidgets);
+    // The interface counts in Arabic-Indic digits, like every other number it
+    // shows; the text of the dhikr itself is untouched.
+    expect(find.textContaining('x١'), findsWidgets);
     expect(find.textContaining('المتبقي'), findsWidgets);
   });
 

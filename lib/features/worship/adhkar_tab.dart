@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -279,6 +280,7 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
+    final isArabic = AppStrings.of(context).isArabic;
     final counts = ref.watch(adhkarDayProvider).value ?? const <String, int>{};
     final favourites =
         ref.watch(adhkarFavouritesProvider).value ?? const <String>{};
@@ -304,7 +306,10 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${strings.t(L.dayProgress)} · $done ${strings.t(L.ofTotal)} $total',
+                      '${strings.t(L.dayProgress)} · '
+                      '${Numerals.count(done, isArabic: isArabic)} '
+                      '${strings.t(L.ofTotal)} '
+                      '${Numerals.count(total, isArabic: isArabic)}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -371,6 +376,7 @@ class _DhikrCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
+    final isArabic = AppStrings.of(context).isArabic;
     final complete = count >= dhikr.repeat;
     final remaining = (dhikr.repeat - count).clamp(0, dhikr.repeat);
 
@@ -459,7 +465,7 @@ class _DhikrCard extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'x${dhikr.repeat}',
+                    'x${Numerals.count(dhikr.repeat, isArabic: isArabic)}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: theme.colorScheme.secondary,
@@ -511,7 +517,8 @@ class _DhikrCard extends ConsumerWidget {
                   label: Text(
                     complete
                         ? strings.t(L.completedToday)
-                        : '${strings.t(L.remainingCount)} $remaining',
+                        : '${strings.t(L.remainingCount)} '
+                              '${Numerals.count(remaining, isArabic: isArabic)}',
                   ),
                 ),
               ],

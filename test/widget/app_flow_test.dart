@@ -96,7 +96,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تم حفظ المعاملة.'), findsOneWidget);
-    expect(find.textContaining('150.50'), findsWidgets);
+    expect(
+      find.textContaining('١٥٠.٥٠'),
+      findsWidgets,
+      reason: 'the amount is drawn in the interface digits',
+    );
   });
 
   testWidgets('switches to the desktop shell on a wide window', (tester) async {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/prayer/prayer_cities.dart';
@@ -40,8 +41,13 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     super.dispose();
   }
 
-  String _clock(DateTime time) =>
-      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  String _clock(DateTime time) {
+    final isArabic = AppStrings.of(context).isArabic;
+    final clock =
+        '${time.hour.toString().padLeft(2, '0')}:'
+        '${time.minute.toString().padLeft(2, '0')}';
+    return Numerals.of(clock, isArabic: isArabic);
+  }
 
   String _remaining(DateTime target) {
     final delta = target.difference(_now);
@@ -49,8 +55,11 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     final hours = delta.inHours;
     final minutes = delta.inMinutes % 60;
     final strings = context.strings;
-    if (hours == 0) return '$minutes ${strings.t(L.minutesShort)}';
-    return '$hours ${strings.t(L.hourShort)} $minutes ${strings.t(L.minutesShort)}';
+    final isArabic = AppStrings.of(context).isArabic;
+    final shownMinutes = Numerals.count(minutes, isArabic: isArabic);
+    if (hours == 0) return '$shownMinutes ${strings.t(L.minutesShort)}';
+    return '${Numerals.count(hours, isArabic: isArabic)} '
+        '${strings.t(L.hourShort)} $shownMinutes ${strings.t(L.minutesShort)}';
   }
 
   @override
