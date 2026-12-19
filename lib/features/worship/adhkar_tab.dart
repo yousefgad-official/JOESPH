@@ -406,6 +406,7 @@ class _DhikrCard extends ConsumerWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
+            if (dhikr.source.isNotEmpty) _DhikrFootnote(text: dhikr.source),
             const SizedBox(height: Space.m),
             Row(
               children: [
@@ -427,15 +428,7 @@ class _DhikrCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: Space.s),
-                Expanded(
-                  child: Text(
-                    dhikr.source,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
+                const Spacer(),
                 IconButton(
                   tooltip: strings.t(L.favouritesOnly),
                   visualDensity: VisualDensity.compact,
@@ -487,6 +480,75 @@ class _DhikrCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The book prints a takhrij under each dhikr. It sits behind one small line so
+/// the page stays readable, and a dhikr the book gives no reference for shows
+/// nothing at all rather than an empty row.
+class _DhikrFootnote extends StatefulWidget {
+  const _DhikrFootnote({required this.text});
+
+  final String text;
+
+  @override
+  State<_DhikrFootnote> createState() => _DhikrFootnoteState();
+}
+
+class _DhikrFootnoteState extends State<_DhikrFootnote> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = context.strings;
+    final colour = theme.colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: () => setState(() => _open = !_open),
+          borderRadius: BorderRadius.circular(6),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.menu_book_outlined, size: 14, color: colour),
+                const SizedBox(width: 6),
+                Text(
+                  strings.t(L.dhikrFootnote),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: colour,
+                  ),
+                ),
+                Icon(
+                  _open ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                  color: colour,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_open)
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 4),
+            child: Text(
+              widget.text,
+              textAlign: TextAlign.start,
+              textDirection: TextDirection.rtl,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 11.5,
+                height: 1.7,
+                color: colour,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

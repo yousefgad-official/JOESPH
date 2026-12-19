@@ -8,9 +8,10 @@ import '../../domain/models/adhkar.dart';
 /// The adhkar the app ships, as the book states them.
 ///
 /// The text, the repeat count and the reference of every item come from
-/// «حصن المسلم» by سعيد بن علي بن وهف القحطاني, taken from the book's own site
-/// (hisnmuslim.com) and bundled as an asset: nothing here is retyped by hand,
-/// so a correction happens once, in the JSON, and reaches every screen.
+/// «حصن المسلم» by سعيد بن علي بن وهف القحطاني, taken from the book's own Word
+/// file and bundled as an asset: nothing here is retyped by hand, so a
+/// correction happens once, in the JSON, and reaches every screen. The
+/// reference of each dhikr is the footnote the book itself prints under it.
 class AdhkarLibrary {
   const AdhkarLibrary._();
 
@@ -67,7 +68,9 @@ class AdhkarChapter {
           id: (item as Map<String, dynamic>)['id'] as String,
           text: item['text'] as String,
           repeat: (item['repeat'] as num).toInt(),
-          source: item['reference'] as String,
+          // The book prints the takhrij in a footnote at the end of the
+          // dhikr; the file carries it per item, already resolved.
+          source: (item['footnote'] as String? ?? '').trim(),
         ),
     ],
   );

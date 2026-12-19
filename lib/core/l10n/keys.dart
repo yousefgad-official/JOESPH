@@ -244,6 +244,7 @@ class L {
   static const groupSleep = 'groupSleep';
   static const groupWaking = 'groupWaking';
   static const adhkarTab = 'adhkarTab';
+  static const dhikrFootnote = 'dhikrFootnote';
   static const tasbeehTab = 'tasbeehTab';
   static const searchAdhkar = 'searchAdhkar';
   static const allGroups = 'allGroups';

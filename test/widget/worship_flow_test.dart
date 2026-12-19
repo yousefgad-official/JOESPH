@@ -63,9 +63,9 @@ void main() {
     await tester.tap(find.text('أذكار الصباح والمساء').first);
     await tester.pumpAndSettle();
 
-    // The chapter screen carries the book's name on every card and the day's
-    // progress for the chapter.
-    expect(find.textContaining('حصن المسلم'), findsWidgets);
+    // Every card carries the book's own takhrij as a line that opens, and the
+    // chapter carries the day's progress.
+    expect(find.textContaining('التخريج'), findsWidgets);
     expect(find.textContaining('تقدم اليوم'), findsOneWidget);
 
     // Counting itself is driven on the device by the integration run; here the
