@@ -249,7 +249,7 @@ class _ChapterTile extends StatelessWidget {
           ),
           const SizedBox(width: Space.xs),
           Icon(
-            Icons.chevron_left,
+            Icons.chevron_right,
             size: 18,
             color: theme.colorScheme.onSurfaceVariant,
           ),
