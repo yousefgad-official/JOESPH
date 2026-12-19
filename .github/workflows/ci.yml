@@ -230,8 +230,12 @@ jobs:
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554 || touch proofs-failed
             adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
             adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
-            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
-            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
+            # Both flags: user-set says the user answered, user-fixed says do
+            # not ask again. With user-fixed alone the system still shows the
+            # dialog, and nothing in the run answers it.
+            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set,user-fixed || true
+            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set,user-fixed || true
+            adb shell dumpsys package com.joesph.joesph | grep -A2 'ACCESS_FINE_LOCATION' | head -6 || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554 || touch proofs-failed
@@ -251,13 +255,16 @@ jobs:
             # The fifth state: the permission is granted and location is on, but
             # the platform refuses the request itself. The screen has to say the
             # read failed within the cap instead of waiting for ever.
-            adb shell appops set com.joesph.joesph android:fine_location ignore || true
-            adb shell appops set com.joesph.joesph android:coarse_location ignore || true
+            # The permission stays granted; the device is left with no provider
+            # that can answer, which is the state a phone indoors is in. The
+            # read has to give up and say so, not wait for a fix that never
+            # comes. appops ignore would have made the permission itself read
+            # as denied and the dialog would have opened instead.
+            adb shell settings put secure location_mode 2 || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554 || touch proofs-failed
-            adb shell appops set com.joesph.joesph android:fine_location allow || true
-            adb shell appops set com.joesph.joesph android:coarse_location allow || true
+            adb shell settings put secure location_mode 3 || true
             ls -l screenshots
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true
