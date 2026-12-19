@@ -495,6 +495,13 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-12a-adhkar-chapter');
+    // The takhrij the book prints under the dhikr: one small line that opens.
+    await tester.tap(find.textContaining('التخريج').first);
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12c-adhkar-footnote');
+    await tester.tap(find.textContaining('التخريج').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('المتبقي').first);
     await tester.pumpAndSettle();
     // Scroll the first card fully into view so the capture shows the whole card
@@ -503,6 +510,11 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-12b-adhkar-counted');
+
+    // Back to the section itself: the tasbeeh tab lives there, not on the
+    // chapter page that is open on top of it.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Tasbeeh: tap the circle a few times.
     await tester.tap(find.text('المسبحة').first);
