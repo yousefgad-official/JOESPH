@@ -75,15 +75,20 @@ class PageScaffold extends StatelessWidget {
     final back = SectionBack.maybeOf(context);
     final resolved =
         leading ?? (back == null ? null : AppBackButton(onPressed: back));
-    if (resolved == null) return _titleBlock(theme);
-    // The control sits beside the title without changing the header's height:
-    // a taller header pushes the whole page down, which is a bigger change
-    // than the one being made.
-    // Only the title line gives the control room. The subtitle keeps the full
-    // width: narrowing it wrapped a long disclaimer and pushed the page down.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return _titleBlock(theme, control: resolved);
+  }
+
+  /// The title, the subtitle, and an optional control before the title.
+  ///
+  /// There is one place that draws the header: a control sits beside the title
+  /// line only, so the header keeps its height and the subtitle keeps its full
+  /// width. Narrowing either pushed the whole page down.
+  Widget _titleBlock(ThemeData theme, {Widget? control}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (control == null)
+        Text(title, style: theme.textTheme.headlineSmall)
+      else
         Stack(
           alignment: AlignmentDirectional.topStart,
           children: [
@@ -91,26 +96,9 @@ class PageScaffold extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 44),
               child: Text(title, style: theme.textTheme.headlineSmall),
             ),
-            PositionedDirectional(top: 0, start: 0, child: resolved),
+            PositionedDirectional(top: 0, start: 0, child: control),
           ],
         ),
-        if (subtitle != null) ...[
-          const SizedBox(height: 2),
-          Text(
-            subtitle!,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _titleBlock(ThemeData theme) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(title, style: theme.textTheme.headlineSmall),
       if (subtitle != null) ...[
         const SizedBox(height: 2),
         Text(
