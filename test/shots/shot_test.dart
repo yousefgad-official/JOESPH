@@ -31,7 +31,7 @@ import 'package:joesph/core/theme/app_theme.dart';
 import 'package:joesph/domain/models/app_settings.dart';
 import 'package:joesph/features/documents/reader_page.dart';
 import 'package:joesph/domain/models/book.dart';
-import 'package:joesph/domain/repositories/book_repository.dart';
+import 'package:joesph/data/repositories/memory_book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';
@@ -49,59 +49,57 @@ Future<void> _loadFont(String family, List<String> paths) async {
 }
 
 /// Books for the capture only. The app ships an empty library, so this is what
-/// lets the row design (downloaded, downloading, not downloaded) be seen at
-/// all. Titles and page counts come from the user's own list.
-class _FixtureBooks implements BookRepository {
-  static final _books = <Book>[
-    const Book(
-      id: 'b1',
-      title: 'كتاب التوحيد',
-      author: 'محمد بن عبد الوهاب',
-      pages: 168,
-      sizeBytes: 3250586,
-      downloaded: true,
-      lastPage: 42,
-    ),
-    const Book(
-      id: 'b2',
-      title: 'صحيح الترغيب والترهيب',
-      author: 'ابن رجب الحنبلي',
-      pages: 586,
-      sizeBytes: 11324621,
-      downloadProgress: 0.42,
-    ),
-    const Book(
-      id: 'b3',
-      title: 'شرح الأربعين النووية',
-      author: 'ابن عثيمين',
-      pages: 458,
-      sizeBytes: 9017754,
-    ),
-    const Book(
-      id: 'b4',
-      title: 'رياض الصالحين',
-      author: 'النووي',
-      pages: 552,
-      sizeBytes: 12373197,
-    ),
-  ];
+/// lets the row design (a book on the device, a book whose file went missing)
+/// be seen at all. Titles, authors, page counts and sizes are the user's own.
+class _FixtureBooks extends MemoryBookRepository {
+  _FixtureBooks()
+    : super(
+        books: const [
+          Book(
+            id: 'b1',
+            title: 'كتاب التوحيد',
+            author: 'محمد بن عبد الوهاب',
+            pages: 168,
+            sizeBytes: 3250586,
+            filePath: '/device/books/tawheed.pdf',
+            lastPage: 42,
+          ),
+          Book(
+            id: 'b2',
+            title: 'صحيح الترغيب والترهيب',
+            author: 'ابن رجب الحنبلي',
+            pages: 586,
+            sizeBytes: 11324621,
+            filePath: '/device/books/targheeb.pdf',
+            lastPage: 120,
+          ),
+          Book(
+            id: 'b3',
+            title: 'شرح الأربعين النووية',
+            author: 'ابن عثيمين',
+            pages: 458,
+            sizeBytes: 9017754,
+            filePath: '/device/books/arbaeen.pdf',
+          ),
+          Book(
+            id: 'b4',
+            title: 'رياض الصالحين',
+            author: 'النووي',
+            pages: 552,
+            sizeBytes: 12373197,
+          ),
+        ],
+      );
 
-  static Book get sample => _books.first;
-
-  @override
-  Stream<List<Book>> watch() => Stream.value(_books);
-
-  @override
-  Future<bool> startDownload(String bookId) async => false;
-
-  @override
-  Future<void> pauseDownload(String bookId) async {}
-
-  @override
-  Future<void> removeDownload(String bookId) async {}
-
-  @override
-  Future<void> saveProgress(String bookId, int page) async {}
+  static Book get sample => const Book(
+    id: 'b1',
+    title: 'كتاب التوحيد',
+    author: 'محمد بن عبد الوهاب',
+    pages: 168,
+    sizeBytes: 3250586,
+    filePath: '/device/books/tawheed.pdf',
+    lastPage: 42,
+  );
 }
 
 class _Section extends AppSectionNotifier {

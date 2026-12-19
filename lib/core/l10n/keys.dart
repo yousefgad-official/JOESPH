@@ -258,6 +258,10 @@ class L {
   static const readerReadingMode = 'readerReadingMode';
   static const readerEnginePending = 'readerEnginePending';
   static const readerGoToPage = 'readerGoToPage';
+  static const bookAddFromDevice = 'bookAddFromDevice';
+  static const bookFileMissing = 'bookFileMissing';
+  static const bookFileMissingWhy = 'bookFileMissingWhy';
+  static const bookRemove = 'bookRemove';
   static const readingTab = 'readingTab';
   static const documentsTab = 'documentsTab';
   static const booksEmpty = 'booksEmpty';

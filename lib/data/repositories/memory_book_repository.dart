@@ -3,16 +3,18 @@ import 'dart:async';
 import '../../domain/models/book.dart';
 import '../../domain/repositories/book_repository.dart';
 
-/// The library before a catalog link exists.
+/// The library in memory, for a session.
 ///
-/// With no books passed in it holds none and says so, rather than shipping
-/// sample titles the user never chose. The reading position is kept here so a
-/// book reopens where it was left, and the library row can show how far it got.
+/// The real library reads and writes the same shape through the database; this
+/// one keeps the interface honest while the storage layer is wired, and holds
+/// whatever books are passed in (a capture, a test) without shipping any of
+/// its own.
 class MemoryBookRepository implements BookRepository {
   MemoryBookRepository({List<Book> books = const []}) : _books = [...books];
 
   final List<Book> _books;
   final _controller = StreamController<List<Book>>.broadcast();
+  var _next = 0;
 
   @override
   Stream<List<Book>> watch() async* {
@@ -29,23 +31,25 @@ class MemoryBookRepository implements BookRepository {
   int _indexOf(String bookId) => _books.indexWhere((book) => book.id == bookId);
 
   @override
-  Future<bool> startDownload(String bookId) async {
-    // No catalog link is set yet, so there is nothing to download from. The
-    // screen turns false into a sentence instead of a spinner that never ends.
-    return false;
+  Future<Book> addFromDevice({
+    required String path,
+    required String title,
+    required int sizeBytes,
+  }) async {
+    final book = Book(
+      id: 'book-${DateTime.now().microsecondsSinceEpoch}-${_next++}',
+      title: title,
+      sizeBytes: sizeBytes,
+      filePath: path,
+    );
+    _books.insert(0, book);
+    _emit();
+    return book;
   }
 
   @override
-  Future<void> pauseDownload(String bookId) async {}
-
-  @override
-  Future<void> removeDownload(String bookId) async {
-    final index = _indexOf(bookId);
-    if (index < 0) return;
-    _books[index] = _books[index].copyWith(
-      downloaded: false,
-      clearDownloadProgress: true,
-    );
+  Future<void> remove(String bookId) async {
+    _books.removeWhere((book) => book.id == bookId);
     _emit();
   }
 

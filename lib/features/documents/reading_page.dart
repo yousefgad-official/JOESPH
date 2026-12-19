@@ -1,19 +1,23 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/design.dart';
 import '../../domain/models/book.dart';
 import '../common/page_scaffold.dart';
 import 'reader_page.dart';
 
-/// The reading library: the books the user downloads, and what state each one
-/// is in. A book never opens from here until its file is on the device.
+/// The reading library: the PDFs the user added from their own device.
+///
+/// Nothing is bundled and nothing is downloaded from a link. A book whose file
+/// has gone missing stays in the list and says so, because the user chose it
+/// and it should not vanish without a word.
 class ReadingPage extends ConsumerWidget {
   const ReadingPage({super.key, this.embedded = false});
 
@@ -21,10 +25,36 @@ class ReadingPage extends ConsumerWidget {
   /// keeps the source line and drops the repeated title.
   final bool embedded;
 
+  Future<void> _addFromDevice(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    final files = await FilePicker.pickFiles(
+      dialogTitle: strings.t(L.bookAddFromDevice),
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+    );
+    if (files.isEmpty) return;
+    final repository = ref.read(bookRepositoryProvider);
+    for (final file in files) {
+      final path = file.path;
+      if (path == null) continue;
+      await repository.addFromDevice(
+        path: path,
+        title: file.name.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
+        sizeBytes: file.lengthSync() ?? 0,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final books = ref.watch(booksProvider).value ?? const <Book>[];
+    final addButton = AppButton(
+      label: strings.t(L.bookAddFromDevice),
+      icon: Icons.add,
+      size: AppButtonSize.sm,
+      onPressed: () => _addFromDevice(context, ref),
+    );
 
     final body = books.isEmpty
         ? Center(
@@ -32,6 +62,8 @@ class ReadingPage extends ConsumerWidget {
               icon: Icons.menu_book_outlined,
               title: strings.t(L.booksEmpty),
               message: strings.t(L.booksEmptyHint),
+              actionLabel: strings.t(L.bookAddFromDevice),
+              onAction: () => _addFromDevice(context, ref),
             ),
           )
         : ListView.separated(
@@ -50,8 +82,6 @@ class ReadingPage extends ConsumerWidget {
           );
 
     if (embedded) {
-      // The section's tab already says "القراءة"; only the source line is kept,
-      // so the screen does not repeat the word twice.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -59,15 +89,23 @@ class ReadingPage extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.only(
               start: Layout.screen,
               end: Layout.screen,
-              bottom: Space.m,
             ),
-            child: Text(
-              strings.t(L.bookLibrarySource),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: context.colors.textSecondary,
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.t(L.bookLibrarySource),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Space.s),
+                addButton,
+              ],
             ),
           ),
+          const SizedBox(height: Space.m),
           Expanded(child: body),
         ],
       );
@@ -76,6 +114,7 @@ class ReadingPage extends ConsumerWidget {
     return PageScaffold(
       title: strings.t(L.readingTab),
       subtitle: strings.t(L.bookLibrarySource),
+      actions: [addButton],
       child: body,
     );
   }
@@ -92,7 +131,7 @@ class _Summary extends StatelessWidget {
     final strings = context.strings;
     final isArabic = strings.isArabic;
     final pages = books.fold<int>(0, (sum, book) => sum + book.pages);
-    final onDevice = books.where((book) => book.downloaded).length;
+    final onDevice = books.where((book) => !book.fileMissing).length;
     return AppCard(
       child: Row(
         children: [
@@ -111,10 +150,7 @@ class _Summary extends StatelessWidget {
           Expanded(
             child: AppKeyValue(
               label: strings.t(L.bookNotDownloaded),
-              value: Numerals.count(
-                books.length - onDevice,
-                isArabic: isArabic,
-              ),
+              value: Numerals.count(books.length - onDevice, isArabic: isArabic),
             ),
           ),
         ],
@@ -138,18 +174,18 @@ class _BookRow extends ConsumerWidget {
 
     return AppCard(
       padding: const EdgeInsets.all(Space.m),
-      // A book that is not on the device cannot be read, so the row only opens
-      // the reader once the file is there.
-      onTap: book.downloaded
-          ? () => Navigator.of(context).push(
+      // A book whose file is gone cannot be read, so the row only opens the
+      // reader when the file is still on the device.
+      onTap: book.fileMissing
+          ? null
+          : () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => ReaderPage(book: book)),
-            )
-          : null,
+            ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // No cover exists before the download and an invented one would be a
-          // lie, so the placeholder carries the title's first letter.
+          // No cover image is read yet and an invented one would be a lie, so
+          // the placeholder carries the title's first letter.
           Container(
             width: 52,
             height: 72,
@@ -180,20 +216,25 @@ class _BookRow extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  book.author,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: c.textSecondary,
+                if (book.author.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    book.author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: c.textSecondary,
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 6),
                 Text(
                   Numerals.of(
-                    '${book.pages} ${strings.t(L.bookPagesUnit)} · '
-                    '${bookSize(book.sizeBytes)}',
+                    [
+                      if (book.pages > 0)
+                        '${book.pages} ${strings.t(L.bookPagesUnit)}',
+                      bookSize(book.sizeBytes),
+                    ].join(' · '),
                     isArabic: isArabic,
                   ),
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -201,55 +242,37 @@ class _BookRow extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: Space.s),
-                if (book.downloading)
+                if (book.fileMissing) ...[
+                  Text(
+                    strings.t(L.bookFileMissingWhy),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: c.textSecondary,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
-                      Expanded(
-                        child: AppProgressBar(value: book.downloadProgress!),
-                      ),
-                      const SizedBox(width: Space.s),
-                      IconButton(
-                        tooltip: strings.t(L.bookPause),
-                        icon: const Icon(Icons.pause, size: 18),
-                        onPressed: () => repository.pauseDownload(book.id),
-                      ),
-                    ],
-                  )
-                else if (!book.downloaded)
-                  Row(
-                    children: [
-                      AppBadge(label: strings.t(L.bookNotDownloaded)),
+                      AppBadge(label: strings.t(L.bookFileMissing)),
                       const Spacer(),
-                      AppButton(
-                        label: strings.t(L.bookDownload),
-                        icon: Icons.download_outlined,
-                        size: AppButtonSize.sm,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: () async {
-                          final started = await repository.startDownload(
-                            book.id,
-                          );
-                          if (!started && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  strings.t(L.bookDownloadUnavailable),
-                                ),
-                              ),
-                            );
-                          }
-                        },
+                      IconButton(
+                        tooltip: strings.t(L.bookRemove),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: () => repository.remove(book.id),
                       ),
                     ],
-                  )
+                  ),
+                ]
                 else
                   Row(
                     children: [
                       Expanded(child: AppProgressBar(value: book.readFraction)),
                       const SizedBox(width: Space.s),
                       Text(
-                        '${Numerals.count(book.lastPage, isArabic: isArabic)}'
-                        ' / ${Numerals.count(book.pages, isArabic: isArabic)}',
+                        book.pages > 0
+                            ? '${Numerals.count(book.lastPage, isArabic: isArabic)}'
+                                  ' / ${Numerals.count(book.pages, isArabic: isArabic)}'
+                            : Numerals.count(book.lastPage, isArabic: isArabic),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: c.textSecondary,
                         ),
@@ -265,12 +288,12 @@ class _BookRow extends ConsumerWidget {
   }
 }
 
-/// A file size the way a person reads it, not in bytes.
+/// A file size the way a person reads it, from the file's own bytes.
 String bookSize(int bytes) {
   if (bytes <= 0) return '';
   if (bytes < 1024) return '$bytes B';
   if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  // One decimal, from the file's own byte count: the user is deciding whether
-  // to spend a download, so 10.8 MB must not read as 11 MB.
+  // One decimal: the user is deciding what to keep on their device, so 10.8 MB
+  // must not read as 11 MB.
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }

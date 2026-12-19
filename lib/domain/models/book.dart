@@ -1,33 +1,35 @@
 /// One book in the reading library.
 ///
-/// The books are not bundled with the app: the user downloads them, so every
-/// book carries its own download state. A book that is not downloaded still
-/// shows its title, author, pages and size, because that is what the user
-/// decides on before spending the download.
+/// Books are added from the user's own device, never bundled with the app and
+/// never fetched from a link. Everything shown about a book — its size, its
+/// pages, whether it still exists — comes from the file itself.
 class Book {
   const Book({
     required this.id,
     required this.title,
-    required this.author,
-    required this.pages,
+    this.author = '',
+    this.pages = 0,
     required this.sizeBytes,
-    this.downloaded = false,
-    this.downloadProgress,
+    this.filePath,
     this.lastPage = 0,
     this.hasText = false,
   });
 
   final String id;
   final String title;
+
+  /// Empty when the file carries no author. A wrong author in a religious app
+  /// is worse than a missing one, so it is left out rather than guessed.
   final String author;
+
+  /// Zero when the file's page count is not known yet.
   final int pages;
+
   final int sizeBytes;
 
-  /// True once the file is on the device and the book opens straight away.
-  final bool downloaded;
-
-  /// 0 to 1 while a download is running, null when none is.
-  final double? downloadProgress;
+  /// Where the file is on the device. Null when it was removed or moved, which
+  /// is the one case where a book cannot be read.
+  final String? filePath;
 
   /// The page the reader opens on: where the book was left off.
   final int lastPage;
@@ -36,30 +38,25 @@ class Book {
   /// offered for them. The flag comes from the file, not from a guess.
   final bool hasText;
 
-  bool get downloading => downloadProgress != null;
+  /// A book whose file is not on the device any more.
+  bool get fileMissing => filePath == null;
 
-  double get readFraction => pages == 0 ? 0 : lastPage / pages;
+  double get readFraction =>
+      pages <= 0 ? 0 : (lastPage / pages).clamp(0.0, 1.0);
 
   /// The letter on the placeholder cover. No cover image exists before the
-  /// book is downloaded, and an invented one would be a lie.
+  /// book is opened, and an invented one would be a lie.
   String get coverLetter => title.trim().isEmpty ? '?' : title.trim()[0];
 
-  Book copyWith({
-    bool? downloaded,
-    double? downloadProgress,
-    bool clearDownloadProgress = false,
-    int? lastPage,
-  }) => Book(
-    id: id,
-    title: title,
-    author: author,
-    pages: pages,
-    sizeBytes: sizeBytes,
-    downloaded: downloaded ?? this.downloaded,
-    downloadProgress: clearDownloadProgress
-        ? null
-        : (downloadProgress ?? this.downloadProgress),
-    lastPage: lastPage ?? this.lastPage,
-    hasText: hasText,
-  );
+  Book copyWith({int? pages, String? filePath, int? lastPage, String? author}) =>
+      Book(
+        id: id,
+        title: title,
+        author: author ?? this.author,
+        pages: pages ?? this.pages,
+        sizeBytes: sizeBytes,
+        filePath: filePath ?? this.filePath,
+        lastPage: lastPage ?? this.lastPage,
+        hasText: hasText,
+      );
 }
