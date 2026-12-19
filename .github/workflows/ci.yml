@@ -139,13 +139,15 @@ jobs:
           cat screenshots/BUILD.txt
       - name: Run on the emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
-        # A ceiling, not a stopwatch. This step finished in 8 and 11 minutes on
-        # runs that worked, so 25 leaves more than twice the slower of those
-        # before it gives up. It sat silent for 31 and 57 minutes on two runs
-        # that had hung, so 25 ends those instead of burning an hour. The
-        # screenshots already taken are still uploaded: the artifact step below
-        # runs on always().
-        timeout-minutes: 25
+        # A ceiling, not a stopwatch, and it has to be re-measured whenever the
+        # script starts doing more work. The 25 that was right while the drives
+        # were stalling became one second short the moment they stopped: the
+        # first run that reached every target took 24 minutes 59 seconds
+        # (50492567339, 13:33:32Z to 13:58:31Z). 40 leaves a quarter of an hour
+        # of headroom over that and still ends a hang, where the worst one seen
+        # sat silent for 57 minutes. The screenshots already taken are still
+        # uploaded: the artifact step below runs on always().
+        timeout-minutes: 40
         with:
           api-level: 34
           target: google_apis
