@@ -38,7 +38,7 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// The JOESPH wordmark with its descriptor, in the brand gold gradient.
+/// The JOESPH wordmark with its descriptor.
 class BrandWordmark extends StatelessWidget {
   const BrandWordmark({
     super.key,
@@ -105,7 +105,10 @@ class BrandWordmark extends StatelessWidget {
               // reads as two dots, which makes «خطّط» look like «خطّق».
               fontSize: descriptorSize * (isArabic ? 1.35 : 1.05),
               fontWeight: FontWeight.w500,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              // The tagline takes the wordmark's colour when one is given: on
+              // the splash the wordmark is brand white and the tagline was
+              // left at the theme's tertiary ink, #666A74 on cobalt, 1.06:1.
+              color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],

@@ -115,7 +115,7 @@ class AppBadge extends StatelessWidget {
     final (bg, fg) = switch (tone) {
       AppChipTone.neutral => (c.surfaceAlt, c.textSecondary),
       AppChipTone.brand => (c.brandSoft, c.brand),
-      AppChipTone.accent => (c.accentSoft, c.accent),
+      AppChipTone.accent => (c.accentSoft, c.accentInk),
       AppChipTone.success => (c.successSoft, c.success),
       AppChipTone.warning => (c.warningSoft, c.warning),
       AppChipTone.danger => (c.dangerSoft, c.danger),

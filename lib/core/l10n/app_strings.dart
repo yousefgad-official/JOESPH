@@ -246,7 +246,7 @@ class AppStrings {
     L.payee: 'المستفيد أو المصدر',
     L.payeeHint: 'مثال: سوبر ماركت',
     L.noteHint: 'ملاحظة اختيارية',
-    L.amountHint: '0٫00',
+    L.amountHint: '0.00',
     L.selectAccount: 'اختر الحساب',
     L.selectCategory: 'اختر التصنيف',
     L.selectTargetAccount: 'الحساب المستلم',

@@ -2,7 +2,7 @@
 ///
 /// The app's own convention for stored and exported numbers stays Latin; this
 /// is only how a number is drawn on an Arabic screen, so a balance reads
-/// ٤٬٨٥٠ ج.م rather than 4,850 ج.م.
+/// ٤٨٥٠ ج.م rather than 4,850 ج.م.
 class Numerals {
   const Numerals._();
 

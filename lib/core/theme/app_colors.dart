@@ -36,6 +36,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
+    required this.accentInk,
     required this.controlStroke,
     required this.primary,
     required this.onPrimary,
@@ -72,6 +73,11 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
+
+  /// The accent's ink when it sits on [accentSoft]: the brand orange itself
+  /// reads 2.44 there, under both the 4.5 a label needs and the 3 an icon
+  /// needs. The brand orange is untouched; this is only the ink on the tint.
+  final Color accentInk;
 
   /// The ring of a checkbox or a radio. Separate from [border]: the hairline
   /// is right for a card edge and wrong for the one control that tells the
@@ -131,6 +137,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     brandSoft: Color(0xFFE7EDFD),
     accent: Brand.accentOrange,
     accentSoft: Color(0xFFFDE9E4),
+    // 4.97 on the tint and 6.39 on white, for text and icons alike.
+    accentInk: Color(0xFFA83A1C),
     success: Brand.successGreen,
     successSoft: Color(0xFFE2F1EB),
     warning: Brand.warningAmber,
@@ -175,6 +183,8 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     brandSoft: Color(0xFF1B2A4A),
     accent: _darkAccent,
     accentSoft: Color(0xFF3A2620),
+    // The brand orange already reads 4.53 on the dark tint.
+    accentInk: Brand.accentOrange,
     success: _successDark,
     successSoft: Color(0xFF16302A),
     warning: _warningDark,
@@ -203,6 +213,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     Color? textPrimary,
     Color? textSecondary,
     Color? textTertiary,
+    Color? accentInk,
     Color? controlStroke,
     Color? primary,
     Color? onPrimary,
@@ -231,6 +242,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
+      accentInk: accentInk ?? this.accentInk,
       controlStroke: controlStroke ?? this.controlStroke,
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
@@ -265,6 +277,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textPrimary: c(textPrimary, other.textPrimary),
       textSecondary: c(textSecondary, other.textSecondary),
       textTertiary: c(textTertiary, other.textTertiary),
+      accentInk: c(accentInk, other.accentInk),
       controlStroke: c(controlStroke, other.controlStroke),
       primary: c(primary, other.primary),
       onPrimary: c(onPrimary, other.onPrimary),

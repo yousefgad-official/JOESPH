@@ -35,7 +35,10 @@ class Brand {
   // Montserrat does not have is looked up in Tajawal before the system font.
   static const String fontLatin = 'Montserrat';
   static const String fontArabic = 'Tajawal';
-  static const List<String> fontFallback = <String>[fontArabic];
+  /// Cairo last: it carries the characters Tajawal does not, such as the
+  /// Arabic thousands separator U+066C that a pasted or model-written number
+  /// can bring with it. Tajawal still draws every glyph it has.
+  static const List<String> fontFallback = <String>[fontArabic, 'Cairo'];
 
   // Palette from the brand kit the user supplied.
   //

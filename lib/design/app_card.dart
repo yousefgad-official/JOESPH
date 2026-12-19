@@ -205,7 +205,7 @@ class _InlineAction extends StatelessWidget {
   }
 }
 
-/// A labelled value pair used inside cards, for example "الميزانية / ١٢٬٠٠٠".
+/// A labelled value pair used inside cards, for example "الميزانية / ١٢٠٠٠".
 class AppKeyValue extends StatelessWidget {
   const AppKeyValue({
     super.key,

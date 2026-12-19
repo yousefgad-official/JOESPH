@@ -291,6 +291,15 @@ class AppTheme {
         shape: const RoundedRectangleBorder(borderRadius: Radii.mdBorder),
         contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
       ),
+      // Material's default inactive track is the surface colour at low
+      // opacity: #F8F5EE on a white card, 1.06:1. A slider is a control, so
+      // its track is held to 3:1 like the ring of a checkbox.
+      sliderTheme: SliderThemeData(
+        activeTrackColor: c.brand,
+        inactiveTrackColor: c.controlStroke,
+        thumbColor: c.brand,
+        overlayColor: c.brand.withValues(alpha: 0.12),
+      ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.onBrand : c.surface,
@@ -298,8 +307,10 @@ class AppTheme {
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.brand : c.surfaceAlt,
         ),
+        // The outline is the whole switch when it is off: the alt surface on
+        // the card is 1.06:1, and the hairline 1.28:1. A control needs 3.
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.brand : c.border,
+          (s) => s.contains(WidgetState.selected) ? c.brand : c.controlStroke,
         ),
       ),
       checkboxTheme: CheckboxThemeData(
