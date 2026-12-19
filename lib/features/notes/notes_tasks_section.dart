@@ -34,13 +34,15 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
     return PageScaffold(
       title: strings.t('notesTasks'),
       // The board is a screen of its own: one column per status, drag a card to
-      // move it. It lost its only way in when the shell was rebuilt, so the
-      // way in sits back in the header.
+      // move it. It lost its only way in when the shell was rebuilt, so the way
+      // in sits back in the header — an icon, the same one the tasks screen
+      // carries, because it is the same board. Deliberate departure from the
+      // button that was removed: one board should not have two faces.
       actions: [
-        OutlinedButton.icon(
+        AppIconButton(
+          icon: Icons.view_kanban_outlined,
+          tooltip: strings.t(L.taskBoard),
           onPressed: () => TaskBoardPage.open(context),
-          icon: const Icon(Icons.view_kanban_outlined, size: 18),
-          label: Text(strings.t(L.taskBoard)),
         ),
       ],
       child: Column(
