@@ -117,7 +117,10 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final body = <Widget>[
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.zero,
+        // Room after the last chip: without it the row ends flush against the
+        // screen edge and a chip cut in half reads as a broken layout instead
+        // of a row that scrolls.
+        padding: const EdgeInsetsDirectional.only(end: Space.l),
         child: Row(
           children: [
             for (final view in const [
