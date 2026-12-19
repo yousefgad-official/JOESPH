@@ -49,8 +49,8 @@ void main() {
 
     // The screen says where it stands and what to do about it: the state chip
     // reads "not set up", and the empty state carries the way to settings.
-    expect(find.text('مش متظبط'), findsOneWidget);
-    expect(find.text('المساعد لسه مش متظبط'), findsOneWidget);
+    expect(find.text('مش مفعّل'), findsOneWidget);
+    expect(find.text('المساعد مش مفعّل'), findsOneWidget);
     expect(find.text('افتح الإعدادات'), findsOneWidget);
   });
 }

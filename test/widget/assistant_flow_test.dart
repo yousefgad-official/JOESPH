@@ -55,7 +55,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     // The state chip says where the assistant stands, in the screen's words.
-    expect(find.text('مش متظبط'), findsOneWidget);
+    expect(find.text('مش مفعّل'), findsOneWidget);
 
     // Sending with no provider must answer honestly and keep the list laid out.
     // The composer is the design system's field, and send is its suffix button.
@@ -66,7 +66,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     // With no provider the answer is honest rather than a silent nothing.
-    expect(find.text('مش متظبط'), findsOneWidget);
+    expect(find.text('مش مفعّل'), findsOneWidget);
   });
 
   testWidgets('the QR create tab lays out on a phone and keeps its actions', (
