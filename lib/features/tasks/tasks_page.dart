@@ -64,7 +64,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
 
     final tasks = (tasksAsync.value ?? const <TaskItem>[]).where((task) {
       if (!_searching || _search.text.trim().isEmpty) return true;
-      return task.title.toLowerCase().contains(_search.text.trim().toLowerCase());
+      return task.title.toLowerCase().contains(
+        _search.text.trim().toLowerCase(),
+      );
     }).toList();
 
     final header = Row(
@@ -76,6 +78,10 @@ class _TasksPageState extends ConsumerState<TasksPage> {
               Text(s.t(S.tasksTitle), style: text.headlineMedium),
               const SizedBox(height: 2),
               Text(
+                // The full forms ("٤ مهام مفتوحة · مهمتان مكتملتان") wrap
+                // this one-line header at 393 and push the page down, so the
+                // header keeps the compact count and the plural helper is
+                // used where the noun fits: the dashboard's accounts line.
                 '${Numerals.count(openCount, isArabic: ar)} ${s.t(S.tasksOpen)}'
                 ' · '
                 '${Numerals.count(doneCount, isArabic: ar)} ${s.t(S.tasksCompleted)}',
@@ -132,8 +138,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
               AppChip(
                 label: _viewLabel(s, view),
                 selected: query.view == view,
-                onTap: () =>
-                    ref.read(tasksQueryProvider.notifier).set(query.copyWith(view: view)),
+                onTap: () => ref
+                    .read(tasksQueryProvider.notifier)
+                    .set(query.copyWith(view: view)),
               ),
               const SizedBox(width: Space.s),
             ],
@@ -213,9 +220,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   }
 
   void _openEditor(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const TaskEditorPage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const TaskEditorPage()));
   }
 
   String _viewLabel(AppStrings s, TaskView view) => switch (view) {
@@ -272,7 +278,10 @@ class _TaskCard extends ConsumerWidget {
             onChanged: (value) async {
               await ref
                   .read(taskRepositoryProvider)
-                  .setStatus(task.id, value ? TaskStatus.done : TaskStatus.open);
+                  .setStatus(
+                    task.id,
+                    value ? TaskStatus.done : TaskStatus.open,
+                  );
               if (!context.mounted) return;
               if (value) {
                 showAppToast(context, s.t(S.tasksMarkedDone));

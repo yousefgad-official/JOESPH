@@ -10,6 +10,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/format/numerals.dart';
+import '../../core/format/plural.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/app_colors.dart';
@@ -300,9 +301,14 @@ class DashboardPage extends ConsumerWidget {
           currency: currency,
           style: theme.textTheme.titleLarge,
         ),
-        footnote:
-            '${Numerals.count(accounts.length, isArabic: strings.isArabic)} '
-            '${strings.t('accounts')}',
+        footnote: Plural.of(
+          accounts.length,
+          isArabic: strings.isArabic,
+          one: strings.t(L.accountOne),
+          two: strings.t(L.accountTwo),
+          few: strings.t(L.accountFew),
+          many: strings.t(L.accountMany),
+        ),
       ),
       StatTile(
         dense: true,
