@@ -5,6 +5,8 @@ import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_note_repository.dart';
+import 'package:joesph/domain/models/note.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A task, an event and a note used to be deleted by one tap, for good.
@@ -41,6 +43,7 @@ void main() {
 
   Future<int> tasks() async => (await db.select(db.taskEntries).get()).length;
   Future<int> events() async => (await db.select(db.events).get()).length;
+  Future<int> notes() async => (await db.select(db.notes).get()).length;
 
   testWidgets('a task is not deleted until the question is answered', (
     tester,
@@ -178,5 +181,45 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
     await tester.pumpAndSettle();
     expect(await events(), 0, reason: 'answering yes deletes it');
+  });
+
+  testWidgets('a permanent note delete asks first', (tester) async {
+    final now = DateTime(2026, 12, 19, 9);
+    final noteRepo = DriftNoteRepository(db);
+    await noteRepo.save(
+      Note(
+        id: 'n1',
+        title: 'كلمات سر قديمة',
+        body: 'ما تستخدمهاش',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await noteRepo.moveToTrash('n1');
+
+    await openApp(tester);
+    await tester.tap(find.text('الملاحظات والمهام').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('سلة المهملات').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('كلمات سر قديمة').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف نهائي'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text('حذف')),
+    );
+    await tester.pumpAndSettle();
+    // The editor autosaves on a debounce, and that save is an upsert: a write
+    // landing after the delete put the note straight back. Let a full cycle
+    // pass before believing it is gone.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(await notes(), 0, reason: 'a permanent delete stays deleted');
   });
 }

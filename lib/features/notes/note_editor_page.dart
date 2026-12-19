@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../common/confirm_delete.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
@@ -36,6 +37,11 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   late DateTime _createdAt;
   String? _folderId;
   late List<String> _tags;
+
+  /// Set the moment the note is deleted for good. The editor autosaves on a
+  /// debounce, and that save is an upsert: without this, a write that lands
+  /// after the delete puts the note straight back.
+  bool _deleted = false;
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
 
@@ -73,6 +79,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   }
 
   Future<void> _save() async {
+    if (_deleted) return;
     if (_titleController.text.trim().isEmpty &&
         _bodyController.text.trim().isEmpty) {
       return;
@@ -145,6 +152,18 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                     await ref.read(noteRepositoryProvider).restore(_id);
                     if (context.mounted) Navigator.of(context).pop();
                   case 'delete':
+                    // The menu says permanent, so it asks first: a word that
+                    // promises no way back has to keep that promise.
+                    if (!await confirmDelete(
+                      context,
+                      what: _titleController.text.trim(),
+                    )) {
+                      return;
+                    }
+                    // Stop the autosave before the row goes: it is an upsert,
+                    // so a write that lands afterwards brings the note back.
+                    _deleted = true;
+                    _debounce?.cancel();
                     await ref
                         .read(noteRepositoryProvider)
                         .deletePermanently(_id);
