@@ -422,4 +422,20 @@ void main() {
       },
     );
   });
+  for (final screen in const [
+    (AppSection.notes, 'notes'),
+    (AppSection.documents, 'documents'),
+    (AppSection.health, 'health'),
+    (AppSection.adhkar, 'adhkar'),
+  ]) {
+    testWidgets('${screen.$2}-ar-light', (tester) async {
+      await shoot(
+        tester,
+        section: screen.$1,
+        language: 'ar',
+        mode: ThemeMode.light,
+        name: 'joesph-${screen.$2}-ar-light-v2',
+      );
+    });
+  }
 }

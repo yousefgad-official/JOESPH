@@ -11,6 +11,7 @@ import '../../domain/repositories/note_repository.dart';
 import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
+import '../../design/design.dart';
 import '../common/async_view.dart';
 import 'note_editor_page.dart';
 
@@ -86,10 +87,10 @@ class NotesPageState extends ConsumerState<NotesPage> {
           runSpacing: Space.xs,
           children: [
             for (final view in NoteView.values)
-              ChoiceChip(
-                label: Text(_viewLabel(strings, view)),
+              AppChip(
+                label: _viewLabel(strings, view),
                 selected: query.view == view,
-                onSelected: (_) => ref
+                onTap: () => ref
                     .read(notesQueryProvider.notifier)
                     .set(query.copyWith(view: view)),
               ),
@@ -101,18 +102,18 @@ class NotesPageState extends ConsumerState<NotesPage> {
             spacing: Space.s,
             runSpacing: Space.xs,
             children: [
-              FilterChip(
-                label: Text(strings.t('allNotes')),
+              AppChip(
+                label: strings.t('allNotes'),
                 selected: query.folderId == null,
-                onSelected: (_) => ref
+                onTap: () => ref
                     .read(notesQueryProvider.notifier)
                     .set(query.copyWith(clearFolder: true)),
               ),
               for (final folder in folders)
-                FilterChip(
-                  label: Text(folder.name),
+                AppChip(
+                  label: folder.name,
                   selected: query.folderId == folder.id,
-                  onSelected: (_) => ref
+                  onTap: () => ref
                       .read(notesQueryProvider.notifier)
                       .set(query.copyWith(folderId: folder.id)),
                 ),
@@ -127,15 +128,14 @@ class NotesPageState extends ConsumerState<NotesPage> {
                 LoadErrorView(onRetry: () => ref.invalidate(notesProvider)),
             data: (notes) {
               if (notes.isEmpty) {
-                return EmptyState(
+                return AppEmptyState(
                   icon: Icons.edit_note_outlined,
                   title: strings.t('emptyNotes'),
-                  body: strings.t('emptyNotesHint'),
-                  action: FilledButton.icon(
-                    onPressed: addNote,
-                    icon: const Icon(Icons.add, size: 18),
-                    label: Text(strings.t('newNote')),
-                  ),
+                  message: strings.t('emptyNotesHint'),
+                  // The compact action row above already offers the button
+                  // when the page is embedded; one offer is enough.
+                  actionLabel: widget.embedded ? null : strings.t('newNote'),
+                  onAction: widget.embedded ? null : addNote,
                 );
               }
               return ListView.separated(

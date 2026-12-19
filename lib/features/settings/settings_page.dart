@@ -62,8 +62,12 @@ class SettingsPage extends ConsumerWidget {
                   for (final currency in Money.supportedCurrencies)
                     DropdownMenuItem(
                       value: currency,
+                      // The Arabic symbol belongs on an Arabic screen only.
+                      // An English screen names the currency by its code.
                       child: Text(
-                        '$currency · ${Money.currencySymbols[currency] ?? ''}',
+                        strings.isArabic
+                            ? '$currency · ${Money.currencySymbols[currency] ?? ''}'
+                            : currency,
                         textDirection: TextDirection.ltr,
                       ),
                     ),
