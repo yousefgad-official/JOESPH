@@ -180,9 +180,16 @@ class _QrPageState extends ConsumerState<QrPage>
               ),
             ),
             const SizedBox(width: Space.s),
-            FilledButton(
-              onPressed: () => _save(_manual.text, format: 'manual'),
-              child: Text(strings.t(L.qrRecord)),
+            // A button that does nothing when it is pressed is worse than a
+            // button that says so: with an empty field it stays disabled.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _manual,
+              builder: (context, value, _) => FilledButton(
+                onPressed: value.text.trim().isEmpty
+                    ? null
+                    : () => _save(value.text, format: 'manual'),
+                child: Text(strings.t(L.qrRecord)),
+              ),
             ),
           ],
         ),

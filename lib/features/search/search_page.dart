@@ -112,9 +112,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           for (final group in groups)
             if (group.hits.isNotEmpty) ...[
               AppSectionHeader(
+                // Brackets, not a middle dot: at this size the dot sat next
+                // to the digit and read as a zero, so one result looked like
+                // ten.
                 title:
-                    '${group.title} · '
-                    '${Numerals.count(group.hits.length, isArabic: ar)}',
+                    '${group.title} ('
+                    '${Numerals.count(group.hits.length, isArabic: ar)})',
                 actionLabel: s.t(S.searchOpen),
                 onAction: widget.onOpen == null
                     ? null
