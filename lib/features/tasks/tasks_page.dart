@@ -19,6 +19,7 @@ import '../../design/app_states.dart';
 import '../../design/app_text_field.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/repositories/task_repository.dart';
+import 'task_board_page.dart';
 import 'task_editor_page.dart';
 
 /// The tasks screen.
@@ -83,6 +84,15 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             ],
           ),
         ),
+        // The board is reachable from here too: the tasks screen is a section
+        // of its own, not only a tab inside notes.
+        if (!widget.embedded)
+          AppIconButton(
+            icon: Icons.view_kanban_outlined,
+            tone: AppIconButtonTone.surface,
+            tooltip: s.t(L.taskBoard),
+            onPressed: () => TaskBoardPage.open(context),
+          ),
         AppIconButton(
           icon: _searching ? Icons.close_rounded : Icons.search_rounded,
           tone: AppIconButtonTone.surface,

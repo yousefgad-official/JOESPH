@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import '../tasks/habits_tab.dart';
+import '../tasks/task_board_page.dart';
 import '../tasks/tasks_page.dart';
 import 'notes_page.dart';
 
@@ -31,6 +33,16 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
     final strings = context.strings;
     return PageScaffold(
       title: strings.t('notesTasks'),
+      // The board is a screen of its own: one column per status, drag a card to
+      // move it. It lost its only way in when the shell was rebuilt, so the
+      // way in sits back in the header.
+      actions: [
+        OutlinedButton.icon(
+          onPressed: () => TaskBoardPage.open(context),
+          icon: const Icon(Icons.view_kanban_outlined, size: 18),
+          label: Text(strings.t(L.taskBoard)),
+        ),
+      ],
       child: Column(
         children: [
           AnimatedBuilder(
