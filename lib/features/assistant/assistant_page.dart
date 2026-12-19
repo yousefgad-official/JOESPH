@@ -447,7 +447,21 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
           controller: _base,
           keyboardType: TextInputType.url,
         ),
-        const SizedBox(height: Space.l),
+        const SizedBox(height: Space.s),
+        // Fills the two fields that have one right answer, so the user pastes
+        // a key and nothing else.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: () {
+              _base.text = AssistantConfig.geminiBaseUrl;
+              _model.text = AssistantConfig.geminiModel;
+            },
+            icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+            label: Text(strings.t(L.assistantGeminiPreset)),
+          ),
+        ),
+        const SizedBox(height: Space.s),
         AppTextField(
           label: strings.t(L.assistantModel),
           hint: 'model-name',

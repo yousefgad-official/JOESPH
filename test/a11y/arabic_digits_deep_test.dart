@@ -1,0 +1,235 @@
+// The Arabic digit gate, one layer deeper.
+//
+// test/a11y/arabic_digits_test.dart renders the fourteen sections and reads
+// every string. That covers the first screen of each section. It does not
+// reach the screens and panels underneath them, and those are where the
+// numbers live: a board with a count per column, a habit grid with a four-week
+// tally, a medication list with doses and days.
+//
+// This file opens those surfaces directly, with real records, and reads the
+// same way: any Latin digit in the tree fails unless the surface and the string
+// are named below. Every exception here is a decision, not an oversight.
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:joesph/app/providers.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_habit_repository.dart';
+import 'package:joesph/data/repositories/drift_task_repository.dart';
+import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/domain/models/habit.dart';
+import 'package:joesph/domain/models/task_item.dart';
+import 'package:joesph/domain/models/budget.dart';
+import 'package:joesph/domain/models/txn.dart';
+import 'package:joesph/features/finance/extras_tabs.dart';
+import 'package:joesph/features/finance/widgets/budget_progress_card.dart';
+import 'package:joesph/features/finance/widgets/category_pie_chart.dart';
+import 'package:joesph/features/health/medication_page.dart';
+import 'package:joesph/features/settings/backup_section.dart';
+import 'package:joesph/features/tasks/habits_tab.dart';
+import 'package:joesph/features/tasks/task_board_page.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A Latin digit anywhere in a rendered string.
+final _digit = RegExp(r'[0-9]');
+
+/// Strings that may keep a Latin digit, per surface, with the reason.
+const _allowed = <String, List<String>>{
+  // Nothing yet. An entry here has to say why.
+};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+  final now = DateTime(2026, 12, 19, 9);
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    await DriftCategoryRepository(db).ensureDefaults();
+    final tasks = DriftTaskRepository(db);
+    await tasks.save(
+      TaskItem(
+        id: 'k1',
+        title: 'مراجعة تقرير المشروع',
+        priority: TaskPriority.high,
+        status: TaskStatus.open,
+        dueAt: DateTime(2026, 12, 19, 11),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await tasks.save(
+      TaskItem(
+        id: 'k2',
+        title: 'دفع فاتورة الكهرباء',
+        priority: TaskPriority.low,
+        status: TaskStatus.done,
+        dueAt: DateTime(2026, 12, 19, 9),
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final habits = DriftHabitRepository(db);
+    await habits.saveHabit(
+      Habit(id: 'h1', name: 'قراءة', schedule: '1111111', createdAt: now),
+    );
+    // A tick on the last few days, so the four-week tally is a real number and
+    // not a zero that would read the same in any script.
+    for (var i = 0; i < 4; i++) {
+      final day = now.subtract(Duration(days: i));
+      final key =
+          '${day.year.toString().padLeft(4, '0')}-'
+          '${day.month.toString().padLeft(2, '0')}-'
+          '${day.day.toString().padLeft(2, '0')}';
+      await habits.setDone('h1', key, true);
+    }
+  });
+
+  tearDown(() async => db.close());
+
+  Future<void> pump(WidgetTester tester, Widget child) async {
+    tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          todayProvider.overrideWithValue(now),
+          settingsProvider.overrideWith(
+            (ref) => Stream.value(
+              const AppSettings(languageCode: 'ar', themeMode: ThemeMode.light),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Scaffold(body: child),
+        ),
+      ),
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  void expectNoLatinDigits(WidgetTester tester, String surface) {
+    final fields = {
+      for (final e in tester.allWidgets.whereType<EditableText>())
+        e.controller.text,
+    };
+    final offenders = <String>[];
+    for (final text in tester.allWidgets.whereType<Text>()) {
+      final value = text.data ?? text.textSpan?.toPlainText();
+      if (value == null) continue;
+      if (!_digit.hasMatch(value)) continue;
+      if (fields.contains(value)) continue;
+      if ((_allowed[surface] ?? const []).contains(value)) continue;
+      offenders.add(value.replaceAll('\n', ' ⏎ '));
+    }
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'Latin digits on $surface: ${offenders.toSet().join(' | ')}',
+    );
+  }
+
+  testWidgets('no Latin digits on the task board', (tester) async {
+    await pump(tester, const TaskBoardPage());
+    expectNoLatinDigits(tester, 'the task board');
+  });
+
+  testWidgets('no Latin digits on the habits tab', (tester) async {
+    await pump(tester, const HabitsTab());
+    expectNoLatinDigits(tester, 'the habits tab');
+  });
+
+  testWidgets('no Latin digits on the medication screen', (tester) async {
+    await pump(tester, const MedicationPage());
+    expectNoLatinDigits(tester, 'the medication screen');
+  });
+
+  testWidgets('no Latin digits on the budget card', (tester) async {
+    await pump(
+      tester,
+      SingleChildScrollView(
+        child: BudgetProgressCard(
+          progress: BudgetProgress(
+            budget: Budget(
+              id: 'b1',
+              periodKey: '2026-12',
+              limitMinor: 900000,
+              currency: 'EGP',
+              createdAt: now,
+              updatedAt: now,
+            ),
+            spentMinor: 1250000,
+          ),
+          currency: 'EGP',
+        ),
+      ),
+    );
+    expectNoLatinDigits(tester, 'the budget card');
+  });
+
+  testWidgets('no Latin digits on the spending chart', (tester) async {
+    await pump(
+      tester,
+      SingleChildScrollView(
+        child: CategoryPieChart(
+          spend: const [
+            CategorySpend(
+              categoryId: 'c1',
+              label: 'سوبر ماركت',
+              colorHex: '#F06647',
+              totalMinor: 145000,
+            ),
+            CategorySpend(
+              categoryId: 'c2',
+              label: 'إيجار',
+              colorHex: '#2857EC',
+              totalMinor: 600000,
+            ),
+          ],
+          currency: 'EGP',
+        ),
+      ),
+    );
+    expectNoLatinDigits(tester, 'the spending chart');
+  });
+
+  testWidgets('no Latin digits on the debts tab', (tester) async {
+    await pump(tester, const DebtsTab());
+    expectNoLatinDigits(tester, 'the debts tab');
+  });
+
+  testWidgets('no Latin digits on the goals tab', (tester) async {
+    await pump(tester, const GoalsTab());
+    expectNoLatinDigits(tester, 'the goals tab');
+  });
+
+  testWidgets('no Latin digits on the recurring tab', (tester) async {
+    await pump(tester, const RecurringTab());
+    expectNoLatinDigits(tester, 'the recurring tab');
+  });
+
+  testWidgets('no Latin digits on the backup settings', (tester) async {
+    await pump(
+      tester,
+      const SingleChildScrollView(child: BackupSection()),
+    );
+    expectNoLatinDigits(tester, 'the backup settings');
+  });
+}

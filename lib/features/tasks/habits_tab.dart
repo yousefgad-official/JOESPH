@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/notifications/habit_reminders.dart';
@@ -194,6 +195,7 @@ class HabitsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
+    final ar = strings.isArabic;
     final theme = Theme.of(context);
     final summaries = ref.watch(habitSummariesProvider);
     final today = DateTime.now();
@@ -261,8 +263,10 @@ class HabitsTab extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${strings.t(L.streakLabel)} ${summary.streak} · '
-                          '${strings.t(L.bestStreak)} ${summary.bestStreak}'
+                          '${strings.t(L.streakLabel)} '
+                          '${Numerals.count(summary.streak, isArabic: ar)} · '
+                          '${strings.t(L.bestStreak)} '
+                          '${Numerals.count(summary.bestStreak, isArabic: ar)}'
                           '${reminderLabel == null ? '' : ' · $reminderLabel'}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 11,
@@ -324,7 +328,8 @@ class HabitsTab extends ConsumerWidget {
                 // No spaces around the slash: "4 / 28" reads as a fraction
                 // split in two, and the label is a count out of 28.
                 '${strings.t(L.keptLastFourWeeks)} '
-                '${summary.keptDays}/28',
+                '${Numerals.count(summary.keptDays, isArabic: ar)}'
+                '/${Numerals.count(28, isArabic: ar)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontSize: 10,
                   color: theme.colorScheme.onSurfaceVariant,
