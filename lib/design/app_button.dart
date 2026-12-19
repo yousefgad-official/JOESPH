@@ -226,6 +226,7 @@ class AppIconButton extends StatefulWidget {
     this.size = 44,
     this.tone = AppIconButtonTone.surface,
     this.selected = false,
+    this.ink,
   });
 
   final IconData icon;
@@ -234,6 +235,11 @@ class AppIconButton extends StatefulWidget {
   final double size;
   final AppIconButtonTone tone;
   final bool selected;
+
+  /// The icon's colour when it sits on a surface the theme does not own, such
+  /// as the navy balance card. Without it the button takes the theme's text
+  /// ink, which on a navy card in the light theme is navy on navy.
+  final Color? ink;
 
   @override
   State<AppIconButton> createState() => _AppIconButtonState();
@@ -274,6 +280,10 @@ class _AppIconButtonState extends State<AppIconButton> {
       );
     }
     if (!enabled) fg = c.textTertiary;
+    if (widget.ink != null) {
+      fg = widget.ink!;
+      bg = Colors.transparent;
+    }
 
     final button = MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),

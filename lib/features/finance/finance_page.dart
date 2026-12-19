@@ -391,6 +391,9 @@ class _BalanceCard extends StatelessWidget {
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 tone: AppIconButtonTone.plain,
+                // The card is navy in both themes, so the button takes the
+                // card's ink: the theme's text ink was navy on navy.
+                ink: onCard,
                 size: 34,
                 tooltip: s.t(hidden ? S.finShow : S.finHide),
                 onPressed: onToggleHidden,
