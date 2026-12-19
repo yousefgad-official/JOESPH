@@ -7,6 +7,7 @@ import '../../core/format/money.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/category_labels.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
@@ -17,8 +18,10 @@ import '../../design/app_list_tile.dart';
 import '../../design/app_progress.dart';
 import '../../design/app_scaffold.dart';
 import '../../design/app_states.dart';
+import '../../domain/models/account.dart';
 import '../../domain/models/budget.dart';
 import '../../domain/models/txn.dart';
+import '../finance/account_editor_page.dart';
 import '../finance/transaction_editor_page.dart';
 
 /// The finance screen: what you have, where it went, and what is left.
@@ -51,6 +54,8 @@ class _FinancePageState extends ConsumerState<FinancePage> {
     final recent = ref.watch(recentTransactionsProvider).value ?? const <Txn>[];
     final categories = ref.watch(categoriesByIdProvider);
     final trend = ref.watch(trendProvider).value ?? const <MonthlyTotals>[];
+    final accounts =
+        ref.watch(accountBalancesProvider).value ?? const <AccountBalance>[];
 
     String money(int minor) => _hidden
         ? '••••'
@@ -126,6 +131,51 @@ class _FinancePageState extends ConsumerState<FinancePage> {
           currency: currency,
           onToggleHidden: () => setState(() => _hidden = !_hidden),
         ),
+        const SizedBox(height: Space.xxl),
+        // An account is what every transaction is filed under, so it is asked
+        // for before anything else on this screen. Without this block a fresh
+        // install had no way to make one: the editor refuses a transaction
+        // with no account, and the only screen that could create one was not
+        // reachable from anywhere.
+        AppSectionHeader(
+          title: s.t(S.finAccounts),
+          actionLabel: s.t(L.addAccount),
+          onAction: () => openAccountEditor(context),
+        ),
+        const SizedBox(height: Space.m),
+        if (accounts.isEmpty)
+          AppCard(
+            child: AppEmptyState(
+              icon: Icons.account_balance_wallet_outlined,
+              title: s.t(L.noAccounts),
+              message: s.t(L.noAccountsHint),
+              compact: true,
+              actionLabel: s.t(L.addAccount),
+              onAction: () => openAccountEditor(context),
+            ),
+          )
+        else
+          AppCard(
+            child: Column(
+              children: [
+                for (final item in accounts)
+                  AppListTile(
+                    title: item.account.name,
+                    subtitle: item.account.archived
+                        ? s.t(L.archived)
+                        : null,
+                    trailing: Text(
+                      money(item.balanceMinor),
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onTap: () =>
+                        openAccountEditor(context, existing: item.account),
+                  ),
+              ],
+            ),
+          ),
         const SizedBox(height: Space.xxl),
         AppSectionHeader(
           title: s.t(S.finByCategory),
