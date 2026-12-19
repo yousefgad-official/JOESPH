@@ -81,22 +81,27 @@ class PageScaffold extends StatelessWidget {
   /// The title, the subtitle, and an optional control before the title.
   ///
   /// There is one place that draws the header: a control sits beside the title
-  /// line only, so the header keeps its height and the subtitle keeps its full
-  /// width. Narrowing either pushed the whole page down.
+  /// line, so the subtitle keeps its full width.
+  ///
+  /// The control decides the header's height. It used to sit in a [Stack] sized
+  /// by the title line alone (28 at the theme's headline size), which cut the
+  /// bottom off every control taller than that: the 44 back button lost 16
+  /// points on every section page, and the 40 logo on the dashboard lost 12.
+  /// A row grows to the control instead of clipping it.
   Widget _titleBlock(ThemeData theme, {Widget? control}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       if (control == null)
         Text(title, style: theme.textTheme.headlineSmall)
       else
-        Stack(
-          alignment: AlignmentDirectional.topStart,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 44),
+            control,
+            const SizedBox(width: Space.s),
+            Expanded(
               child: Text(title, style: theme.textTheme.headlineSmall),
             ),
-            PositionedDirectional(top: 0, start: 0, child: control),
           ],
         ),
       if (subtitle != null) ...[
