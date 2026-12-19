@@ -29,6 +29,8 @@ import 'package:joesph/features/finance/widgets/category_pie_chart.dart';
 import 'package:joesph/features/health/medication_page.dart';
 import 'package:joesph/features/settings/backup_section.dart';
 import 'package:joesph/features/settings/settings_page.dart';
+import 'package:joesph/features/finance/widgets/split_editor.dart';
+import 'package:joesph/domain/models/category.dart';
 import 'package:joesph/design/app_card.dart';
 import 'package:joesph/features/tasks/habits_tab.dart';
 import 'package:joesph/features/tasks/task_board_page.dart';
@@ -274,5 +276,48 @@ void main() {
     );
     final card = find.ancestor(of: about, matching: find.byType(AppCard)).first;
     expectNoLatinDigits(tester, 'the About card', within: card);
+  });
+
+  testWidgets('no Latin digits in the split editor', (tester) async {
+    // The split editor is a dialog opened from a transaction row. Its entry
+    // point is public, so the guard opens it the way the row does instead of
+    // leaving the surface to a screenshot.
+    final categories = [
+      for (var i = 0; i < 2; i++)
+        Category(
+          id: 'c$i',
+          name: 'تصنيف $i',
+          kind: CategoryKind.expense,
+          colorHex: '#2857EC',
+          iconKey: 'tag',
+          createdAt: now,
+        ),
+    ];
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => Center(
+          child: TextButton(
+            onPressed: () => showSplitEditor(
+              context,
+              txnId: 't1',
+              totalMinor: 125050,
+              currency: 'EGP',
+              categories: categories,
+              initial: const [],
+            ),
+            child: const Text('افتح'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('افتح'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('تقسيم المعاملة'),
+      findsWidgets,
+      reason: 'the split editor has to be open for this guard to read it',
+    );
+    expectNoLatinDigits(tester, 'the split editor');
   });
 }
