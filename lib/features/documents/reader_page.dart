@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../app/providers.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pdfx/pdfx.dart';
 
+import '../../core/documents/reading_positions.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -10,44 +12,105 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/book.dart';
 
-/// The reader: one page at a time, the page number always visible, and the
-/// chrome out of the way. The pages themselves come from the PDF engine; until
-/// it is connected the page surface says so instead of showing an invented
-/// page.
+/// The reader: the page itself, drawn from the file by pdfx, with the page
+/// number, a bookmark, a reading mode and the contents drawer.
+///
+/// The page comes from the file the user added; nothing is invented. The
+/// position and the bookmarks are kept by file path, so a book reopens where it
+/// was left even after the app restarts.
 class ReaderPage extends ConsumerStatefulWidget {
-  const ReaderPage({super.key, required this.book});
+  const ReaderPage({super.key, required this.book, this.previewOnly = false});
 
   final Book book;
+
+  /// Used by the capture tests: the PDF engine needs a device, so the capture
+  /// draws the chrome with an empty page area instead of opening the file.
+  final bool previewOnly;
 
   @override
   ConsumerState<ReaderPage> createState() => _ReaderPageState();
 }
 
 class _ReaderPageState extends ConsumerState<ReaderPage> {
-  late final PageController _pages = PageController(
-    initialPage: widget.book.lastPage == 0 ? 0 : widget.book.lastPage - 1,
-  );
-  late int _page = _pages.initialPage + 1;
+  PdfControllerPinch? _controller;
+  ReadingPositions? _positions;
+  int _page = 1;
+  int _pages = 0;
+  bool _failed = false;
   bool _readingMode = false;
-  final Set<int> _bookmarks = {};
+  Set<int> _bookmarks = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.previewOnly) {
+      _pages = widget.book.pages;
+      _page = widget.book.lastPage == 0 ? 1 : widget.book.lastPage;
+      return;
+    }
+    _load();
+  }
+
+  Future<void> _load() async {
+    final path = widget.book.filePath;
+    if (path == null || !File(path).existsSync()) {
+      if (mounted) setState(() => _failed = true);
+      return;
+    }
+    try {
+      final positions = await ReadingPositions.open();
+      final page = await positions.pageOf(path);
+      final bookmarks = await positions.bookmarksOf(path);
+      final document = PdfDocument.openFile(path);
+      final controller = PdfControllerPinch(
+        document: document,
+        initialPage: page,
+      );
+      if (!mounted) {
+        // The reader was popped while the document was opening: the controller
+        // holds the open document, so it is closed here instead of leaking it.
+        controller.dispose();
+        return;
+      }
+      final count = (await document).pagesCount;
+      if (!mounted) return;
+      setState(() {
+        _positions = positions;
+        _controller = controller;
+        _page = page;
+        _pages = count;
+        _bookmarks = bookmarks.toSet();
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
 
   @override
   void dispose() {
-    _pages.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
-  /// Remembers the page, so the book reopens where it was left and the library
-  /// row shows how far it got.
-  void _remember() {
-    ref.read(bookRepositoryProvider).saveProgress(widget.book.id, _page);
+  void _remember(int page) {
+    final path = widget.book.filePath;
+    if (path == null) return;
+    _positions?.setPage(path, page);
   }
 
   void _goTo(int page) {
-    final target = page.clamp(1, widget.book.pages);
-    _pages.jumpToPage(target - 1);
+    final target = page.clamp(1, _pages == 0 ? 1 : _pages);
+    _controller?.jumpToPage(target);
     setState(() => _page = target);
-    _remember();
+    _remember(target);
+  }
+
+  Future<void> _toggleBookmark() async {
+    final path = widget.book.filePath;
+    setState(() {
+      if (!_bookmarks.add(_page)) _bookmarks.remove(_page);
+    });
+    if (path != null) await _positions?.toggleBookmark(path, _page);
   }
 
   @override
@@ -56,8 +119,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     final theme = Theme.of(context);
     final c = context.colors;
     final isArabic = strings.isArabic;
-    // A book turns the way its own script does, not the way the interface does.
-    final bookIsRtl = isArabic;
 
     final pageColor = _readingMode ? const Color(0xFF1C1E25) : c.surface;
     final ink = _readingMode ? const Color(0xFFE8E2D4) : c.textPrimary;
@@ -67,6 +128,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       endDrawer: _OutlineDrawer(
         book: widget.book,
         page: _page,
+        pages: _pages,
         onPick: (page) {
           Navigator.of(context).pop();
           _goTo(page);
@@ -79,72 +141,32 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
               _TopBar(
                 title: widget.book.title,
                 page: _page,
-                pages: widget.book.pages,
+                pages: _pages,
                 bookmarked: _bookmarks.contains(_page),
                 readingMode: _readingMode,
                 ink: ink,
-                onBack: () {
-                _remember();
-                Navigator.of(context).maybePop();
-              },
-                onBookmark: () => setState(() {
-                  if (!_bookmarks.add(_page)) _bookmarks.remove(_page);
-                }),
+                onBack: () => Navigator.of(context).maybePop(),
+                onBookmark: _toggleBookmark,
                 onReadingMode: () =>
                     setState(() => _readingMode = !_readingMode),
                 onOutline: () => Scaffold.of(innerContext).openEndDrawer(),
               ),
               Expanded(
-                child: PageView.builder(
-                  controller: _pages,
-                  reverse: bookIsRtl,
-                  itemCount: widget.book.pages,
-                  onPageChanged: (index) {
-                  setState(() => _page = index + 1);
-                  _remember();
-                },
-                  itemBuilder: (context, index) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.s,
-                      vertical: Space.s,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: pageColor,
+                      borderRadius: BorderRadius.circular(Radii.md),
+                      border: Border.all(color: c.border),
                     ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: pageColor,
-                        borderRadius: BorderRadius.circular(Radii.md),
-                        border: Border.all(color: c.border),
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(Space.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.picture_as_pdf_outlined,
-                                size: 28,
-                                color: ink.withValues(alpha: 0.35),
-                              ),
-                              const SizedBox(height: Space.m),
-                              Text(
-                                strings.t(L.readerEnginePending),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: ink.withValues(alpha: 0.7),
-                                  height: 1.6,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: _body(strings, theme, ink),
                   ),
                 ),
               ),
               _PageBar(
                 page: _page,
-                pages: widget.book.pages,
+                pages: _pages,
                 isArabic: isArabic,
                 onChanged: _goTo,
                 ink: ink,
@@ -155,6 +177,76 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       ),
     );
   }
+
+  Widget _body(AppStrings strings, ThemeData theme, Color ink) {
+    if (_failed) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Space.xl),
+          child: Text(
+            strings.t(L.readerFileFailed),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: ink.withValues(alpha: 0.7),
+              height: 1.6,
+            ),
+          ),
+        ),
+      );
+    }
+    if (widget.previewOnly) {
+      return Center(
+        child: Text(
+          strings.t(L.readerPreview),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: ink.withValues(alpha: 0.6),
+          ),
+        ),
+      );
+    }
+    final controller = _controller;
+    if (controller == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Radii.md),
+      child: _readingMode
+          ? ColorFiltered(
+              // A soft dark page, not pure black: a long read at night on a
+              // black screen is harder on the eyes than a dimmed page.
+              colorFilter: const ColorFilter.matrix(<double>[
+                -1, 0, 0, 0, 235, //
+                0, -1, 0, 0, 228, //
+                0, 0, -1, 0, 214, //
+                0, 0, 0, 1, 0, //
+              ]),
+              child: _view(controller, strings),
+            )
+          : _view(controller, strings),
+    );
+  }
+
+  Widget _view(PdfControllerPinch controller, AppStrings strings) =>
+      PdfViewPinch(
+        controller: controller,
+        padding: Space.xs,
+        onPageChanged: (page) {
+          setState(() => _page = page);
+          _remember(page);
+        },
+        builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
+          options: DefaultBuilderOptions(
+            loaderSwitchDuration: const Duration(milliseconds: 200),
+          ),
+          documentLoaderBuilder: (_) =>
+              const Center(child: CircularProgressIndicator()),
+          pageLoaderBuilder: (_) =>
+              const Center(child: CircularProgressIndicator()),
+          errorBuilder: (_, error) => Center(
+            child: Text(strings.t(L.readerFileFailed), textAlign: TextAlign.center),
+          ),
+        ),
+      );
 }
 
 class _TopBar extends StatelessWidget {
@@ -206,8 +298,10 @@ class _TopBar extends StatelessWidget {
                   style: theme.textTheme.labelLarge?.copyWith(color: ink),
                 ),
                 Text(
-                  '${Numerals.count(page, isArabic: strings.isArabic)} / '
-                  '${Numerals.count(pages, isArabic: strings.isArabic)}',
+                  pages == 0
+                      ? Numerals.count(page, isArabic: strings.isArabic)
+                      : '${Numerals.count(page, isArabic: strings.isArabic)} / '
+                            '${Numerals.count(pages, isArabic: strings.isArabic)}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: ink.withValues(alpha: 0.6),
                   ),
@@ -264,6 +358,7 @@ class _PageBar extends StatelessWidget {
     final label = Theme.of(
       context,
     ).textTheme.labelSmall?.copyWith(color: ink.withValues(alpha: 0.6));
+    if (pages <= 1) return const SizedBox(height: Space.l);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.m),
       child: Row(
@@ -290,11 +385,13 @@ class _OutlineDrawer extends StatelessWidget {
   const _OutlineDrawer({
     required this.book,
     required this.page,
+    required this.pages,
     required this.onPick,
   });
 
   final Book book;
   final int page;
+  final int pages;
   final ValueChanged<int> onPick;
 
   @override
@@ -325,17 +422,19 @@ class _OutlineDrawer extends StatelessWidget {
               ),
             const SizedBox(height: Space.m),
             Expanded(
-              child: ListView.builder(
-                itemCount: book.pages,
-                itemBuilder: (context, index) => ListTile(
-                  dense: true,
-                  selected: index + 1 == page,
-                  title: Text(
-                    Numerals.count(index + 1, isArabic: strings.isArabic),
-                  ),
-                  onTap: () => onPick(index + 1),
-                ),
-              ),
+              child: pages == 0
+                  ? const SizedBox.shrink()
+                  : ListView.builder(
+                      itemCount: pages,
+                      itemBuilder: (context, index) => ListTile(
+                        dense: true,
+                        selected: index + 1 == page,
+                        title: Text(
+                          Numerals.count(index + 1, isArabic: strings.isArabic),
+                        ),
+                        onTap: () => onPick(index + 1),
+                      ),
+                    ),
             ),
           ],
         ),

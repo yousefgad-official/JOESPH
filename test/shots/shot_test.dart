@@ -602,7 +602,7 @@ void main() {
     testWidgets('reader-$lang-$theme', (tester) async {
       await shootScreen(
         tester,
-        screen: ReaderPage(book: _FixtureBooks.sample),
+        screen: ReaderPage(book: _FixtureBooks.sample, previewOnly: true),
         language: lang,
         mode: mode,
         name: 'joesph-reader-$lang-$theme-v2',

@@ -252,6 +252,8 @@ class L {
   static const remainingCount = 'remainingCount';
   static const prayerUseMyLocation = 'prayerUseMyLocation';
   static const prayerUseMyLocationWhy = 'prayerUseMyLocationWhy';
+  static const readerFileFailed = 'readerFileFailed';
+  static const readerPreview = 'readerPreview';
   static const readerOutline = 'readerOutline';
   static const readerNoOutline = 'readerNoOutline';
   static const readerBookmark = 'readerBookmark';

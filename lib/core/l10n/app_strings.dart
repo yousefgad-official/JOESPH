@@ -269,6 +269,9 @@ class AppStrings {
     L.prayerUseMyLocation: 'استخدم موقعي',
     L.prayerUseMyLocationWhy:
         'مش متاح لسه: محتاج إذن الموقع وقراءة الموقع من الجهاز. اختار مدينتك من القائمة دلوقتي.',
+    L.readerFileFailed:
+        'الملف مش موجود على الجهاز، أو مش قادر يتفتح. ضيفه تاني من ملفاتك.',
+    L.readerPreview: 'الصفحة بتترسم من الملف على الجهاز.',
     L.readerOutline: 'الفهرس',
     L.readerNoOutline:
         'الكتاب ده صور مسح من غير فهرس رقمي — استخدم شريط الصفحات تحت.',
@@ -871,6 +874,9 @@ class AppStrings {
     L.prayerUseMyLocation: 'Use my location',
     L.prayerUseMyLocationWhy:
         'Not available yet: it needs location permission and a reading from the device. Pick your city from the list for now.',
+    L.readerFileFailed:
+        'The file is not on the device, or it cannot be opened. Add it again from your files.',
+    L.readerPreview: 'The page is drawn from the file on the device.',
     L.readerOutline: 'Contents',
     L.readerNoOutline:
         'This book is scanned images with no digital contents. Use the page slider below.',
