@@ -401,7 +401,8 @@ void main() {
         reason: 'the settings list should reach the text size slider');
     await tester.pumpAndSettle();
     // The number beside the slider has to be the slider's own value.
-    expect(find.text('145%'), findsOneWidget);
+    // Arabic-Indic, like every other number on an Arabic screen.
+    expect(find.text('١٤٥%'), findsOneWidget);
     await _settle(tester);
     await binding.takeScreenshot('android-27-text-largest');
     await settingsRepository.write(

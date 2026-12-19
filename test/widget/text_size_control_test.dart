@@ -18,10 +18,16 @@ void main() {
 
   test('the label is the value, never a rounded neighbour', () {
     for (final value in [0.85, 0.95, 1.05, 1.15, 1.25, 1.35, 1.45]) {
-      expect(TextSizeControl.percentLabel(value), '${(value * 100).round()}%');
+      expect(
+        TextSizeControl.percentLabel(value, isArabic: false),
+        '${(value * 100).round()}%',
+      );
     }
     // 1.45 used to round to 1.5 and print 150%.
-    expect(TextSizeControl.percentLabel(TextSizeControl.snap(1.45)), '145%');
+    expect(
+      TextSizeControl.percentLabel(TextSizeControl.snap(1.45), isArabic: false),
+      '145%',
+    );
   });
 
   testWidgets('the slider and the number beside it agree at the top stop', (
@@ -44,7 +50,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('145%'), findsOneWidget);
+    // The screen is Arabic, so the number beside the slider is Arabic-Indic.
+    expect(find.text('١٤٥%'), findsOneWidget);
     final slider = tester.widget<Slider>(find.byType(Slider));
     expect(slider.value, 1.45);
     expect(slider.max, 1.45);
