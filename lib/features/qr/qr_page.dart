@@ -1,4 +1,3 @@
-import '../../core/brand/brand.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,26 +75,15 @@ class _QrPageState extends ConsumerState<QrPage>
         title: strings.t(L.qr),
         child: Column(
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TabBar(
-                controller: _tabs,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                dividerColor: Colors.transparent,
-                labelColor: theme.colorScheme.secondary,
-                unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-                indicatorColor: theme.colorScheme.secondary,
-                indicatorSize: TabBarIndicatorSize.label,
-                labelStyle: const TextStyle(
-                  fontFamily: Brand.fontLatin,
-                fontFamilyFallback: Brand.fontFallback,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-                tabs: [
-                  Tab(text: strings.t(L.qrScanTab)),
-                  Tab(text: strings.t(L.qrCreateTab)),
+            AnimatedBuilder(
+              animation: _tabs,
+              builder: (context, _) => AppSegmentedTabs(
+                expanded: true,
+                index: _tabs.index,
+                onChanged: (index) => _tabs.animateTo(index),
+                items: [
+                  strings.t(L.qrScanTab),
+                  strings.t(L.qrCreateTab),
                 ],
               ),
             ),
