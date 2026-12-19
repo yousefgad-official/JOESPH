@@ -59,7 +59,7 @@ void main() {
     }
   }
 
-  /// Opens the documents section through the المزيد sheet. Without settling,
+  /// Opens the documents section through the الأدوات sheet. Without settling,
   /// because a pending read keeps the spinner turning and pumpAndSettle would
   /// never return.
   Future<void> openDocuments(WidgetTester tester, {bool settle = true}) async {

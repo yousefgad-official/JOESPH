@@ -21,7 +21,9 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
 
-    final more = find.text('المزيد');
+    // The fifth tab is الادوات: it opens the tools sheet, which is where the
+    // adhkar section is reached from. The label was المزيد before the rename.
+    final more = find.text('الأدوات');
     if (more.evaluate().isNotEmpty) {
       await tester.tap(more.first);
       await tester.pumpAndSettle();

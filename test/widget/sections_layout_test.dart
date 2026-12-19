@@ -83,7 +83,7 @@ void main() {
   }
 
   /// Opens one section the way a thumb does: the bottom bar for the four
-  /// primary destinations, the المزيد sheet for the rest.
+  /// primary destinations, the الأدوات sheet for the rest.
   Future<void> openSection(
     WidgetTester tester,
     AppStrings strings,
