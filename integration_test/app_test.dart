@@ -414,9 +414,16 @@ void main() {
 
     await _openSection(tester, AppSection.finance);
 
-    // Notes and tasks: create one of each through the UI.
-    await _openSection(tester, AppSection.tasks);
-    await _tapIfPresent(tester, 'ملاحظة جديدة');
+    // Notes and tasks: create one of each through the UI. The note button is
+    // on the notes section, not the tasks one: the tasks page has no way to
+    // write a note, and a run that opens it looking for one skips the step and
+    // then fails on the editor it never opened.
+    await _openSection(tester, AppSection.notes);
+    expect(
+      await _tapIfPresent(tester, 'ملاحظة جديدة'),
+      isTrue,
+      reason: 'the notes section should offer a way to write a note',
+    );
     await tester.enterText(find.byType(TextField).first, 'خطة الأسبوع');
     await tester.enterText(
       find.byType(TextField).at(1),
@@ -438,7 +445,11 @@ void main() {
     await binding.takeScreenshot('android-08-notes');
 
     await _tapIfPresent(tester, 'كل المهام');
-    await _tapIfPresent(tester, 'مهمة جديدة');
+    expect(
+      await _tapIfPresent(tester, 'مهمة جديدة'),
+      isTrue,
+      reason: 'the tasks tab should offer a way to add a task',
+    );
     await tester.enterText(find.byType(TextFormField).first, 'مراجعة الحسابات');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
@@ -447,7 +458,11 @@ void main() {
 
     // Calendar: one event through the UI.
     await _openSection(tester, AppSection.calendar);
-    await _tapIfPresent(tester, 'حدث جديد');
+    expect(
+      await _tapIfPresent(tester, 'حدث جديد'),
+      isTrue,
+      reason: 'the calendar should offer a way to add an event',
+    );
     await tester.enterText(find.byType(TextField).first, 'موعد طبيب الأسنان');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
