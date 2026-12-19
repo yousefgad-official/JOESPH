@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -77,15 +78,12 @@ class _MediaPageState extends ConsumerState<MediaPage> {
   /// codec, a revoked permission or a missing platform implementation all
   /// throw from inside `onPressed`. Left uncaught, the button looks dead and
   /// the user presses it again. The failure has to become a sentence.
-  Future<bool> _guard(Future<void> Function() action) async {
-    try {
-      await action();
-      return true;
-    } catch (_) {
+  Future<bool> _guard(Future<void> Function() action) => guard(
+    action,
+    onFailure: () {
       if (mounted) showToast(context, context.strings.t(S.mediaPlayFailed));
-      return false;
-    }
-  }
+    },
+  );
 
   Future<void> _open(MediaItem item) async {
     _saveProgressNow();

@@ -6,6 +6,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/qr_scan.dart';
@@ -328,8 +330,15 @@ class _QrPageState extends ConsumerState<QrPage>
                 onPressed: payload.isEmpty
                     ? null
                     : () async {
-                        await Clipboard.setData(ClipboardData(text: payload));
-                        if (!mounted) return;
+                        final copied = await guard(
+                          () => Clipboard.setData(ClipboardData(text: payload)),
+                          onFailure: () {
+                            if (mounted) {
+                              showToast(context, strings.t(S.actionFailed));
+                            }
+                          },
+                        );
+                        if (!copied || !mounted) return;
                         showToast(context, strings.t(L.qrCopied));
                       },
               ),
@@ -401,8 +410,13 @@ class _QrPageState extends ConsumerState<QrPage>
         IconButton(
           tooltip: strings.t(L.copy),
           onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: scan.payload));
-            if (!mounted) return;
+            final copied = await guard(
+              () => Clipboard.setData(ClipboardData(text: scan.payload)),
+              onFailure: () {
+                if (mounted) showToast(context, strings.t(S.actionFailed));
+              },
+            );
+            if (!copied || !mounted) return;
             showToast(context, strings.t(L.qrCopied));
           },
           icon: const Icon(Icons.copy_all_outlined, size: 16),

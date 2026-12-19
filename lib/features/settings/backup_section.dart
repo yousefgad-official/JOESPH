@@ -9,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/backup/auto_backup.dart';
@@ -255,8 +257,15 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         actions: [
           TextButton.icon(
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: password));
-              if (dialogContext.mounted) {
+              final copied = await guard(
+                () => Clipboard.setData(ClipboardData(text: password)),
+                onFailure: () {
+                  if (dialogContext.mounted) {
+                    showToast(dialogContext, strings.t(S.actionFailed));
+                  }
+                },
+              );
+              if (copied && dialogContext.mounted) {
                 showToast(dialogContext, strings.t(L.copy));
               }
             },

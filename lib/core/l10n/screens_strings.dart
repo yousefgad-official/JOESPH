@@ -77,6 +77,7 @@ class S {
   static const agentSubtitle = 'agentSubtitle';
   static const agentRunning = 'agentRunning';
   static const mediaPlayFailed = 'mediaPlayFailed';
+  static const actionFailed = 'actionFailed';
   static const agentDoneToday = 'agentDoneToday';
   static const agentPermissions = 'agentPermissions';
   static const agentPermissionsNote = 'agentPermissionsNote';
@@ -294,6 +295,7 @@ const Map<String, String> screensAr = {
   S.agentTitle: 'الوكيل',
   S.agentSubtitle: 'سطح التحكم',
   S.agentRunning: 'شغّال دلوقتي',
+  S.actionFailed: 'مش قادر يعمل ده دلوقتي — جرّب تاني.',
   S.mediaPlayFailed:
       'مش قادر يشغّل الملف ده — ممكن يكون تالف أو صيغته مش مدعومة.',
   S.agentDoneToday: 'خلص النهاردة',
@@ -501,6 +503,7 @@ const Map<String, String> screensEn = {
   S.agentTitle: 'Agent',
   S.agentSubtitle: 'Control surface',
   S.agentRunning: 'Running now',
+  S.actionFailed: "Couldn't do that just now - try again.",
   S.mediaPlayFailed:
       "Can't play this file - it may be damaged or in a format this device doesn't support.",
   S.agentDoneToday: 'Finished today',

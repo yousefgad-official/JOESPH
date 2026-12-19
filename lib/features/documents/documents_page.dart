@@ -8,7 +8,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/money.dart';
+import '../../core/errors/guard.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/pdf/branded_pdf.dart';
 import '../../domain/finance/totals.dart';
@@ -265,8 +267,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       if (mounted) showToast(context, strings.t(L.pdfOpenFailed));
       return;
     }
-    await SharePlus.instance.share(
-      ShareParams(files: [XFile(item.path)], subject: item.title),
+    await guard(
+      () => SharePlus.instance.share(
+        ShareParams(files: [XFile(item.path)], subject: item.title),
+      ),
+      onFailure: () {
+        if (mounted) showToast(context, strings.t(S.actionFailed));
+      },
     );
   }
 
