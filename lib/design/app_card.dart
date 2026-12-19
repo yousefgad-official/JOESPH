@@ -172,7 +172,11 @@ class _InlineAction extends StatelessWidget {
       button: true,
       child: GestureDetector(
         onTap: onTap,
-        child: Padding(
+        // A text link is still a control: the padding takes the touch area to
+        // the 48 a thumb needs while the label keeps its size.
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.symmetric(
             horizontal: Space.s,
             vertical: Space.xs,

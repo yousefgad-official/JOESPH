@@ -62,7 +62,9 @@ class AppStatTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                maxLines: 1,
+                // Two lines: at a large text size "مصروف الشهر" lost its last
+                // word to an ellipsis and read "مصروف ال…".
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: text.labelSmall?.copyWith(color: c.textSecondary),
               ),

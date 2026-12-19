@@ -223,7 +223,7 @@ class AppIconButton extends StatefulWidget {
     required this.icon,
     this.onPressed,
     this.tooltip,
-    this.size = 44,
+    this.size = 48,
     this.tone = AppIconButtonTone.surface,
     this.selected = false,
     this.ink,

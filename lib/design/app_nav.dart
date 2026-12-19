@@ -85,15 +85,20 @@ class AppBottomBar extends StatelessWidget {
               color: selected ? c.brand : c.textTertiary,
             ),
             const SizedBox(height: 3),
-            Text(
-              item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontSize: 10.5,
-                letterSpacing: 0,
-                color: selected ? c.brand : c.textTertiary,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            // The add button sits in the same row, so a tab has little width to
+            // give: at a large text size "المساعد" was cut. Scaled to fit, the
+            // label stays whole and stays one line.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                item.label,
+                maxLines: 1,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 10.5,
+                  letterSpacing: 0,
+                  color: selected ? c.brand : c.textTertiary,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ),
           ],

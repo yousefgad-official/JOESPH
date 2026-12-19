@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/format/numerals.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/theme/tokens.dart';
 
 enum AppChipTone { neutral, brand, accent, success, warning, danger }
@@ -39,7 +41,9 @@ class AppChip extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: Motion.fast,
-          height: compact ? 32 : 38,
+          // 48 is the smallest a control a thumb aims at should be; 38 was
+          // under it on every filter row in the app.
+          height: compact ? 38 : 48,
           padding: EdgeInsets.symmetric(horizontal: compact ? Space.m : Space.l),
           decoration: BoxDecoration(
             color: selected ? c.primary : c.surface,
@@ -74,7 +78,9 @@ class AppChip extends StatelessWidget {
                     borderRadius: Radii.chipBorder,
                   ),
                   child: Text(
-                    '$count',
+                    // The chip's count is a number on screen like any other:
+                    // it reads in the screen's own digits.
+                    Numerals.of('$count', isArabic: context.strings.isArabic),
                     style: text.labelSmall?.copyWith(
                       fontSize: 11,
                       color: selected ? c.onPrimary : c.textSecondary,

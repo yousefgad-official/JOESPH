@@ -29,9 +29,9 @@ class AppBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppIconButton(
-      // Sized to the title line: a 44 button made the header taller than the
-      // text beside it and pushed the whole page down.
-      size: 34,
+      // 44, not the button's 48 default: the header keeps its height, and the
+      // tap target is still over the 44 a thumb needs.
+      size: 44,
       icon: Directionality.of(context) == TextDirection.rtl
           ? Icons.arrow_forward
           : Icons.arrow_back,

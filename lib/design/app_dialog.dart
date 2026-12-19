@@ -216,7 +216,6 @@ class AppSheet extends StatelessWidget {
                 AppIconButton(
                   icon: Icons.close_rounded,
                   tone: AppIconButtonTone.plain,
-                  size: 36,
                   tooltip: closeLabel,
                   onPressed: () => Navigator.of(context).pop(),
                 ),

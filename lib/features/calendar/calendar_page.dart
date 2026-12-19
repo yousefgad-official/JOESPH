@@ -208,7 +208,6 @@ class _MonthCard extends StatelessWidget {
               AppIconButton(
                 icon: rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
                 tone: AppIconButtonTone.plain,
-                size: 34,
                 tooltip: Dates.monthShort(
                   DateTime(month.year, month.month - 1),
                   s.locale.languageCode,
@@ -228,7 +227,6 @@ class _MonthCard extends StatelessWidget {
               AppIconButton(
                 icon: rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
                 tone: AppIconButtonTone.plain,
-                size: 34,
                 tooltip: Dates.monthShort(
                   DateTime(month.year, month.month + 1),
                   s.locale.languageCode,
