@@ -223,9 +223,6 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                   ),
                   const SizedBox(height: Space.l),
                   DropdownButtonFormField<String>(
-                    // One account is not a choice: with a single wallet the
-                    // field opens on it, so a fresh install saves a transaction
-                    // without being asked a question it has one answer to.
                     initialValue: _accountId,
                     decoration: InputDecoration(
                       labelText: strings.t('selectAccount'),
