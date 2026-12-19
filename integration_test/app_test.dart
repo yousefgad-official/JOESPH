@@ -491,6 +491,22 @@ void main() {
     await _openSection(tester, AppSection.adhkar);
     await _settle(tester);
     await binding.takeScreenshot('android-12-adhkar');
+    // The section after the book's chapters: the extra adhkar, each with its
+    // report and its grade.
+    await tester.scrollUntilVisible(
+      find.textContaining('أذكار وأدعية إضافية'),
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await _settle(tester);
+    await binding.takeScreenshot('android-12d-adhkar-extra');
+    await tester.scrollUntilVisible(
+      find.textContaining('أذكار الصباح والمساء'),
+      -600,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('أذكار الصباح والمساء').first);
     await tester.pumpAndSettle();
     await _settle(tester);
