@@ -39,6 +39,7 @@ class L {
   static const today = 'today';
   static const allDay = 'allDay';
   static const thisMonth = 'thisMonth';
+  static const pastMonth = 'pastMonth';
   static const currency = 'currency';
   static const amount = 'amount';
   static const date = 'date';

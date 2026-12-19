@@ -149,8 +149,29 @@ final appSectionProvider = NotifierProvider<AppSectionNotifier, AppSection>(
   AppSectionNotifier.new,
 );
 
-final monthProvider = Provider<DateTime>(
-  (ref) => Dates.startOfMonth(ref.watch(todayProvider)),
+/// The month the money screens are showing.
+///
+/// It starts on the current month and can be moved back: a screen that can
+/// only ever show this month cannot answer "how much did I spend in
+/// November", which is a question a finance app exists to answer.
+class MonthNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() => Dates.startOfMonth(ref.watch(todayProvider));
+
+  /// Moves by whole months, keeping the day at the first of the month so a
+  /// 31st never lands on a month that has no 31st.
+  void shift(int months) {
+    final base = state;
+    state = DateTime(base.year, base.month + months);
+  }
+
+  void select(DateTime month) => state = DateTime(month.year, month.month);
+
+  void reset() => state = Dates.startOfMonth(ref.read(todayProvider));
+}
+
+final monthProvider = NotifierProvider<MonthNotifier, DateTime>(
+  MonthNotifier.new,
 );
 
 final currentPeriodKeyProvider = Provider<String>(

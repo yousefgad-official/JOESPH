@@ -68,6 +68,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
     final locale = s.locale.languageCode;
 
     final now = ref.watch(todayProvider);
+    final month = ref.watch(monthProvider);
     final currency = ref.watch(currencyProvider);
     final totals = ref.watch(monthTotalsProvider);
     final balance = ref.watch(totalBalanceProvider);
@@ -145,6 +146,17 @@ class _FinancePageState extends ConsumerState<FinancePage> {
         ],
       ),
       children: [
+        // Which month the figures below belong to. Without it the screen could
+        // only ever show this month, and a past month's numbers had no way in.
+        _MonthSelector(
+          month: month,
+          isCurrent: month.year == now.year && month.month == now.month,
+          locale: locale,
+          isRtl: Directionality.of(context) == TextDirection.rtl,
+          onShift: (delta) => ref.read(monthProvider.notifier).shift(delta),
+          onToday: () => ref.read(monthProvider.notifier).reset(),
+        ),
+        const SizedBox(height: Space.m),
         _BalanceCard(
           balance: balance,
           income: totals.incomeMinor,
@@ -751,6 +763,78 @@ class _TxnRow extends StatelessWidget {
         ),
       ),
       onTap: onTap,
+    );
+  }
+}
+
+/// The month strip above the balance: back, the month, forward, and a way
+/// home when the user has walked into a past month.
+class _MonthSelector extends StatelessWidget {
+  const _MonthSelector({
+    required this.month,
+    required this.isCurrent,
+    required this.locale,
+    required this.isRtl,
+    required this.onShift,
+    required this.onToday,
+  });
+
+  final DateTime month;
+  final bool isCurrent;
+  final String locale;
+  final bool isRtl;
+  final ValueChanged<int> onShift;
+  final VoidCallback onToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.strings;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        IconButton(
+          tooltip: s.t('back'),
+          onPressed: () => onShift(-1),
+          icon: Icon(isRtl ? Icons.chevron_right : Icons.chevron_left),
+        ),
+        Expanded(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  Dates.monthYear(month, locale),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                // A past month says so in words, not only in a different
+                // number: the way back appears the moment the user leaves
+                // this month, and the label names it.
+                if (!isCurrent)
+                  Text(
+                    s.t(L.pastMonth),
+                    style: text.labelSmall?.copyWith(color: c.textTertiary),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: s.t(L.next),
+          onPressed: () => onShift(1),
+          icon: Icon(isRtl ? Icons.chevron_left : Icons.chevron_right),
+        ),
+        if (!isCurrent)
+          TextButton.icon(
+            onPressed: onToday,
+            icon: const Icon(Icons.history, size: 18),
+            label: Text(s.t(L.thisMonth)),
+          )
+        else
+          const SizedBox(width: 48),
+      ],
     );
   }
 }
