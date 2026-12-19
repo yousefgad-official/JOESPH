@@ -266,6 +266,14 @@ class AppStrings {
     L.allGroups: 'الكل',
     L.favouritesOnly: 'المفضلة',
     L.repetition: 'التكرار',
+    L.readerOutline: 'الفهرس',
+    L.readerNoOutline:
+        'الكتاب ده صور مسح من غير فهرس رقمي — استخدم شريط الصفحات تحت.',
+    L.readerBookmark: 'علامة مرجعية',
+    L.readerReadingMode: 'وضع القراءة',
+    L.readerEnginePending:
+        'محرك عرض PDF لسه مش مربوط — الصفحة هتترسم هنا زي ما هي في الملف.',
+    L.readerGoToPage: 'روح لصفحة',
     L.readingTab: 'القراءة',
     L.documentsTab: 'المستندات',
     L.booksEmpty: 'مفيش كتب لسه',
@@ -852,6 +860,14 @@ class AppStrings {
     L.allGroups: 'All',
     L.favouritesOnly: 'Favourites',
     L.repetition: 'Repetitions',
+    L.readerOutline: 'Contents',
+    L.readerNoOutline:
+        'This book is scanned images with no digital contents. Use the page slider below.',
+    L.readerBookmark: 'Bookmark',
+    L.readerReadingMode: 'Reading mode',
+    L.readerEnginePending:
+        'The PDF engine is not connected yet. The page will be drawn here exactly as it is in the file.',
+    L.readerGoToPage: 'Go to page',
     L.readingTab: 'Reading',
     L.documentsTab: 'Documents',
     L.booksEmpty: 'No books yet',

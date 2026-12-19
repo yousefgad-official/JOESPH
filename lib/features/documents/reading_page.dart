@@ -10,6 +10,7 @@ import '../../core/theme/tokens.dart';
 import '../../design/design.dart';
 import '../../domain/models/book.dart';
 import '../common/page_scaffold.dart';
+import 'reader_page.dart';
 
 /// The reading library: the books the user downloads, and what state each one
 /// is in. A book never opens from here until its file is on the device.
@@ -137,6 +138,13 @@ class _BookRow extends ConsumerWidget {
 
     return AppCard(
       padding: const EdgeInsets.all(Space.m),
+      // A book that is not on the device cannot be read, so the row only opens
+      // the reader once the file is there.
+      onTap: book.downloaded
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => ReaderPage(book: book)),
+            )
+          : null,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

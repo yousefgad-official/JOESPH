@@ -24,7 +24,12 @@ import 'package:joesph/data/repositories/drift_task_repository.dart';
 import 'package:joesph/data/repositories/drift_transaction_repository.dart';
 import 'package:joesph/data/repositories/drift_assistant_repository.dart';
 import 'package:joesph/domain/models/account.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/theme/app_theme.dart';
 import 'package:joesph/domain/models/app_settings.dart';
+import 'package:joesph/features/documents/reader_page.dart';
 import 'package:joesph/domain/models/book.dart';
 import 'package:joesph/domain/repositories/book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
@@ -53,34 +58,35 @@ class _FixtureBooks implements BookRepository {
       title: 'كتاب التوحيد',
       author: 'محمد بن عبد الوهاب',
       pages: 168,
-      sizeBytes: 12 * 1024 * 1024,
+      sizeBytes: 3250586,
       downloaded: true,
       lastPage: 42,
     ),
     const Book(
       id: 'b2',
       title: 'صحيح الترغيب والترهيب',
-      author: 'الألباني',
+      author: 'ابن رجب الحنبلي',
       pages: 586,
-      sizeBytes: 22 * 1024 * 1024,
+      sizeBytes: 11324621,
       downloadProgress: 0.42,
     ),
     const Book(
       id: 'b3',
       title: 'شرح الأربعين النووية',
-      author: 'ابن دقيق العيد',
+      author: 'ابن عثيمين',
       pages: 458,
-      sizeBytes: 18 * 1024 * 1024,
+      sizeBytes: 9017754,
     ),
     const Book(
       id: 'b4',
-      title: 'أذكار الليل والنهار',
-      author: 'ابن القيم',
-      pages: 66,
-      sizeBytes: 6 * 1024 * 1024,
-      hasText: true,
+      title: 'رياض الصالحين',
+      author: 'النووي',
+      pages: 552,
+      sizeBytes: 12373197,
     ),
   ];
+
+  static Book get sample => _books.first;
 
   @override
   Stream<List<Book>> watch() => Stream.value(_books);
@@ -414,6 +420,62 @@ void main() {
     debugDisableShadows = true;
   }
 
+
+  /// Captures one screen on its own, for a page that is pushed rather than
+  /// reached through the shell tabs (the reader, for instance).
+  Future<void> shootScreen(
+    WidgetTester tester, {
+    required Widget screen,
+    required String language,
+    required ThemeMode mode,
+    required String name,
+    Future<void> Function(WidgetTester tester)? type,
+  }) async {
+    tester.view.physicalSize = const Size(393 * 3, 852 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => Stream.value(
+              AppSettings(languageCode: language, themeMode: mode),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(languageCode: language),
+          darkTheme: AppTheme.dark(languageCode: language),
+          themeMode: mode,
+          locale: Locale(language),
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: screen,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    if (type != null) {
+      await type(tester);
+      await tester.pumpAndSettle();
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$name.png'),
+    );
+    debugDisableShadows = true;
+  }
+
   for (final variant in const [
     ('ar', 'light', ThemeMode.light),
     ('ar', 'dark', ThemeMode.dark),
@@ -530,6 +592,28 @@ void main() {
           await tester.tap(find.text(lang == 'ar' ? 'القراءة' : 'Reading').first);
           await tester.pumpAndSettle();
         },
+      );
+    });
+  }
+  // The reader is a pushed screen, so it is captured on its own.
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light, false),
+    ('ar', 'dark', ThemeMode.dark, true),
+  ]) {
+    final (lang, theme, mode, readingMode) = variant;
+    testWidgets('reader-$lang-$theme', (tester) async {
+      await shootScreen(
+        tester,
+        screen: ReaderPage(book: _FixtureBooks.sample),
+        language: lang,
+        mode: mode,
+        name: 'joesph-reader-$lang-$theme-v2',
+        type: readingMode
+            ? (tester) async {
+                await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+                await tester.pumpAndSettle();
+              }
+            : null,
       );
     });
   }

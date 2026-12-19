@@ -250,6 +250,12 @@ class L {
   static const favouritesOnly = 'favouritesOnly';
   static const repetition = 'repetition';
   static const remainingCount = 'remainingCount';
+  static const readerOutline = 'readerOutline';
+  static const readerNoOutline = 'readerNoOutline';
+  static const readerBookmark = 'readerBookmark';
+  static const readerReadingMode = 'readerReadingMode';
+  static const readerEnginePending = 'readerEnginePending';
+  static const readerGoToPage = 'readerGoToPage';
   static const readingTab = 'readingTab';
   static const documentsTab = 'documentsTab';
   static const booksEmpty = 'booksEmpty';
