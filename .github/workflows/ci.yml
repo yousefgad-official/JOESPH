@@ -197,16 +197,16 @@ jobs:
             # forever, so the log is cleared and the old instance stopped first.
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554 || touch proofs-failed
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png || true
             adb shell 'date 121906002026.00' || true
             adb shell date
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554 || touch proofs-failed
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png || true
             adb shell 'date 121907002026.00' || true
             adb shell date
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554 || touch proofs-failed
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png || true
             # "Use my location": the same press answered by the device four ways.
             # The device state is set from here because the answer comes from the
             # operating system, and the test names the state it expects so a run
@@ -227,25 +227,25 @@ jobs:
             sleep 5
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554 || touch proofs-failed
             adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
             adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554 || touch proofs-failed
             adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set,user-fixed || true
             adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set,user-fixed || true
             ( sh tools/ci/deny-location-dialog.sh & )
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=denied -d emulator-5554
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=denied -d emulator-5554 || touch proofs-failed
             adb shell settings put secure location_mode 0 || true
             adb shell cmd location set-location-enabled false || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554 || touch proofs-failed
             adb shell settings put secure location_mode 3 || true
             adb shell cmd location set-location-enabled true || true
             # The fifth state: the permission is granted and location is on, but
@@ -255,7 +255,7 @@ jobs:
             adb shell appops set com.joesph.joesph android:coarse_location ignore || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554 || touch proofs-failed
             adb shell appops set com.joesph.joesph android:fine_location allow || true
             adb shell appops set com.joesph.joesph android:coarse_location allow || true
             ls -l screenshots
@@ -282,7 +282,9 @@ jobs:
             adb shell settings put system pointer_location 0 || true
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
             FRAMES=$(adb shell dumpsys gfxinfo com.joesph.joesph | tr -d '\r' | grep -m1 'Total frames rendered' | tr -dc '0-9'); adb logcat -d > screenshots/logcat-release-launch.txt || true; echo "frames drawn by the release build: ${FRAMES:-none}"; if [ -z "$FRAMES" ] || [ "$FRAMES" -lt 1 ]; then echo '::error::the release build never drew a frame'; grep -i 'E/flutter' screenshots/logcat-release-launch.txt | tail -30 || true; exit 1; fi; if grep -q 'Unhandled Exception' screenshots/logcat-release-launch.txt; then echo '::error::the release build logged an unhandled exception'; grep -A8 'Unhandled Exception' screenshots/logcat-release-launch.txt | tail -40 || true; exit 1; fi
-            if [ -f journey-failed ]; then echo '::error::the app journey failed; the proofs after it ran anyway, see the screenshots'; exit 1; fi
+            if [ -f journey-failed ]; then echo '::error::the app journey failed'; fi
+            if [ -f proofs-failed ]; then echo '::error::a device proof failed; the rest of the proofs ran anyway, see the screenshots'; fi
+            if [ -f journey-failed ] || [ -f proofs-failed ]; then exit 1; fi
             ls -l screenshots
       - uses: actions/upload-artifact@v4
         # Keep the screenshots even when a later proof step fails: they are how

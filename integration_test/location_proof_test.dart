@@ -30,7 +30,8 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
 
-    final more = find.text('المزيد');
+    // The tools tab is labelled «الأدوات» now; «المزيد» is the older word.
+    final more = find.text('الأدوات');
     if (more.evaluate().isNotEmpty) {
       await tester.tap(more.first);
       await tester.pumpAndSettle();
