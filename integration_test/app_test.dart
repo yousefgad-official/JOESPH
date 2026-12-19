@@ -37,6 +37,20 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
   if (more.evaluate().isNotEmpty) {
     await tester.tap(more.first);
     await tester.pumpAndSettle();
+    // The sheet builds its rows lazily, so the last sections do not exist until
+    // the list is scrolled to them. Without this the tap lands on nothing and
+    // the next step fails with a stack trace instead of a reason.
+    await tester.scrollUntilVisible(
+      find.byIcon(section.icon),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(Scrollable),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
   }
   await tester.tap(find.byIcon(section.icon).last);
   await tester.pumpAndSettle();
