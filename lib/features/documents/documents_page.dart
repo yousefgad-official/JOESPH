@@ -14,11 +14,11 @@ import '../../core/pdf/branded_pdf.dart';
 import '../../domain/finance/totals.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
+import '../../design/design.dart';
 import '../common/page_scaffold.dart';
 import 'pdf_reader_page.dart';
 import 'scanner_page.dart';
 import '../common/dialog_utils.dart';
-import '../common/section_card.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
 import '../common/destructive.dart';
@@ -325,23 +325,26 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         title: strings.t(L.documents),
         actions: [
           // One primary action per screen: opening the scanner. Adding files and
-          // exporting are outlined so the eye has one place to go first.
-          FilledButton.icon(
+          // exporting sit quieter beside it.
+          AppButton(
+            label: strings.t(L.scanOpen),
+            icon: Icons.document_scanner_outlined,
+            size: AppButtonSize.sm,
             onPressed: () => ScannerPage.open(context),
-            icon: const Icon(Icons.document_scanner_outlined, size: 18),
-            label: Text(strings.t(L.scanOpen)),
           ),
-          const SizedBox(width: Space.s),
-          OutlinedButton.icon(
+          AppButton(
+            label: strings.t(L.addDocuments),
+            icon: Icons.note_add_outlined,
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.sm,
             onPressed: _addDocuments,
-            icon: const Icon(Icons.note_add_outlined, size: 18),
-            label: Text(strings.t(L.addDocuments)),
           ),
-          const SizedBox(width: Space.s),
-          OutlinedButton.icon(
+          AppButton(
+            label: strings.t(L.exportPdf),
+            icon: Icons.picture_as_pdf_outlined,
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.sm,
             onPressed: _exportSummary,
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-            label: Text(strings.t(L.exportPdf)),
           ),
         ],
         child: Column(
@@ -360,20 +363,23 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             Wrap(
               spacing: Space.s,
               children: [
-                ChoiceChip(
-                  label: Text(strings.t(L.allGroups)),
-                  selected: !_favouritesOnly,
-                  onSelected: (_) => setState(() => _favouritesOnly = false),
+                AppChip(
+                  label: strings.t(L.allGroups),
+                  selected: !_favouritesOnly && !_recentOnly,
+                  onTap: () => setState(() {
+                    _favouritesOnly = false;
+                    _recentOnly = false;
+                  }),
                 ),
-                ChoiceChip(
-                  label: Text(strings.t(L.favouritesOnly)),
+                AppChip(
+                  label: strings.t(L.favouritesOnly),
                   selected: _favouritesOnly,
-                  onSelected: (_) => setState(() => _favouritesOnly = true),
+                  onTap: () => setState(() => _favouritesOnly = true),
                 ),
-                ChoiceChip(
-                  label: Text(strings.t(L.recentFiles)),
+                AppChip(
+                  label: strings.t(L.recentFiles),
                   selected: _recentOnly,
-                  onSelected: (value) => setState(() => _recentOnly = value),
+                  onTap: () => setState(() => _recentOnly = !_recentOnly),
                 ),
                 for (final kind in const [
                   DocumentKind.pdf,
@@ -381,14 +387,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                   DocumentKind.text,
                   DocumentKind.image,
                 ])
-                  Tooltip(
-                    message: _kindLabel(strings, kind),
-                    child: FilterChip(
-                      label: Icon(_icon(kind), size: 16),
-                      selected: _kind == kind,
-                      onSelected: (selected) =>
-                          setState(() => _kind = selected ? kind : null),
-                    ),
+                  AppChip(
+                    label: _kindLabel(strings, kind),
+                    icon: _icon(kind),
+                    compact: true,
+                    selected: _kind == kind,
+                    onTap: () =>
+                        setState(() => _kind = _kind == kind ? null : kind),
                   ),
                 PopupMenuButton<_Sort>(
                   tooltip: strings.t(L.fileSort),
@@ -406,14 +411,15 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                         }),
                       ),
                   ],
-                  child: Chip(
-                    avatar: const Icon(Icons.sort, size: 16),
-                    label: Text(switch (_sort) {
+                  child: AppChip(
+                    label: switch (_sort) {
                       _Sort.newest => strings.t(L.sortNewest),
                       _Sort.oldest => strings.t(L.sortOldest),
                       _Sort.name => strings.t(L.sortName),
                       _Sort.size => strings.t(L.sortSize),
-                    }),
+                    },
+                    icon: Icons.sort,
+                    compact: true,
                   ),
                 ),
               ],
@@ -422,31 +428,19 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             Expanded(
               child: visible.isEmpty
                   ? Center(
-                      child: SectionCard(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.folder_open_outlined,
-                              size: 42,
-                              color: theme.colorScheme.secondary,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppEmptyState(
+                            icon: Icons.folder_open_outlined,
+                            title: strings.t(L.emptyDocuments),
+                            message: strings.t(L.emptyDocumentsHint),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.l,
                             ),
-                            const SizedBox(height: Space.m),
-                            Text(
-                              strings.t(L.emptyDocuments),
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: Space.s),
-                            Text(
-                              strings.t(L.emptyDocumentsHint),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                height: 1.6,
-                              ),
-                            ),
-                            const SizedBox(height: Space.m),
-                            Text(
+                            child: Text(
                               strings.t(L.documentsLocalNote),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -454,8 +448,8 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     )
                   : ListView.separated(
