@@ -21,6 +21,7 @@ import '../../domain/models/calendar_event.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/models/dashboard_layout.dart';
 import '../../domain/models/txn.dart';
+import '../common/brand_mark.dart';
 import '../common/money_text.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
@@ -75,9 +76,11 @@ class DashboardPage extends ConsumerWidget {
         : habits.map((h) => h.streak).reduce((a, b) => a > b ? a : b);
     final money = ref.watch(currencyProvider);
     final balanceMinor = ref.watch(totalBalanceProvider);
+    final monthSpentMinor = ref.watch(monthTotalsProvider).expenseMinor;
     final colors = context.colors;
 
     return PageScaffold(
+      leading: const BrandLogo(size: 40),
       title: _greetingKey(now, strings),
       subtitle: '${Numerals.of(Dates.fullDate(now, locale), isArabic: strings.isArabic)}'
           ' • ${strings.t('homeSubtitle')}',
@@ -107,21 +110,44 @@ class DashboardPage extends ConsumerWidget {
             streak: streak,
           ),
           const SizedBox(height: Space.m),
-          AppStatTile(
-            label: strings.t(S.dashBalance),
-            value: Numerals.of(
-              Money(balanceMinor, money).format(languageCode: locale),
-              isArabic: strings.isArabic,
-            ),
-            caption: strings.t(S.dashBalanceOpening),
-            icon: Icons.account_balance_wallet_outlined,
-            tone: colors.brand,
-            onTap: () => onNavigate(AppSection.finance),
+          Row(
+            children: [
+              Expanded(
+                child: AppStatTile(
+                  label: strings.t(S.dashBalance),
+                  value: Numerals.of(
+                    Money(balanceMinor, money).format(languageCode: locale),
+                    isArabic: strings.isArabic,
+                  ),
+                  caption: strings.t(S.dashBalanceOpening),
+                  icon: Icons.account_balance_wallet_outlined,
+                  tone: colors.brand,
+                  onTap: () => onNavigate(AppSection.finance),
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: AppStatTile(
+                  label: strings.t(S.dashSpent),
+                  value: Numerals.of(
+                    Money(monthSpentMinor, money).format(languageCode: locale),
+                    isArabic: strings.isArabic,
+                  ),
+                  caption: Dates.monthShort(now, locale),
+                  icon: Icons.south_west_rounded,
+                  tone: colors.accent,
+                  onTap: () => onNavigate(AppSection.finance),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Space.l),
           _quickActions(context),
           const SizedBox(height: Space.l),
-          for (final card in layout.visible) ...[
+          for (final card in layout.visible)
+            // The balance sits in the header row now; showing its card too
+            // would print the same figure twice on one screen.
+            if (card != DashboardWidget.balance) ...[
             _card(context, ref, card, onNavigate),
             const SizedBox(height: Space.l),
           ],
