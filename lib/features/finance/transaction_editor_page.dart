@@ -353,17 +353,16 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
       firstDate: DateTime(2000),
       lastDate: DateTime(DateTime.now().year + 10),
     );
-    if (picked != null) {
-      setState(() {
-        _date = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          _date.hour,
-          _date.minute,
-        );
-      });
-    }
+    if (picked == null || !mounted) return;
+    setState(() {
+      _date = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _date.hour,
+        _date.minute,
+      );
+    });
   }
 
   /// The log is read by the user, so it gets a word, never the enum's name.

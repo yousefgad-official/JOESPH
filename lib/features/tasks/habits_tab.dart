@@ -58,6 +58,7 @@ class HabitsTab extends ConsumerWidget {
                         minute: (reminderMinutes ?? 8 * 60) % 60,
                       ),
                     );
+                    if (!context.mounted) return;
                     setState(() {
                       reminderMinutes = picked == null
                           ? null

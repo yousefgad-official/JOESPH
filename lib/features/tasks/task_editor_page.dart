@@ -253,7 +253,8 @@ class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
       firstDate: DateTime(2000),
       lastDate: DateTime(DateTime.now().year + 10),
     );
-    if (picked != null) setState(() => _dueAt = picked);
+    if (picked == null || !mounted) return;
+    setState(() => _dueAt = picked);
   }
 
   Future<void> _save() async {

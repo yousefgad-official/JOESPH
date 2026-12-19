@@ -274,10 +274,9 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                               ref,
                               strings,
                             );
-                            if (folder != null) {
-                              setState(() => _folderId = folder.id);
-                              await _save();
-                            }
+                            if (folder == null || !context.mounted) return;
+                            setState(() => _folderId = folder.id);
+                            await _save();
                           },
                           icon: const Icon(Icons.create_new_folder_outlined),
                         ),
