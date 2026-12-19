@@ -75,6 +75,19 @@ void main() {
       );
     }
 
+    // The exact strings on the screen, in the log, so the numbers are quoted
+    // from the widget tree and not read off a picture.
+    for (final widget in tester.widgetList<Text>(find.byType(Text))) {
+      final data = widget.data;
+      if (data == null) continue;
+      if (data.contains(':') ||
+          data.contains('القادم') ||
+          data.contains('هـ')) {
+        // ignore: avoid_print
+        print('SCREEN: $data');
+      }
+    }
+
     await binding.takeScreenshot('android-52-prayer');
   });
 }
