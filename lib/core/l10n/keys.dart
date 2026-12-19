@@ -331,6 +331,8 @@ class L {
   static const exportFailed = 'exportFailed';
   static const documentsLocalNote = 'documentsLocalNote';
   static const searchDocuments = 'searchDocuments';
+  static const searchMedications = 'searchMedications';
+  static const searchMedication = 'searchMedication';
   static const pdfViewerNote = 'pdfViewerNote';
 
   static const monthlySummary = 'monthlySummary';

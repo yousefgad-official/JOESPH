@@ -58,6 +58,8 @@ class S {
   static const searchMoney = 'searchMoney';
   static const searchChats = 'searchChats';
   static const searchDocuments = 'searchDocuments';
+  static const searchMedications = 'searchMedications';
+  static const searchMedication = 'searchMedication';
   static const agentTitle = 'agentTitle';
   static const agentSubtitle = 'agentSubtitle';
   static const agentRunning = 'agentRunning';
@@ -254,12 +256,14 @@ const Map<String, String> screensAr = {
   S.searchNothing: 'مفيش نتائج',
   S.searchNothingBody: 'جرّب كلمة أقصر أو جزء من الكلمة.',
   S.searchUnavailable:
-      'مش متاح للبحث دلوقتي: الأذكار، العادات، الأدوية — مفيش فهرس بحث ليهم لسه.',
+      'مش متاح للبحث دلوقتي: الأذكار، العادات — مفيش فهرس بحث ليهم لسه.',
   S.searchUntitled: 'من غير عنوان',
   S.searchNotes: 'الملاحظات',
   S.searchMoney: 'الحركات المالية',
   S.searchChats: 'المحادثات',
   S.searchDocuments: 'المستندات',
+  S.searchMedications: 'الأدوية',
+  S.searchMedication: 'دوا',
   S.agentTitle: 'الوكيل',
   S.agentSubtitle: 'سطح التحكم',
   S.agentRunning: 'شغّال دلوقتي',
@@ -444,13 +448,14 @@ const Map<String, String> screensEn = {
   S.searchNothing: 'No results',
   S.searchNothingBody: 'Try a shorter word or part of one.',
   S.searchUnavailable:
-      'Not searchable yet: adhkar, habits, medication - there is no index for '
-      'them.',
+      'Not searchable yet: adhkar, habits - there is no index for them.',
   S.searchUntitled: 'Untitled',
   S.searchNotes: 'Notes',
   S.searchMoney: 'Transactions',
   S.searchChats: 'Conversations',
   S.searchDocuments: 'Documents',
+  S.searchMedications: 'Medications',
+  S.searchMedication: 'Medicine',
   S.agentTitle: 'Agent',
   S.agentSubtitle: 'Control surface',
   S.agentRunning: 'Running now',

@@ -233,6 +233,22 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         )
         .toList();
 
+    // A medicine the user added is a thing they look for by name, and the
+    // search screen used to say it was not indexed at all.
+    final medications = (ref.watch(medicationsProvider).value ?? const [])
+        .where((med) => has(med.name) || has(med.notes))
+        .map(
+          (med) => SearchHit(
+            section: AppSection.health,
+            title: med.name,
+            subtitle: med.dose?.trim().isNotEmpty == true
+                ? med.dose!
+                : s.t(S.searchMedication),
+            icon: Icons.medication_outlined,
+          ),
+        )
+        .toList();
+
     return [
       SearchGroup(
         section: AppSection.tasks,
@@ -258,6 +274,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         section: AppSection.documents,
         title: s.t(S.searchDocuments),
         hits: documents,
+      ),
+      SearchGroup(
+        section: AppSection.health,
+        title: s.t(S.searchMedications),
+        hits: medications,
       ),
     ];
   }
