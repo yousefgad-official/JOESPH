@@ -149,15 +149,24 @@ class TxnSplit {
 class NetWorth {
   const NetWorth({
     required this.assetsMinor,
+    required this.owedToMeMinor,
     required this.liabilitiesMinor,
     required this.savingsMinor,
   });
 
+  /// What the accounts actually hold. A debt someone owes the user is not in
+  /// here: that money is not in any account yet, and it has its own line.
   final int assetsMinor;
+
+  /// Money the user lent out and has not got back. It counts towards the
+  /// total, because it is worth something, but never as an account balance.
+  final int owedToMeMinor;
+
   final int liabilitiesMinor;
   final int savingsMinor;
 
-  int get totalMinor => assetsMinor + savingsMinor - liabilitiesMinor;
+  int get totalMinor =>
+      assetsMinor + owedToMeMinor + savingsMinor - liabilitiesMinor;
 }
 
 /// Net worth from what the app already shows: the accounts, the debts that are
@@ -165,7 +174,8 @@ class NetWorth {
 ///
 /// One function, because the same arithmetic in two places drifts: a screen and
 /// a stored total were once worked out separately and disagreed. A debt the
-/// user is owed counts as an asset, a debt they owe counts against them.
+/// user is owed counts towards the total on its own line, a debt they owe
+/// counts against them, and neither is mixed into the account balances.
 NetWorth computeNetWorth({
   required List<AccountBalance> balances,
   required List<Debt> debts,
@@ -177,17 +187,19 @@ NetWorth computeNetWorth({
     assets += entry.balanceMinor;
   }
   var liabilities = 0;
+  var owedToMe = 0;
   for (final debt in debts) {
     if (debt.settled) continue;
     if (debt.iOwe) {
       liabilities += debt.amountMinor;
     } else {
-      assets += debt.amountMinor;
+      owedToMe += debt.amountMinor;
     }
   }
   final savings = goals.fold<int>(0, (sum, goal) => sum + goal.savedMinor);
   return NetWorth(
     assetsMinor: assets,
+    owedToMeMinor: owedToMe,
     liabilitiesMinor: liabilities,
     savingsMinor: savings,
   );

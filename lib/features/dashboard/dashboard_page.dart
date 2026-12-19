@@ -322,6 +322,11 @@ class DashboardPage extends ConsumerWidget {
                 currency: currency,
               ),
               _NetWorthLine(
+                label: strings.t(L.netWorthOwedToMe),
+                value: netWorth.owedToMeMinor,
+                currency: currency,
+              ),
+              _NetWorthLine(
                 label: strings.t(L.netWorthSavings),
                 value: netWorth.savingsMinor,
                 currency: currency,

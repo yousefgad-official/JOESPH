@@ -115,6 +115,7 @@ class L {
   static const incomeVsExpense = 'incomeVsExpense';
   static const categoryBreakdown = 'categoryBreakdown';
   static const uncategorised = 'uncategorised';
+  static const otherCategories = 'otherCategories';
   static const monthlyBudget = 'monthlyBudget';
   static const alertLevel50 = 'alertLevel50';
   static const alertLevel75 = 'alertLevel75';
@@ -358,6 +359,7 @@ class L {
   static const netWorthAssets = 'netWorthAssets';
   static const netWorthLiabilities = 'netWorthLiabilities';
   static const netWorthSavings = 'netWorthSavings';
+  static const netWorthOwedToMe = 'netWorthOwedToMe';
   static const prayerTab = 'prayerTab';
   static const prayerTimes = 'prayerTimes';
   static const fajr = 'fajr';

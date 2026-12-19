@@ -8,9 +8,9 @@ import 'package:joesph/features/settings/text_size_control.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('the stops are the seven the slider offers', () {
+  test('the stops are the ones the slider offers, and 100% is one', () {
     expect(TextSizeControl.snap(0.85), 0.85);
-    expect(TextSizeControl.snap(1.0), 1.05);
+    expect(TextSizeControl.snap(1.0), 1.0);
     expect(TextSizeControl.snap(1.45), 1.45);
     expect(TextSizeControl.snap(9), 1.45, reason: 'clamped to the top stop');
     expect(TextSizeControl.snap(0.1), 0.85, reason: 'clamped to the bottom');

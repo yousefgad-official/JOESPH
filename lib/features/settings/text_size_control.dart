@@ -27,7 +27,7 @@ class TextSizeControl extends StatelessWidget {
   final double value;
   final ValueChanged<double> onChanged;
 
-  /// Rounds a raw slider value onto one of the seven stops.
+  /// Rounds a raw slider value onto one of the stops.
   static double snap(double raw) {
     final clamped = raw.clamp(min, max);
     final step = (max - min) / steps;

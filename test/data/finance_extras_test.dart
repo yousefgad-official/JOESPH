@@ -234,10 +234,20 @@ void main() {
         debts: await repository.watchDebts().first,
         goals: await repository.watchGoals().first,
       );
-      expect(worth.assetsMinor, 100000 + 20000);
+      // The accounts line holds what the accounts hold, nothing else.
+      expect(worth.assetsMinor, 100000);
+      expect(worth.owedToMeMinor, 20000);
       expect(worth.savingsMinor, 40000);
       expect(worth.liabilitiesMinor, 30000);
       expect(worth.totalMinor, 100000 + 20000 + 40000 - 30000);
+      // The lines on the card add up to the number printed above them.
+      expect(
+        worth.assetsMinor +
+            worth.owedToMeMinor +
+            worth.savingsMinor -
+            worth.liabilitiesMinor,
+        worth.totalMinor,
+      );
     },
   );
 }
