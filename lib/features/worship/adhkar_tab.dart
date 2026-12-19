@@ -48,6 +48,102 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
         .toList();
   }
 
+  AdhkarGroup get _group =>
+      AdhkarLibrary.groups.firstWhere((group) => group.id == _groupId);
+
+  int _remainingInChapter(Map<String, int> counts) => _group.items
+      .where((item) => (counts[item.id] ?? 0) < item.repeat)
+      .length;
+
+  /// True when a chapter other than the chosen one still has something left,
+  /// so the control can carry a dot instead of hiding the other chapters.
+  bool _otherChapterHasLeftover(Map<String, int> counts) =>
+      AdhkarLibrary.groups.any(
+        (group) =>
+            group.id != _groupId &&
+            group.items.any((item) => (counts[item.id] ?? 0) < item.repeat),
+      );
+
+  Future<void> _pickChapter() async {
+    final strings = context.strings;
+    final counts = ref.read(adhkarDayProvider).value ?? const <String, int>{};
+    var query = '';
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final matches = AdhkarLibrary.groups
+              .where(
+                (group) =>
+                    query.trim().isEmpty ||
+                    strings
+                        .t(group.titleKey)
+                        .toLowerCase()
+                        .contains(query.trim().toLowerCase()),
+              )
+              .toList();
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.t(L.chooseChapter),
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: Space.m),
+                  TextField(
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: strings.t(L.chooseChapter),
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                    ),
+                    onChanged: (value) => setSheetState(() => query = value),
+                  ),
+                  const SizedBox(height: Space.s),
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: matches.length,
+                      itemBuilder: (context, index) {
+                        final group = matches[index];
+                        final left = group.items
+                            .where(
+                              (item) => (counts[item.id] ?? 0) < item.repeat,
+                            )
+                            .length;
+                        return ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(strings.t(group.titleKey)),
+                          subtitle: Text(
+                            '${group.items.length} · '
+                            '${strings.t(L.remainingCount)} $left',
+                          ),
+                          trailing: group.id == _groupId
+                              ? const Icon(Icons.check, size: 18)
+                              : null,
+                          onTap: () => Navigator.of(sheetContext).pop(group.id),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() {
+      _groupId = chosen;
+      _favouritesOnly = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
@@ -94,6 +190,16 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
                   ),
                 ),
               ),
+              if (!_noticeOpen) ...[
+                const SizedBox(width: Space.xs),
+                Text(
+                  strings.t(L.readMore),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               Icon(
                 _noticeOpen ? Icons.expand_less : Icons.expand_more,
                 size: 18,
@@ -103,24 +209,58 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
           ),
         ),
         const SizedBox(height: Space.m),
-        // Two groups, two rows: the times of day are a category, favourites is
-        // a filter. In one block the eye read them as six chips of one kind.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        // One control for the chapter, not a row of chips: the real library is
+        // 132 chapters, so the picker is a searchable sheet and the control
+        // always shows what is chosen and how much is left in it.
+        SectionCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: Space.s,
+          ),
+          onTap: _pickChapter,
           child: Row(
             children: [
-              for (final group in AdhkarLibrary.groups) ...[
-                AppChip(
-                  label: strings.t(group.titleKey),
-                  compact: true,
-                  selected: !_favouritesOnly && _groupId == group.id,
-                  onTap: () => setState(() {
-                    _favouritesOnly = false;
-                    _groupId = group.id;
-                  }),
+              Icon(
+                Icons.menu_book_outlined,
+                size: 18,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: Text(
+                  _favouritesOnly
+                      ? strings.t(L.favouritesOnly)
+                      : strings.t(_group.titleKey),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                const SizedBox(width: Space.s),
-              ],
+              ),
+              if (_otherChapterHasLeftover(counts))
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: Space.s),
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              Text(
+                '${strings.t(L.remainingCount)} ${_remainingInChapter(counts)}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Icon(
+                Icons.expand_more,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ],
           ),
         ),

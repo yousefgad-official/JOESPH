@@ -250,6 +250,8 @@ class L {
   static const favouritesOnly = 'favouritesOnly';
   static const repetition = 'repetition';
   static const remainingCount = 'remainingCount';
+  static const readMore = 'readMore';
+  static const chooseChapter = 'chooseChapter';
   static const completedToday = 'completedToday';
   static const resetToday = 'resetToday';
   static const adhkarReviewNotice = 'adhkarReviewNotice';
