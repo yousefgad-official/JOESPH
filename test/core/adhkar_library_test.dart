@@ -9,7 +9,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('every chapter of the book ships with its adhkar', () async {
-    final chapters = await AdhkarLibrary.load(rootBundle);
+    final loaded = await AdhkarLibrary.load(rootBundle);
+    // The book, then the separate section of extra adhkar after it.
+    final chapters = loaded.where((chapter) => chapter.id <= 132).toList();
+    expect(loaded.length, 133, reason: '132 chapters and the extra section');
     expect(chapters.length, 132, reason: 'the book has 132 chapters');
     expect(
       chapters.expand((chapter) => chapter.items).length,
@@ -32,7 +35,9 @@ void main() {
   });
 
   test('the chapters read every day come first', () async {
-    final chapters = await AdhkarLibrary.load(rootBundle);
+    final chapters = (await AdhkarLibrary.load(rootBundle))
+        .where((chapter) => chapter.id <= 132)
+        .toList();
     expect(
       chapters.take(AdhkarLibrary.dailyChapterIds.length).map((c) => c.id),
       AdhkarLibrary.dailyChapterIds,
@@ -41,7 +46,9 @@ void main() {
 
   test('the text is the book text, with the opening the app used to drop',
       () async {
-    final chapters = await AdhkarLibrary.load(rootBundle);
+    final chapters = (await AdhkarLibrary.load(rootBundle))
+        .where((chapter) => chapter.id <= 132)
+        .toList();
     final morning = chapters.firstWhere((chapter) => chapter.id == 27);
     expect(morning.title, 'أذكار الصباح والمساء');
     // Compared without the diacritics: the order of a shadda and a fatha is

@@ -21,12 +21,29 @@ class AdhkarLibrary {
 
   static const String assetPath = 'assets/adhkar/hisn_almuslim.json';
 
+  /// A second, separate section: adhkar from outside the book, each with its
+  /// report number, its grade and who graded it. The book's chapters are not
+  /// mixed with them.
+  static const String extraAssetPath = 'assets/adhkar/extra_adhkar.json';
+
   /// The chapters read every day, in the order a day meets them. They stay at
   /// the top of the list; the rest follow in the book's own order.
   static const List<int> dailyChapterIds = <int>[27, 25, 1, 28];
 
-  static Future<List<AdhkarChapter>> load(AssetBundle bundle) async =>
-      parse(await bundle.loadString(assetPath));
+  static Future<List<AdhkarChapter>> load(AssetBundle bundle) async {
+    final book = parse(await bundle.loadString(assetPath));
+    final extra = parseExtra(await bundle.loadString(extraAssetPath));
+    return [...book, ...extra];
+  }
+
+  /// The extra section, read the same way and kept after the book.
+  static List<AdhkarChapter> parseExtra(String raw) {
+    final data = json.decode(raw) as Map<String, dynamic>;
+    return [
+      for (final chapter in data['chapters'] as List<dynamic>)
+        AdhkarChapter.fromJson(chapter as Map<String, dynamic>),
+    ];
+  }
 
   /// The same content from the JSON text, so a test can read the file the app
   /// ships and drive the screens without waiting on an asset load.
@@ -71,6 +88,10 @@ class AdhkarChapter {
           // The book prints the takhrij in a footnote at the end of the
           // dhikr; the file carries it per item, already resolved.
           source: (item['footnote'] as String? ?? '').trim(),
+          grade: (item['grade'] as String? ?? '').trim(),
+          grader: (item['grader'] as String? ?? '').trim() == '—'
+              ? ''
+              : (item['grader'] as String? ?? '').trim(),
         ),
     ],
   );

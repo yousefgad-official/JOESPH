@@ -8,6 +8,8 @@ class Dhikr {
     required this.text,
     required this.repeat,
     required this.source,
+    this.grade = '',
+    this.grader = '',
   });
 
   final String id;
@@ -16,6 +18,13 @@ class Dhikr {
 
   /// Collection the text is reported from, for example "رواه مسلم".
   final String source;
+
+  /// The grade of the report: صحيح or حسن. Empty for the book's adhkar, which
+  /// carry a takhrij instead, and for Quranic text.
+  final String grade;
+
+  /// Who graded it, for example "صححه الألباني في صحيح الجامع".
+  final String grader;
 }
 
 /// A group of adhkar read at one time of day, or on one occasion.

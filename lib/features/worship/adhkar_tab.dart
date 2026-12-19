@@ -406,6 +406,45 @@ class _DhikrCard extends ConsumerWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
+            if (dhikr.grade.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.s),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.s,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        dhikr.grade,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    if (dhikr.grader.isNotEmpty) ...[
+                      const SizedBox(width: Space.s),
+                      Expanded(
+                        child: Text(
+                          dhikr.grader,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 11,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             if (dhikr.source.isNotEmpty) _DhikrFootnote(text: dhikr.source),
             const SizedBox(height: Space.m),
             Row(
