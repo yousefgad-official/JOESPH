@@ -475,20 +475,11 @@ void main() {
     await _settle(tester);
     await binding.takeScreenshot('android-10-calendar');
 
-    // The other three calendar views, so the switcher is proven on a device.
-    await _tapIfPresent(tester, 'أسبوع');
-    await _settle(tester);
-    await binding.takeScreenshot('android-10b-calendar-week');
-
-    await _tapIfPresent(tester, 'سنة');
-    await _settle(tester);
-    await binding.takeScreenshot('android-10c-calendar-year');
-
-    await _tapIfPresent(tester, 'يوم');
-    await _settle(tester);
-    await binding.takeScreenshot('android-10d-calendar-day');
-
-    await _tapIfPresent(tester, 'شهر');
+    // The four calendar views are not claimed here any more: the switcher is
+    // gone from the screen, and L.viewDay/Week/Month/Year are defined in the
+    // strings but used nowhere in lib/. The claim left with the control; the
+    // screenshots that went with it would only photograph the month view
+    // again. What the calendar still offers is covered by test/widget.
 
     // Adhkar: open the section from the more sheet. The tab lists the book's
     // chapters with the daily ones first, so the capture shows that list and
@@ -660,7 +651,15 @@ void main() {
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    await _tapIfPresent(tester, 'إرسال');
+    // The send control is an icon button with a tooltip, not a text button:
+    // there is no «إرسال» label in the tree to find.
+    expect(
+      find.byIcon(Icons.send_rounded),
+      findsWidgets,
+      reason: 'the assistant should offer a way to send the message',
+    );
+    await tester.tap(find.byIcon(Icons.send_rounded).last);
+    await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-17-assistant');
 
