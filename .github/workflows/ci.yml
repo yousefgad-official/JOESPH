@@ -86,12 +86,32 @@ jobs:
       - run: flutter pub get
       - run: dart run build_runner build
       - name: Build release APK
+        # The runner's download of a Gradle artifact fails often enough to kill
+        # a whole proof run before the emulator ever starts: twice on
+        # 2026-12-19, both times on repo.maven.apache.org. Only this build is
+        # retried, and every attempt is named in the log so a flaky download is
+        # visible instead of hidden. No test and no analyze step retries: a gate
+        # that retries until it passes is not a gate.
         run: |
-          if [ "$SIGNED" = "true" ]; then
-            flutter build apk --release --target-platform android-arm,android-arm64,android-x64
-          else
-            flutter build apk --release --target-platform android-arm,android-arm64,android-x64
-          fi
+          for attempt in 1 2 3; do
+            set +e
+            if [ "$SIGNED" = "true" ]; then
+              flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+            else
+              flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+            fi
+            code=$?
+            set -e
+            if [ "$code" -eq 0 ]; then
+              exit 0
+            fi
+            echo "attempt ${attempt}/3 failed: flutter build apk exited ${code}"
+            if [ "$attempt" -lt 3 ]; then
+              sleep 20
+            fi
+          done
+          echo "::error::the release APK did not build in 3 attempts"
+          exit 1
       - name: Print the signing certificate
         # The same fingerprint in every release is what makes an update install
         # over the old build instead of failing.
