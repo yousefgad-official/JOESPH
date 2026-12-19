@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/notifications/notification_service.dart';
@@ -60,12 +61,17 @@ class _BudgetAlertWatcherState extends ConsumerState<BudgetAlertWatcher> {
   }
 
   String _bodyFor(AppStrings strings, List<BudgetAlert> alerts) {
+    // This text is built here and drawn by a toast, which does not convert
+    // anything: the digits have to be converted where the string is made, or
+    // the pill reads «باقي 10% … (93%)» on an Arabic screen.
+    String n(Object value) =>
+        Numerals.of('$value', isArabic: strings.isArabic);
     if (alerts.length > 1) {
-      return '${strings.t(L.budgetAlertMany)} · ${alerts.length}';
+      return '${strings.t(L.budgetAlertMany)} · ${n(alerts.length)}';
     }
     final alert = alerts.first;
-    return '${strings.t(_levelKey(alert.level))}: ${alert.label} '
-        '(${alert.percent}%)';
+    return '${n(strings.t(_levelKey(alert.level)))}: ${n(alert.label)} '
+        '(${n(alert.percent)}%)';
   }
 
   String _levelKey(BudgetAlertLevel level) {

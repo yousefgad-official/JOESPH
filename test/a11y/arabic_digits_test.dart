@@ -291,6 +291,14 @@ void main() {
     });
   }
 
+  // An exception list only stays honest while it is short and every entry has
+  // a reason. This fails the moment a second one is added, so whoever adds it
+  // has to change a number in a test and the change is visible in review.
+  test('the exception list is one entry, and it says why', () {
+    expect(_allowed.length, 1);
+    expect(_allowed.keys.single, 'settings-bottom');
+  });
+
   // The sections above are what the bar and the tools sheet open. The rest of
   // the app sits one tap further in — a tab inside a section, or a card at the
   // bottom of a long page — and a screen the gate never opens is where a Latin
