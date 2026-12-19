@@ -28,6 +28,8 @@ import 'package:joesph/features/finance/widgets/budget_progress_card.dart';
 import 'package:joesph/features/finance/widgets/category_pie_chart.dart';
 import 'package:joesph/features/health/medication_page.dart';
 import 'package:joesph/features/settings/backup_section.dart';
+import 'package:joesph/features/settings/settings_page.dart';
+import 'package:joesph/design/app_card.dart';
 import 'package:joesph/features/tasks/habits_tab.dart';
 import 'package:joesph/features/tasks/task_board_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +39,18 @@ final _digit = RegExp(r'[0-9]');
 
 /// Strings that may keep a Latin digit, per surface, with the reason.
 const _allowed = <String, List<String>>{
-  // Nothing yet. An entry here has to say why.
+  'the About card': [
+    // The version is an identifier, not a number to read: it has to match
+    // pubspec.yaml and the artifact that was built from it, and
+    // test/brand/version_test.dart keeps Brand equal to pubspec for that
+    // reason. Arabic-Indic digits here would print a version that does not
+    // exist anywhere else.
+    '0.2.1 (3)',
+    // One LTR legal notice: the year sits inside a line that has to name the
+    // brand in Latin, which the brand rules fix. Turning only the year would
+    // leave the notice in two numeral systems in one line.
+    '© 2026 JOESPH — كل الحقوق محفوظة',
+  ],
 };
 
 void main() {
@@ -90,8 +103,12 @@ void main() {
 
   tearDown(() async => db.close());
 
-  Future<void> pump(WidgetTester tester, Widget child) async {
-    tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    Size size = const Size(412, 915),
+  }) async {
+    tester.view.physicalSize = Size(size.width * 3, size.height * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     addTearDown(() async {
@@ -125,13 +142,22 @@ void main() {
     }
   }
 
-  void expectNoLatinDigits(WidgetTester tester, String surface) {
+  void expectNoLatinDigits(
+    WidgetTester tester,
+    String surface, {
+    Finder? within,
+  }) {
     final fields = {
       for (final e in tester.allWidgets.whereType<EditableText>())
         e.controller.text,
     };
     final offenders = <String>[];
-    for (final text in tester.allWidgets.whereType<Text>()) {
+    final texts = within == null
+        ? tester.allWidgets.whereType<Text>()
+        : tester.widgetList<Text>(
+            find.descendant(of: within, matching: find.byType(Text)),
+          );
+    for (final text in texts) {
       final value = text.data ?? text.textSpan?.toPlainText();
       if (value == null) continue;
       if (!_digit.hasMatch(value)) continue;
@@ -231,5 +257,22 @@ void main() {
       const SingleChildScrollView(child: BackupSection()),
     );
     expectNoLatinDigits(tester, 'the backup settings');
+  });
+
+  testWidgets('no Latin digits in the About card', (tester) async {
+    // The About card is the last section of the settings page and the page
+    // scrolls, so the window is made tall enough to hold the whole page: the
+    // check has to be about the card, not about how far the list happened to
+    // build. The card carries the version, the developer credit and the
+    // copyright line, which is where a Latin digit would hide.
+    await pump(tester, const SettingsPage(), size: const Size(412, 4000));
+    final about = find.text('حول التطبيق');
+    expect(
+      about,
+      findsOneWidget,
+      reason: 'the About card has to be in the tree for this guard to check it',
+    );
+    final card = find.ancestor(of: about, matching: find.byType(AppCard)).first;
+    expectNoLatinDigits(tester, 'the About card', within: card);
   });
 }
