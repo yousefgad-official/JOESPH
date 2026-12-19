@@ -328,7 +328,10 @@ void main() {
     const backupPassword = 'joesph-backup-2026';
     final backupService = container.read(backupServiceProvider);
     final noteRepository = container.read(noteRepositoryProvider);
-    const noteTitle = 'خطة الأسبوع';
+    // Its own title, not the one the notes step writes later: two notes with
+    // the same title and body put two identical cards on the notes screen,
+    // which reads as the app writing the note twice.
+    const noteTitle = 'ملاحظة النسخة الاحتياطية';
     // The notes section writes this one later through the UI. The backup proof
     // needs a note of its own to lose and get back, and it runs before that
     // step, so it writes one here rather than assuming one exists.
