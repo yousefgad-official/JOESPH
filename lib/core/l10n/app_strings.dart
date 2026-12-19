@@ -272,6 +272,7 @@ class AppStrings {
     L.readerFileFailed:
         'الملف مش موجود على الجهاز، أو مش قادر يتفتح. ضيفه تاني من ملفاتك.',
     L.readerPreview: 'الصفحة بتترسم من الملف على الجهاز.',
+    L.readerBookmarks: 'العلامات',
     L.readerOutline: 'الفهرس',
     L.readerNoOutline:
         'الكتاب ده صور مسح من غير فهرس رقمي — استخدم شريط الصفحات تحت.',
@@ -281,6 +282,7 @@ class AppStrings {
         'محرك عرض PDF لسه مش مربوط — الصفحة هتترسم هنا زي ما هي في الملف.',
     L.readerGoToPage: 'روح لصفحة',
     L.bookAddFromDevice: 'ضيف كتاب من جهازك',
+    L.bookAdding: 'بضيف الكتاب وقراءة صفحاته...',
     L.bookFileMissing: 'الملف مش موجود',
     L.bookOnDevice: 'على الجهاز',
     L.bookFileMissingWhy: 'الملف اتشال من الجهاز. ضيفه تاني من ملفاتك عشان تقرأه.',
@@ -877,6 +879,7 @@ class AppStrings {
     L.readerFileFailed:
         'The file is not on the device, or it cannot be opened. Add it again from your files.',
     L.readerPreview: 'The page is drawn from the file on the device.',
+    L.readerBookmarks: 'Bookmarks',
     L.readerOutline: 'Contents',
     L.readerNoOutline:
         'This book is scanned images with no digital contents. Use the page slider below.',
@@ -886,6 +889,7 @@ class AppStrings {
         'The PDF engine is not connected yet. The page will be drawn here exactly as it is in the file.',
     L.readerGoToPage: 'Go to page',
     L.bookAddFromDevice: 'Add a book from your device',
+    L.bookAdding: 'Adding the book and reading its pages...',
     L.bookFileMissing: 'File missing',
     L.bookOnDevice: 'On device',
     L.bookFileMissingWhy:

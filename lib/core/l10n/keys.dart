@@ -254,6 +254,7 @@ class L {
   static const prayerUseMyLocationWhy = 'prayerUseMyLocationWhy';
   static const readerFileFailed = 'readerFileFailed';
   static const readerPreview = 'readerPreview';
+  static const readerBookmarks = 'readerBookmarks';
   static const readerOutline = 'readerOutline';
   static const readerNoOutline = 'readerNoOutline';
   static const readerBookmark = 'readerBookmark';
@@ -261,6 +262,7 @@ class L {
   static const readerEnginePending = 'readerEnginePending';
   static const readerGoToPage = 'readerGoToPage';
   static const bookAddFromDevice = 'bookAddFromDevice';
+  static const bookAdding = 'bookAdding';
   static const bookFileMissing = 'bookFileMissing';
   static const bookOnDevice = 'bookOnDevice';
   static const bookFileMissingWhy = 'bookFileMissingWhy';

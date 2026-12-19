@@ -10,6 +10,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import '../../design/design.dart';
 import '../../domain/models/book.dart';
 
 /// The reader: the page itself, drawn from the file by pdfx, with the page
@@ -129,6 +130,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         book: widget.book,
         page: _page,
         pages: _pages,
+        bookmarks: _bookmarks,
         onPick: (page) {
           Navigator.of(context).pop();
           _goTo(page);
@@ -386,12 +388,14 @@ class _OutlineDrawer extends StatelessWidget {
     required this.book,
     required this.page,
     required this.pages,
+    required this.bookmarks,
     required this.onPick,
   });
 
   final Book book;
   final int page;
   final int pages;
+  final Set<int> bookmarks;
   final ValueChanged<int> onPick;
 
   @override
@@ -420,6 +424,39 @@ class _OutlineDrawer extends StatelessWidget {
                   ).textTheme.bodySmall?.copyWith(color: c.textSecondary),
                 ),
               ),
+            if (bookmarks.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: Space.l,
+                  end: Space.l,
+                  bottom: Space.xs,
+                ),
+                child: Text(
+                  strings.t(L.readerBookmarks),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                child: Wrap(
+                  spacing: Space.s,
+                  runSpacing: Space.xs,
+                  children: [
+                    for (final marked in (bookmarks.toList()..sort()))
+                      AppChip(
+                        label: Numerals.count(
+                          marked,
+                          isArabic: strings.isArabic,
+                        ),
+                        compact: true,
+                        selected: marked == page,
+                        onTap: () => onPick(marked),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.m),
+            ],
             const SizedBox(height: Space.m),
             Expanded(
               child: pages == 0

@@ -22,12 +22,21 @@ import 'reader_page.dart';
 /// Nothing is bundled and nothing is downloaded from a link. A book whose file
 /// has gone missing stays in the list and says so, because the user chose it
 /// and it should not vanish without a word.
-class ReadingPage extends ConsumerWidget {
+class ReadingPage extends ConsumerStatefulWidget {
   const ReadingPage({super.key, this.embedded = false});
 
   /// Inside the documents section the tab already says "القراءة", so the page
   /// keeps the source line and drops the repeated title.
   final bool embedded;
+
+  @override
+  ConsumerState<ReadingPage> createState() => _ReadingPageState();
+}
+
+class _ReadingPageState extends ConsumerState<ReadingPage> {
+  /// A 1224-page book takes a moment to open and render a cover, so the screen
+  /// says it is working instead of looking frozen.
+  bool _adding = false;
 
   Future<void> _addFromDevice(BuildContext context, WidgetRef ref) async {
     final strings = context.strings;
@@ -38,6 +47,8 @@ class ReadingPage extends ConsumerWidget {
     );
     if (files.isEmpty) return;
     final repository = ref.read(bookRepositoryProvider);
+    setState(() => _adding = true);
+    try {
     for (final file in files) {
       final path = file.path;
       if (path == null) continue;
@@ -78,11 +89,15 @@ class ReadingPage extends ConsumerWidget {
         pages: pages,
         coverPath: cover,
       );
+      }
+    } finally {
+      if (mounted) setState(() => _adding = false);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final strings = context.strings;
     final books = ref.watch(booksProvider).value ?? const <Book>[];
     final addButton = AppButton(
@@ -117,7 +132,7 @@ class ReadingPage extends ConsumerWidget {
             },
           );
 
-    if (embedded) {
+    if (widget.embedded) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -141,6 +156,30 @@ class ReadingPage extends ConsumerWidget {
               ],
             ),
           ),
+          if (_adding)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: Layout.screen,
+                end: Layout.screen,
+                top: Space.s,
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: Space.s),
+                  Text(
+                    strings.t(L.bookAdding),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: Space.m),
           Expanded(child: body),
         ],

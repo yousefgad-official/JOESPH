@@ -75,7 +75,23 @@ class DriftBookRepository implements BookRepository {
 
   @override
   Future<void> remove(String bookId) async {
+    final row = await (_db.select(
+      _db.books,
+    )..where((t) => t.id.equals(bookId))).getSingleOrNull();
     await (_db.delete(_db.books)..where((t) => t.id.equals(bookId))).go();
+    // The cover was made for this row. Removing the row without the picture
+    // would leave a PNG behind for every book the user ever removed.
+    final cover = row?.coverPath;
+    if (cover != null) {
+      final file = File(cover);
+      if (file.existsSync()) {
+        try {
+          await file.delete();
+        } catch (_) {
+          // A cover that cannot be deleted is not worth failing the removal.
+        }
+      }
+    }
   }
 
   @override
