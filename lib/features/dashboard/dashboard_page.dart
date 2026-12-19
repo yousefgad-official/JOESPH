@@ -144,10 +144,7 @@ class DashboardPage extends ConsumerWidget {
           const SizedBox(height: Space.l),
           _quickActions(context),
           const SizedBox(height: Space.l),
-          for (final card in layout.visible)
-            // The balance sits in the header row now; showing its card too
-            // would print the same figure twice on one screen.
-            if (card != DashboardWidget.balance) ...[
+          for (final card in layout.visible) ...[
             _card(context, ref, card, onNavigate),
             const SizedBox(height: Space.l),
           ],
@@ -278,27 +275,19 @@ class DashboardPage extends ConsumerWidget {
         ];
   }
 
+  /// The month at a glance. The balance and what was spent sit in the header
+  /// pair above, so this card carries only what is not already on the screen:
+  /// the month's income, what is left of the budget, and how many accounts the
+  /// total is made of.
   Widget _balanceCard(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
     final currency = ref.watch(currencyProvider);
     final totals = ref.watch(monthTotalsProvider);
-    final totalBalance = ref.watch(totalBalanceProvider);
     final budget = ref.watch(overallBudgetProvider);
     final accounts = ref.watch(accountsProvider).value ?? const [];
 
     final tiles = <Widget>[
-      StatTile(
-        dense: true,
-        label: strings.t('totalBalance'),
-        icon: Icons.account_balance_wallet_outlined,
-        value: MoneyText(
-          minor: totalBalance,
-          currency: currency,
-          style: theme.textTheme.titleLarge,
-        ),
-        footnote: '${accounts.length} ${strings.t('accounts')}',
-      ),
       StatTile(
         dense: true,
         label: strings.t('monthIncome'),
@@ -309,17 +298,7 @@ class DashboardPage extends ConsumerWidget {
           currency: currency,
           style: theme.textTheme.titleLarge,
         ),
-      ),
-      StatTile(
-        dense: true,
-        label: strings.t('monthExpense'),
-        icon: Icons.north_east,
-        accent: context.colors.danger,
-        value: MoneyText(
-          minor: totals.expenseMinor,
-          currency: currency,
-          style: theme.textTheme.titleLarge,
-        ),
+        footnote: '${accounts.length} ${strings.t('accounts')}',
       ),
       StatTile(
         dense: true,
@@ -386,7 +365,7 @@ class DashboardPage extends ConsumerWidget {
     final currency = ref.watch(currencyProvider);
     final netWorth = ref.watch(netWorthProvider);
     return SectionCard(
-      title: strings.t(L.netWorth),
+      title: strings.t(L.monthOverview),
       trailing: Icon(
         Icons.account_balance_outlined,
         size: 18,

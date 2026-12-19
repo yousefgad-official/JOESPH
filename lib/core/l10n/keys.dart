@@ -392,6 +392,7 @@ class L {
   static const addPart = 'addPart';
   static const splitAction = 'splitAction';
   static const netWorth = 'netWorth';
+  static const monthOverview = 'monthOverview';
   static const netWorthAssets = 'netWorthAssets';
   static const netWorthLiabilities = 'netWorthLiabilities';
   static const netWorthSavings = 'netWorthSavings';
