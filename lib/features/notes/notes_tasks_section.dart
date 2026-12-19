@@ -35,14 +35,15 @@ class _NotesTasksSectionState extends State<NotesTasksSection>
       title: strings.t('notesTasks'),
       // The board is a screen of its own: one column per status, drag a card to
       // move it. It lost its only way in when the shell was rebuilt, so the way
-      // in sits back in the header — an icon, the same one the tasks screen
-      // carries, because it is the same board. Deliberate departure from the
-      // button that was removed: one board should not have two faces.
+      // in sits back in the header. The wide button is kept here, not the bare
+      // icon the tasks screen carries: below 620 wide PageScaffold already puts
+      // every action on its own row, so the row costs the same either way, and
+      // a button fills it while a lone icon looks like a mistake.
       actions: [
-        AppIconButton(
-          icon: Icons.view_kanban_outlined,
-          tooltip: strings.t(L.taskBoard),
+        OutlinedButton.icon(
           onPressed: () => TaskBoardPage.open(context),
+          icon: const Icon(Icons.view_kanban_outlined, size: 18),
+          label: Text(strings.t(L.taskBoard)),
         ),
       ],
       child: Column(
