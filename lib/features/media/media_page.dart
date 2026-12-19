@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -195,11 +196,13 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     showToast(context, '${context.strings.t(L.addFiles)} · $added');
   }
 
-  String _clock(Duration value) {
+  /// A length of a recording, in the digits the interface reads in.
+  String _clock(Duration value, AppStrings strings) {
     final minutes = value.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = value.inSeconds.remainder(60).toString().padLeft(2, '0');
     final hours = value.inHours;
-    return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
+    final text = hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
+    return Numerals.of(text, isArabic: strings.isArabic);
   }
 
   @override
@@ -335,9 +338,15 @@ class _MediaPageState extends ConsumerState<MediaPage> {
           ),
           Row(
             children: [
-              Text(_clock(_position), style: theme.textTheme.bodySmall),
+              Text(
+                _clock(_position, strings),
+                style: theme.textTheme.bodySmall,
+              ),
               const Spacer(),
-              Text(_clock(_duration), style: theme.textTheme.bodySmall),
+              Text(
+                _clock(_duration, strings),
+                style: theme.textTheme.bodySmall,
+              ),
             ],
           ),
           const SizedBox(height: Space.s),
@@ -426,7 +435,7 @@ class _MediaPageState extends ConsumerState<MediaPage> {
                     const SizedBox(height: 2),
                     Text(
                       item.positionMs > 0
-                          ? '${strings.t(L.resumeAt)} ${_clock(Duration(milliseconds: item.positionMs))}'
+                          ? '${strings.t(L.resumeAt)} ${_clock(Duration(milliseconds: item.positionMs), strings)}'
                           : item.path.split('/').last,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
