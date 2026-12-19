@@ -220,7 +220,7 @@ class AppTheme {
           backgroundColor: c.primary,
           foregroundColor: c.onPrimary,
           disabledBackgroundColor: c.primarySoft,
-          disabledForegroundColor: c.textTertiary,
+          disabledForegroundColor: c.textDisabled,
           minimumSize: const Size(0, 52),
           textStyle: text.labelLarge?.copyWith(fontSize: 15),
           shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
@@ -241,7 +241,7 @@ class AppTheme {
           // Material's default disabled ink is the surface colour at 38%,
           // which on the page reads under 2:1: a grey that looks like a broken
           // label rather than a button waiting for something to do.
-          disabledForegroundColor: c.textTertiary,
+          disabledForegroundColor: c.textDisabled,
           textStyle: text.labelLarge,
           shape: const RoundedRectangleBorder(borderRadius: Radii.chipBorder),
         ),

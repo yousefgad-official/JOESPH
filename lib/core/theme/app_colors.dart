@@ -35,6 +35,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
+    required this.textDisabled,
     required this.accentInk,
     required this.flowSuccess,
     required this.flowAccent,
@@ -74,6 +75,12 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
+
+  /// The label of a disabled control. It has its own role because a disabled
+  /// button is drawn on [primarySoft], and [textTertiary] on that fill reads
+  /// 4.43: a label under the 4.5 a line of text needs, even when the control
+  /// is off.
+  final Color textDisabled;
 
   /// Inks for a chip drawn on the balance card, which is navy in both themes
   /// with a white 8% overlay behind it. The success and accent inks read 2.25
@@ -136,6 +143,9 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     // 4.5 a line of text needs. This value reads 5.33 on white, 4.65 on cream
     // and 4.90 on surfaceAlt, so every background it sits on passes.
     textTertiary: Color(0xFF666A74),
+    // One step below textTertiary, which reads 4.43 on primarySoft: this value
+    // reads 5.00 there, and 6.11 on white and 5.33 on cream.
+    textDisabled: Color(0xFF5E626B),
     // 3.98 on white, 3.47 on cream, 3.26 on the alt surface: the hairline
     // #E5DFD1 was 1.33 there.
     controlStroke: Color(0xFF7A8089),
@@ -182,6 +192,9 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     // Was #7C8798: 4.17:1 on the dark surface, under 4.5. This reads 5.39 on
     // the surface, 6.31 on the background and 4.77 on surfaceAlt.
     textTertiary: Color(0xFF8E97A8),
+    // 4.79 on the dark primarySoft, 6.16 on the background: the dark theme's
+    // tertiary already clears the line, so this role is the same value there.
+    textDisabled: Color(0xFF8E97A8),
     // 3.61 on the card, 4.10 on the page, 3.19 on the alt surface: the
     // hairline #2B3850 was 1.29 there.
     controlStroke: Color(0xFF737C8C),
@@ -227,6 +240,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     Color? textPrimary,
     Color? textSecondary,
     Color? textTertiary,
+    Color? textDisabled,
     Color? accentInk,
     Color? flowSuccess,
     Color? flowAccent,
@@ -258,6 +272,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
+      textDisabled: textDisabled ?? this.textDisabled,
       accentInk: accentInk ?? this.accentInk,
       flowSuccess: flowSuccess ?? this.flowSuccess,
       flowAccent: flowAccent ?? this.flowAccent,
@@ -295,6 +310,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textPrimary: c(textPrimary, other.textPrimary),
       textSecondary: c(textSecondary, other.textSecondary),
       textTertiary: c(textTertiary, other.textTertiary),
+      textDisabled: c(textDisabled, other.textDisabled),
       accentInk: c(accentInk, other.accentInk),
       flowSuccess: c(flowSuccess, other.flowSuccess),
       flowAccent: c(flowAccent, other.flowAccent),

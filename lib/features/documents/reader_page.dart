@@ -13,6 +13,11 @@ import '../../core/theme/tokens.dart';
 import '../../design/design.dart';
 import '../../domain/models/book.dart';
 
+/// The page counter and the small notes are the same ink at reduced strength.
+/// 70% is the lowest that clears 4.5:1 on the page: at 60% the counter read
+/// 4.19 on cream, the preview note 4.41 on white and the page bar 4.19.
+const double _quietInk = 0.7;
+
 /// The reader: the page itself, drawn from the file by pdfx, with the page
 /// number, a bookmark, a reading mode and the contents drawer.
 ///
@@ -201,7 +206,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         child: Text(
           strings.t(L.readerPreview),
           style: theme.textTheme.bodySmall?.copyWith(
-            color: ink.withValues(alpha: 0.6),
+            color: ink.withValues(alpha: _quietInk),
           ),
         ),
       );
@@ -305,7 +310,7 @@ class _TopBar extends StatelessWidget {
                       : '${Numerals.count(page, isArabic: strings.isArabic)} / '
                             '${Numerals.count(pages, isArabic: strings.isArabic)}',
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: ink.withValues(alpha: 0.6),
+                    color: ink.withValues(alpha: _quietInk),
                   ),
                 ),
               ],
@@ -359,7 +364,7 @@ class _PageBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = Theme.of(
       context,
-    ).textTheme.labelSmall?.copyWith(color: ink.withValues(alpha: 0.6));
+    ).textTheme.labelSmall?.copyWith(color: ink.withValues(alpha: _quietInk));
     if (pages <= 1) return const SizedBox(height: Space.l);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.m),

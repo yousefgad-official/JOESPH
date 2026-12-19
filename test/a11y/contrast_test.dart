@@ -103,16 +103,10 @@ void main() {
       final behind = _paintedBehind(element) ?? pageBackground;
       final colour = flatten(raw, behind);
       final ratio = contrast(colour, behind);
-      // A disabled control is exempt from the text minimum, and its ink on the
-      // disabled fill is the only pair under it: tertiary on primarySoft, 4.43
-      // in the light theme. Everything the user can read is still measured.
-      final palette = Theme.of(element).extension<JoesphColors>() ??
-          (Theme.of(element).brightness == Brightness.dark
-              ? JoesphColors.dark
-              : JoesphColors.light);
-      final disabled =
-          colour == palette.textTertiary && behind == palette.primarySoft;
-      if (ratio < _textMinimum && !disabled) {
+      // Nothing is exempt, including a disabled control: its label is still a
+      // line of text the user reads, so it is drawn in textDisabled on the
+      // disabled fill, which clears the minimum.
+      if (ratio < _textMinimum) {
         out.add('"$label" ${ratio.toStringAsFixed(2)}:1');
       }
     }
