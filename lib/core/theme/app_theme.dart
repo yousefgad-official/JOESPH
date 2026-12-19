@@ -303,12 +303,14 @@ class AppTheme {
           (s) => s.contains(WidgetState.selected) ? c.primary : Colors.transparent,
         ),
         checkColor: WidgetStatePropertyAll(c.onPrimary),
-        side: BorderSide(color: c.border, width: 1.6),
+        // The ring says where to tap, so it is held to 3:1, not to the
+        // card's hairline.
+        side: BorderSide(color: c.controlStroke, width: 1.6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.primary : c.border,
+          (s) => s.contains(WidgetState.selected) ? c.primary : c.controlStroke,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(

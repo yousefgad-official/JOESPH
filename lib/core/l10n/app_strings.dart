@@ -353,7 +353,9 @@ class AppStrings {
     L.resumeAt: 'يستأنف من',
     L.addDocuments: 'إضافة ملفات',
     L.emptyDocuments: 'لا مستندات بعد',
-    L.emptyDocumentsHint: 'أضف ملفات PDF أو Word أو نصوص من جهازك. التطبيق لا ينسخها ولا يرفعها.',
+    // The import copies the file into the app's own folder, so the old text
+    // promised the opposite of what the code does.
+    L.emptyDocumentsHint: 'أضف ملفات PDF أو Word أو نصوص من جهازك. التطبيق يحفظ نسخة داخل التطبيق ولا يرفعها لأي خادم.',
     L.openDocument: 'فتح',
     L.exportPdf: 'تصدير ملخص PDF',
     L.exportPdfDone: 'تم إنشاء ملف PDF بترويسة JOESPH',
@@ -982,7 +984,7 @@ class AppStrings {
     L.resumeAt: 'Resumes at',
     L.addDocuments: 'Add documents',
     L.emptyDocuments: 'No documents yet',
-    L.emptyDocumentsHint: 'Add PDF, Word or text files from your device. The app does not copy or upload them.',
+    L.emptyDocumentsHint: 'Add PDF, Word or text files from your device. The app keeps a copy inside the app and uploads nothing.',
     L.openDocument: 'Open',
     L.exportPdf: 'Export a PDF summary',
     L.exportPdfDone: 'PDF created with the JOESPH footer',

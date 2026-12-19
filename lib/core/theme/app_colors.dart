@@ -36,6 +36,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     required this.textPrimary,
     required this.textSecondary,
     required this.textTertiary,
+    required this.controlStroke,
     required this.primary,
     required this.onPrimary,
     required this.primarySoft,
@@ -71,6 +72,11 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
+
+  /// The ring of a checkbox or a radio. Separate from [border]: the hairline
+  /// is right for a card edge and wrong for the one control that tells the
+  /// user where to tap, which needs 3:1 against the surface behind it.
+  final Color controlStroke;
 
   /// The primary action. Navy in light, cobalt in dark.
   final Color primary;
@@ -113,7 +119,10 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     // Was #969AA4: 2.82:1 on white and 2.45:1 on cream, which is under the
     // 4.5 a line of text needs. This value reads 5.33 on white, 4.65 on cream
     // and 4.90 on surfaceAlt, so every background it sits on passes.
-    textTertiary: Color(0xFF676B75),
+    textTertiary: Color(0xFF666A74),
+    // 3.98 on white, 3.47 on cream, 3.26 on the alt surface: the hairline
+    // #E5DFD1 was 1.33 there.
+    controlStroke: Color(0xFF7A8089),
     primary: Brand.darkNavy,
     onPrimary: Brand.pureWhite,
     primarySoft: Color(0xFFECE8DF),
@@ -152,7 +161,10 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     textSecondary: _darkTextSecondary,
     // Was #7C8798: 4.17:1 on the dark surface, under 4.5. This reads 5.39 on
     // the surface, 6.31 on the background and 4.77 on surfaceAlt.
-    textTertiary: Color(0xFF909BAB),
+    textTertiary: Color(0xFF8E97A8),
+    // 3.61 on the card, 4.10 on the page, 3.19 on the alt surface: the
+    // hairline #2B3850 was 1.29 there.
+    controlStroke: Color(0xFF737C8C),
     primary: _darkPrimary,
     // White on #6B90FF is 2.98:1. Dark navy on it is 5.59:1, the same call the
     // comment above this palette already made for onBrand.
@@ -191,6 +203,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     Color? textPrimary,
     Color? textSecondary,
     Color? textTertiary,
+    Color? controlStroke,
     Color? primary,
     Color? onPrimary,
     Color? primarySoft,
@@ -218,6 +231,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textTertiary: textTertiary ?? this.textTertiary,
+      controlStroke: controlStroke ?? this.controlStroke,
       primary: primary ?? this.primary,
       onPrimary: onPrimary ?? this.onPrimary,
       primarySoft: primarySoft ?? this.primarySoft,
@@ -251,6 +265,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
       textPrimary: c(textPrimary, other.textPrimary),
       textSecondary: c(textSecondary, other.textSecondary),
       textTertiary: c(textTertiary, other.textTertiary),
+      controlStroke: c(controlStroke, other.controlStroke),
       primary: c(primary, other.primary),
       onPrimary: c(onPrimary, other.onPrimary),
       primarySoft: c(primarySoft, other.primarySoft),
