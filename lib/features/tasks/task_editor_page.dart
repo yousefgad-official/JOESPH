@@ -196,7 +196,7 @@ class _TaskEditorPageState extends ConsumerState<TaskEditorPage> {
                           final project = Project(
                             id: folder.id,
                             name: folder.name,
-                            colorHex: '#D9A441',
+                            colorHex: '#2857EC',
                             createdAt: folder.createdAt,
                           );
                           await ref

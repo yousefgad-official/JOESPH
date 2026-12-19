@@ -39,7 +39,7 @@ class TransactionTile extends StatelessWidget {
 
     final iconColor = isTransfer
         ? theme.colorScheme.tertiary
-        : colorFromHex(category?.colorHex ?? '#D9A441');
+        : colorFromHex(category?.colorHex ?? '#2857EC');
     final icon = isTransfer
         ? Icons.swap_horiz
         : _iconFor(category?.iconKey ?? 'wallet');

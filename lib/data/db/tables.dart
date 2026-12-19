@@ -28,7 +28,7 @@ class Categories extends Table {
   TextColumn get id => text()();
   TextColumn get name => text().withLength(min: 1, max: 60)();
   TextColumn get kind => textEnum<CategoryKind>()();
-  TextColumn get colorHex => text().withDefault(const Constant('#D9A441'))();
+  TextColumn get colorHex => text().withDefault(const Constant('#2857EC'))();
   TextColumn get iconKey => text().withDefault(const Constant('wallet'))();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
@@ -146,7 +146,7 @@ class NoteTags extends Table {
 class Projects extends Table {
   TextColumn get id => text()();
   TextColumn get name => text().withLength(min: 1, max: 80)();
-  TextColumn get colorHex => text().withDefault(const Constant('#D9A441'))();
+  TextColumn get colorHex => text().withDefault(const Constant('#2857EC'))();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
 

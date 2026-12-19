@@ -238,7 +238,7 @@ final categorySpendProvider = Provider<List<CategorySpend>>((ref) {
       CategorySpend(
         categoryId: entry.key,
         label: categories[entry.key]?.name ?? '',
-        colorHex: categories[entry.key]?.colorHex ?? '#D9A441',
+        colorHex: categories[entry.key]?.colorHex ?? '#2857EC',
         totalMinor: entry.value,
       ),
     // Spending that has no category yet is still spending: it gets its own

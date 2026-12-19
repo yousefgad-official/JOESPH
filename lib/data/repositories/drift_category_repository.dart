@@ -75,7 +75,7 @@ class DriftCategoryRepository implements CategoryRepository {
     if (existing.isNotEmpty) return;
     final now = DateTime.now();
     final defaults = <CategoriesCompanion>[
-      _seed('cat-food', 'طعام ومشروبات', CategoryKind.expense, '#D9A441', 'restaurant', now),
+      _seed('cat-food', 'طعام ومشروبات', CategoryKind.expense, '#2857EC', 'restaurant', now),
       _seed('cat-transport', 'مواصلات', CategoryKind.expense, '#4E79A7', 'directions_car', now),
       _seed('cat-bills', 'فواتير', CategoryKind.expense, '#C88724', 'receipt_long', now),
       _seed('cat-shopping', 'مشتريات', CategoryKind.expense, '#8C6BB1', 'shopping_bag', now),
@@ -84,7 +84,7 @@ class DriftCategoryRepository implements CategoryRepository {
       _seed('cat-home', 'منزل', CategoryKind.expense, '#23865A', 'home', now),
       _seed('cat-other-expense', 'أخرى', CategoryKind.expense, '#7A8794', 'more_horiz', now),
       _seed('cat-salary', 'راتب', CategoryKind.income, '#23865A', 'payments', now),
-      _seed('cat-freelance', 'عمل حر', CategoryKind.income, '#D9A441', 'work', now),
+      _seed('cat-freelance', 'عمل حر', CategoryKind.income, '#2857EC', 'work', now),
       _seed('cat-gift', 'هدية', CategoryKind.income, '#8C6BB1', 'card_giftcard', now),
       _seed('cat-other-income', 'دخل آخر', CategoryKind.income, '#4E79A7', 'savings', now),
     ];
