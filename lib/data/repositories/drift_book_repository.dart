@@ -17,8 +17,11 @@ class DriftBookRepository implements BookRepository {
 
   final AppDatabase _db;
 
-  Book _toBook(BookRow row) {
-    final exists = File(row.path).existsSync();
+  /// Asynchronous on purpose: the check runs for every row every time the
+  /// table emits, and existsSync on the UI isolate blocked the frame that was
+  /// drawing the list.
+  Future<Book> _toBook(BookRow row) async {
+    final exists = await File(row.path).exists();
     return Book(
       id: row.id,
       title: row.title,
@@ -36,7 +39,7 @@ class DriftBookRepository implements BookRepository {
   Stream<List<Book>> watch() => (_db.select(_db.books)
         ..orderBy([(t) => OrderingTerm.desc(t.addedAt)]))
       .watch()
-      .map((rows) => rows.map(_toBook).toList());
+      .asyncMap((rows) async => [for (final row in rows) await _toBook(row)]);
 
   @override
   Future<Book> addFromDevice({
