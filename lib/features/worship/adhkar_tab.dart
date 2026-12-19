@@ -192,7 +192,7 @@ class _FavouritesTile extends ConsumerWidget {
           ),
           const SizedBox(width: Space.xs),
           Icon(
-            Icons.chevron_left,
+            Icons.chevron_right,
             size: 18,
             color: theme.colorScheme.onSurfaceVariant,
           ),
