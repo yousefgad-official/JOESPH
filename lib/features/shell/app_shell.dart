@@ -232,30 +232,36 @@ class _DesktopShell extends StatelessWidget {
           selectedIcon: item.selectedIcon,
         ),
     ];
-    return Row(
-      children: [
-        AppSidebar(
-          items: items,
-          index: AppSection.values.indexOf(section),
-          onSelect: (i) => onSelect(AppSection.values[i]),
-          extended: extended,
-          onToggle: onToggleRail,
-          header: extended
-              ? Text(
-                  'JOESPH',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(letterSpacing: 1.2),
-                )
-              : const Icon(Icons.check_rounded),
-          footer: AppNavItemButton(
-            label: s.t(S.addSheetTitle),
-            onTap: onCreate,
+    // A Scaffold, like the phone shell has: without one there is no Material
+    // ancestor at all, and every TextField on a wide screen throws "No
+    // Material widget found". The route's own constraints are what a Scaffold
+    // would normally supply.
+    return Scaffold(
+      body: Row(
+        children: [
+          AppSidebar(
+            items: items,
+            index: AppSection.values.indexOf(section),
+            onSelect: (i) => onSelect(AppSection.values[i]),
+            extended: extended,
+            onToggle: onToggleRail,
+            header: extended
+                ? Text(
+                    'JOESPH',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(letterSpacing: 1.2),
+                  )
+                : const Icon(Icons.check_rounded),
+            footer: AppNavItemButton(
+              label: s.t(S.addSheetTitle),
+              onTap: onCreate,
+            ),
           ),
-        ),
-        Expanded(
-          child: Container(color: c.bg, child: child),
-        ),
-      ],
+          Expanded(
+            child: Container(color: c.bg, child: child),
+          ),
+        ],
+      ),
     );
   }
 }
