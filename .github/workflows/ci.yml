@@ -201,107 +201,102 @@ jobs:
             # The location proofs run before the prayer ones on purpose: the
             # question this branch answers is the five of them, and a drive of
             # another proof failing must not stop them from running at all.
-            # "Use my location": the same press answered by the device four ways.
-            # The device state is set from here because the answer comes from the
-            # operating system, and the test names the state it expects so a run
-            # that lands in another one fails instead of photographing the wrong
-            # thing. A position planted in the emulator is Al Mansurah's.
-            # A fresh install drops every permission, and flutter drive installs
-            # its own debug build. Installing that build once here means drive's
-            # install is an update over the same signature, so the permission
-            # state set below survives it instead of being reset to "not asked".
+            #
+            # Every line here is one line on purpose. The emulator action hands
+            # each line to `sh -c` on its own, so a loop written across several
+            # lines is a syntax error that ends the whole step: run 50498424300
+            # died that way ('Syntax error: end of file unexpected (expecting
+            # "done")') right after its first location drive.
+            #
+            # The state is applied again every two seconds for the length of its
+            # drive. It cannot be set once: the drive installs its own build, and
+            # that install is what clears the permission. The same run proved it
+            # from the app's own answer - "DEVICE STATE [granted] before:
+            # permission=LocationPermission.denied", twenty seconds after a
+            # grant - and a denied permission opens the system dialog, which
+            # nobody answers, so the screen sat on "بيقرا موقعك...".
+            #
+            # A loop is stopped by a flag file rather than by killing it: a
+            # pkill pattern also matches the line that runs it, and that line is
+            # the shell the action is waiting on.
             flutter build apk --debug
             adb install -r build/app/outputs/flutter-apk/app-debug.apk || true
-            adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
-            adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
-            # The emulator answers a read only while it has a fresh fix, so the
-            # planted position is repeated through the pass.
+
+            # 1. granted: the permission is there and a position is planted.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
             adb emu geo fix 31.3785 31.0409 || true
-            # 800 seconds: the drive installs, starts the app, taps through the
-            # shell and only then presses the button, and on this emulator that
-            # is four minutes in. A shorter loop had already run out when the
-            # read happened, so the app answered with the emulator's own default
-            # point instead of Al Mansurah.
-            ( for i in $(seq 1 400); do adb emu geo fix 31.3785 31.0409 >/dev/null 2>&1 || true; sleep 2; done ) &
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb emu geo fix 31.3785 31.0409 >/dev/null 2>&1 || true; sleep 2; done ) &
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; sleep 2; done ) &
             sleep 5
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554 || echo 'location: granted' >> proofs-failed
-            adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
-            adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
-            # Both flags, and one call each: pm takes a single flag name, and a
-            # comma-joined list is rejected with "is not one of [...]". user-set
-            # says the user answered, user-fixed says do not ask again; with
-            # user-fixed alone the system still shows the dialog.
-            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set || true
-            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
-            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set || true
-            adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
-            # The same state again every two seconds while the drive runs: drive
-            # installs its build after this line, and an install resets the
-            # permission flags, so a state set once is a state the app may never
-            # see. Revoking after the flags are set keeps them set.
-            ( for i in $(seq 1 150); do
-                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set >/dev/null 2>&1 || true
-                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed >/dev/null 2>&1 || true
-                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set >/dev/null 2>&1 || true
-                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed >/dev/null 2>&1 || true
-                adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
-                adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
-                sleep 2
-              done ) &
-            echo "PERM [deniedForever] count=$(adb shell dumpsys package com.joesph.joesph | grep -c 'ACCESS_FINE_LOCATION' | tr -d '\r')"
-            adb shell dumpsys package com.joesph.joesph | grep 'ACCESS_FINE_LOCATION: granted' | tr -d '\r' | head -2 || true
+
+            # 2. deniedForever: refused, and marked never to be asked again.
+            #    Both flags, one call each: pm takes a single flag name, and a
+            #    comma-joined list is rejected with "is not one of [...]".
+            #    user-set says the user answered, user-fixed says do not ask
+            #    again; revoking after the flags are set keeps them set.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set >/dev/null 2>&1 || true; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed >/dev/null 2>&1 || true; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set >/dev/null 2>&1 || true; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed >/dev/null 2>&1 || true; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; sleep 2; done ) &
+            sleep 5
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554 || echo 'location: deniedForever' >> proofs-failed
-            adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set || true
-            adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
-            adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set || true
-            adb shell pm clear-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
-            ( sh tools/ci/deny-location-dialog.sh & )
+
+            # 3. denied: the dialog is answered "Don't allow" from the shell.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; sleep 2; done ) &
+            sleep 3
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
+            ( sh tools/ci/deny-location-dialog.sh & )
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=denied -d emulator-5554 || echo 'location: denied' >> proofs-failed
+
+            # 4. servicesOff: location is switched off for the whole device. The
+            #    permission does not matter here, the switch is checked first.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
             adb shell settings put secure location_mode 0 || true
             adb shell cmd location set-location-enabled false || true
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554 || echo 'location: servicesOff' >> proofs-failed
-            adb shell settings put secure location_mode 3 || true
+
+            # 5. noFix: the permission is granted and location is on, but no
+            #    provider answers, which is the state a phone indoors is in. The
+            #    read has to give up and say so instead of waiting for a fix that
+            #    never comes. appops ignore would have made the permission itself
+            #    read as denied and the dialog would have opened instead.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
             adb shell cmd location set-location-enabled true || true
-            # The fifth state: the permission is granted and location is on, but
-            # the platform refuses the request itself. The screen has to say the
-            # read failed within the cap instead of waiting for ever.
-            # The permission is granted again: the denied pass revoked it, and
-            # a denied permission would open the dialog instead of reaching the
-            # read. The device keeps no provider that can answer, which is the
-            # state a phone indoors is in. The
-            # read has to give up and say so, not wait for a fix that never
-            # comes. appops ignore would have made the permission itself read
-            # as denied and the dialog would have opened instead.
-            adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
-            adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
-            adb shell settings put secure location_mode 2 || true
-            # Granted again every two seconds through the drive, for the same
-            # reason: the install inside drive resets what was set before it.
-            ( for i in $(seq 1 150); do
-                adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
-                adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
-                adb shell settings put secure location_mode 2 >/dev/null 2>&1 || true
-                sleep 2
-              done ) &
-            echo "PERM [noFix] count=$(adb shell dumpsys package com.joesph.joesph | grep -c 'ACCESS_FINE_LOCATION' | tr -d '\r')"
-            adb shell dumpsys package com.joesph.joesph | grep 'ACCESS_FINE_LOCATION: granted' | tr -d '\r' | head -2 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; adb shell settings put secure location_mode 2 >/dev/null 2>&1 || true; sleep 2; done ) &
+            sleep 5
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554 || echo 'location: noFix' >> proofs-failed
+            touch /tmp/proof-loop-stop || true
             adb shell settings put secure location_mode 3 || true
+            adb shell cmd location set-location-enabled true || true
             # A failed drive leaves its screenshot unwritten, so the move that
             # names it keeps its `|| true`: the step reports every drive it ran
             # instead of stopping at the first one that failed.
