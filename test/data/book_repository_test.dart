@@ -9,6 +9,12 @@ import 'package:joesph/domain/models/book.dart';
 /// The reading library reports a book whose file is gone as missing instead of
 /// failing when it is opened. The check that decides that runs for every row on
 /// every emission of the table, so it belongs off the UI isolate.
+///
+/// The check is real file I/O now, so the stream emits when the disk answers and
+/// not after a fixed number of event-loop turns. `pumpEventQueue` was enough
+/// while the check was synchronous and stopped being enough the moment it was
+/// awaited: the test then read an empty list and failed with `Bad state: No
+/// element` about one run in ten. Every wait below is on the thing itself.
 void main() {
   late AppDatabase db;
   late DriftBookRepository books;
@@ -24,6 +30,21 @@ void main() {
     await db.close();
     if (await folder.exists()) await folder.delete(recursive: true);
   });
+
+  /// Waits until [condition] holds, or fails the test saying what never came.
+  Future<void> waitFor(
+    bool Function() condition,
+    String what, {
+    Duration limit = const Duration(seconds: 10),
+  }) async {
+    final deadline = DateTime.now().add(limit);
+    while (!condition()) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('$what did not happen within ${limit.inSeconds}s');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+  }
 
   test('a book whose file is there is readable, one whose file is gone is not', () async {
     final present = File('${folder.path}/lease.pdf')
@@ -56,22 +77,24 @@ void main() {
     final file = File('${folder.path}/notes.pdf')..writeAsBytesSync([1]);
     await books.addFromDevice(path: file.path, title: 'ملاحظات', sizeBytes: 1);
 
-    final seen = <Book?>[];
-    final subscription = books.watch().listen(
-      (rows) => seen.add(rows.isEmpty ? null : rows.first),
-    );
+    final emissions = <List<Book>>[];
+    final subscription = books.watch().listen(emissions.add);
     addTearDown(subscription.cancel);
 
-    await pumpEventQueue();
-    expect(seen.last?.filePath, file.path);
+    await waitFor(() => emissions.isNotEmpty, 'the first read of the library');
+    expect(emissions.last.single.filePath, file.path);
 
+    final id = emissions.last.single.id;
     file.deleteSync();
     // Any write to the table makes it emit again, which re-checks the file.
-    await books.saveProgress(seen.last!.id, 2);
-    await pumpEventQueue();
+    await books.saveProgress(id, 2);
 
+    await waitFor(
+      () => emissions.length >= 2,
+      'a second read of the library after the file was deleted',
+    );
     expect(
-      seen.last?.filePath,
+      emissions.last.single.filePath,
       isNull,
       reason: 'the second emission is checked again, not served from the first',
     );
