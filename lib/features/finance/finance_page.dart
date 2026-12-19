@@ -22,6 +22,9 @@ import '../../domain/models/account.dart';
 import '../../domain/models/budget.dart';
 import '../../domain/models/txn.dart';
 import '../finance/account_editor_page.dart';
+import '../finance/budget_editor_page.dart';
+import '../finance/budgets_tab.dart';
+import '../finance/transactions_tab.dart';
 import '../finance/transaction_editor_page.dart';
 
 /// The finance screen: what you have, where it went, and what is left.
@@ -36,6 +39,25 @@ class FinancePage extends ConsumerStatefulWidget {
 
 class _FinancePageState extends ConsumerState<FinancePage> {
   bool _hidden = false;
+
+  /// Opens one of the finance tabs as a page of its own. Both were written
+  /// for a screen nothing reached, so the "see all" labels had nothing to
+  /// point at; a page gives them a door without rebuilding the tab.
+  void _openTab(BuildContext context, String title, Widget child) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -161,9 +183,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
                 for (final item in accounts)
                   AppListTile(
                     title: item.account.name,
-                    subtitle: item.account.archived
-                        ? s.t(L.archived)
-                        : null,
+                    subtitle: item.account.archived ? s.t(L.archived) : null,
                     trailing: Text(
                       money(item.balanceMinor),
                       style: text.titleSmall?.copyWith(
@@ -313,6 +333,10 @@ class _FinancePageState extends ConsumerState<FinancePage> {
         AppSectionHeader(
           title: s.t(S.finBudgets),
           actionLabel: budgets.isEmpty ? null : s.t(S.dashSeeAll),
+          // The label looked like a link and did nothing. It opens the budget
+          // tab, which is also the only place a budget can be edited.
+          onAction: () =>
+              _openTab(context, s.t(S.finBudgets), const BudgetsTab()),
         ),
         const SizedBox(height: Space.m),
         if (budgets.isEmpty)
@@ -326,13 +350,24 @@ class _FinancePageState extends ConsumerState<FinancePage> {
           )
         else
           for (final item in budgets.take(3)) ...[
-            _BudgetRow(item: item, currency: currency, hidden: _hidden),
+            _BudgetRow(
+              item: item,
+              currency: currency,
+              hidden: _hidden,
+              // Tapping the row is how a budget that already exists gets
+              // edited; the editor was reachable only from the dead tab.
+              onTap: () => openBudgetEditor(context, existing: item.budget),
+            ),
             const SizedBox(height: Space.s),
           ],
         const SizedBox(height: Space.xxl),
         AppSectionHeader(
           title: s.t(S.finRecent),
           actionLabel: recent.isEmpty ? null : s.t(S.dashSeeAll),
+          // Same label, same problem: it now opens the month's movements,
+          // which is the only place the month can be changed.
+          onAction: () =>
+              _openTab(context, s.t(S.finRecent), const TransactionsTab()),
         ),
         const SizedBox(height: Space.m),
         AppCard(
@@ -576,11 +611,13 @@ class _BudgetRow extends StatelessWidget {
     required this.item,
     required this.currency,
     required this.hidden,
+    required this.onTap,
   });
 
   final BudgetProgress item;
   final String currency;
   final bool hidden;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -591,6 +628,7 @@ class _BudgetRow extends StatelessWidget {
     final over = item.isOverBudget;
     return AppCard(
       padding: const EdgeInsets.all(Space.l),
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
