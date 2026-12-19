@@ -333,9 +333,10 @@ void main() {
     await _settle(tester);
     // The claim only the device can make: the editor wrote the note into the
     // database and the list reads it back, on the device, through the real app.
+    await _waitFor(tester, find.text('خطة الأسبوع'));
     expect(
-      await _waitFor(tester, find.text('خطة الأسبوع')),
-      isTrue,
+      find.text('خطة الأسبوع'),
+      findsWidgets,
       reason: 'the note written in the editor is in the list',
     );
     await binding.takeScreenshot('android-08-notes');
