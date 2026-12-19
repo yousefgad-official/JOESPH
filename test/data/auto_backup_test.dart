@@ -156,6 +156,33 @@ void main() {
     );
   });
 
+  test('two manual backups in the same minute are two files', () async {
+    final directory = await Directory.systemTemp.createTemp('joesph-names');
+    addTearDown(() => directory.delete(recursive: true));
+    final stamp = DateTime(2026, 12, 19, 14, 5);
+
+    final first = await writeBackupFile(
+      bytes: Uint8List.fromList([1]),
+      directory: directory,
+      now: stamp,
+    );
+    final second = await writeBackupFile(
+      bytes: Uint8List.fromList([2]),
+      directory: directory,
+      now: stamp,
+    );
+
+    expect(
+      second.path,
+      isNot(first.path),
+      reason:
+          'the name stopped at the minute, so the second backup wrote over '
+          'the first one the user had just taken',
+    );
+    expect(await first.readAsBytes(), [1]);
+    expect(await second.readAsBytes(), [2]);
+  });
+
   test('a finished write leaves no temporary file behind', () async {
     final directory = await Directory.systemTemp.createTemp('joesph-atomic');
     addTearDown(() => directory.delete(recursive: true));

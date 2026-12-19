@@ -370,17 +370,28 @@ Future<File> writeFileAtomically(File file, List<int> bytes) async {
 }
 
 /// Writes the encrypted bytes into [directory] and returns the file.
+///
+/// The name carries seconds, and a name already in use gets a counter rather
+/// than being written over: two backups taken in the same minute are two
+/// backups, and the second must not replace the first.
 Future<File> writeBackupFile({
   required Uint8List bytes,
   required Directory directory,
   DateTime? now,
 }) async {
   final stamp = now ?? DateTime.now();
-  final name =
+  final separator = Platform.pathSeparator;
+  final base =
       'joesph-backup-${stamp.year}${stamp.month.toString().padLeft(2, '0')}'
       '${stamp.day.toString().padLeft(2, '0')}-'
       '${stamp.hour.toString().padLeft(2, '0')}'
-      '${stamp.minute.toString().padLeft(2, '0')}.joesph';
-  final file = File('${directory.path}${Platform.pathSeparator}$name');
+      '${stamp.minute.toString().padLeft(2, '0')}'
+      '${stamp.second.toString().padLeft(2, '0')}';
+  var file = File('${directory.path}$separator$base.joesph');
+  var copy = 2;
+  while (await file.exists()) {
+    file = File('${directory.path}$separator$base-$copy.joesph');
+    copy++;
+  }
   return writeFileAtomically(file, bytes);
 }
