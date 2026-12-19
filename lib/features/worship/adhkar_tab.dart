@@ -6,6 +6,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/adhkar.dart';
+import '../../design/design.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 import 'adhkar_content.dart';
@@ -102,25 +103,37 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
           ),
         ),
         const SizedBox(height: Space.m),
-        Wrap(
-          spacing: Space.s,
-          runSpacing: Space.xs,
-          children: [
-            for (final group in AdhkarLibrary.groups)
-              ChoiceChip(
-                label: Text(strings.t(group.titleKey)),
-                selected: !_favouritesOnly && _groupId == group.id,
-                onSelected: (_) => setState(() {
-                  _favouritesOnly = false;
-                  _groupId = group.id;
-                }),
-              ),
-            ChoiceChip(
-              label: Text(strings.t(L.favouritesOnly)),
-              selected: _favouritesOnly,
-              onSelected: (_) => setState(() => _favouritesOnly = true),
-            ),
-          ],
+        // Two groups, two rows: the times of day are a category, favourites is
+        // a filter. In one block the eye read them as six chips of one kind.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final group in AdhkarLibrary.groups) ...[
+                AppChip(
+                  label: strings.t(group.titleKey),
+                  compact: true,
+                  selected: !_favouritesOnly && _groupId == group.id,
+                  onTap: () => setState(() {
+                    _favouritesOnly = false;
+                    _groupId = group.id;
+                  }),
+                ),
+                const SizedBox(width: Space.s),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: Space.s),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppChip(
+            label: strings.t(L.favouritesOnly),
+            icon: Icons.star_outline,
+            compact: true,
+            selected: _favouritesOnly,
+            onTap: () => setState(() => _favouritesOnly = true),
+          ),
         ),
         const SizedBox(height: Space.m),
         TextField(
