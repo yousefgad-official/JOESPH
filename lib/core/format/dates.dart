@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import 'numerals.dart';
+
 /// Date helpers that keep month arithmetic in one place.
 class Dates {
   const Dates._();
@@ -47,8 +49,9 @@ class Dates {
     return months;
   }
 
-  /// Arabic month names with Latin digits, so numbers read the same way
-  /// everywhere in the app (amounts are Latin too).
+  /// Arabic month names. The digits follow the screen: an Arabic screen writes
+  /// them in Arabic-Indic form, which is what [Numerals] does at the end of
+  /// every helper here. Storage keys stay Latin.
   static const List<String> arabicMonths = [
     'يناير',
     'فبراير',
@@ -75,20 +78,23 @@ class Dates {
   ];
 
   static String monthYear(DateTime value, String locale) => locale == 'ar'
-      ? '${arabicMonths[value.month - 1]} ${value.year}'
+      ? '${arabicMonths[value.month - 1]} ${Numerals.arabic('${value.year}')}'
       : DateFormat.yMMMM('en').format(value);
 
   static String monthShort(DateTime value, String locale) =>
       locale == 'ar' ? arabicMonths[value.month - 1] : DateFormat.MMM('en').format(value);
 
   static String dayMonth(DateTime value, String locale) => locale == 'ar'
-      ? '${value.day} ${arabicMonths[value.month - 1]}'
+      ? '${Numerals.arabic('${value.day}')} ${arabicMonths[value.month - 1]}'
       : DateFormat('d MMM', 'en').format(value);
 
   static String fullDate(DateTime value, String locale) => locale == 'ar'
-      ? '${arabicWeekdays[value.weekday - 1]}، ${value.day} ${arabicMonths[value.month - 1]} ${value.year}'
+      ? '${arabicWeekdays[value.weekday - 1]}، '
+            '${Numerals.arabic('${value.day}')} '
+            '${arabicMonths[value.month - 1]} '
+            '${Numerals.arabic('${value.year}')}'
       : DateFormat.yMMMEd('en').format(value);
 
   static String time(DateTime value, String locale) =>
-      DateFormat.Hm(locale).format(value);
+      Numerals.of(DateFormat.Hm(locale).format(value), isArabic: locale == 'ar');
 }

@@ -103,7 +103,10 @@ class AppStatTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     caption!,
-                    maxLines: 1,
+                    // Two lines: "with opening balances" does not fit beside
+                    // the amount on a 393-wide card in English, and one line
+                    // cut it to "with opening bala…".
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.bodySmall?.copyWith(color: c.textTertiary),
                   ),
