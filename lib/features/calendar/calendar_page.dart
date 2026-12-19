@@ -314,10 +314,13 @@ class _DayCell extends StatelessWidget {
         : isSelected
         ? c.brandSoft
         : Colors.transparent;
+    // A day outside the month is still a date the user can tap, so it is drawn
+    // in the tertiary ink at full strength: at 55% it read 2.23:1 on white,
+    // and nothing lighter than the ink itself clears 4.5:1.
     final foreground = isToday
         ? c.onPrimary
         : !inMonth
-        ? c.textTertiary.withValues(alpha: 0.55)
+        ? c.textTertiary
         : c.textPrimary;
 
     return Semantics(

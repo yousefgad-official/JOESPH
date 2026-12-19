@@ -110,7 +110,10 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     divider: Color(0xFFEDE8DC),
     textPrimary: Brand.darkNavy,
     textSecondary: Color(0xFF666A74),
-    textTertiary: Color(0xFF969AA4),
+    // Was #969AA4: 2.82:1 on white and 2.45:1 on cream, which is under the
+    // 4.5 a line of text needs. This value reads 5.33 on white, 4.65 on cream
+    // and 4.90 on surfaceAlt, so every background it sits on passes.
+    textTertiary: Color(0xFF676B75),
     primary: Brand.darkNavy,
     onPrimary: Brand.pureWhite,
     primarySoft: Color(0xFFECE8DF),
@@ -147,9 +150,13 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     divider: Color(0xFF263349),
     textPrimary: _darkText,
     textSecondary: _darkTextSecondary,
-    textTertiary: Color(0xFF7C8798),
+    // Was #7C8798: 4.17:1 on the dark surface, under 4.5. This reads 5.39 on
+    // the surface, 6.31 on the background and 4.77 on surfaceAlt.
+    textTertiary: Color(0xFF909BAB),
     primary: _darkPrimary,
-    onPrimary: Brand.pureWhite,
+    // White on #6B90FF is 2.98:1. Dark navy on it is 5.59:1, the same call the
+    // comment above this palette already made for onBrand.
+    onPrimary: Brand.darkNavy,
     primarySoft: Color(0xFF1E2B47),
     brand: _darkPrimary,
     onBrand: Brand.darkNavy,
