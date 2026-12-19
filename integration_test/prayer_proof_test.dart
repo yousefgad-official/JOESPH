@@ -29,6 +29,11 @@ void main() {
     await tester.tap(find.byIcon(AppSection.adhkar.icon).last);
     await tester.pumpAndSettle();
 
+    // The card sits on the prayer tab, which is the third tab of the section;
+    // the section opens on the adhkar tab.
+    await tester.tap(find.text('الصلاة').first);
+    await tester.pumpAndSettle();
+
     final card = find.textContaining('الصلاة القادمة');
     expect(card, findsWidgets, reason: 'the prayer card has to be on screen');
 
