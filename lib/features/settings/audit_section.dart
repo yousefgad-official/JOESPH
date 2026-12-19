@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../common/section_card.dart';
@@ -55,7 +56,10 @@ class AuditSection extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _stamp(entry.at),
+                          _stamp(
+                            entry.at,
+                            isArabic: context.strings.isArabic,
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 10.5,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -89,8 +93,13 @@ class AuditSection extends ConsumerWidget {
     return Icons.history;
   }
 
-  static String _stamp(DateTime at) {
+  /// The stamp reads in the screen's own digits: the guard found a Latin
+  /// "09:41 19/12" beside Arabic copy once the audit card was in its reach.
+  static String _stamp(DateTime at, {required bool isArabic}) {
     String two(int value) => value.toString().padLeft(2, '0');
-    return '${two(at.day)}/${two(at.month)} ${two(at.hour)}:${two(at.minute)}';
+    return Numerals.of(
+      '${two(at.day)}/${two(at.month)} ${two(at.hour)}:${two(at.minute)}',
+      isArabic: isArabic,
+    );
   }
 }

@@ -316,7 +316,10 @@ void main() {
 
     // Real records through the real repository, so the agent's activity list
     // shows what the app actually wrote, not text invented for a picture.
-    final audit = DriftAuditRepository(db);
+    // Pinned, like the provider override below: the row is drawn with its
+    // timestamp, and a golden that holds the minute it was generated can never
+    // pass twice.
+    final audit = DriftAuditRepository(db, now: () => now);
     await audit.record('task', 'أضفت مهمة: مراجعة تقرير المشروع');
     await audit.record('finance', 'سجلت مصروف: سوبر ماركت سعودي 1450');
     await audit.record('agent_permission', 'قراءة المالية: اتفعلت');
@@ -527,6 +530,12 @@ void main() {
       ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(db),
+          // The audit row on the settings screen carries the time it was
+          // written. Pinned here, or the golden holds the minute it was made
+          // and fails on the next run.
+          auditRepositoryProvider.overrideWithValue(
+            DriftAuditRepository(db, now: () => now),
+          ),
           splashDurationProvider.overrideWithValue(Duration.zero),
           todayProvider.overrideWithValue(now),
           settingsProvider.overrideWith(
