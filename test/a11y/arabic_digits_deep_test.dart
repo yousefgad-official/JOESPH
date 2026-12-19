@@ -17,11 +17,17 @@ import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/core/l10n/keys.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_account_repository.dart';
+import 'package:joesph/data/repositories/drift_finance_extras_repository.dart';
 import 'package:joesph/data/repositories/drift_habit_repository.dart';
+import 'package:joesph/data/repositories/drift_medication_repository.dart';
 import 'package:joesph/data/repositories/drift_task_repository.dart';
 import 'package:joesph/domain/models/app_settings.dart';
 import 'package:joesph/domain/models/habit.dart';
 import 'package:joesph/domain/models/task_item.dart';
+import 'package:joesph/domain/models/account.dart';
+import 'package:joesph/domain/models/finance_extras.dart';
+import 'package:joesph/domain/models/medication.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/domain/models/txn.dart';
 import 'package:joesph/features/finance/extras_tabs.dart';
@@ -42,6 +48,14 @@ final _digit = RegExp(r'[0-9]');
 
 /// Strings that may keep a Latin digit, per surface, with the reason.
 const _allowed = <String, List<String>>{
+  'the medication screen': [
+    // The dose times are the user's own data, stored as HH:MM and drawn as
+    // stored: «08:00 | 20:00». Whether they should read in Arabic-Indic digits
+    // like the prayer times do is a product decision, not a defect to settle
+    // here, so it is named instead of hidden. Reported and waiting.
+    '08:00',
+    '20:00',
+  ],
   'the About card': [
     // The version is an identifier, not a number to read: it has to match
     // pubspec.yaml and the artifact that was built from it, and
@@ -102,6 +116,79 @@ void main() {
           '${day.day.toString().padLeft(2, '0')}';
       await habits.setDone('h1', key, true);
     }
+
+    // The four surfaces below drew no number at all while they were empty, so
+    // their guards could not fail: breaking Numerals left them green. One row
+    // each is what makes them able to see a digit.
+    // The recurring rule points at an account, so one has to exist.
+    await DriftAccountRepository(db).save(
+      Account(
+        id: 'acc-1',
+        name: 'المحفظة',
+        type: AccountType.cash,
+        currency: 'EGP',
+        openingBalanceMinor: 500000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final extras = DriftFinanceExtrasRepository(db);
+    await extras.saveDebt(
+      Debt(
+        id: 'd1',
+        name: 'قرض العربية',
+        amountMinor: 4500000,
+        currency: 'EGP',
+        direction: DebtDirection.owedByMe,
+        dueDate: DateTime(2027, 3, 1),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await extras.saveGoal(
+      SavingsGoal(
+        id: 'g1',
+        name: 'لابتوب جديد',
+        targetMinor: 6000000,
+        savedMinor: 1250000,
+        currency: 'EGP',
+        targetDate: DateTime(2027, 6, 1),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await extras.saveRecurring(
+      RecurringRule(
+        id: 'r1',
+        type: 'expense',
+        amountMinor: 15000,
+        currency: 'EGP',
+        accountId: 'acc-1',
+        payee: 'الإنترنت',
+        frequency: RecurrenceFrequency.monthly,
+        nextRunAt: DateTime(2027, 1, 1),
+        createdAt: now,
+      ),
+    );
+    final meds = DriftMedicationRepository(db);
+    await meds.saveMedication(
+      Medication(
+        id: 'm1',
+        name: 'فيتامين د',
+        dose: 'قرص',
+        times: const ['08:00', '20:00'],
+        startDate: now,
+        stockCount: 24,
+        createdAt: now,
+      ),
+    );
+    // A taken dose today, so the adherence line is drawn and carries a number.
+    await meds.recordDose(
+      medicationId: 'm1',
+      day: '2026-12-19',
+      slot: '08:00',
+      status: DoseStatus.taken,
+    );
   });
 
   tearDown(() async => db.close());
