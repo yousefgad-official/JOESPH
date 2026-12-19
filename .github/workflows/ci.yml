@@ -223,7 +223,12 @@ jobs:
             # The emulator answers a read only while it has a fresh fix, so the
             # planted position is repeated through the pass.
             adb emu geo fix 31.3785 31.0409 || true
-            ( for i in $(seq 1 90); do adb emu geo fix 31.3785 31.0409 >/dev/null 2>&1 || true; sleep 2; done ) &
+            # 800 seconds: the drive installs, starts the app, taps through the
+            # shell and only then presses the button, and on this emulator that
+            # is four minutes in. A shorter loop had already run out when the
+            # read happened, so the app answered with the emulator's own default
+            # point instead of Al Mansurah.
+            ( for i in $(seq 1 400); do adb emu geo fix 31.3785 31.0409 >/dev/null 2>&1 || true; sleep 2; done ) &
             sleep 5
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
@@ -238,7 +243,21 @@ jobs:
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed || true
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set || true
             adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed || true
-            adb shell dumpsys package com.joesph.joesph | grep -A2 'ACCESS_FINE_LOCATION' | head -6 || true
+            # The same state again every two seconds while the drive runs: drive
+            # installs its build after this line, and an install resets the
+            # permission flags, so a state set once is a state the app may never
+            # see. Revoking after the flags are set keeps them set.
+            ( for i in $(seq 1 150); do
+                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set >/dev/null 2>&1 || true
+                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed >/dev/null 2>&1 || true
+                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set >/dev/null 2>&1 || true
+                adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed >/dev/null 2>&1 || true
+                adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
+                adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
+                sleep 2
+              done ) &
+            echo "PERM [deniedForever] count=$(adb shell dumpsys package com.joesph.joesph | grep -c 'ACCESS_FINE_LOCATION' | tr -d '\r')"
+            adb shell dumpsys package com.joesph.joesph | grep 'ACCESS_FINE_LOCATION: granted' | tr -d '\r' | head -2 || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554 || touch proofs-failed
@@ -270,6 +289,16 @@ jobs:
             adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION || true
             adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION || true
             adb shell settings put secure location_mode 2 || true
+            # Granted again every two seconds through the drive, for the same
+            # reason: the install inside drive resets what was set before it.
+            ( for i in $(seq 1 150); do
+                adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true
+                adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true
+                adb shell settings put secure location_mode 2 >/dev/null 2>&1 || true
+                sleep 2
+              done ) &
+            echo "PERM [noFix] count=$(adb shell dumpsys package com.joesph.joesph | grep -c 'ACCESS_FINE_LOCATION' | tr -d '\r')"
+            adb shell dumpsys package com.joesph.joesph | grep 'ACCESS_FINE_LOCATION: granted' | tr -d '\r' | head -2 || true
             adb logcat -c || true
             adb shell am force-stop com.joesph.joesph || true
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=noFix -d emulator-5554 || touch proofs-failed

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/features/worship/prayer_tab.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +56,16 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(button, findsOneWidget, reason: 'the city card holds the button');
+    // What the device itself answers, before the app asks it anything. The
+    // shell sets the state, so the run proves the state it was given instead of
+    // trusting the command that set it: a state that did not stick would
+    // otherwise be photographed as if it had.
+    // ignore: avoid_print
+    print(
+      'DEVICE STATE [$state] before: '
+      'permission=${await Geolocator.checkPermission()} '
+      'services=${await Geolocator.isLocationServiceEnabled()}',
+    );
     await binding.takeScreenshot('location-$state-1-before');
 
     await tester.tap(button.first);
@@ -70,6 +81,15 @@ void main() {
       if (find.text('بيقرا موقعك...').evaluate().isEmpty) break;
     }
     await tester.pump();
+    // Same question after the wait: `denied` here means a permission dialog is
+    // still on the screen and nobody answered it, which is a fault in the run
+    // and not in the app.
+    // ignore: avoid_print
+    print(
+      'DEVICE STATE [$state] after: '
+      'permission=${await Geolocator.checkPermission()} '
+      'services=${await Geolocator.isLocationServiceEnabled()}',
+    );
     // The reason lives under the city list, so the card is brought up before
     // the picture: a screenshot that does not show the message proves nothing.
     if (state != 'granted') {
@@ -115,6 +135,14 @@ void main() {
       // The position planted by the shell is Al Mansurah, so the calculation
       // has to match the city's own numbers.
       expect(find.textContaining('محسوبة من موقع جهازك'), findsOneWidget);
+      // The point itself, in the line that names the source: a proof that shows
+      // some other place proves the read happened, not that the times came from
+      // the point the shell planted. 31.041 and 31.378 are Al Mansurah.
+      expect(
+        find.textContaining('٣١.٠٤١'),
+        findsOneWidget,
+        reason: 'the times have to be worked out from the planted point',
+      );
     }
     if (state == 'deniedForever') {
       expect(find.text('افتح إعدادات التطبيق'), findsOneWidget);
