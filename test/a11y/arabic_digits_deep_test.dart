@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/l10n/keys.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/data/repositories/drift_habit_repository.dart';
@@ -259,6 +260,41 @@ void main() {
       const SingleChildScrollView(child: BackupSection()),
     );
     expectNoLatinDigits(tester, 'the backup settings');
+  });
+
+  testWidgets('no Latin digits after a rejected PIN', (tester) async {
+    // The screen guards built each surface in its empty state, and the strings
+    // a user reads at the worst moment are the ones that only appear after
+    // they get something wrong. This one draws «الرمز من 4 إلى 8 أرقام» and was
+    // invisible to every guard until it was fixed in aabf715.
+    await pump(tester, const SettingsPage(), size: const Size(412, 4000));
+    final strings = AppStrings(const Locale('ar'));
+    final open = find.text(strings.t(L.lockSet));
+    expect(
+      open,
+      findsOneWidget,
+      reason: 'the lock section has to offer its button for this guard to run',
+    );
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+
+    // Two digits: short enough for the app to refuse it, which is the state
+    // the message is drawn in.
+    await tester.enterText(find.byType(TextField).at(0), '12');
+    await tester.enterText(find.byType(TextField).at(1), '12');
+    await tester.tap(find.text(strings.t(L.save)));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(AlertDialog),
+      findsOneWidget,
+      reason: 'a refused PIN keeps the dialog open so the message is readable',
+    );
+    expectNoLatinDigits(
+      tester,
+      'the lock dialog after a rejected PIN',
+      within: find.byType(AlertDialog),
+    );
   });
 
   testWidgets('no Latin digits in the About card', (tester) async {
