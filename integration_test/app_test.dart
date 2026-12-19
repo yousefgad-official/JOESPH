@@ -37,20 +37,26 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
   if (more.evaluate().isNotEmpty) {
     await tester.tap(more.first);
     await tester.pumpAndSettle();
+    // The row is the one inside the sheet, not the same icon on the screen
+    // underneath it: the home app bar carries the settings icon too, so an
+    // unscoped finder matches twice and scrollUntilVisible throws "Too many
+    // elements" before it ever looks at the row.
+    final sheet = find.byType(BottomSheet).last;
+    final row = find.descendant(of: sheet, matching: find.byIcon(section.icon));
     // The sheet builds its rows lazily, so the last sections do not exist until
     // the list is scrolled to them. Without this the tap lands on nothing and
     // the next step fails with a stack trace instead of a reason.
     await tester.scrollUntilVisible(
-      find.byIcon(section.icon),
+      row,
       120,
       scrollable: find
-          .descendant(
-            of: find.byType(BottomSheet),
-            matching: find.byType(Scrollable),
-          )
+          .descendant(of: sheet, matching: find.byType(Scrollable))
           .last,
     );
     await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    return;
   }
   await tester.tap(find.byIcon(section.icon).last);
   await tester.pumpAndSettle();
