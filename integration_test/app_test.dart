@@ -121,25 +121,53 @@ Future<bool> _scrollTo(
   double step = 260,
 }) async {
   final view = tester.view;
-  final screen = Size(
-    view.physicalSize.width / view.devicePixelRatio,
-    view.physicalSize.height / view.devicePixelRatio,
-  );
-  for (var attempt = 0; attempt < 16; attempt++) {
-    if (target.evaluate().isNotEmpty) {
-      // Found is not the same as reachable. A ListView builds a screenful of
-      // cache below the fold, so the row exists while its centre is still
-      // outside the viewport: the tap then lands on nothing, the dialog never
-      // opens, and the next step fails on a control that was never pressed.
-      await tester.ensureVisible(target.first);
-      await tester.pumpAndSettle();
-      final rect = tester.getRect(target.first);
-      if (rect.top >= 0 && rect.bottom <= screen.height) return true;
-    }
-    final list = find.byType(ListView);
-    if (list.evaluate().isEmpty) return false;
-    await tester.drag(list.first, Offset(0, -step));
+  final screenHeight = view.physicalSize.height / view.devicePixelRatio;
+
+  bool reached() {
+    if (target.evaluate().isEmpty) return false;
+    final rect = tester.getRect(target.first);
+    return rect.top >= 0 && rect.bottom <= screenHeight;
+  }
+
+  // Found is not the same as reachable. A ListView builds a screenful of cache
+  // below the fold, so the row exists while its centre is still outside the
+  // viewport: the tap then lands on nothing, the dialog never opens, and the
+  // next step fails on a control that was never pressed.
+  Future<bool> settleOn() async {
+    if (target.evaluate().isEmpty) return false;
+    await tester.ensureVisible(target.first);
     await tester.pumpAndSettle();
+    return reached();
+  }
+
+  if (await settleOn()) return true;
+  final list = find.byType(ListView);
+  if (list.evaluate().isEmpty) return false;
+  final position = tester
+      .state<ScrollableState>(
+        find
+            .descendant(of: list.first, matching: find.byType(Scrollable))
+            .first,
+      )
+      .position;
+
+  // Two sweeps: down from wherever the last step left the list, then once from
+  // the top. A row above the current position is as unreachable as one below
+  // it, and the settings screen keeps the backup block and the lock block in
+  // that order.
+  for (var pass = 0; pass < 2; pass++) {
+    if (pass == 1) {
+      position.jumpTo(position.minScrollExtent);
+      await tester.pumpAndSettle();
+    }
+    for (var attempt = 0; attempt < 60; attempt++) {
+      if (await settleOn()) return true;
+      final before = position.pixels;
+      await tester.drag(list.first, Offset(0, -step.abs()));
+      await tester.pumpAndSettle();
+      // The end of the list: dragging further moves nothing, so stop.
+      if ((position.pixels - before).abs() < 1) break;
+    }
   }
   return false;
 }
