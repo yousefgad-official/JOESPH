@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/format/numerals.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
@@ -59,8 +60,7 @@ class BudgetProgressCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${progress.percent}%',
-                    textDirection: TextDirection.ltr,
+                    '${Numerals.count(progress.percent, isArabic: strings.isArabic)}%',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: levelColor,
                       fontWeight: FontWeight.w800,
@@ -104,8 +104,8 @@ class BudgetProgressCard extends StatelessWidget {
               ),
               const SizedBox(height: Space.s),
               Text(
-                '${strings.t('budgetLimit')}: ${Money(progress.limitMinor, currency).format()}',
-                textDirection: TextDirection.ltr,
+                '${strings.t('budgetLimit')}: '
+                '${Numerals.of(Money(progress.limitMinor, currency).format(), isArabic: strings.isArabic)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   fontSize: 11,

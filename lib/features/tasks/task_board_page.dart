@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/dates.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
@@ -94,8 +96,10 @@ class TaskBoard extends StatelessWidget {
                             ),
                             const SizedBox(width: Space.xs),
                             Text(
-                              '${inColumn.length}',
-                              textDirection: TextDirection.ltr,
+                              Numerals.count(
+                                inColumn.length,
+                                isArabic: strings.isArabic,
+                              ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -166,6 +170,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = context.strings;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Space.s),
@@ -187,10 +192,9 @@ class _Card extends StatelessWidget {
           if (task.dueAt != null) ...[
             const SizedBox(height: 4),
             Text(
-              '${task.dueAt!.year}-'
-              '${task.dueAt!.month.toString().padLeft(2, '0')}-'
-              '${task.dueAt!.day.toString().padLeft(2, '0')}',
-              textDirection: TextDirection.ltr,
+              // A date a person reads, in the interface's own digits, not the
+              // stored 2026-12-19.
+              Dates.dayMonth(task.dueAt!, strings.locale.languageCode),
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 11,
                 color: theme.colorScheme.onSurfaceVariant,

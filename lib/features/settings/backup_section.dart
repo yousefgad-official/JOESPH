@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
+import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/errors/guard.dart';
@@ -612,7 +613,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             onChanged: _busy ? null : _toggleAutoBackup,
             title: Text(strings.t(L.autoBackup)),
             subtitle: Text(
-              strings.t(L.autoBackupNote),
+              // The copy carries a Latin digit on purpose: the strings keep
+              // Latin and the screen writes them in the interface's digits.
+              Numerals.of(
+                strings.t(L.autoBackupNote),
+                isArabic: strings.isArabic,
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 11,
                 color: theme.colorScheme.onSurfaceVariant,

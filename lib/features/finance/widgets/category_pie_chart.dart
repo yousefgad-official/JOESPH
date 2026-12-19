@@ -5,6 +5,7 @@ import '../../../core/format/colors.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/l10n/keys.dart';
 import '../../../core/format/money.dart';
+import '../../../core/format/numerals.dart';
 import '../../../domain/models/txn.dart';
 
 /// The id the "other" slice carries. It belongs to no category, so it can
@@ -92,8 +93,10 @@ class CategoryPieChart extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    Money(total, currency).format(withSymbol: false),
-                    textDirection: TextDirection.ltr,
+                    Numerals.of(
+                      Money(total, currency).format(withSymbol: false),
+                      isArabic: strings.isArabic,
+                    ),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -142,10 +145,7 @@ class CategoryPieChart extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        total == 0
-                            ? '0%'
-                            : '${(item.totalMinor * 100 / total).round()}%',
-                        textDirection: TextDirection.ltr,
+                        '${Numerals.count(total == 0 ? 0 : (item.totalMinor * 100 / total).round(), isArabic: strings.isArabic)}%',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
