@@ -93,12 +93,22 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
     await tester.pumpAndSettle();
     // The day list comes off a drift stream: a stream read is real async
-    // work, so it needs real time and not only pumped frames.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pumpAndSettle();
+    // work, so it needs real time and not only pumped frames. A fixed pause
+    // is a guess that passes on a fast machine and fails on a slow one, so
+    // wait for the row itself.
+    for (var attempt = 0; attempt < 40; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pumpAndSettle();
+      if (find.text('زيارة الطبيب').evaluate().isNotEmpty) break;
+    }
     expect(await events(), 1);
+    expect(
+      find.text('زيارة الطبيب'),
+      findsWidgets,
+      reason: 'the saved event has to reach the day list',
+    );
 
     await tester.tap(find.text('زيارة الطبيب').first);
     await tester.pumpAndSettle();
