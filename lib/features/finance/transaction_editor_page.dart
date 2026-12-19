@@ -13,6 +13,7 @@ import '../../domain/models/category.dart';
 import '../../domain/models/txn.dart';
 import '../common/toast.dart';
 import 'widgets/split_editor.dart';
+import '../common/audit_log.dart';
 
 Future<void> openTransactionEditor(
   BuildContext context, {
@@ -443,10 +444,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
       showToast(context, strings.t(L.saveFailed));
       return;
     }
-    await ref.read(auditRepositoryProvider).record(
-      'txn.save',
-      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',
-    );
+    recordAudit(ref, 'txn.save',
+      '${strings.t(L.auditTxnSaved)} · ${strings.t(_typeKey(txn.type))}',);
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('transactionSaved'));
@@ -475,10 +474,8 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     );
     if (confirmed != true) return;
     await ref.read(transactionRepositoryProvider).delete(existing.id);
-    await ref.read(auditRepositoryProvider).record(
-      'txn.delete',
-      strings.t(L.auditTxnDeleted),
-    );
+    recordAudit(ref, 'txn.delete',
+      strings.t(L.auditTxnDeleted),);
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('deletedItem'));

@@ -19,6 +19,7 @@ import '../../domain/models/document_item.dart';
 import '../common/section_card.dart';
 import 'scan_crop_page.dart';
 import '../common/toast.dart';
+import '../common/audit_log.dart';
 
 /// One page on its way to a PDF: the bytes as they came off the camera, plus
 /// the quarter turns the user applied.
@@ -173,10 +174,8 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
             kind: DocumentKind.pdf,
             sizeBytes: pdf.length,
           );
-      await ref.read(auditRepositoryProvider).record(
-        'scan.save',
-        '${strings.t(L.scanSaved)} · ${rendered.length}',
-      );
+      recordAudit(ref, 'scan.save',
+        '${strings.t(L.scanSaved)} · ${rendered.length}',);
       if (!mounted) return;
       showToast(context, strings.t(L.scanSaved));
       Navigator.of(context).pop();

@@ -24,6 +24,7 @@ import '../../domain/models/app_settings.dart';
 import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
+import '../common/audit_log.dart';
 
 /// Create an encrypted backup, or restore one. Both ask for a password that
 /// only the user knows: the app stores no copy of it and cannot recover it.
@@ -147,10 +148,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           subject: file.uri.pathSegments.last,
         ),
       );
-      await ref.read(auditRepositoryProvider).record(
-        'backup.create',
-        strings.t(L.auditBackupCreated),
-      );
+      recordAudit(ref, 'backup.create',
+        strings.t(L.auditBackupCreated),);
       if (!mounted) return;
       showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
     } catch (error) {
@@ -362,10 +361,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           subject: file.uri.pathSegments.last,
         ),
       );
-      await ref.read(auditRepositoryProvider).record(
-        'backup.exportJson',
-        strings.t(L.auditJsonExported),
-      );
+      recordAudit(ref, 'backup.exportJson',
+        strings.t(L.auditJsonExported),);
       if (!mounted) return;
       showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
     } catch (_) {
@@ -442,10 +439,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       );
       if (confirmed != true) return;
       await service.restoreJson(bytes: bytes);
-      await ref.read(auditRepositoryProvider).record(
-        'backup.importJson',
-        strings.t(L.auditJsonImported),
-      );
+      recordAudit(ref, 'backup.importJson',
+        strings.t(L.auditJsonImported),);
       if (!mounted) return;
       showToast(context, strings.t(L.backupRestored));
     } catch (_) {
@@ -527,10 +522,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       ref.invalidate(notesProvider);
       ref.invalidate(tasksProvider);
       ref.invalidate(settingsProvider);
-      await ref.read(auditRepositoryProvider).record(
-        'backup.restore',
-        strings.t(L.auditBackupRestored),
-      );
+      recordAudit(ref, 'backup.restore',
+        strings.t(L.auditBackupRestored),);
       if (!mounted) return;
       showToast(context, strings.t(L.backupRestored));
     } on BackupFormatException catch (error) {

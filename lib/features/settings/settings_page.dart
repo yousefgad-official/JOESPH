@@ -30,6 +30,7 @@ import 'text_size_control.dart';
 import 'audit_section.dart';
 import 'backup_section.dart';
 import '../common/toast.dart';
+import '../common/audit_log.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -344,10 +345,8 @@ class SettingsPage extends ConsumerWidget {
       ref.read(assistantKeyStoreProvider),
     ).run();
     await ref.read(categoryRepositoryProvider).ensureDefaults();
-    await ref.read(auditRepositoryProvider).record(
-      'data.deleteAll',
-      strings.t(L.auditAllDeleted),
-    );
+    recordAudit(ref, 'data.deleteAll',
+      strings.t(L.auditAllDeleted),);
     if (!context.mounted) return;
     showToast(context, strings.t('deletedItem'));
   }
@@ -436,10 +435,8 @@ class _LockSection extends ConsumerWidget {
       await ref.read(settingsRepositoryProvider).write(
         settings.copyWith(pinHash: lock.hash, pinSalt: lock.salt),
       );
-      await ref.read(auditRepositoryProvider).record(
-        'lock.set',
-        strings.t(L.auditLockSet),
-      );
+      recordAudit(ref, 'lock.set',
+        strings.t(L.auditLockSet),);
       if (context.mounted) showToast(context, strings.t(L.lockEnabled));
     }
     releaseControllers([pin, again]);
@@ -487,10 +484,8 @@ class _LockSection extends ConsumerWidget {
         await ref
             .read(settingsRepositoryProvider)
             .write(settings.copyWith(clearLock: true));
-        await ref.read(auditRepositoryProvider).record(
-          'lock.remove',
-          strings.t(L.auditLockRemoved),
-        );
+        recordAudit(ref, 'lock.remove',
+          strings.t(L.auditLockRemoved),);
         if (context.mounted) showToast(context, strings.t(L.lockDisabled));
       }
     }

@@ -1,0 +1,86 @@
+import 'dart:async';
+
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:joesph/app/app.dart';
+import 'package:joesph/app/providers.dart';
+import 'package:joesph/data/db/app_database.dart';
+import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/domain/repositories/audit_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// An audit trail that never answers, the way a disk under pressure does not.
+class _StuckAudit implements AuditRepository {
+  final Completer<void> _never = Completer<void>();
+
+  @override
+  Future<void> record(String kind, String detail) => _never.future;
+
+  @override
+  Stream<List<AuditEntry>> watchRecent({int limit = 100}) => const Stream.empty();
+
+  @override
+  Future<void> clear() async {}
+}
+
+/// The audit line records what happened; it does not make it happen. Awaiting
+/// it before closing the screen or showing the confirmation leaves the user
+/// with a saved row and no sign of it - and a second tap saves it again.
+void main() {
+  late AppDatabase db;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    await DriftCategoryRepository(db).ensureDefaults();
+  });
+
+  tearDown(() async => db.close());
+
+  testWidgets('setting the lock confirms even when the audit write never lands', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          splashDurationProvider.overrideWithValue(Duration.zero),
+          auditRepositoryProvider.overrideWithValue(_StuckAudit()),
+        ],
+        child: const JoesphApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الإعدادات').first);
+    await tester.pumpAndSettle();
+
+    final setPin = find.text('ضع رمز قفل').first;
+    await tester.ensureVisible(setPin);
+    await tester.pumpAndSettle();
+    await tester.tap(setPin);
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '1234');
+    await tester.enterText(fields.at(1), '1234');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text('القفل اتفعّل'),
+      findsOneWidget,
+      reason: 'the lock is set; the audit line hanging must not hide that',
+    );
+  });
+}
