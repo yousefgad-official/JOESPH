@@ -61,9 +61,12 @@ void main() {
     await tester.tap(find.text('الصلاة').first);
     await tester.pumpAndSettle();
 
-    final card = find.textContaining('الصلاة القادمة');
-    expect(card, findsWidgets, reason: 'the prayer card has to be on screen');
-
+    // Which line the card draws depends on the clock, so the clock is read
+    // before the card is looked for. Sunrise sits in the list but is not a
+    // prayer: the card reads «القادم · الشروق» for it and «الصلاة القادمة» for
+    // every prayer. Looking only for «الصلاة القادمة» made the run red between
+    // dawn and sunrise while the screen was right.
+    //
     // The city defaults are the ones the app opens with on a fresh install, so
     // the expected label comes from the same calculation the screen uses.
     final now = DateTime.now();
@@ -79,12 +82,31 @@ void main() {
         ? 'الشروق'
         : 'الظهر';
 
-    final text = tester.widget<Text>(card.first).data ?? '';
-    expect(
-      text,
-      contains(expected),
-      reason: 'at ${now.hour}:${now.minute} the next moment is $expected',
+    final card = find.textContaining(
+      expected == 'الشروق' ? 'القادم' : 'الصلاة القادمة',
     );
+    expect(
+      card,
+      findsWidgets,
+      reason:
+          'the prayer card has to be on screen, and at ${now.hour}:'
+          '${now.minute} it names $expected',
+    );
+
+    // The line that both names the next moment and carries the word the rule
+    // gives it. Picking the first match would let the times list answer for
+    // the card.
+    final lines = tester
+        .widgetList<Text>(card)
+        .where((widget) => (widget.data ?? '').contains(expected))
+        .toList();
+    expect(
+      lines,
+      isNotEmpty,
+      reason: 'at ${now.hour}:${now.minute} the next moment is $expected, and '
+          'no line on the screen says so',
+    );
+    final text = lines.first.data ?? '';
     // Sunrise is in the list, but it is not a prayer: the line must not call it
     // one, and every other moment must.
     if (expected == 'الشروق') {
