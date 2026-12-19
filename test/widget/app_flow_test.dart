@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:joesph/app/app.dart';
+import 'package:joesph/design/design.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
@@ -65,11 +66,13 @@ void main() {
       Directionality.of(tester.element(find.byType(Scaffold).first)),
       TextDirection.rtl,
     );
-    expect(find.text('إجمالي الرصيد'), findsOneWidget);
+    // The redesigned dashboard names the balance and the month's two sides
+    // with its own labels, and the shell draws its own bar and rail.
+    expect(find.text('الرصيد'), findsOneWidget);
     expect(find.text('دخل الشهر'), findsOneWidget);
     expect(find.text('مصروف الشهر'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(AppBottomBar), findsOneWidget);
+    expect(find.byType(AppSidebar), findsNothing);
   });
 
   testWidgets('records an expense end to end through the real UI', (
@@ -102,9 +105,9 @@ void main() {
   testWidgets('switches to the desktop shell on a wide window', (tester) async {
     await pumpApp(tester, size: const Size(1440, 900));
 
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('إجمالي الرصيد'), findsOneWidget);
+    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(AppBottomBar), findsNothing);
+    expect(find.text('الرصيد'), findsOneWidget);
   });
 
   testWidgets('rejects an empty amount instead of saving nothing', (
