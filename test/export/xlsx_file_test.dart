@@ -51,11 +51,34 @@ void main() {
     expect(sheet, isNot(contains('& ')));
   });
 
-  test('the sample workbook is written where a reader can open it', () {
-    writeSample();
-    final dir = Directory('/downloads');
-    if (!dir.existsSync()) return; // CI has no downloads folder.
-    expect(File('${dir.path}/joesph-export-sample.xlsx').existsSync(), isTrue);
+  test('the bytes on disk are a file a reader can open', () {
+    // A temporary folder exists in every environment - the build sandbox, CI
+    // and a desktop - so this writes and reads a real file everywhere instead
+    // of skipping where a particular path is missing.
+    final dir = Directory.systemTemp.createTempSync('joesph_export_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/sample.xlsx';
+
+    final bytes = buildXlsx(
+      sheetName: 'المعاملات',
+      header: const ['التاريخ', 'النوع', 'المبلغ'],
+      rows: const [
+        ['2026-12-05', 'مصروف', 2000],
+      ],
+    );
+    File(path).writeAsBytesSync(bytes);
+
+    final onDisk = File(path);
+    expect(onDisk.existsSync(), isTrue);
+    expect(onDisk.lengthSync(), bytes.length);
+    expect(onDisk.readAsBytesSync(), bytes);
+
+    // And what was written is still a readable package, not just bytes.
+    final archive = ZipDecoder().decodeBytes(onDisk.readAsBytesSync());
+    expect(
+      archive.files.map((f) => f.name),
+      contains('xl/worksheets/sheet1.xml'),
+    );
   });
 
   test('a value with markup characters is escaped, not injected', () {
@@ -74,22 +97,4 @@ void main() {
     );
     expect(sheet, contains('Ali &amp; Sons &lt;store&gt;'));
   });
-}
-
-// Writes one workbook to /downloads when that folder exists, so the file can
-// be opened by a real spreadsheet reader outside the test. On a machine with
-// no /downloads (CI) there is nothing to write and nothing to assert: the
-// test above already reads the package back in process.
-void writeSample() {
-  final bytes = buildXlsx(
-    sheetName: 'المعاملات',
-    header: const ['التاريخ', 'النوع', 'الحساب', 'المبلغ'],
-    rows: const [
-      ['2026-12-05', 'مصروف', 'المحفظة', 2000],
-      ['2026-12-06', 'دخل', 'البنك', 8500.5],
-    ],
-  );
-  final dir = Directory('/downloads');
-  if (!dir.existsSync()) return;
-  File('${dir.path}/joesph-export-sample.xlsx').writeAsBytesSync(bytes);
 }
