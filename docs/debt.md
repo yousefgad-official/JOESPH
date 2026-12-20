@@ -21,9 +21,9 @@ note runs through `Numerals`, and the unused threshold-choice chips were
 removed because they saved no setting. Budget alerts at 50%, 75%, 90% and 100%
 remain implemented by `BudgetAlertLevel`.
 
-The Arabic amount-entry hint now uses Arabic-Indic digits and the Arabic
-separator (`٠٫٠٠`), with a widget regression test in
-`test/widget/app_flow_test.dart`.
+The Arabic amount-entry hint now uses Arabic-Indic digits (`٠.٠٠`), while
+keeping the decimal point supported by the app font, with a widget regression
+test in `test/widget/app_flow_test.dart`.
 
 ## Test coverage that is known to be missing
 

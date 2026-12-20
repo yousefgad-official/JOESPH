@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final amount = tester.widget<TextField>(find.byType(TextField).first);
-    expect(amount.decoration?.hintText, '٠٫٠٠');
+    expect(amount.decoration?.hintText, '٠.٠٠');
   });
 
   testWidgets('switches to the desktop shell on a wide window', (tester) async {
