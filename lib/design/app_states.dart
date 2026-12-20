@@ -37,7 +37,8 @@ class AppEmptyState extends StatelessWidget {
         horizontal: Space.xl,
         vertical: compact ? Space.xl : Space.giant,
       ),
-      child: Column(
+      child: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -76,6 +77,7 @@ class AppEmptyState extends StatelessWidget {
             ),
           ],
         ],
+        ),
       ),
     );
   }
@@ -106,7 +108,8 @@ class AppErrorState extends StatelessWidget {
         horizontal: Space.xl,
         vertical: compact ? Space.xl : Space.giant,
       ),
-      child: Column(
+      child: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -143,6 +146,7 @@ class AppErrorState extends StatelessWidget {
             ),
           ],
         ],
+        ),
       ),
     );
   }
