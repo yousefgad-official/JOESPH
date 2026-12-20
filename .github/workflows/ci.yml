@@ -136,6 +136,29 @@ jobs:
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee signing-cert.txt
           grep -i 'SHA-256' signing-cert.txt
+      - name: Build the arm64-only APK
+        # The universal APK carries three architectures and comes out at 143 MB;
+        # the phone uses one of them. This build exists so the file that is
+        # actually handed to the phone is the smallest one that still installs,
+        # and it is built here rather than in a second job so it shares the same
+        # commit, the same signing key and the same warm Gradle cache as the
+        # proof build. Its size is printed, not estimated: the number in the
+        # report has to come from the file.
+        run: |
+          flutter build apk --release --split-per-abi --target-platform android-arm64
+          ls -l build/app/outputs/flutter-apk/
+          arm64=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          test -f "$arm64"
+          bytes=$(stat -c%s "$arm64")
+          echo "arm64 APK: $bytes bytes ($((bytes/1024/1024)) MiB)"
+          {
+            echo "### arm64-only APK"
+            echo ""
+            echo "- bytes: $bytes"
+            echo "- MiB: $((bytes/1024/1024))"
+            echo "- sha256: $(sha256sum "$arm64" | cut -d' ' -f1)"
+            echo "- commit: $(git rev-parse HEAD)"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -271,6 +294,7 @@ jobs:
           name: joesph-android
           path: |
             build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
             screenshots/
       - name: Checksum
         run: sha256sum build/app/outputs/flutter-apk/app-release.apk
