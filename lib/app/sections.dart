@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/keys.dart';
 import '../core/l10n/screens_strings.dart';
 
-/// The eight sections of JOESPH plus the home dashboard and settings.
+/// The navigable sections of JOESPH.
 enum AppSection {
   home,
   tasks,

@@ -609,7 +609,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               // The copy carries a Latin digit on purpose: the strings keep
               // Latin and the screen writes them in the interface's digits.
               Numerals.of(
-                Numerals.of(strings.t(L.autoBackupNote), isArabic: strings.isArabic),
+                strings.t(L.autoBackupNote),
                 isArabic: strings.isArabic,
               ),
               style: theme.textTheme.bodySmall?.copyWith(

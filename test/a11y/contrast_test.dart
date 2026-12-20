@@ -7,9 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/app/sections.dart';
-import 'package:joesph/core/l10n/app_strings.dart';
-import 'package:joesph/core/l10n/keys.dart';
-import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/core/theme/app_colors.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
@@ -59,6 +56,15 @@ Color? _paintedBehind(Element element) {
     return true;
   });
   return found;
+}
+
+class _FixedSection extends AppSectionNotifier {
+  _FixedSection(this.section);
+
+  final AppSection section;
+
+  @override
+  AppSection build() => section;
 }
 
 void main() {
@@ -181,62 +187,41 @@ void main() {
 
     final all = <String>[];
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            splashDurationProvider.overrideWithValue(Duration.zero),
-            adhkarLibraryProvider.overrideWith((ref) => chapters),
-            settingsProvider.overrideWith(
-              (ref) => Stream.value(
-                AppSettings(languageCode: 'ar', themeMode: mode),
-              ),
-            ),
-          ],
-          child: const JoesphApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final background = mode == ThemeMode.dark
-          ? JoesphColors.dark.bg
-          : JoesphColors.light.bg;
-      final found = <String>[];
-      final strings = tester.element(find.byType(Scaffold).first).strings;
-
-      // Home is where the app opens.
-      found.addAll(failures(tester, background).map((f) => 'home · $f'));
-
-      // Every other section opens from the الأدوات sheet, which is how a thumb
-      // reaches the ones the bar does not carry.
       for (final section in AppSection.values) {
-        if (section == AppSection.home) continue;
-        await tester.tap(find.text(strings.t(S.navTools)).last);
-        await tester.pumpAndSettle();
-        final row = find.text(strings.t(section.labelKey));
-        if (row.evaluate().isEmpty) {
-          await tester.scrollUntilVisible(
-            row,
-            200,
-            scrollable: find.byType(Scrollable).last,
-          );
-        }
-        await tester.tap(row.last);
-        await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              splashDurationProvider.overrideWithValue(Duration.zero),
+              adhkarLibraryProvider.overrideWith((ref) => chapters),
+              settingsProvider.overrideWith(
+                (ref) => Stream.value(
+                  AppSettings(languageCode: 'ar', themeMode: mode),
+                ),
+              ),
+              appSectionProvider.overrideWith(() => _FixedSection(section)),
+            ],
+            child: const JoesphApp(),
+          ),
+        );
+        // Use the same bounded pump as the screenshot harness: the prayer
+        // clock and audio player can keep periodic work alive.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
         for (var i = 0; i < 6; i++) {
           await tester.pump(const Duration(milliseconds: 120));
         }
-        found.addAll(
-          failures(tester, background).map((f) => '${section.name} · $f'),
-        );
-        // Back to home, so the next sheet opens over the same place.
-        await tester.tap(find.text(strings.t(L.navHome)).last);
-        await tester.pumpAndSettle();
-      }
 
-      all.addAll(
-        found.map((f) => '${mode == ThemeMode.dark ? 'dark' : 'light'} · $f'),
-      );
+        final background = mode == ThemeMode.dark
+            ? JoesphColors.dark.bg
+            : JoesphColors.light.bg;
+        all.addAll(
+          failures(
+            tester,
+            background,
+          ).map((failure) => '${mode.name} · ${section.name} · $failure'),
+        );
+      }
     }
 
     expect(all, isEmpty, reason: 'contrast failures:\n${all.join('\n')}');

@@ -15,9 +15,9 @@ The user decided there is no sync and no server. To keep that decision reversibl
 
 All amounts are `int` minor units. `Money` formats with Latin digits and the currency symbol and parses Arabic-Indic digits, Arabic separators and thousands separators.
 
-## Schema (v12)
+## Schema (v13)
 
-Thirty tables, added one version at a time. `AppDatabase.schemaVersion` is the
+Thirty-one tables, added one version at a time. `AppDatabase.schemaVersion` is the
 authority; this list is the map.
 
 **Money** `accounts`, `categories`, `transactions`, `budgets`, `txn_splits`
@@ -32,7 +32,7 @@ with the day of the month it was set for), `debts`, `savings_goals`.
 
 **Media and files** `media_items` (a local video with the second it was left
 at), `documents` (a file the app filed, and the page it was left on),
-`qr_scans`.
+`qr_scans`, `books` (a reading-library entry tied to a file on the device).
 
 **Health** `medications` (times of day, course dates, stock), `medication_logs`
 (one dose on one day), `habits`, `habit_logs`.
@@ -45,5 +45,5 @@ at), `documents` (a file the app filed, and the page it was left on),
 Foreign keys are enabled on open. Every version adds tables or nullable
 columns; nothing is dropped, so an upgrade from v1 keeps the money data. The
 upgrade path is declared in `AppDatabase.migration` and covered by
-`test/data/migration_test.dart`, which builds a real v1 file and a real v11
-file and opens them.
+`test/data/migration_test.dart`: it upgrades a v1 file, checks v11-to-v12 and
+v12-to-v13 migrations, and preserves existing data.

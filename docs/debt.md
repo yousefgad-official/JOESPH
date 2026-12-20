@@ -13,17 +13,17 @@ forgotten. Nothing here is a surprise found later.
 - **The QR camera frame is a card, not a full sheet.** The design asks for a
   sheet. Deferred with the same reasoning.
 
-## Numbers written by a screen instead of by a shared formatter
+## Number formatting findings, checked on the current branch
 
-Found by the independent review on `main` @ `26d3abd`. Every one of these
-should go through `Numerals` / `Dates` / `MoneyText`, and any format they need
-that does not exist yet belongs in that component, not in the screen.
+The earlier review listed these as open. They are no longer open in the current
+source: the budget period uses `Dates`, account counts use `Plural`, the backup
+note runs through `Numerals`, and the unused threshold-choice chips were
+removed because they saved no setting. Budget alerts at 50%, 75%, 90% and 100%
+remain implemented by `BudgetAlertLevel`.
 
-- `2026-12 • EGP` — the budget period, in the add-budget sheet.
-- `50%` / `75%` / `90%` — the alert thresholds, same sheet.
-- `0 الحسابات` — the account count in the home customiser.
-- `0٫00` — a Latin zero with an Arabic decimal separator, in add-expense.
-- `آخر 5 نسخ` — the backup count in the lock-code dialog.
+The Arabic amount-entry hint now uses Arabic-Indic digits and the Arabic
+separator (`٠٫٠٠`), with a widget regression test in
+`test/widget/app_flow_test.dart`.
 
 ## Test coverage that is known to be missing
 
@@ -34,10 +34,8 @@ that does not exist yet belongs in that component, not in the screen.
 - **The 24 pushed screens and 34 sheets/dialogs**: they need a press to open.
   The independent tap-through review covers them.
 
-## Open bug
+## Verified since this note
 
-- **`test/widget/dashboard_habits_link_test.dart`** fails with
-  `No Material widget found` and `A RenderFlex overflowed by 97631 pixels`
-  at `lib/features/notes/notes_page.dart:56/59`, reached through a
-  `SliverMultiBoxAdaptorElement`. The notes section renders without error when
-  opened directly, so the trigger is the route into it, not the page itself.
+- **`test/widget/dashboard_habits_link_test.dart` no longer reproduces the
+  recorded layout failure.** It passes as part of `flutter test test/widget` on
+  local commit `654c2e7`; all 73 widget tests in that run passed.

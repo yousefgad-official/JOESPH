@@ -10,9 +10,10 @@
 //
 //  - The 24 screens pushed with MaterialPageRoute (note, task, event and
 //    transaction editors, the adhkar chapter page, the reader, the media
-//    player). They need a tap to open, which a rendering test does not do;
-//    the independent tap-through review covers them by pressing every
-//    control on every screen.
+//    player). The Arabic amount-entry hint has a focused widget test in
+//    test/widget/app_flow_test.dart; the other pushed screens need a tap to
+//    open, which a rendering test does not do. The independent tap-through
+//    review covers them by pressing every control on every screen.
 //  - The 34 sheets and dialogs (the add sheet, the tools sheet, the home
 //    customiser, the pickers). Same reason.
 //  - Media and documents: the rows in the database point at files on disk,

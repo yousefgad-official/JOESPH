@@ -45,7 +45,10 @@ void main() {
     await db.close();
   });
 
-  Future<void> pumpApp(WidgetTester tester, {Size size = const Size(412, 915)}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Size size = const Size(412, 915),
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -107,6 +110,18 @@ void main() {
     expect(find.text('تم حفظ المعاملة.'), findsOneWidget);
     // The screen prints money in Arabic-Indic digits.
     expect(find.textContaining('١٥٠.٥٠'), findsWidgets);
+  });
+
+  testWidgets('shows the Arabic amount-entry hint in Arabic digits', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openSection(tester, 'المالية');
+    await tester.tap(find.text('حركة جديدة').first);
+    await tester.pumpAndSettle();
+
+    final amount = tester.widget<TextField>(find.byType(TextField).first);
+    expect(amount.decoration?.hintText, '٠٫٠٠');
   });
 
   testWidgets('switches to the desktop shell on a wide window', (tester) async {

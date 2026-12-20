@@ -214,7 +214,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                     ),
                     decoration: InputDecoration(
                       labelText: strings.t('amount'),
-                      hintText: strings.t('amountHint'),
+                      hintText: strings.isArabic
+                          ? Numerals.arabic(strings.t('amountHint'))
+                                .replaceAll('.', '٫')
+                          : strings.t('amountHint'),
                       // The field shows the same symbol every other screen
                       // shows, not the ISO code: EGP250 reads as a code glued
                       // to a number, ج.م 250 reads as money.
