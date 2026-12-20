@@ -11,6 +11,7 @@ import 'package:joesph/app/providers.dart';
 import 'package:joesph/domain/models/note.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
 import 'package:joesph/core/scanner/scan_pdf.dart';
@@ -296,6 +297,21 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
   );
 }
 
+Future<void> _dismissNotificationPermissionPrompt(WidgetTester tester) async {
+  final strings = AppStrings(const Locale('ar'));
+  final title = find.text(strings.t(S.notificationPermissionTitle));
+  if (title.evaluate().isEmpty) return;
+
+  expect(
+    find.text(strings.t(S.notificationPermissionBody)),
+    findsOneWidget,
+    reason: 'the first-run notification explanation should be shown',
+  );
+  await tester.tap(find.text(strings.t(S.notificationPermissionLater)));
+  await tester.pumpAndSettle();
+  expect(title, findsNothing);
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -304,6 +320,7 @@ void main() {
     _skippedLabels.clear();
     await app.main();
     await tester.pumpAndSettle(const Duration(seconds: 30));
+    await _dismissNotificationPermissionPrompt(tester);
 
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
