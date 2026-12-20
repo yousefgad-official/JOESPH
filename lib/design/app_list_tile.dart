@@ -50,77 +50,100 @@ class AppListTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
 
-    final row = Row(
-      children: [
-        if (leading != null)
-          leading!
-        else if (icon != null)
-          Container(
-            width: dense ? 34 : 40,
-            height: dense ? 34 : 40,
-            decoration: BoxDecoration(
-              color: iconBackground ?? c.surfaceAlt,
-              borderRadius: BorderRadius.circular(Radii.sm),
-            ),
-            child: Icon(
-              icon,
-              size: dense ? 17 : 19,
-              color: iconColor ?? c.textSecondary,
-            ),
-          ),
-        if (leading != null || icon != null) const SizedBox(width: Space.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
+    // The row is measured so the trailing widget can be capped at a share of
+    // it. Unbounded, a long amount at text size 1.8 took the whole row: the
+    // title collapsed to zero width and the amount ran 11 px off the screen.
+    // Below the cap nothing changes, which is every row at the normal size.
+    final row = LayoutBuilder(
+      builder: (context, constraints) {
+        final trailingCap = constraints.maxWidth.isFinite
+            ? constraints.maxWidth * 0.55
+            : double.infinity;
+        return Row(
+          children: [
+            if (leading != null)
+              leading!
+            else if (icon != null)
+              Container(
+                width: dense ? 34 : 40,
+                height: dense ? 34 : 40,
+                decoration: BoxDecoration(
+                  color: iconBackground ?? c.surfaceAlt,
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                ),
+                child: Icon(
+                  icon,
+                  size: dense ? 17 : 19,
+                  color: iconColor ?? c.textSecondary,
+                ),
+              ),
+            if (leading != null || icon != null) const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
-                    child: Text(
-                      title,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.titleSmall?.copyWith(
+                            fontSize: dense ? 14 : 15,
+                            decoration: titleStrike
+                                ? TextDecoration.lineThrough
+                                : null,
+                            color: titleStrike ? c.textTertiary : c.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (badge != null) ...[
+                        const SizedBox(width: Space.s),
+                        badge!,
+                      ],
+                    ],
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall?.copyWith(
-                        fontSize: dense ? 14 : 15,
-                        decoration: titleStrike
-                            ? TextDecoration.lineThrough
-                            : null,
-                        color: titleStrike ? c.textTertiary : c.textPrimary,
-                      ),
+                      style: text.bodySmall?.copyWith(color: c.textSecondary),
                     ),
-                  ),
-                  if (badge != null) ...[
-                    const SizedBox(width: Space.s),
-                    badge!,
                   ],
                 ],
               ),
-              if (subtitle != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: c.textSecondary),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
-        if (showChevron)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: Space.s),
-            child: Icon(
-              rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-              // Pinned, because the glyph mirrors itself under RTL.
-              textDirection: TextDirection.ltr,
-              size: 20,
-              color: c.textTertiary,
             ),
-          ),
-      ],
+            if (trailing != null) ...[
+              const SizedBox(width: Space.s),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: trailingCap),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: trailing!,
+                ),
+              ),
+            ],
+            if (showChevron)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.s),
+                child: Icon(
+                  rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  // Pinned, because the glyph mirrors itself under RTL.
+                  textDirection: TextDirection.ltr,
+                  size: 20,
+                  color: c.textTertiary,
+                ),
+              ),
+          ],
+        );
+      },
     );
 
     if (onTap == null && onLongPress == null) {

@@ -121,31 +121,30 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     );
 
     final body = <Widget>[
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        // Room after the last chip: without it the row ends flush against the
-        // screen edge and a chip cut in half reads as a broken layout instead
-        // of a row that scrolls.
-        padding: const EdgeInsetsDirectional.only(end: Space.l),
-        child: Row(
-          children: [
-            for (final view in const [
-              TaskView.all,
-              TaskView.today,
-              TaskView.overdue,
-              TaskView.completed,
-            ]) ...[
-              AppChip(
-                label: _viewLabel(s, view),
-                selected: query.view == view,
-                onTap: () => ref
-                    .read(tasksQueryProvider.notifier)
-                    .set(query.copyWith(view: view)),
-              ),
-              const SizedBox(width: Space.s),
-            ],
-          ],
-        ),
+      // A Wrap, not a row that scrolls sideways. At the system text size 1.8
+      // the four filters came to more than the width of a 393 screen, and the
+      // row started at its first chip: «متأخرة» landed at x = -149 and «خلصت»
+      // at -285, off the left edge in RTL, where they cannot be seen or tapped.
+      // Wrapping puts every filter on screen at any text size; the cost is a
+      // second line on the screens that need it.
+      Wrap(
+        spacing: Space.s,
+        runSpacing: Space.s,
+        children: [
+          for (final view in const [
+            TaskView.all,
+            TaskView.today,
+            TaskView.overdue,
+            TaskView.completed,
+          ])
+            AppChip(
+              label: _viewLabel(s, view),
+              selected: query.view == view,
+              onTap: () => ref
+                  .read(tasksQueryProvider.notifier)
+                  .set(query.copyWith(view: view)),
+            ),
+        ],
       ),
       if (_searching) ...[
         const SizedBox(height: Space.m),

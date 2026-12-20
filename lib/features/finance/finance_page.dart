@@ -487,11 +487,18 @@ class _BalanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                s.t(S.finTotalBalance),
-                style: text.labelMedium?.copyWith(color: muted),
+              // The label takes the width the eye button leaves instead of
+              // sitting beside a Spacer: at text size 1.8 the label plus the
+              // button came to 328.7 against 319 available, and the row
+              // overflowed by 9.7 pixels.
+              Expanded(
+                child: Text(
+                  s.t(S.finTotalBalance),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.labelMedium?.copyWith(color: muted),
+                ),
               ),
-              const Spacer(),
               AppIconButton(
                 icon: hidden
                     ? Icons.visibility_off_outlined
