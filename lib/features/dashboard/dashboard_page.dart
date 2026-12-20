@@ -118,6 +118,7 @@ class DashboardPage extends ConsumerWidget {
       subtitle:
           '${Numerals.of(Dates.fullDate(now, locale), isArabic: strings.isArabic)}'
           ' • ${strings.t('homeSubtitle')}',
+      actionsBesideTitle: true,
       actions: [
         IconButton(
           tooltip: strings.t(L.customizeHome),

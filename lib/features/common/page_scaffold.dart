@@ -13,6 +13,7 @@ class PageScaffold extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.actions = const <Widget>[],
+    this.actionsBesideTitle = false,
     this.leading,
     required this.child,
     this.maxContentWidth = 1180,
@@ -21,6 +22,10 @@ class PageScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
   final List<Widget> actions;
+
+  /// Keeps the actions on the title row, with the subtitle beneath it.
+  /// Used by the dashboard for its compact greeting header.
+  final bool actionsBesideTitle;
 
   /// Shown before the title, for a screen that is not one of the tabs and
   /// needs a way back. Null everywhere else, and then the header is exactly
@@ -42,11 +47,34 @@ class PageScaffold extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // On a phone the actions go under the title instead of beside
-                // it: sharing one row squeezed the title until every word
-                // wrapped, which looked broken.
-                if (MediaQuery.sizeOf(context).width < 620 &&
+                if (actionsBesideTitle && actions.isNotEmpty) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _titleLine(
+                          theme,
+                          control: _leadingControl(context),
+                        ),
+                      ),
+                      const SizedBox(width: Space.l),
+                      ...actions,
+                    ],
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      subtitle!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ] else if (MediaQuery.sizeOf(context).width < 620 &&
                     actions.isNotEmpty) ...[
+                  // Most phone pages keep actions under the title so the title
+                  // can use the full width. The dashboard opts into an inline
+                  // row because its greeting and quick controls are compact.
                   _titled(theme, context),
                   const SizedBox(height: Space.m),
                   Wrap(
@@ -71,39 +99,25 @@ class PageScaffold extends StatelessWidget {
     );
   }
 
-  Widget _titled(ThemeData theme, BuildContext context) {
+  Widget _titled(ThemeData theme, BuildContext context) => _titleBlock(
+    theme,
+    control: _leadingControl(context),
+  );
+
+  Widget? _leadingControl(BuildContext context) {
     final back = SectionBack.maybeOf(context);
-    final resolved =
-        leading ?? (back == null ? null : AppBackButton(onPressed: back));
-    return _titleBlock(theme, control: resolved);
+    return leading ?? (back == null ? null : AppBackButton(onPressed: back));
   }
 
-  /// The title, the subtitle, and an optional control before the title.
+  /// The title line, subtitle, and optional control before the title.
   ///
-  /// There is one place that draws the header: a control sits beside the title
-  /// line, so the subtitle keeps its full width.
-  ///
-  /// The control decides the header's height. It used to sit in a [Stack] sized
-  /// by the title line alone (28 at the theme's headline size), which cut the
-  /// bottom off every control taller than that: the 44 back button lost 16
-  /// points on every section page, and the 40 logo on the dashboard lost 12.
-  /// A row grows to the control instead of clipping it.
+  /// A row grows to the control instead of clipping it. The dashboard can also
+  /// place that line beside its actions without moving the subtitle into their
+  /// hit targets.
   Widget _titleBlock(ThemeData theme, {Widget? control}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (control == null)
-        Text(title, style: theme.textTheme.headlineSmall)
-      else
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            control,
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Text(title, style: theme.textTheme.headlineSmall),
-            ),
-          ],
-        ),
+      _titleLine(theme, control: control),
       if (subtitle != null) ...[
         const SizedBox(height: 2),
         Text(
@@ -115,4 +129,20 @@ class PageScaffold extends StatelessWidget {
       ],
     ],
   );
+
+  Widget _titleLine(ThemeData theme, {Widget? control}) {
+    if (control == null) {
+      return Text(title, style: theme.textTheme.headlineSmall);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        control,
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Text(title, style: theme.textTheme.headlineSmall),
+        ),
+      ],
+    );
+  }
 }

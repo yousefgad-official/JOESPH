@@ -222,6 +222,60 @@ Uint8List sampleScanPage({int width = 420, int height = 560}) {
   return Uint8List.fromList(img.encodePng(image));
 }
 
+void _assertDashboardHeaderLayout(WidgetTester tester) {
+  final strings = AppStrings(const Locale('ar'));
+  final now = DateTime.now();
+  late final String greetingKey;
+  if (now.hour < 12) {
+    greetingKey = 'greetingMorning';
+  } else if (now.hour < 17) {
+    greetingKey = 'greetingAfternoon';
+  } else {
+    greetingKey = 'greetingEvening';
+  }
+  final greeting = find.text(strings.t(greetingKey));
+  final settings = find.byIcon(Icons.settings_outlined);
+  final customize = find.byIcon(Icons.dashboard_customize_outlined);
+  final subtitle = find.textContaining(strings.t('homeSubtitle'));
+
+  expect(greeting, findsOneWidget);
+  expect(settings, findsOneWidget);
+  expect(customize, findsOneWidget);
+  expect(subtitle, findsOneWidget);
+
+  final greetingRect = tester.getRect(greeting);
+  final settingsRect = tester.getRect(settings);
+  final customizeRect = tester.getRect(customize);
+  final subtitleRect = tester.getRect(subtitle);
+
+  // In Arabic RTL, both controls stay to the left of the greeting and share
+  // its vertical center. Keep the minimum 16 px gap at the title boundary.
+  final rightmostIcon = settingsRect.right > customizeRect.right
+      ? settingsRect.right
+      : customizeRect.right;
+  expect(
+    greetingRect.left - rightmostIcon,
+    greaterThanOrEqualTo(16),
+    reason: 'dashboard actions need at least 16 px before the greeting',
+  );
+  expect(
+    (settingsRect.center.dy - greetingRect.center.dy).abs(),
+    lessThanOrEqualTo(1),
+  );
+  expect(
+    (customizeRect.center.dy - greetingRect.center.dy).abs(),
+    lessThanOrEqualTo(1),
+  );
+  final iconBottom = settingsRect.bottom > customizeRect.bottom
+      ? settingsRect.bottom
+      : customizeRect.bottom;
+  expect(
+    subtitleRect.top - iconBottom,
+    greaterThanOrEqualTo(16),
+    reason: 'dashboard icons need at least 16 px above the date subtitle',
+  );
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -233,6 +287,8 @@ void main() {
 
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
+    _assertDashboardHeaderLayout(tester);
+    await binding.takeScreenshot('android-01-dashboard-header');
 
     // The app's own provider container, so the test drives the same
     // repositories the screens use.
