@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 final _blockedGlyphs = <int>{0x1F416, 0x1F415, 0x1F43D, 0x1F417};
 final _blockedTerms = <String>[
-  'p' + 'ig',
-  'pigg' + 'y',
-  'bo' + 'ar',
+  'p' 'ig',
+  'pigg' 'y',
+  'bo' 'ar',
   String.fromCharCodes([0x062E, 0x0646, 0x0632, 0x064A, 0x0631]),
   String.fromCharCodes([
     0x062E,
