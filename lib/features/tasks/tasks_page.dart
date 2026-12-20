@@ -128,6 +128,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       // Wrapping puts every filter on screen at any text size; the cost is a
       // second line on the screens that need it.
       Wrap(
+        // Centred, so a second run reads as a row of filters rather than one
+        // chip stranded on the right edge.
+        alignment: WrapAlignment.center,
         spacing: Space.s,
         runSpacing: Space.s,
         children: [
