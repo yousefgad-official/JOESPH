@@ -2,12 +2,14 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:joesph/app/app.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/design/design.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_account_repository.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
 import 'package:joesph/domain/models/account.dart';
+import 'package:joesph/features/common/page_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The shell keeps five tabs; every other section is behind the tools sheet.
@@ -86,6 +88,43 @@ void main() {
     expect(find.text('مصروف الشهر'), findsOneWidget);
     expect(find.byType(AppBottomBar), findsOneWidget);
     expect(find.byType(AppSidebar), findsNothing);
+  });
+
+  testWidgets('dashboard header actions stay left of the greeting', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    final page = find.byType(PageScaffold);
+    final greeting = find.text(
+      const AppStrings(Locale('ar')).t('greetingMorning'),
+    );
+    final settings = find.descendant(
+      of: page,
+      matching: find.byIcon(Icons.settings_outlined),
+    );
+    final customize = find.descendant(
+      of: page,
+      matching: find.byIcon(Icons.dashboard_customize_outlined),
+    );
+    expect(page, findsOneWidget);
+    expect(greeting, findsOneWidget);
+    expect(settings, findsOneWidget);
+    expect(customize, findsOneWidget);
+
+    final greetingRect = tester.getRect(greeting);
+    final settingsRect = tester.getRect(settings);
+    final customizeRect = tester.getRect(customize);
+    expect(settingsRect.left, lessThan(customizeRect.left));
+    expect(customizeRect.right, lessThan(greetingRect.left));
+    expect(
+      (settingsRect.center.dy - greetingRect.center.dy).abs(),
+      lessThanOrEqualTo(1),
+    );
+    expect(
+      (customizeRect.center.dy - greetingRect.center.dy).abs(),
+      lessThanOrEqualTo(1),
+    );
   });
 
   testWidgets('records an expense end to end through the real UI', (

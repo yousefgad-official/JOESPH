@@ -15,6 +15,7 @@ import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
 import 'package:joesph/core/scanner/scan_pdf.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:joesph/features/common/page_scaffold.dart';
 import 'package:joesph/features/documents/pdf_reader_page.dart';
 import 'package:joesph/features/documents/scanner_page.dart';
 import 'package:pdfx/pdfx.dart';
@@ -234,8 +235,21 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
     greetingKey = 'greetingEvening';
   }
   final greeting = find.text(strings.t(greetingKey));
-  final settings = find.byIcon(Icons.settings_outlined);
-  final customize = find.byIcon(Icons.dashboard_customize_outlined);
+  // The app shell can also show a notification-permission banner with its own
+  // settings shortcut. Count only controls inside the dashboard PageScaffold,
+  // so this assertion tests the header, not another valid settings action.
+  final page = find.ancestor(
+    of: greeting,
+    matching: find.byType(PageScaffold),
+  );
+  final settings = find.descendant(
+    of: page,
+    matching: find.byIcon(Icons.settings_outlined),
+  );
+  final customize = find.descendant(
+    of: page,
+    matching: find.byIcon(Icons.dashboard_customize_outlined),
+  );
   final subtitle = find.textContaining(strings.t('homeSubtitle'));
 
   expect(greeting, findsOneWidget);
@@ -248,8 +262,14 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
   final customizeRect = tester.getRect(customize);
   final subtitleRect = tester.getRect(subtitle);
 
-  // In Arabic RTL, both controls stay to the left of the greeting and share
-  // its vertical center. Keep the minimum 16 px gap at the title boundary.
+  // In Arabic RTL, settings is the leftmost action, followed by the home
+  // customizer; both stay left of the greeting and share its vertical center.
+  expect(
+    settingsRect.left,
+    lessThan(customizeRect.left),
+    reason: 'the settings gear stays to the left of the grid action',
+  );
+  // Keep the minimum 16 px gap at the title boundary.
   final rightmostIcon = settingsRect.right > customizeRect.right
       ? settingsRect.right
       : customizeRect.right;
