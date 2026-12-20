@@ -128,9 +128,14 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       // Wrapping puts every filter on screen at any text size; the cost is a
       // second line on the screens that need it.
       Wrap(
-        // Centred, so a second run reads as a row of filters rather than one
-        // chip stranded on the right edge.
-        alignment: WrapAlignment.center,
+        // Centred once the text is large enough to wrap, so a second run reads
+        // as part of the same set instead of one chip stranded on the edge. At
+        // the normal size the four fit on one line and the run starts at the
+        // leading edge, which is the layout the screen was designed with: the
+        // four tasks goldens are unchanged by this commit.
+        alignment: MediaQuery.textScalerOf(context).scale(1) >= 1.5
+            ? WrapAlignment.center
+            : WrapAlignment.start,
         spacing: Space.s,
         runSpacing: Space.s,
         children: [

@@ -81,6 +81,37 @@ class DashboardPage extends ConsumerWidget {
     final monthSpentMinor = ref.watch(monthTotalsProvider).expenseMinor;
     final colors = context.colors;
 
+    // The system text size, as a factor. Linear scalers answer exactly; a
+    // non-linear one (Android 14 and later) is measured on a 1-point font,
+    // which is close enough to place the boundary at 1.5.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final stackedStats = textScale >= 1.5;
+
+    final balanceTile = AppStatTile(
+      label: strings.t(S.dashBalance),
+      value: Numerals.of(
+        Money(balanceMinor, money).format(languageCode: locale),
+        isArabic: strings.isArabic,
+      ),
+      caption: strings.t(S.dashBalanceOpening),
+      icon: Icons.account_balance_wallet_outlined,
+      tone: colors.brand,
+      valueMinScale: stackedStats ? 0.85 : 1.0,
+      onTap: () => onNavigate(AppSection.finance),
+    );
+    final spentTile = AppStatTile(
+      label: strings.t(S.dashSpent),
+      value: Numerals.of(
+        Money(monthSpentMinor, money).format(languageCode: locale),
+        isArabic: strings.isArabic,
+      ),
+      caption: Dates.monthShort(now, locale),
+      icon: Icons.south_west_rounded,
+      tone: colors.accent,
+      valueMinScale: stackedStats ? 0.85 : 1.0,
+      onTap: () => onNavigate(AppSection.finance),
+    );
+
     return PageScaffold(
       leading: const BrandLogo(size: 40),
       title: _greetingKey(now, strings),
@@ -113,37 +144,27 @@ class DashboardPage extends ConsumerWidget {
             streak: streak,
           ),
           const SizedBox(height: Space.m),
-          Row(
-            children: [
-              Expanded(
-                child: AppStatTile(
-                  label: strings.t(S.dashBalance),
-                  value: Numerals.of(
-                    Money(balanceMinor, money).format(languageCode: locale),
-                    isArabic: strings.isArabic,
-                  ),
-                  caption: strings.t(S.dashBalanceOpening),
-                  icon: Icons.account_balance_wallet_outlined,
-                  tone: colors.brand,
-                  onTap: () => onNavigate(AppSection.finance),
-                ),
-              ),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: AppStatTile(
-                  label: strings.t(S.dashSpent),
-                  value: Numerals.of(
-                    Money(monthSpentMinor, money).format(languageCode: locale),
-                    isArabic: strings.isArabic,
-                  ),
-                  caption: Dates.monthShort(now, locale),
-                  icon: Icons.south_west_rounded,
-                  tone: colors.accent,
-                  onTap: () => onNavigate(AppSection.finance),
-                ),
-              ),
-            ],
-          ),
+          // Two cards side by side hold an amount in half a screen, and at a
+          // large text size the amount was drawn at 0.55 of its normal size to
+          // fit - a smaller number than the one the user turned the text size
+          // up to escape. From 1.5 they stack, each on the full width, and the
+          // value stops shrinking at 0.85 of the requested size.
+          if (stackedStats)
+            Column(
+              children: [
+                balanceTile,
+                const SizedBox(height: Space.s),
+                spentTile,
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(child: balanceTile),
+                const SizedBox(width: Space.s),
+                Expanded(child: spentTile),
+              ],
+            ),
           const SizedBox(height: Space.l),
           _quickActions(context),
           const SizedBox(height: Space.l),

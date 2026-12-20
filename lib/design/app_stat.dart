@@ -18,6 +18,7 @@ class AppStatTile extends StatelessWidget {
     this.tone,
     this.onTap,
     this.compact = false,
+    this.valueMinScale = 1.0,
   });
 
   final String label;
@@ -31,6 +32,13 @@ class AppStatTile extends StatelessWidget {
   final Color? tone;
   final VoidCallback? onTap;
   final bool compact;
+
+  /// The smallest share of the requested text size the value may be drawn at.
+  /// The default, 1.0, keeps the old behaviour: the value shrinks as far as the
+  /// box needs, which at a large text size drew a balance at 0.55 of its normal
+  /// size - smaller than the size the user asked to get away from. Set below 1
+  /// and the value stops at that share and takes a second line instead.
+  final double valueMinScale;
 
   @override
   Widget build(BuildContext context) {
@@ -72,17 +80,41 @@ class AppStatTile extends StatelessWidget {
           ],
         ),
         SizedBox(height: compact ? Space.s : Space.m),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: (compact ? text.titleLarge : text.headlineMedium)?.copyWith(
-              fontWeight: FontWeight.w700,
+        if (valueMinScale < 1.0)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // FittedBox gives its child the width the child asks for and then
+              // scales it down to fit, so a child capped at width / floor can
+              // never be scaled below the floor: it wraps instead.
+              final cap = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth / valueMinScale
+                  : double.infinity;
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: cap),
+                  child: Text(
+                    value,
+                    maxLines: 2,
+                    style: (compact ? text.titleLarge : text.headlineMedium)
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              );
+            },
+          )
+        else
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: (compact ? text.titleLarge : text.headlineMedium)
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
-        ),
         if (caption != null || delta != null) ...[
           const SizedBox(height: 6),
           Row(

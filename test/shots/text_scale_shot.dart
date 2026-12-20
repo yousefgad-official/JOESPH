@@ -193,4 +193,14 @@ void main() {
   testWidgets('tasks at 1.0', (t) async {
     await shoot(t, AppSection.tasks, 'scale-tasks-100', 1.0);
   });
+  for (final (scale, label) in const [
+    (1.3, '130'),
+    (1.5, '150'),
+    (1.8, '180'),
+    (2.0, '200'),
+  ]) {
+    testWidgets('home at $scale', (t) async {
+      await shoot(t, AppSection.home, 'scale-home-$label', scale);
+    });
+  }
 }
