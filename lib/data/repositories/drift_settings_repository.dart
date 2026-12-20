@@ -39,6 +39,8 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyAutoBackupDays = 'auto_backup_days';
   static const _keyAutoBackupLast = 'auto_backup_last';
   static const _keyAutoBackupPath = 'auto_backup_path';
+  static const _keyNotificationPermissionPrompted =
+      'notification_permission_prompted';
 
   @override
   Stream<AppSettings> watch() {
@@ -119,6 +121,10 @@ class DriftSettingsRepository implements SettingsRepository {
         SettingsEntriesCompanion.insert(
           key: _keyAutoBackupPath,
           value: settings.autoBackupPath ?? '',
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyNotificationPermissionPrompted,
+          value: settings.notificationPermissionPrompted ? '1' : '0',
         ),
         if (settings.pinHash != null && settings.pinSalt != null) ...[
           SettingsEntriesCompanion.insert(
@@ -218,10 +224,8 @@ class DriftSettingsRepository implements SettingsRepository {
       themeMode: themeMode,
       currency: map[_keyCurrency] ?? 'EGP',
       prayerCity: map[_keyPrayerCity] ?? 'المنصورة',
-      prayerLatitude:
-          double.tryParse(map[_keyPrayerLat] ?? '') ?? 31.0409,
-      prayerLongitude:
-          double.tryParse(map[_keyPrayerLng] ?? '') ?? 31.3785,
+      prayerLatitude: double.tryParse(map[_keyPrayerLat] ?? '') ?? 31.0409,
+      prayerLongitude: double.tryParse(map[_keyPrayerLng] ?? '') ?? 31.3785,
       prayerMethodIndex: int.tryParse(map[_keyPrayerMethod] ?? '') ?? 0,
       pinHash: map[_keyPinHash],
       pinSalt: map[_keyPinSalt],
@@ -234,12 +238,13 @@ class DriftSettingsRepository implements SettingsRepository {
       adhkarReminders: map[_keyAdhkarReminders] != '0',
       biometricEnabled: map[_keyBiometric] == '1',
       autoBackupEnabled: map[_keyAutoBackup] == '1',
-      autoBackupEveryDays:
-          int.tryParse(map[_keyAutoBackupDays] ?? '') ?? 3,
+      autoBackupEveryDays: int.tryParse(map[_keyAutoBackupDays] ?? '') ?? 3,
       lastAutoBackupAt: DateTime.tryParse(map[_keyAutoBackupLast] ?? ''),
       autoBackupPath: (map[_keyAutoBackupPath] ?? '').isEmpty
           ? null
           : map[_keyAutoBackupPath],
+      notificationPermissionPrompted:
+          map[_keyNotificationPermissionPrompted] == '1',
     );
   }
 }

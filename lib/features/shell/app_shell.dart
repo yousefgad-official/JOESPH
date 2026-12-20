@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +10,7 @@ import '../../app/sections.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/app_card.dart';
@@ -17,6 +21,7 @@ import '../assistant/assistant_page.dart';
 import '../search/search_page.dart';
 import '../calendar/calendar_page.dart';
 import '../calendar/event_editor_page.dart';
+import '../common/notification_permission_notice.dart';
 import '../dashboard/dashboard_page.dart';
 import '../documents/documents_section.dart';
 import '../finance/budget_alert_watcher.dart';
@@ -53,7 +58,61 @@ class _AppShellState extends ConsumerState<AppShell> {
     // quietly, after the first frame. A failure here never stops the app.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StorageMigration(ref.read(databaseProvider)).runOnce();
+      unawaited(_maybeRequestNotificationsOnce());
     });
+  }
+
+  Future<void> _maybeRequestNotificationsOnce() async {
+    if (!Platform.isAndroid) return;
+    final repository = ref.read(settingsRepositoryProvider);
+    try {
+      final settings = await repository.read();
+      if (settings.notificationPermissionPrompted) return;
+
+      await NotificationService.initialize().timeout(
+        const Duration(seconds: 20),
+      );
+      final permissions = await NotificationService.check();
+      if (permissions.notificationsGranted) {
+        await repository.write(
+          settings.copyWith(notificationPermissionPrompted: true),
+        );
+        return;
+      }
+      if (!mounted) return;
+
+      final strings = context.strings;
+      final enable = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.notifications_active_outlined),
+          title: Text(strings.t(S.notificationPermissionTitle)),
+          content: Text(strings.t(S.notificationPermissionBody)),
+          actions: [
+            TextButton.icon(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              icon: const Icon(Icons.schedule_outlined),
+              label: Text(strings.t(S.notificationPermissionLater)),
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: Text(strings.t(S.notificationPermissionEnable)),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      await repository.write(
+        settings.copyWith(notificationPermissionPrompted: true),
+      );
+      if (enable == true) {
+        await NotificationService.requestNotificationsOnly();
+      }
+    } catch (error) {
+      debugPrint('JOESPH notification permission prompt failed: $error');
+    }
   }
 
   void _select(AppSection section) {
@@ -133,7 +192,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onOpenTools: _openMore,
                 child: withBack,
               );
-        return BudgetAlertWatcher(child: shell);
+        return NotificationPermissionNotice(
+          banner: true,
+          child: BudgetAlertWatcher(child: shell),
+        );
       },
     );
   }

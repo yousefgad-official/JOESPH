@@ -140,9 +140,10 @@ class NotificationService {
 
   static AndroidFlutterLocalNotificationsPlugin? get _android =>
       defaultTargetPlatform == TargetPlatform.android
-      ? _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
+      ? _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
       : null;
 
   static Future<ReminderPermissions> check() async {
@@ -170,6 +171,23 @@ class NotificationService {
       await android?.requestExactAlarmsPermission();
     }
     return check();
+  }
+
+  /// Requests only runtime notification permission. First-run consent must not
+  /// also ask for exact-alarm access, which is a separate Android setting.
+  static Future<ReminderPermissions> requestNotificationsOnly() async {
+    if (Platform.isAndroid) {
+      await initialize();
+      await _android?.requestNotificationsPermission();
+    }
+    return check();
+  }
+
+  /// Opens this app's notification-specific system settings page.
+  static Future<bool> openNotificationSettings() async {
+    if (!Platform.isAndroid) return false;
+    await initialize();
+    return await _plugin.openAppNotificationSettings() ?? false;
   }
 
   static Future<void> scheduleEventReminder({

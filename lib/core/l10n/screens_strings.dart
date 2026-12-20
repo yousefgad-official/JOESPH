@@ -37,6 +37,15 @@ class S {
   static const setAccount = 'setAccount';
   static const setAgentPerms = 'setAgentPerms';
   static const setNotifications = 'setNotifications';
+  static const notificationPermissionTitle = 'notificationPermissionTitle';
+  static const notificationPermissionBody = 'notificationPermissionBody';
+  static const notificationPermissionEnabled = 'notificationPermissionEnabled';
+  static const notificationPermissionDisabled =
+      'notificationPermissionDisabled';
+  static const notificationPermissionEnable = 'notificationPermissionEnable';
+  static const notificationPermissionLater = 'notificationPermissionLater';
+  static const notificationPermissionSettings =
+      'notificationPermissionSettings';
   static const setLanguage = 'setLanguage';
   static const setAppearance = 'setAppearance';
   static const setSecurity = 'setSecurity';
@@ -239,6 +248,14 @@ const Map<String, String> screensAr = {
   S.setAccount: 'الحساب الشخصي',
   S.setAgentPerms: 'صلاحيات الوكيل',
   S.setNotifications: 'الإشعارات',
+  S.notificationPermissionTitle: 'إشعارات التذكيرات',
+  S.notificationPermissionBody: 'اسمح لـ JOESPH بإرسال التذكيرات التي تضبطها، مثل الدواء والصلاة والمواعيد. تقدر تغيّر الإذن في أي وقت.',
+  S.notificationPermissionEnabled: 'إذن إشعارات التطبيق مفعّل.',
+  S.notificationPermissionDisabled:
+      'إذن الإشعارات مقفول، فالتذكيرات مش هتوصلك.',
+  S.notificationPermissionEnable: 'فعّل الإشعارات',
+  S.notificationPermissionLater: 'لاحقًا',
+  S.notificationPermissionSettings: 'إعدادات الإشعارات',
   S.setLanguage: 'اللغة',
   S.setAppearance: 'المظهر',
   S.setSecurity: 'الأمان والخصوصية',
@@ -378,7 +395,8 @@ const Map<String, String> screensAr = {
 
   S.aiTitle: 'المساعد الذكي',
   S.aiEmptyTitle: 'المساعد مش مفعّل',
-  S.aiEmptyBody: 'ضيف مفتاح المزوّد من الإعدادات، والمساعد هيشتغل بيه على جهازك.',
+  S.aiEmptyBody:
+      'ضيف مفتاح المزوّد من الإعدادات، والمساعد هيشتغل بيه على جهازك.',
   S.aiSetup: 'افتح الإعدادات',
   S.aiHint: 'اكتب رسالتك',
   S.aiSend: 'إرسال',
@@ -431,6 +449,14 @@ const Map<String, String> screensEn = {
   S.setAccount: 'Personal account',
   S.setAgentPerms: 'Agent permissions',
   S.setNotifications: 'Notifications',
+  S.notificationPermissionTitle: 'Reminder notifications',
+  S.notificationPermissionBody: 'Allow JOESPH to send the reminders you set, such as medication, prayer and calendar alerts. You can change this permission at any time.',
+  S.notificationPermissionEnabled: 'App notifications are allowed.',
+  S.notificationPermissionDisabled:
+      'App notifications are off, so reminders will not reach you.',
+  S.notificationPermissionEnable: 'Enable notifications',
+  S.notificationPermissionLater: 'Later',
+  S.notificationPermissionSettings: 'Notification settings',
   S.setLanguage: 'Language',
   S.setAppearance: 'Appearance',
   S.setSecurity: 'Security & privacy',
@@ -460,8 +486,7 @@ const Map<String, String> screensEn = {
   S.agentSubtitle: 'Control surface',
   S.agentRunning: 'Running now',
   S.actionFailed: "Couldn't do that just now - try again.",
-  S.mediaPlayFailed:
-      "Can't play this file - it may be damaged or in a format this device doesn't support.",
+  S.mediaPlayFailed: "Can't play this file - it may be damaged or in a format this device doesn't support.",
   S.agentDoneToday: 'Finished today',
   S.agentPermissions: 'Permissions',
   S.agentPermissionsNote:
@@ -500,7 +525,8 @@ const Map<String, String> screensEn = {
   S.dashNoEvents: 'No events today',
   S.dashNoEventsBody: 'Nothing on the calendar for today.',
   S.dashAssistant: 'AI assistant',
-  S.dashAssistantBody: 'Ask about your money or your tasks. It answers from your own data.',
+  S.dashAssistantBody:
+      'Ask about your money or your tasks. It answers from your own data.',
   S.dashAssistantAction: 'Open assistant',
   S.dashOf: 'of',
   S.dashStreak: 'Longest streak',

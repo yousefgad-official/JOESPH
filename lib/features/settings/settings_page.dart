@@ -21,6 +21,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
 import '../common/brand_mark.dart';
+import '../common/notification_permission_notice.dart';
 import '../../design/app_dialog.dart';
 import '../common/dialog_utils.dart';
 import '../../design/app_card.dart';
@@ -41,8 +42,7 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final settings =
-        ref.watch(settingsProvider).value ?? const AppSettings();
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final repository = ref.read(settingsRepositoryProvider);
 
     return AppPage(
@@ -103,11 +103,7 @@ class SettingsPage extends ConsumerWidget {
             },
           ),
         ),
-        _section(
-          context,
-          S.setNotifications,
-          const _ReminderSection(),
-        ),
+        _section(context, S.setNotifications, const _ReminderSection()),
         _section(
           context,
           S.setLanguage,
@@ -160,9 +156,8 @@ class SettingsPage extends ConsumerWidget {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: settings.calendarHijri,
-                onChanged: (value) => repository.write(
-                  settings.copyWith(calendarHijri: value),
-                ),
+                onChanged: (value) =>
+                    repository.write(settings.copyWith(calendarHijri: value)),
                 title: Text(strings.t(L.calendarHijri)),
                 subtitle: Text(
                   strings.t(L.hijriNote),
@@ -329,8 +324,7 @@ class SettingsPage extends ConsumerWidget {
       ref.read(assistantKeyStoreProvider),
     ).run();
     await ref.read(categoryRepositoryProvider).ensureDefaults();
-    recordAudit(ref, 'data.deleteAll',
-      strings.t(L.auditAllDeleted),);
+    recordAudit(ref, 'data.deleteAll', strings.t(L.auditAllDeleted));
     if (!context.mounted) return;
     showToast(context, strings.t('deletedItem'));
   }
@@ -416,11 +410,10 @@ class _LockSection extends ConsumerWidget {
     );
     if (result == true && context.mounted) {
       final lock = PinLock.create(pin.text);
-      await ref.read(settingsRepositoryProvider).write(
-        settings.copyWith(pinHash: lock.hash, pinSalt: lock.salt),
-      );
-      recordAudit(ref, 'lock.set',
-        strings.t(L.auditLockSet),);
+      await ref
+          .read(settingsRepositoryProvider)
+          .write(settings.copyWith(pinHash: lock.hash, pinSalt: lock.salt));
+      recordAudit(ref, 'lock.set', strings.t(L.auditLockSet));
       if (context.mounted) showToast(context, strings.t(L.lockEnabled));
     }
     releaseControllers([pin, again]);
@@ -442,9 +435,7 @@ class _LockSection extends ConsumerWidget {
               controller: pin,
               obscureText: true,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: strings.t(L.lockHint),
-              ),
+              decoration: InputDecoration(labelText: strings.t(L.lockHint)),
             ),
           ),
         ),
@@ -468,8 +459,7 @@ class _LockSection extends ConsumerWidget {
         await ref
             .read(settingsRepositoryProvider)
             .write(settings.copyWith(clearLock: true));
-        recordAudit(ref, 'lock.remove',
-          strings.t(L.auditLockRemoved),);
+        recordAudit(ref, 'lock.remove', strings.t(L.auditLockRemoved));
         if (context.mounted) showToast(context, strings.t(L.lockDisabled));
       }
     }
@@ -513,9 +503,7 @@ class _LockSection extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: () => _setPin(context, ref),
             icon: const Icon(Icons.pin_outlined, size: 18),
-            label: Text(
-              strings.t(hasLock ? L.lockChange : L.lockSet),
-            ),
+            label: Text(strings.t(hasLock ? L.lockChange : L.lockSet)),
           ),
           if (hasLock) ...[
             const SizedBox(height: Space.s),
@@ -534,9 +522,7 @@ class _LockSection extends ConsumerWidget {
                   onChanged: available
                       ? (value) => ref
                             .read(settingsRepositoryProvider)
-                            .write(
-                              settings!.copyWith(biometricEnabled: value),
-                            )
+                            .write(settings!.copyWith(biometricEnabled: value))
                       : null,
                   title: Text(strings.t(L.lockBiometricOn)),
                   subtitle: available
@@ -604,14 +590,13 @@ class _ReminderSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const NotificationPermissionNotice(),
+          const Divider(height: Space.l),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: settings.prayerReminders,
-            onChanged: (value) => _apply(
-              ref,
-              settings.copyWith(prayerReminders: value),
-              strings,
-            ),
+            onChanged: (value) =>
+                _apply(ref, settings.copyWith(prayerReminders: value), strings),
             title: Text(strings.t(L.prayerReminders)),
             subtitle: Text(strings.t(L.prayerRemindersNote), style: note),
           ),
@@ -619,11 +604,8 @@ class _ReminderSection extends ConsumerWidget {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: settings.adhkarReminders,
-            onChanged: (value) => _apply(
-              ref,
-              settings.copyWith(adhkarReminders: value),
-              strings,
-            ),
+            onChanged: (value) =>
+                _apply(ref, settings.copyWith(adhkarReminders: value), strings),
             title: Text(strings.t(L.adhkarReminders)),
             subtitle: Text(strings.t(L.adhkarRemindersNote), style: note),
           ),

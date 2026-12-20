@@ -22,6 +22,7 @@ class AppSettings {
     this.autoBackupEveryDays = 3,
     this.lastAutoBackupAt,
     this.autoBackupPath,
+    this.notificationPermissionPrompted = false,
   });
 
   final String languageCode;
@@ -49,6 +50,11 @@ class AppSettings {
 
   /// Where the automatic backups are written, so the user can find them.
   final String? autoBackupPath;
+
+  /// Whether the first-run explanation for Android notification permission
+  /// has already been shown. A declined system prompt is then surfaced by the
+  /// persistent settings/banner state instead of being nagged on each launch.
+  final bool notificationPermissionPrompted;
 
   /// Lets the device's fingerprint unlock the app as well as the PIN.
   final bool biometricEnabled;
@@ -92,6 +98,7 @@ class AppSettings {
     int? autoBackupEveryDays,
     DateTime? lastAutoBackupAt,
     String? autoBackupPath,
+    bool? notificationPermissionPrompted,
   }) {
     return AppSettings(
       languageCode: languageCode ?? this.languageCode,
@@ -112,6 +119,8 @@ class AppSettings {
       autoBackupEveryDays: autoBackupEveryDays ?? this.autoBackupEveryDays,
       lastAutoBackupAt: lastAutoBackupAt ?? this.lastAutoBackupAt,
       autoBackupPath: autoBackupPath ?? this.autoBackupPath,
+      notificationPermissionPrompted:
+          notificationPermissionPrompted ?? this.notificationPermissionPrompted,
     );
   }
 }
