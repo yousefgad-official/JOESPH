@@ -30,7 +30,9 @@ void main() {
       fail('the tools tab was not found, so the adhkar section could not be '
           'reached');
     }
-    await tester.tap(tools.first);
+    // `.last`, like the widget tests that pass: the label also appears in the
+    // section list behind the bar, and `.first` tapped that copy.
+    await tester.tap(tools.last);
     await tester.pumpAndSettle();
     if (find.byType(BottomSheet).evaluate().isEmpty) {
       fail('the tools sheet did not open after tapping the tools tab');

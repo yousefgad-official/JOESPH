@@ -41,7 +41,10 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
   final more = find.text('الأدوات');
   final name = AppStrings(const Locale('ar')).t(section.labelKey);
   if (more.evaluate().isNotEmpty) {
-    await tester.tap(more.first);
+    // `.last`, like the widget tests that pass: the label also appears in the
+    // section list behind the bar, and `.first` tapped that copy, which opens
+    // nothing.
+    await tester.tap(more.last);
     await tester.pumpAndSettle();
     // Two states, two messages, and the state is checked before any finder
     // reaches inside the sheet. A sheet that never opened and a sheet that
