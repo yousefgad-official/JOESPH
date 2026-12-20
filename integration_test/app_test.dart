@@ -299,17 +299,30 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
 
 Future<void> _dismissNotificationPermissionPrompt(WidgetTester tester) async {
   final strings = AppStrings(const Locale('ar'));
-  final title = find.text(strings.t(S.notificationPermissionTitle));
-  if (title.evaluate().isEmpty) return;
+  final dialog = find.byType(AlertDialog);
+  if (dialog.evaluate().isEmpty) return;
 
+  final promptTitle = find.descendant(
+    of: dialog.first,
+    matching: find.text(strings.t(S.notificationPermissionTitle)),
+  );
+  expect(promptTitle, findsOneWidget);
   expect(
-    find.text(strings.t(S.notificationPermissionBody)),
+    find.descendant(
+      of: dialog.first,
+      matching: find.text(strings.t(S.notificationPermissionBody)),
+    ),
     findsOneWidget,
     reason: 'the first-run notification explanation should be shown',
   );
-  await tester.tap(find.text(strings.t(S.notificationPermissionLater)));
+  await tester.tap(
+    find.descendant(
+      of: dialog.first,
+      matching: find.text(strings.t(S.notificationPermissionLater)),
+    ),
+  );
   await tester.pumpAndSettle();
-  expect(title, findsNothing);
+  expect(dialog, findsNothing);
 }
 
 void main() {
