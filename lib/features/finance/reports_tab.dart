@@ -6,8 +6,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
-import '../../core/format/dates.dart';
+import '../../core/export/csv.dart';
 import '../../core/export/xlsx.dart';
+import '../../core/format/dates.dart';
 import '../../core/format/money.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
@@ -59,19 +60,35 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
       final accountNames = {for (final a in accounts) a.id: a.name};
       final categoryNames = {for (final c in categories) c.id: c.name};
       final buffer = StringBuffer('\uFEFF');
-      buffer.writeln('date,type,account,category,payee,amount,currency,note');
+      buffer.writeln(
+        [
+          L.date,
+          L.type,
+          L.account,
+          L.category,
+          L.payee,
+          L.amount,
+          L.currency,
+          L.note,
+        ].map((key) => csvCell(strings.t(key))).join(','),
+      );
       for (final txn in txns) {
+        final typeLabel = switch (txn.type) {
+          TxnType.income => strings.t(L.income),
+          TxnType.expense => strings.t(L.expense),
+          TxnType.transfer => strings.t(L.transfer),
+        };
         buffer.writeln(
           [
             txn.occurredAt.toIso8601String().split('T').first,
-            txn.type.name,
-            _csv(accountNames[txn.accountId] ?? ''),
-            _csv(categoryNames[txn.categoryId] ?? ''),
-            _csv(txn.payee ?? ''),
+            typeLabel,
+            accountNames[txn.accountId] ?? '',
+            categoryNames[txn.categoryId] ?? '',
+            txn.payee ?? '',
             Money(txn.amountMinor, txn.currency).amountText,
             txn.currency,
-            _csv(txn.note ?? ''),
-          ].join(','),
+            txn.note ?? '',
+          ].map(csvCell).join(','),
         );
       }
 
@@ -171,13 +188,6 @@ class ReportsTabState extends ConsumerState<ReportsTab> {
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
-  }
-
-  String _csv(String value) {
-    if (value.contains(',') || value.contains('"')) {
-      return '"${value.replaceAll('"', '""')}"';
-    }
-    return value;
   }
 
   @override

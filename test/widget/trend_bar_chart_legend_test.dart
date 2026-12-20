@@ -38,23 +38,33 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: Scaffold(body: TrendBarChart(months: months, locale: 'ar')),
+        home: Scaffold(
+          body: TrendBarChart(months: months, locale: 'ar'),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('دخل'), findsOneWidget, reason: 'the income bar is named');
-    expect(find.text('مصروف'), findsOneWidget, reason: 'the expense bar is named');
+    expect(
+      find.text('مصروف'),
+      findsOneWidget,
+      reason: 'the expense bar is named',
+    );
 
-    final axisNumbers = tester
+    final axisLabels = tester
         .widgetList<Text>(find.byType(Text))
-        .map((text) => text.data ?? '')
-        .where((value) => RegExp(r'^[\d,]+\.\d{2}$').hasMatch(value))
+        .where((text) => RegExp(r'^[\d,]+\.\d{2}$').hasMatch(text.data ?? ''))
         .toList();
     expect(
-      axisNumbers,
+      axisLabels,
       isNotEmpty,
       reason: 'the grid lines need amounts next to them',
+    );
+    expect(
+      axisLabels.every((label) => (label.style?.fontSize ?? 0) >= 12),
+      isTrue,
+      reason: 'report chart axis labels should be readable at 12px or larger',
     );
   });
 }

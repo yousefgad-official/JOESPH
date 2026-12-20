@@ -93,16 +93,9 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
   }
 }
 
-/// Where the words come from. One line, expandable, above everything else.
-class _AttributionCard extends StatefulWidget {
+/// Shows the source notice in full above the adhkar list.
+class _AttributionCard extends StatelessWidget {
   const _AttributionCard();
-
-  @override
-  State<_AttributionCard> createState() => _AttributionCardState();
-}
-
-class _AttributionCardState extends State<_AttributionCard> {
-  bool _open = false;
 
   @override
   Widget build(BuildContext context) {
@@ -113,31 +106,27 @@ class _AttributionCardState extends State<_AttributionCard> {
         horizontal: Space.m,
         vertical: Space.s,
       ),
-      onTap: () => setState(() => _open = !_open),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.menu_book_outlined,
-            size: 16,
-            color: theme.colorScheme.secondary,
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.menu_book_outlined,
+              size: 16,
+              color: theme.colorScheme.secondary,
+            ),
           ),
           const SizedBox(width: Space.s),
           Expanded(
             child: Text(
               strings.t(L.adhkarReviewNotice),
-              maxLines: _open ? null : 1,
-              overflow: _open ? null : TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 fontSize: 11.5,
                 height: 1.5,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ),
-          Icon(
-            _open ? Icons.expand_less : Icons.expand_more,
-            size: 18,
-            color: theme.colorScheme.onSurfaceVariant,
           ),
         ],
       ),
@@ -174,7 +163,11 @@ class _FavouritesTile extends ConsumerWidget {
             ),
       child: Row(
         children: [
-          Icon(Icons.star_outline, size: 20, color: theme.colorScheme.secondary),
+          Icon(
+            Icons.star_outline,
+            size: 20,
+            color: theme.colorScheme.secondary,
+          ),
           const SizedBox(width: Space.s),
           Expanded(
             child: Text(
@@ -214,10 +207,8 @@ class _ChapterTile extends StatelessWidget {
     return SectionCard(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => AdhkarChapterPage(
-            title: chapter.title,
-            items: chapter.items,
-          ),
+          builder: (_) =>
+              AdhkarChapterPage(title: chapter.title, items: chapter.items),
         ),
       ),
       child: Row(
@@ -419,7 +410,9 @@ class _DhikrCard extends ConsumerWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(

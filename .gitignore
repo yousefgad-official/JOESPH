@@ -12,3 +12,6 @@ android/key.properties
 *.keystore
 windows/flutter/ephemeral/
 **/generated_plugin_registrant.*
+
+# Transient golden-test failure captures, never source fixtures.
+test/shots/failures/

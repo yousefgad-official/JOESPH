@@ -577,7 +577,7 @@ class $CategoriesTable extends Categories
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('#D9A441'),
+    defaultValue: const Constant('#2857EC'),
   );
   static const VerificationMeta _iconKeyMeta = const VerificationMeta(
     'iconKey',
@@ -3848,7 +3848,7 @@ class $ProjectsTable extends Projects
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('#D9A441'),
+    defaultValue: const Constant('#2857EC'),
   );
   static const VerificationMeta _archivedMeta = const VerificationMeta(
     'archived',

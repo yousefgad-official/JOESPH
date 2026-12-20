@@ -18,6 +18,7 @@ import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
+import '../common/confirm_delete.dart';
 import '../common/destructive.dart';
 
 /// Reading codes and making them. Everything stays on the device: the history is
@@ -400,25 +401,13 @@ class _QrPageState extends ConsumerState<QrPage>
   /// first, in the destructive colour, the way deleting a file does.
   Future<void> _confirmClearHistory() async {
     final strings = context.strings;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t(L.qrClearHistory)),
-        content: Text(strings.t(L.qrClearHistoryMessage)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t(L.cancel)),
-          ),
-          FilledButton(
-            style: destructiveButtonStyle(dialogContext),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t(L.delete)),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDestructiveAction(
+      context,
+      title: strings.t(L.qrClearHistory),
+      body: strings.t(L.qrClearHistoryMessage),
+      confirmLabel: strings.t(L.delete),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await ref.read(qrRepositoryProvider).clear();
   }
 

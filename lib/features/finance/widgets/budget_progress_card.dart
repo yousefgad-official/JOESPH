@@ -62,7 +62,10 @@ class BudgetProgressCard extends StatelessWidget {
                   Text(
                     '${Numerals.count(progress.percent, isArabic: strings.isArabic)}%',
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: levelColor,
+                      // The bar carries the threshold colour. Keep the
+                      // percentage in readable body ink, since warning and
+                      // accent hues are not text-safe on every surface.
+                      color: colors.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

@@ -5,8 +5,8 @@ import '../core/theme/tokens.dart';
 
 enum AppCardTone { surface, alt, brand, navy }
 
-/// The one card in the system. A card is a white sheet on cream with a hairline
-/// and the softest shadow in the scale; it never carries a gradient.
+/// The one card in the system. A card is a white sheet on cream with a clear
+/// accessible edge and the softest shadow in the scale; it never carries a gradient.
 class AppCard extends StatefulWidget {
   const AppCard({
     super.key,
@@ -44,7 +44,10 @@ class _AppCardState extends State<AppCard> {
       AppCardTone.surface => (c.surface, c.border),
       AppCardTone.alt => (c.surfaceAlt, c.border),
       AppCardTone.brand => (c.brand, Colors.transparent),
-      AppCardTone.navy => (c.isDark ? c.surfaceAlt : c.primary, Colors.transparent),
+      AppCardTone.navy => (
+        c.isDark ? c.surfaceAlt : c.primary,
+        Colors.transparent,
+      ),
     };
 
     final tappable = widget.onTap != null;
@@ -74,10 +77,7 @@ class _AppCardState extends State<AppCard> {
         // A Material ancestor for the cards that hold a ListTile: without it
         // the tile's ink and background paint nowhere, and the framework says
         // so in debug.
-        child: Material(
-          type: MaterialType.transparency,
-          child: widget.child,
-        ),
+        child: Material(type: MaterialType.transparency, child: widget.child),
       ),
     );
 
@@ -231,10 +231,7 @@ class AppKeyValue extends StatelessWidget {
     return Column(
       crossAxisAlignment: align,
       children: [
-        Text(
-          label,
-          style: text.labelSmall?.copyWith(color: c.textSecondary),
-        ),
+        Text(label, style: text.labelSmall?.copyWith(color: c.textSecondary)),
         const SizedBox(height: 3),
         Text(
           value,

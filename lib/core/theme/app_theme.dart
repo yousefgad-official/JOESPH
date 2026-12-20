@@ -113,18 +113,14 @@ class AppTheme {
     );
 
     return base.copyWith(
-      dividerTheme: DividerThemeData(
-        color: c.divider,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: DividerThemeData(color: c.divider, thickness: 1, space: 1),
       cardTheme: CardThemeData(
         color: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        // A card edge stays a hairline: it is not something the user presses.
-        // The controls below take controlStroke, which is held to 3:1.
+        // Card boundaries need enough contrast to remain visible in both
+        // themes. The same token also works for focusable control outlines.
         shape: RoundedRectangleBorder(
           borderRadius: Radii.panelBorder,
           side: BorderSide(color: c.border),
@@ -317,7 +313,8 @@ class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.primary : Colors.transparent,
+          (s) =>
+              s.contains(WidgetState.selected) ? c.primary : Colors.transparent,
         ),
         checkColor: WidgetStatePropertyAll(c.onPrimary),
         // The ring says where to tap, so it is held to 3:1, not to the

@@ -37,9 +37,10 @@ class TransactionTile extends StatelessWidget {
     final strings = context.strings;
     final isTransfer = txn.type == TxnType.transfer;
 
+    final categoryColor = colorFromHex(category?.colorHex ?? '#2857EC');
     final iconColor = isTransfer
         ? theme.colorScheme.tertiary
-        : colorFromHex(category?.colorHex ?? '#2857EC');
+        : colors.textPrimary;
     final icon = isTransfer
         ? Icons.swap_horiz
         : _iconFor(category?.iconKey ?? 'wallet');
@@ -77,7 +78,9 @@ class TransactionTile extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.14),
+                color: (isTransfer ? iconColor : categoryColor).withValues(
+                  alpha: 0.14,
+                ),
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Icon(icon, size: 19, color: iconColor),
@@ -139,10 +142,7 @@ class TransactionTile extends StatelessWidget {
               position.dy,
             ),
       items: [
-        PopupMenuItem<String>(
-          value: 'edit',
-          child: Text(strings.t('edit')),
-        ),
+        PopupMenuItem<String>(value: 'edit', child: Text(strings.t('edit'))),
         PopupMenuItem<String>(
           value: 'delete',
           child: Text(strings.t('delete')),

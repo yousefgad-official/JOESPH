@@ -24,6 +24,7 @@ import 'scanner_page.dart';
 import '../common/dialog_utils.dart';
 import '../common/toast.dart';
 import '../common/async_view.dart';
+import '../common/confirm_delete.dart';
 import '../common/destructive.dart';
 
 /// The document library: the user's own files, plus PDFs JOESPH creates with the
@@ -292,25 +293,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   /// asks first and says exactly what it will and will not remove.
   Future<void> _confirmDelete(DocumentItem item) async {
     final strings = context.strings;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t(L.fileDelete)),
-        content: Text(strings.t(L.fileDeleteMessage)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t(L.cancel)),
-          ),
-          FilledButton(
-            style: destructiveButtonStyle(dialogContext),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t(L.delete)),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDestructiveAction(
+      context,
+      title: strings.t(L.fileDelete),
+      body: strings.t(L.fileDeleteMessage),
+      confirmLabel: strings.t(L.delete),
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await ref.read(documentRepositoryProvider).remove(item.id);
   }
 

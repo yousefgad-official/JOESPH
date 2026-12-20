@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand/brand.dart';
 
-
 // The dark theme's own set, from the brief the user approved. They live here
 // rather than in Brand because they are theme values, not brand marks: the
 // light identity is the five brand colours, the dark one is its night reading.
@@ -132,7 +131,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     bg: Brand.cream,
     surface: Brand.pureWhite,
     surfaceAlt: Color(0xFFF8F5EE),
-    border: Color(0xFFE5DFD1),
+    border: Color(0xFF858A93),
     divider: Color(0xFFEDE8DC),
     textPrimary: Brand.darkNavy,
     // The design system's secondary ink: 7.82 on white, 6.81 on cream, 7.18
@@ -185,7 +184,7 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
     bg: _darkBg,
     surface: _darkSurface,
     surfaceAlt: Color(0xFF232F45),
-    border: Color(0xFF2B3850),
+    border: Color(0xFF727B8B),
     divider: Color(0xFF263349),
     textPrimary: _darkText,
     textSecondary: Color(0xFFA8B2C4),

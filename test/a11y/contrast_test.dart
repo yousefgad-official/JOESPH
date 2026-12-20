@@ -31,11 +31,11 @@ double luminance(Color color) =>
     0.0722 * _channel(color.b);
 
 double contrast(Color a, Color b) {
-    final la = luminance(a);
-    final lb = luminance(b);
-    final hi = math.max(la, lb);
-    final lo = math.min(la, lb);
-    return (hi + 0.05) / (lo + 0.05);
+  final la = luminance(a);
+  final lb = luminance(b);
+  final hi = math.max(la, lb);
+  final lo = math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 /// The colour actually painted behind a widget: the nearest ancestor that
@@ -97,7 +97,8 @@ void main() {
       final widget = element.widget as Text;
       final label = (widget.data ?? '').trim();
       if (label.isEmpty) continue;
-      final raw = widget.style?.color ??
+      final raw =
+          widget.style?.color ??
           DefaultTextStyle.of(element).style.color ??
           const Color(0xFF000000);
       final behind = _paintedBehind(element) ?? pageBackground;
@@ -112,7 +113,9 @@ void main() {
     }
     for (final element in find.byType(Icon).evaluate()) {
       final widget = element.widget as Icon;
-      final raw = widget.color ?? IconTheme.of(element).color ??
+      final raw =
+          widget.color ??
+          IconTheme.of(element).color ??
           const Color(0xFF000000);
       final behind = _paintedBehind(element) ?? pageBackground;
       final colour = flatten(raw, behind);
@@ -150,7 +153,24 @@ void main() {
     }
   });
 
-  testWidgets('the sections carry readable text in both themes', (tester) async {
+  test('card edges remain visible against both card surfaces', () {
+    for (final colours in [JoesphColors.light, JoesphColors.dark]) {
+      for (final background in [colours.surface, colours.surfaceAlt]) {
+        final ratio = contrast(colours.border, background);
+        expect(
+          ratio,
+          greaterThanOrEqualTo(_iconMinimum),
+          reason:
+              '${colours.isDark ? 'dark' : 'light'} card edge reads '
+              '${ratio.toStringAsFixed(2)}:1',
+        );
+      }
+    }
+  });
+
+  testWidgets('the sections carry readable text in both themes', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1236, 2745);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -219,10 +239,6 @@ void main() {
       );
     }
 
-    expect(
-      all,
-      isEmpty,
-      reason: 'contrast failures:\n${all.join('\n')}',
-    );
+    expect(all, isEmpty, reason: 'contrast failures:\n${all.join('\n')}');
   });
 }

@@ -57,6 +57,14 @@ void main() {
     await tester.tap(find.text('الأذكار والتسبيح').first);
     await tester.pumpAndSettle();
 
+    final sourceNotice = find.textContaining('المحتوى منقول حرفيًا');
+    expect(sourceNotice, findsOneWidget);
+    expect(
+      tester.widget<Text>(sourceNotice).maxLines,
+      isNull,
+      reason: 'the book attribution must not be clipped to a fixed line count',
+    );
+
     // The tab lists the book's chapters, the daily one first.
     expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
 

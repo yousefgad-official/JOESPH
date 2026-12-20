@@ -57,15 +57,9 @@ class TrendBarChart extends StatelessWidget {
         // to someone seeing the chart for the first time.
         Row(
           children: [
-            _LegendEntry(
-              color: colors.success,
-              label: strings.t(L.income),
-            ),
+            _LegendEntry(color: colors.success, label: strings.t(L.income)),
             const SizedBox(width: 16),
-            _LegendEntry(
-              color: colors.danger,
-              label: strings.t(L.expense),
-            ),
+            _LegendEntry(color: colors.danger, label: strings.t(L.expense)),
           ],
         ),
         const SizedBox(height: 8),
@@ -114,7 +108,7 @@ class TrendBarChart extends StatelessWidget {
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 52,
+                    reservedSize: 64,
                     interval: maxY / 4,
                     getTitlesWidget: (value, meta) {
                       if (value <= 0) return const SizedBox.shrink();
@@ -125,7 +119,7 @@ class TrendBarChart extends StatelessWidget {
                           textDirection: TextDirection.ltr,
                           maxLines: 1,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 9,
+                            fontSize: 12,
                           ),
                         ),
                       );
@@ -150,7 +144,7 @@ class TrendBarChart extends StatelessWidget {
                         child: Text(
                           Dates.monthShort(period, locale),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 10,
+                            fontSize: 11,
                           ),
                         ),
                       );
