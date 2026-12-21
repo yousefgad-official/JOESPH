@@ -19,15 +19,15 @@ limits»)، و`docs/architecture.md`، و`docs/debt.md`، و`docs/phase2-plan.md
 | B | ميزانيات شهرية وللكاتيجوري بعتبات 50/75/90/100 | معمول | `lib/features/finance/budgets_tab.dart` · `test/domain/budget_engine_test.dart` |
 | B | ديون وأهداف ومتكرر (يتسجل عند الفتح والرجوع) | معمول | `lib/features/finance/extras_tabs.dart` · `test/data/finance_extras_test.dart` |
 | B | تقارير + تصدير CSV/PDF | معمول | `lib/features/finance/reports_tab.dart` · `test/export/` |
-| C | ملاحظات: مجلدات، وسوم، قوائم تحقق، بحث، أرشيف، سلة واسترجاع | معمول | `lib/features/notes/` · `test/*notes*` |
-| D | مهام: قوائم، مشاريع، مهام فرعية، أولويات، تواريخ، اليوم/القادم/المتأخر، بورد | معمول | `lib/features/tasks/` · `test/widget/app_flow_test.dart` |
-| E | تقويم: يوم/أسبوع/شهر/سنة، هجري اختياري، ربط المهام | معمول | `lib/features/calendar/calendar_page.dart` · `test/widget/app_flow_test.dart` |
+| C | ملاحظات: مجلدات، وسوم، قوائم تحقق، بحث، أرشيف، سلة واسترجاع | معمول، ودليله لقطة محاكي + تست إنشاء | `lib/features/notes/` · `test/widget/app_flow_test.dart` (إنشاء ملاحظة) · لقطة `android-08-notes`. **مفيش تست widget للفلاتر والأرشيف والسلة** |
+| D | مهام: قوائم، مشاريع، مهام فرعية، أولويات، تواريخ، اليوم/القادم/المتأخر، بورد | معمول | `lib/features/tasks/` · `test/widget/task_board_test.dart` · `test/widget/app_flow_test.dart` (إنشاء وإكمال) |
+| E | تقويم: يوم/أسبوع/شهر/سنة، هجري اختياري، ربط المهام | معمول، ودليله لقطة محاكي | `lib/features/calendar/calendar_page.dart` · لقطة `android-10-calendar` · `test/widget/event_all_day_label_test.dart`. **مفيش تست للعروض الأربعة** |
 | F | تذكيرات وأدوية: إشعارات محلية + سجل دواء | معمول | `lib/features/health/medication_page.dart` · `test/*medication*` |
 | G | أذكار وتسبيح: نصوص مراجعة، عدّاد بأهداف، سجل جلسات | معمول | `lib/features/worship/` · 5 ملفات تست |
 | G | عدّ التكرار من الكتاب نفسه مش رقم البند | معمول (`6df53cb`) | `test/*adhkar*` |
 | H | عادات وأهداف: سلاسل، خريطة حرارية، ملخصات | معمول | `lib/features/tasks/habits_tab.dart` · 3 ملفات تست |
-| I | QR: مسح بالكاميرا عند الطلب، توليد، سجل بنسخ وحذف، روابط LTR | معمول | `lib/features/qr/qr_page.dart` · `test/*qr*` |
-| J | مشغل صوت: مكتبة محلية، قائمة انتظار، مؤقت نوم، تحكم في الخلفية | معمول | `lib/features/media/` · `test/*media*` |
+| I | QR: مسح بالكاميرا عند الطلب، توليد، سجل بنسخ وحذف، روابط LTR | معمول، ودليله لقطة محاكي | `lib/features/qr/qr_page.dart` · لقطة `android-16-qr`. **مفيش تست widget للصفحة** |
+| J | مشغل صوت: مكتبة محلية، قائمة انتظار، مؤقت نوم، تحكم في الخلفية | معمول، ودليله لقطة محاكي | `lib/features/media/` · لقطة `android-14-media`. **مفيش تست widget للمكتبة** |
 | K | مشغل فيديو بسرعة وترجمة واستكمال | **محتاج دليل** | الكود موجود؛ الصورة نفسها مش مثبتة على المحاكي (`EGL_BAD_ATTRIBUTE`) — مكتوبة في `README.md` كحد معروف |
 | L | ماسح مستندات → PDF متعدد الصفحات | معمول | `lib/features/documents/scanner_page.dart` · `test/scanner/` |
 | L | OCR | **مشيل بطلب يوسف** (قرار: مفيش محرك على الجهاز) | `README.md` known limits · `REMOVED.md` |
@@ -41,6 +41,12 @@ limits»)، و`docs/architecture.md`، و`docs/debt.md`، و`docs/phase2-plan.md
 | P | مقاسات خط من سلّم واحد | معمول (`668a969`) | `test/design/ui_consistency_test.dart` |
 | P | اتجاهات start/end، وSafeArea على كل شاشة | معمول (`668a969`) | نفس الملف |
 | P | لقطتين لكل شاشة رئيسية (فاتح/غامق) من المحاكي | **ناقص** | المحاكي في CI بيصوّر شاشات محددة؛ التوسيع لسه |
+
+## إزاي تقرا عمود الدليل
+
+«تست» يعني فيه ملف تست بيمشي على الشاشة نفسها. «لقطة محاكي» يعني الشاشة مصوّرة
+من الجهاز في الـCI على الكوميت ده، ومفيش تست widget ليها — الشاشة بتترسم، لكن
+سلوك الأزرار جواها مش محروس بتست. الصفوف دي مكتوبة كده بالنص مش مخفية.
 
 ## حاجات الكود فيها وسم «مؤجل بوعي» مش فجوة
 
