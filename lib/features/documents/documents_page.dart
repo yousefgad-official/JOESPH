@@ -513,7 +513,13 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                       // px on a short phone the moment the empty state was
                       // taller than that, and the user saw a striped bar
                       // instead of a sentence.
-                      padding: const EdgeInsets.symmetric(vertical: Space.l),
+                      // The bottom bar floats over the page, so the last line
+                      // of the empty state has to clear it: on the device the
+                      // note under «لا مستندات بعد» was cut in half by the bar.
+                      padding: EdgeInsetsDirectional.only(
+                        top: Space.l,
+                        bottom: MediaQuery.paddingOf(context).bottom + 96,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
