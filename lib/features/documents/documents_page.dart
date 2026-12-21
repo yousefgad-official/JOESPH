@@ -507,41 +507,34 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             ),
             Expanded(
               child: visible.isEmpty
-                  ? LayoutBuilder(
-                      builder: (context, box) => SingleChildScrollView(
-                        padding: EdgeInsetsDirectional.only(
-                          top: Space.l,
-                          bottom: MediaQuery.paddingOf(context).bottom + 96,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AppEmptyState(
-                              icon: Icons.folder_open_outlined,
-                              title: strings.t(L.emptyDocuments),
-                              message: strings.t(L.emptyDocumentsHint),
-                              compact: true,
-                            ),
-                            // The second note is the first thing to go when the
-                            // space is short: the message above it already says
-                            // what the screen is for, and a line the user has to
-                            // scroll to find is a line they do not read.
-                            if (box.maxHeight > 300)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Space.l,
-                                ),
-                                child: Text(
-                                  strings.t(L.documentsLocalNote),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    fontSize: 11,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                  ? SingleChildScrollView(
+                      // A plain scroll, not a centred box: centring inside a
+                      // box the size of the space left over overflowed by 168
+                      // px on a short phone the moment the empty state was
+                      // taller than that, and the user saw a striped bar
+                      // instead of a sentence.
+                      // The bottom bar floats over the page, so the last line
+                      // of the empty state has to clear it: on the device the
+                      // note under «لا مستندات بعد» was cut in half by the bar.
+                      padding: EdgeInsetsDirectional.only(
+                        top: Space.l,
+                        bottom: MediaQuery.paddingOf(context).bottom + 96,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppEmptyState(
+                            icon: Icons.folder_open_outlined,
+                            title: strings.t(L.emptyDocuments),
+                            message: strings.t(L.emptyDocumentsHint),
+                            // Compact here, not the tall version: with the
+                            // full vertical padding the note under the message
+                            // still ended under the bottom bar at rest, and a
+                            // line the user has to scroll to find is a line
+                            // they do not read.
+                            compact: true,
+                          ),
+                        ],
                       ),
                     )
                   : ListView.separated(
