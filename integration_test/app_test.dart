@@ -17,6 +17,7 @@ import 'package:joesph/domain/models/media_item.dart';
 import 'sample_video.dart';
 import 'package:joesph/core/scanner/scan_pdf.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:joesph/design/design.dart';
 import 'package:joesph/features/common/page_scaffold.dart';
 import 'package:joesph/features/documents/pdf_reader_page.dart';
 import 'package:joesph/features/documents/scanner_page.dart';
@@ -765,16 +766,30 @@ void main() {
     await _tapIfPresent(tester, 'PDF');
 
     // Sorting is a menu: picking one has to change the chip that shows it.
-    final sortChip = find.textContaining('الترتيب:');
+    // The sort control is read from the widget, not from a text finder: the
+    // chip's label is what the user reads, and a text search across the whole
+    // screen can match a row instead of the control.
+    final sortChip = find.ancestor(
+      of: find.byIcon(Icons.sort),
+      matching: find.byType(AppChip),
+    );
     if (sortChip.evaluate().isNotEmpty) {
+      final before = tester.widget<AppChip>(sortChip.first).label;
       await tester.tap(sortChip.first);
       await tester.pumpAndSettle();
+      await binding.takeScreenshot('android-40b-documents-sort-menu');
       await _tapIfPresent(tester, 'الاسم');
       await _settle(tester);
+      final after = tester.widget<AppChip>(sortChip.first).label;
       expect(
-        find.textContaining('الترتيب: الاسم'),
-        findsWidgets,
-        reason: 'the sort chip has to show the order that was chosen',
+        after,
+        isNot(before),
+        reason: 'choosing an order has to change the control that shows it',
+      );
+      expect(
+        after,
+        contains('الاسم'),
+        reason: 'the control has to name the order that is now in force',
       );
       await binding.takeScreenshot('android-41-documents-sorted');
     }

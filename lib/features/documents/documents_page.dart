@@ -493,41 +493,35 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             const SizedBox(height: Space.m),
             Expanded(
               child: visible.isEmpty
-                  // The empty state is taller than the space it gets on a
-                  // short phone, and a plain Center could not absorb that: it
-                  // overflowed by 5 once the header took its control's height.
-                  // Scrolling keeps it centred when it fits and reachable when
-                  // it does not.
-                  ? LayoutBuilder(
-                      builder: (context, box) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: box.maxHeight),
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AppEmptyState(
-                                  icon: Icons.folder_open_outlined,
-                                  title: strings.t(L.emptyDocuments),
-                                  message: strings.t(L.emptyDocumentsHint),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: Space.l,
-                                  ),
-                                  child: Text(
-                                    strings.t(L.documentsLocalNote),
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontSize: 11,
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                  ? SingleChildScrollView(
+                      // A plain scroll, not a centred box: centring inside a
+                      // box the size of the space left over overflowed by 168
+                      // px on a short phone the moment the empty state was
+                      // taller than that, and the user saw a striped bar
+                      // instead of a sentence.
+                      padding: const EdgeInsets.symmetric(vertical: Space.l),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppEmptyState(
+                            icon: Icons.folder_open_outlined,
+                            title: strings.t(L.emptyDocuments),
+                            message: strings.t(L.emptyDocumentsHint),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.l,
+                            ),
+                            child: Text(
+                              strings.t(L.documentsLocalNote),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     )
                   : ListView.separated(
