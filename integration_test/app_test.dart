@@ -1034,6 +1034,17 @@ void main() {
     // screen.
     await _openSection(tester, AppSection.documents);
     await _settle(tester);
+    // The earlier delete emptied the library, and a row that does not exist
+    // cannot be shared: export one more summary so the hand-off has a real file
+    // to hand over, which is the state the user is in when they use it.
+    await tester.tap(find.byIcon(Icons.picture_as_pdf_outlined).first);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await _settle(tester);
+    expect(
+      find.byTooltip('خيارات الملف'),
+      findsWidgets,
+      reason: 'a document in the library has to offer its row actions',
+    );
     final shareActions = find.byTooltip('خيارات الملف');
     if (shareActions.evaluate().isNotEmpty) {
       await tester.tap(shareActions.first);
