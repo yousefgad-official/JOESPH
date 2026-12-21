@@ -94,7 +94,7 @@ class AppBottomBar extends StatelessWidget {
                 item.label,
                 maxLines: 1,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   letterSpacing: 0,
                   color: selected ? c.brand : c.textTertiary,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,

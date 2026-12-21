@@ -497,7 +497,7 @@ class _LockSection extends ConsumerWidget {
                 child: Text(
                   strings.t(L.lockNote),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.5,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

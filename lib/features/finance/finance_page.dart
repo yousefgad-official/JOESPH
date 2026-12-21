@@ -279,7 +279,7 @@ class _FinancePageState extends ConsumerState<FinancePage> {
                         style: text.labelSmall?.copyWith(
                           color: c.textTertiary,
                           letterSpacing: 0,
-                          fontSize: 9,
+                          fontSize: 10,
                         ),
                       ),
                     ],
@@ -352,14 +352,8 @@ class _FinancePageState extends ConsumerState<FinancePage> {
           ),
         ],
         const SizedBox(height: Space.xxl),
-        AppSectionHeader(
-          title: s.t(S.categoriesTitle),
-          actionLabel: s.t(S.categoriesOpen),
-          // A category could only be picked, never written. This is the door
-          // to the screen that adds, renames and removes them.
-          onAction: () => CategoriesPage.open(context),
-        ),
-        const SizedBox(height: Space.m),
+        // One door, not two: the header action and the tile said the same
+        // thing, so the tile is the only one left.
         AppCard(
           child: ListTile(
             contentPadding: EdgeInsets.zero,
@@ -545,7 +539,7 @@ class _BalanceCard extends StatelessWidget {
                   ),
             style: text.displayMedium?.copyWith(
               color: onCard,
-              fontSize: 30,
+              fontSize: 28,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -641,7 +635,7 @@ class _FlowChip extends StatelessWidget {
                     style: text.labelMedium?.copyWith(
                       color: Colors.white,
                       letterSpacing: 0,
-                      fontSize: 12.5,
+                      fontSize: 13,
                     ),
                   ),
                 ],

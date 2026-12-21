@@ -197,7 +197,7 @@ class _AccountCard extends StatelessWidget {
                   _typeLabel(strings, account.type),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 11.5,
+                    fontSize: 12,
                   ),
                 ),
               ],

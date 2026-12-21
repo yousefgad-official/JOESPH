@@ -212,7 +212,6 @@ class AppListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Column(
       children: [
         for (var i = 0; i < rows; i++)
@@ -237,13 +236,7 @@ class AppListSkeleton extends StatelessWidget {
               ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.only(top: Space.s),
-          child: Text(
-            '…',
-            style: TextStyle(color: c.textTertiary, fontSize: 1),
-          ),
-        ),
+        const SizedBox(height: Space.s),
       ],
     );
   }

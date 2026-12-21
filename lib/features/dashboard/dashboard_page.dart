@@ -1256,7 +1256,7 @@ class _QuickAction extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
-                  fontSize: 11.5,
+                  fontSize: 12,
                 ),
               ),
             ],
@@ -1352,7 +1352,7 @@ class _ProgressCard extends StatelessWidget {
                     Text(
                       Numerals.of(percent, isArabic: ar),
                       style: text.titleMedium?.copyWith(
-                        fontSize: 19,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1375,7 +1375,7 @@ class _ProgressCard extends StatelessWidget {
                           TextSpan(
                             text: Numerals.count(done, isArabic: ar),
                             style: text.displaySmall?.copyWith(
-                              fontSize: 30,
+                              fontSize: 28,
                               height: 1.05,
                               fontWeight: FontWeight.w700,
                             ),

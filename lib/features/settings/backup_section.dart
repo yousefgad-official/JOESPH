@@ -568,7 +568,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                 child: Text(
                   strings.t(L.backupNote),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.5,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

@@ -221,7 +221,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
                                       child: Text(
                                         tag,
                                         style: theme.textTheme.bodySmall
-                                            ?.copyWith(fontSize: 10.5),
+                                            ?.copyWith(fontSize: 11),
                                       ),
                                     ),
                                 ],
@@ -230,7 +230,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
                             Text(
                               Dates.dayMonth(note.updatedAt, locale),
                               style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),

@@ -149,7 +149,7 @@ class DeveloperCredit extends StatelessWidget {
           style: TextStyle(
             fontFamily: Brand.fontLatin,
             fontFamilyFallback: Brand.fontFallback,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: color ?? scheme.onSurfaceVariant,
           ),
@@ -161,7 +161,7 @@ class DeveloperCredit extends StatelessWidget {
           style: TextStyle(
             fontFamily: Brand.fontLatin,
             fontFamilyFallback: Brand.fontFallback,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w500,
             color: color ?? scheme.onSurfaceVariant,
           ),

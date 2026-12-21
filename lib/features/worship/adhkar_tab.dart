@@ -122,7 +122,7 @@ class _AttributionCard extends StatelessWidget {
             child: Text(
               strings.t(L.adhkarReviewNotice),
               style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 11.5,
+                fontSize: 12,
                 height: 1.5,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -215,7 +215,7 @@ class _ChapterTile extends StatelessWidget {
         children: [
           if (chapter.isDaily)
             Padding(
-              padding: const EdgeInsets.only(left: Space.s),
+              padding: const EdgeInsetsDirectional.only(start: Space.s),
               child: Icon(
                 Icons.wb_sunny_outlined,
                 size: 18,
@@ -282,13 +282,19 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          Space.m,
-          Space.m,
-          Space.m,
-          MediaQuery.paddingOf(context).bottom + Space.l,
-        ),
+      // The app bar covers the status bar; this covers a landscape cutout on
+      // either side, which the app bar does not. Top and bottom stay off so
+      // the layout is the same as before.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsetsDirectional.only(
+            start: Space.m,
+            top: Space.m,
+            end: Space.m,
+            bottom: MediaQuery.paddingOf(context).bottom + Space.l,
+          ),
         children: [
           Row(
             children: [
@@ -342,6 +348,7 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
             const SizedBox(height: Space.m),
           ],
         ],
+        ),
       ),
     );
   }
@@ -554,7 +561,7 @@ class _DhikrFootnoteState extends State<_DhikrFootnote> {
                 Text(
                   strings.t(L.dhikrFootnote),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: colour,
                   ),
@@ -576,7 +583,7 @@ class _DhikrFootnoteState extends State<_DhikrFootnote> {
               textAlign: TextAlign.start,
               textDirection: TextDirection.rtl,
               style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 11.5,
+                fontSize: 12,
                 height: 1.7,
                 color: colour,
               ),

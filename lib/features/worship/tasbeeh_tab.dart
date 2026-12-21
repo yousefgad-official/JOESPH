@@ -92,7 +92,7 @@ class TasbeehTab extends ConsumerWidget {
                   Text(
                     strings.t(L.tapToCount),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),

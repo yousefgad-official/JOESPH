@@ -340,7 +340,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                           child: Text(
                             strings.t(L.privacyNote),
                             style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 10.5,
+                              fontSize: 11,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),

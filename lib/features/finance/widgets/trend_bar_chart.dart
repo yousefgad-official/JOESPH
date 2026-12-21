@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/tokens.dart';
+
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
 import '../../../core/l10n/app_strings.dart';
@@ -113,7 +115,7 @@ class TrendBarChart extends StatelessWidget {
                     getTitlesWidget: (value, meta) {
                       if (value <= 0) return const SizedBox.shrink();
                       return Padding(
-                        padding: const EdgeInsets.only(right: 4),
+                        padding: const EdgeInsetsDirectional.only(end: Space.xs),
                         child: Text(
                           trendAxisLabel((value * 100).round(), currency),
                           textDirection: TextDirection.ltr,

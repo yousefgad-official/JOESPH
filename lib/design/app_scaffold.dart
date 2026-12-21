@@ -262,7 +262,7 @@ class AppNotificationButton extends StatelessWidget {
                       ),
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 9,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                         height: 1.2,
                       ),

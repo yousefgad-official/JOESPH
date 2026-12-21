@@ -351,7 +351,7 @@ class _DayCell extends StatelessWidget {
                     fontWeight: isToday || isSelected
                         ? FontWeight.w700
                         : FontWeight.w400,
-                    fontSize: 13.5,
+                    fontSize: 14,
                   ),
                 ),
               ),

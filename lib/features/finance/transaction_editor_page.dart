@@ -209,7 +209,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                       decimal: true,
                     ),
                     style: const TextStyle(
-                      fontSize: 26,
+                      fontSize: 24,
                       fontWeight: FontWeight.w800,
                     ),
                     decoration: InputDecoration(

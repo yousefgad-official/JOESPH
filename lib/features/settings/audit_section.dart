@@ -69,7 +69,7 @@ class AuditSection extends ConsumerWidget {
                             isArabic: context.strings.isArabic,
                           ),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
@@ -80,7 +80,7 @@ class AuditSection extends ConsumerWidget {
                   Text(
                     '${strings.t(L.auditShowing)} 20',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),

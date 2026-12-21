@@ -71,9 +71,13 @@ void main() {
     final tile = find.text('اكتب تصنيفاتك انت، لكل مصروف ودخل، واختار لها أيقونة ولون.');
     await tester.scrollUntilVisible(
       tile,
-      200,
+      300,
       scrollable: find.byType(Scrollable).first,
     );
+    // The scroll stops as soon as the tile is built, which can leave it a few
+    // pixels below the fold; bring it fully on screen before tapping.
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
   }
