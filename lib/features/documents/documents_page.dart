@@ -335,7 +335,6 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final theme = Theme.of(context);
     final documentsAsync = ref.watch(documentsProvider);
     // The same rows the builder receives, for the search and filter below.
     final all = documentsAsync.value ?? const <DocumentItem>[];
@@ -385,304 +384,280 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
             onPressed: _exportSummary,
           ),
         ],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The controls scroll when the space is short: with the keyboard
-            // up the body is 168 px tall, and a fixed header plus the list
-            // overflowed by 46 px — the striped bar over a screen whose whole
-            // job is to be readable.
-            Flexible(
-              fit: FlexFit.loose,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-            TextField(
-              controller: _search,
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: strings.t(L.searchDocuments),
-                prefixIcon: const Icon(Icons.search, size: 20),
-                // This field is not an AppTextField, so the theme's borders do
-                // not reach it and it drew as a white patch on the cream page.
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: Radii.fieldBorder,
-                  borderSide: BorderSide(color: context.colors.controlStroke),
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: Radii.fieldBorder,
-                  borderSide: BorderSide(color: context.colors.controlStroke),
-                ),
-              ),
-              onChanged: (value) => setState(() => _query = value),
-            ),
-            const SizedBox(height: Space.m),
-            // Three groups, three rows. A filter, a file type and a sort are
-            // different questions; one wrapped block made them read as seven
-            // chips of the same kind.
-            _chipRow([
-              AppChip(
-                label: strings.t(L.allGroups),
-                selected: !_favouritesOnly && !_recentOnly,
-                onTap: () => setState(() {
-                  _favouritesOnly = false;
-                  _recentOnly = false;
-                }),
-              ),
-              AppChip(
-                label: strings.t(L.favouritesOnly),
-                selected: _favouritesOnly,
-                onTap: () => setState(() => _favouritesOnly = true),
-              ),
-              AppChip(
-                label: strings.t(L.recentFiles),
-                selected: _recentOnly,
-                onTap: () => setState(() => _recentOnly = !_recentOnly),
-              ),
-            ]),
-            const SizedBox(height: Space.s),
-            _chipRow([
-              for (final kind in const [
-                DocumentKind.pdf,
-                DocumentKind.word,
-                DocumentKind.text,
-                DocumentKind.image,
-              ])
-                AppChip(
-                  // One short word each, so the four types fit one line on a
-                  // phone instead of a fifth chip hanging off the edge.
-                  label: switch (kind) {
-                    DocumentKind.pdf => 'PDF',
-                    DocumentKind.word => strings.t(L.kindWordShort),
-                    DocumentKind.text => strings.t(L.kindTextShort),
-                    DocumentKind.image => strings.t(L.kindImageShort),
-                    DocumentKind.other => strings.t(L.documentsOther),
-                  },
-                  compact: true,
-                  selected: _kind == kind,
-                  onTap: () =>
-                      setState(() => _kind = _kind == kind ? null : kind),
-                ),
-            ]),
-            const SizedBox(height: Space.s),
-            // Sorting is a menu, not a filter: it never hides a row, it only
-            // reorders the ones on screen.
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: PopupMenuButton<_Sort>(
-                tooltip: strings.t(L.fileSort),
-                initialValue: _sort,
-                onSelected: (value) => setState(() => _sort = value),
-                itemBuilder: (context) => [
-                  for (final option in _Sort.values)
-                    PopupMenuItem(
-                      value: option,
-                      child: Text(switch (option) {
-                        _Sort.newest => strings.t(L.sortNewest),
-                        _Sort.oldest => strings.t(L.sortOldest),
-                        _Sort.name => strings.t(L.sortName),
-                        _Sort.size => strings.t(L.sortSize),
+        child: ListView.builder(
+          // One scroll for the whole screen: the controls and the rows move
+          // together. A fixed header over a scrolling list needed a height it
+          // did not have when the keyboard was up, and the answer to that was a
+          // chip row sliced in half — worse than the overflow it replaced.
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + 96,
+          ),
+          itemCount: 1 + (visible.isEmpty ? 1 : visible.length),
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: _search,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: strings.t(L.searchDocuments),
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      // This field is not an AppTextField, so the theme's borders do
+                      // not reach it and it drew as a white patch on the cream page.
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: Radii.fieldBorder,
+                        borderSide: BorderSide(color: context.colors.controlStroke),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: Radii.fieldBorder,
+                        borderSide: BorderSide(color: context.colors.controlStroke),
+                      ),
+                    ),
+                    onChanged: (value) => setState(() => _query = value),
+                  ),
+                  const SizedBox(height: Space.m),
+                  // Three groups, three rows. A filter, a file type and a sort are
+                  // different questions; one wrapped block made them read as seven
+                  // chips of the same kind.
+                  _chipRow([
+                    AppChip(
+                      label: strings.t(L.allGroups),
+                      selected: !_favouritesOnly && !_recentOnly,
+                      onTap: () => setState(() {
+                        _favouritesOnly = false;
+                        _recentOnly = false;
                       }),
                     ),
+                    AppChip(
+                      label: strings.t(L.favouritesOnly),
+                      selected: _favouritesOnly,
+                      onTap: () => setState(() => _favouritesOnly = true),
+                    ),
+                    AppChip(
+                      label: strings.t(L.recentFiles),
+                      selected: _recentOnly,
+                      onTap: () => setState(() => _recentOnly = !_recentOnly),
+                    ),
+                  ]),
+                  const SizedBox(height: Space.s),
+                  _chipRow([
+                    for (final kind in const [
+                      DocumentKind.pdf,
+                      DocumentKind.word,
+                      DocumentKind.text,
+                      DocumentKind.image,
+                    ])
+                      AppChip(
+                        // One short word each, so the four types fit one line on a
+                        // phone instead of a fifth chip hanging off the edge.
+                        label: switch (kind) {
+                          DocumentKind.pdf => 'PDF',
+                          DocumentKind.word => strings.t(L.kindWordShort),
+                          DocumentKind.text => strings.t(L.kindTextShort),
+                          DocumentKind.image => strings.t(L.kindImageShort),
+                          DocumentKind.other => strings.t(L.documentsOther),
+                        },
+                        compact: true,
+                        selected: _kind == kind,
+                        onTap: () =>
+                            setState(() => _kind = _kind == kind ? null : kind),
+                      ),
+                  ]),
+                  const SizedBox(height: Space.s),
+                  // Sorting is a menu, not a filter: it never hides a row, it only
+                  // reorders the ones on screen.
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: PopupMenuButton<_Sort>(
+                      tooltip: strings.t(L.fileSort),
+                      initialValue: _sort,
+                      onSelected: (value) => setState(() => _sort = value),
+                      itemBuilder: (context) => [
+                        for (final option in _Sort.values)
+                          PopupMenuItem(
+                            value: option,
+                            child: Text(switch (option) {
+                              _Sort.newest => strings.t(L.sortNewest),
+                              _Sort.oldest => strings.t(L.sortOldest),
+                              _Sort.name => strings.t(L.sortName),
+                              _Sort.size => strings.t(L.sortSize),
+                            }),
+                          ),
+                      ],
+                      child: AppChip(
+                        label:
+                            '${strings.t(L.fileSort)}: '
+                            '${switch (_sort) {
+                              _Sort.newest => strings.t(L.sortNewest),
+                              _Sort.oldest => strings.t(L.sortOldest),
+                              _Sort.name => strings.t(L.sortName),
+                              _Sort.size => strings.t(L.sortSize),
+                            }}',
+                        icon: Icons.sort,
+                        compact: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: Space.m),
                 ],
-                child: AppChip(
-                  label:
-                      '${strings.t(L.fileSort)}: '
-                      '${switch (_sort) {
-                        _Sort.newest => strings.t(L.sortNewest),
-                        _Sort.oldest => strings.t(L.sortOldest),
-                        _Sort.name => strings.t(L.sortName),
-                        _Sort.size => strings.t(L.sortSize),
-                      }}',
-                  icon: Icons.sort,
+              );
+            }
+            if (visible.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.only(top: Space.l),
+                child: AppEmptyState(
+                  icon: Icons.folder_open_outlined,
+                  title: strings.t(L.emptyDocuments),
+                  message: strings.t(L.emptyDocumentsHint),
                   compact: true,
                 ),
+              );
+            }
+            return _documentRow(context, visible[index - 1]);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// One row of the library: the file, what it is, and the four things a
+  /// person does with it.
+  Widget _documentRow(BuildContext context, DocumentItem item) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s),
+      child: Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      borderRadius: Radii.cardBorder,
+      child: InkWell(
+        borderRadius: Radii.cardBorder,
+        onTap: () => _open(item),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.m),
+          child: Row(
+            children: [
+              Icon(
+                _icon(item.kind),
+                color: theme.colorScheme.secondary,
               ),
-            ),
-            const SizedBox(height: Space.m),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      // A Latin file name in an Arabic row
+                      // else loses its start to the ellipsis.
+                      textDirection:
+      item.title.isNotEmpty &&
+          item.title.codeUnitAt(0) <
+              0x600
+      ? TextDirection.ltr
+      : null,
+                      style: theme.textTheme.bodyMedium
+      ?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        if (_size(item.sizeBytes)
+        .isNotEmpty)
+      _size(item.sizeBytes),
+                        item.kind.name.toUpperCase(),
+                      ].join(' · '),
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.bodySmall
+      ?.copyWith(
+        fontSize: 11,
+        color: theme
+            .colorScheme
+            .onSurfaceVariant,
+      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-            Expanded(
-              child: visible.isEmpty
-                  ? SingleChildScrollView(
-                      // A plain scroll, not a centred box: centring inside a
-                      // box the size of the space left over overflowed by 168
-                      // px on a short phone the moment the empty state was
-                      // taller than that, and the user saw a striped bar
-                      // instead of a sentence.
-                      // The bottom bar floats over the page, so the last line
-                      // of the empty state has to clear it: on the device the
-                      // note under «لا مستندات بعد» was cut in half by the bar.
-                      padding: EdgeInsetsDirectional.only(
-                        top: Space.l,
-                        bottom: MediaQuery.paddingOf(context).bottom + 96,
+              IconButton(
+                tooltip: context.strings.t(L.favorites),
+                onPressed: () => ref
+                    .read(documentRepositoryProvider)
+                    .toggleFavourite(item.id),
+                icon: Icon(
+                  item.favourite
+                      ? Icons.star
+                      : Icons.star_outline,
+                  size: 20,
+                  color: item.favourite
+                      ? theme.colorScheme.secondary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              IconButton(
+                tooltip: strings.t(L.openDocument),
+                onPressed: () => _open(item),
+                icon: const Icon(
+                  Icons.open_in_new,
+                  size: 18,
+                ),
+              ),
+              PopupMenuButton<String>(
+                tooltip: strings.t(L.fileActions),
+                onSelected: (action) {
+                  switch (action) {
+                    case 'rename':
+                      _rename(item);
+                    case 'share':
+                      _share(item);
+                    case 'copy':
+                      _copyTo(item, move: false);
+                    case 'move':
+                      _copyTo(item, move: true);
+                    case 'delete':
+                      _confirmDelete(item);
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'rename',
+                    child: Text(strings.t(L.fileRename)),
+                  ),
+                  PopupMenuItem(
+                    value: 'share',
+                    child: Text(strings.t(L.fileShare)),
+                  ),
+                  PopupMenuItem(
+                    value: 'copy',
+                    child: Text(strings.t(L.fileCopy)),
+                  ),
+                  PopupMenuItem(
+                    value: 'move',
+                    child: Text(strings.t(L.fileMove)),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Text(
+                      strings.t(L.fileDelete),
+                      style: TextStyle(
+                        color: destructiveTextColor(context),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppEmptyState(
-                            icon: Icons.folder_open_outlined,
-                            title: strings.t(L.emptyDocuments),
-                            message: strings.t(L.emptyDocumentsHint),
-                            // Compact here, not the tall version: with the
-                            // full vertical padding the note under the message
-                            // still ended under the bottom bar at rest, and a
-                            // line the user has to scroll to find is a line
-                            // they do not read.
-                            compact: true,
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: EdgeInsets.only(
-                        bottom: MediaQuery.paddingOf(context).bottom + 96,
-                      ),
-                      itemCount: visible.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: Space.s),
-                      itemBuilder: (context, index) {
-                        final item = visible[index];
-                        return Material(
-                          color: theme.colorScheme.surfaceContainerLow,
-                          borderRadius: Radii.cardBorder,
-                          child: InkWell(
-                            borderRadius: Radii.cardBorder,
-                            onTap: () => _open(item),
-                            child: Padding(
-                              padding: const EdgeInsets.all(Space.m),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    _icon(item.kind),
-                                    color: theme.colorScheme.secondary,
-                                  ),
-                                  const SizedBox(width: Space.m),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          item.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          // A Latin file name in an Arabic row
-                                          // else loses its start to the ellipsis.
-                                          textDirection:
-                                              item.title.isNotEmpty &&
-                                                  item.title.codeUnitAt(0) <
-                                                      0x600
-                                              ? TextDirection.ltr
-                                              : null,
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          [
-                                            if (_size(item.sizeBytes)
-                                                .isNotEmpty)
-                                              _size(item.sizeBytes),
-                                            item.kind.name.toUpperCase(),
-                                          ].join(' · '),
-                                          textDirection: TextDirection.ltr,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                fontSize: 11,
-                                                color: theme
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: context.strings.t(L.favorites),
-                                    onPressed: () => ref
-                                        .read(documentRepositoryProvider)
-                                        .toggleFavourite(item.id),
-                                    icon: Icon(
-                                      item.favourite
-                                          ? Icons.star
-                                          : Icons.star_outline,
-                                      size: 20,
-                                      color: item.favourite
-                                          ? theme.colorScheme.secondary
-                                          : theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: strings.t(L.openDocument),
-                                    onPressed: () => _open(item),
-                                    icon: const Icon(
-                                      Icons.open_in_new,
-                                      size: 18,
-                                    ),
-                                  ),
-                                  PopupMenuButton<String>(
-                                    tooltip: strings.t(L.fileActions),
-                                    onSelected: (action) {
-                                      switch (action) {
-                                        case 'rename':
-                                          _rename(item);
-                                        case 'share':
-                                          _share(item);
-                                        case 'copy':
-                                          _copyTo(item, move: false);
-                                        case 'move':
-                                          _copyTo(item, move: true);
-                                        case 'delete':
-                                          _confirmDelete(item);
-                                      }
-                                    },
-                                    itemBuilder: (context) => [
-                                      PopupMenuItem(
-                                        value: 'rename',
-                                        child: Text(strings.t(L.fileRename)),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 'share',
-                                        child: Text(strings.t(L.fileShare)),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 'copy',
-                                        child: Text(strings.t(L.fileCopy)),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 'move',
-                                        child: Text(strings.t(L.fileMove)),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 'delete',
-                                        child: Text(
-                                          strings.t(L.fileDelete),
-                                          style: TextStyle(
-                                            color: destructiveTextColor(
-                                              context,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    icon: const Icon(Icons.more_vert, size: 18),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
                     ),
-            ),
-          ],
+                  ),
+                ],
+                icon: const Icon(Icons.more_vert, size: 18),
+              ),
+            ],
+          ),
         ),
+      ),
       ),
     );
   }
