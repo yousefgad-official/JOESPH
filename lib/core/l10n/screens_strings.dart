@@ -29,6 +29,17 @@ class S {
   static const dashHabits = 'dashHabits';
   // Names of the categories the app seeds itself. A category the user creates
   // keeps the name they typed; these follow the interface language.
+  static const setApiKey = 'setApiKey';
+  static const apiKeyNone = 'apiKeyNone';
+  static const apiKeyNoneBody = 'apiKeyNoneBody';
+  static const apiKeyStoredBody = 'apiKeyStoredBody';
+  static const apiKeySet = 'apiKeySet';
+  static const apiKeyChange = 'apiKeyChange';
+  static const apiKeyClear = 'apiKeyClear';
+  static const apiKeyClearTitle = 'apiKeyClearTitle';
+  static const apiKeyClearBody = 'apiKeyClearBody';
+  static const apiKeyField = 'apiKeyField';
+  static const apiKeyPrivacy = 'apiKeyPrivacy';
   static const categoriesTitle = 'categoriesTitle';
   static const categoryNew = 'categoryNew';
   static const categoryEdit = 'categoryEdit';
@@ -254,6 +265,17 @@ const Map<String, String> screensAr = {
   S.dashBudgetLeft: 'فاضل',
   S.dashRecent: 'آخر الحركات',
   S.dashSeeAll: 'شوف الكل',
+  S.setApiKey: 'مفتاح API',
+  S.apiKeyNone: 'مفيش مفتاح محفوظ',
+  S.apiKeyNoneBody: 'التطبيق شغال من غير مفتاح، والمساعد الذكي مقفول لحد ما تحط مفتاحك. المفتاح بيتحفظ في خزنة الجهاز، مش في قاعدة البيانات ولا في نسخة الاحتياطي.',
+  S.apiKeyStoredBody: 'محفوظ في خزنة الجهاز. بيتقرأ من مكان واحد وقت كل طلب، ومش بيظهر كامل تاني.',
+  S.apiKeySet: 'حط المفتاح',
+  S.apiKeyChange: 'غيّر',
+  S.apiKeyClear: 'امسح',
+  S.apiKeyClearTitle: 'تمسح المفتاح؟',
+  S.apiKeyClearBody: 'هيتشال من خزنة الجهاز والمساعد الذكي هيرجع مقفول. باقي الإعدادات مش هتتغير.',
+  S.apiKeyField: 'المفتاح',
+  S.apiKeyPrivacy: 'المفتاح بيمشي في هيدر الطلب للمزوّد اللي انت كتبته بس، ومش بيتسجل في أي لوج.',
   S.categoriesTitle: 'التصنيفات',
   S.categoryNew: 'تصنيف جديد',
   S.categoryEdit: 'تعديل التصنيف',
@@ -469,6 +491,17 @@ const Map<String, String> screensEn = {
   S.dashBudgetLeft: 'left',
   S.dashRecent: 'Recent activity',
   S.dashSeeAll: 'See all',
+  S.setApiKey: 'API key',
+  S.apiKeyNone: 'No key saved',
+  S.apiKeyNoneBody: 'The app runs without a key, and the assistant stays off until you add your own. The key is kept in the device keystore, not in the database and not in a backup.',
+  S.apiKeyStoredBody: 'Kept in the device keystore. Read from one place on every request, and never shown in full again.',
+  S.apiKeySet: 'Add a key',
+  S.apiKeyChange: 'Change',
+  S.apiKeyClear: 'Clear',
+  S.apiKeyClearTitle: 'Clear the key?',
+  S.apiKeyClearBody: 'It is removed from the keystore and the assistant goes back to off. Your other settings stay as they are.',
+  S.apiKeyField: 'Key',
+  S.apiKeyPrivacy: 'The key travels in the request header to the provider you named, and is never written to a log.',
   S.categoriesTitle: 'Categories',
   S.categoryNew: 'New category',
   S.categoryEdit: 'Edit category',

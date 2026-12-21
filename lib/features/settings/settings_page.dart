@@ -30,6 +30,7 @@ import '../../design/app_list_tile.dart';
 import '../../design/app_scaffold.dart';
 import '../common/section_card.dart';
 import 'text_size_control.dart';
+import 'api_key_section.dart';
 import 'audit_section.dart';
 import 'backup_section.dart';
 import '../common/toast.dart';
@@ -102,6 +103,11 @@ class SettingsPage extends ConsumerWidget {
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
           ),
+        ),
+        _section(
+          context,
+          S.setApiKey,
+          const ApiKeySection(),
         ),
         _section(context, S.setNotifications, const _ReminderSection()),
         _section(
