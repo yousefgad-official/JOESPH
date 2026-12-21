@@ -186,7 +186,10 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
         date: _now.add(const Duration(days: 1)),
         latitude: latitude,
         longitude: longitude,
-        utcOffset: offset,
+        // Tomorrow's own offset: on the night the clocks move, today's would
+        // put the Fajr this card counts down to an hour out.
+        utcOffset: DateTime(_now.year, _now.month, _now.day + 1, 12)
+            .timeZoneOffset,
         method: method,
       ).fajr,
     );

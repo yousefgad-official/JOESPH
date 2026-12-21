@@ -80,4 +80,37 @@ void main() {
     expect(scheduler.scheduled, isEmpty);
     expect(scheduler.cancelled, hasLength(10));
   });
+  test("each day's alarms use that day's own offset", () async {
+    // A week of alarms crosses the two daylight-saving changes Egypt made
+    // again from 2023. Today's offset handed to every day would ring an hour
+    // out from the change onwards.
+    final now = DateTime(2026, 12, 18, 4);
+    await PrayerReminders(scheduler).sync(
+      enabled: true,
+      latitude: 31.0409,
+      longitude: 31.3785,
+      utcOffset: const Duration(hours: 2),
+      offsetFor: (day) => Duration(hours: day.day == 19 ? 3 : 2),
+      title: 'حان وقت الصلاة',
+      message: (slot) => slot.name,
+      now: now,
+      days: 2,
+    );
+
+    final secondDay = computePrayerTimes(
+      date: DateTime(2026, 12, 19),
+      latitude: 31.0409,
+      longitude: 31.3785,
+      utcOffset: const Duration(hours: 3),
+    );
+    final dhuhr = scheduler.scheduled.firstWhere(
+      (reminder) =>
+          reminder.id == prayerReminderId('dhuhr', DateTime(2026, 12, 19)),
+    );
+    expect(
+      dhuhr.when,
+      secondDay.dhuhr,
+      reason: "the second day is worked out with the second day's offset",
+    );
+  });
 }

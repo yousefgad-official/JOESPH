@@ -45,6 +45,11 @@ class PrayerReminders {
     required double latitude,
     required double longitude,
     required Duration utcOffset,
+    /// The offset to use for one of the days ahead, when it differs from
+    /// [utcOffset]. A week of alarms crosses a daylight-saving change twice a
+    /// year, and an hour handed over for every day puts every prayer after the
+    /// change an hour out.
+    Duration Function(DateTime day)? offsetFor,
     PrayerMethod method = PrayerMethod.egyptian,
     required String title,
     required String Function(PrayerSlot slot) message,
@@ -58,7 +63,7 @@ class PrayerReminders {
         date: day,
         latitude: latitude,
         longitude: longitude,
-        utcOffset: utcOffset,
+        utcOffset: offsetFor?.call(day) ?? utcOffset,
         method: method,
       );
       final moments = <String, DateTime>{

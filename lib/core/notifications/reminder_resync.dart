@@ -60,6 +60,11 @@ class ReminderSync {
       latitude: settings.prayerLatitude,
       longitude: settings.prayerLongitude,
       utcOffset: start.timeZoneOffset,
+      // Each day's own offset, not today's: Egypt moved its clocks twice a
+      // year again since 2023, and a week scheduled from today's offset rings
+      // an hour out from the change onwards.
+      offsetFor: (day) =>
+          DateTime(day.year, day.month, day.day, 12).timeZoneOffset,
       method: PrayerMethod
           .all[settings.prayerMethodIndex.clamp(0, PrayerMethod.all.length - 1)],
       title: strings.t(L.prayerReminderTitle),

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2
+
+- **"Use my location" on the prayer screen.** One press reads the phone's own
+  position once, through the platform location service, and works the prayer
+  times and the Qibla out from it. No network, no server, no position leaves
+  the device; the permission asked for is while-in-use and the manifest test
+  fails if a background location permission is ever added. The city list stays
+  for anyone who would rather pick one, and a refused or unavailable position
+  keeps the city that was already set.
+- **Prayer alarms keep the right hour across a clock change.** The week of
+  alarms handed to the system used to be worked out with today's UTC offset for
+  every day; a week that crosses a daylight-saving change rang an hour out from
+  the change onwards. Each day now uses its own offset, and so does the Fajr
+  the prayer card counts down to after Isha.
+
 ## 0.2.1
 
 - The release build opens. 0.2.0 shipped without `res/drawable/ic_notification`
