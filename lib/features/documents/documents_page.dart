@@ -388,6 +388,16 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The controls scroll when the space is short: with the keyboard
+            // up the body is 168 px tall, and a fixed header plus the list
+            // overflowed by 46 px — the striped bar over a screen whose whole
+            // job is to be readable.
+            Flexible(
+              fit: FlexFit.loose,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
             TextField(
               controller: _search,
               decoration: InputDecoration(
@@ -491,6 +501,10 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
               ),
             ),
             const SizedBox(height: Space.m),
+                  ],
+                ),
+              ),
+            ),
             Expanded(
               child: visible.isEmpty
                   ? SingleChildScrollView(

@@ -733,6 +733,10 @@ void main() {
     // nothing is a failure here and not a line in a report.
     await _openSection(tester, AppSection.documents);
     await _settle(tester);
+    // A soft keyboard left open shrinks the body to a strip, and a control that
+    // is not on screen cannot be tapped or photographed. Close it first.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
 
     // Search: a query nothing matches has to empty the list and say so.
     final searchField = find.widgetWithText(TextField, 'ابحث في المستندات');
@@ -775,6 +779,8 @@ void main() {
     );
     if (sortChip.evaluate().isNotEmpty) {
       final before = tester.widget<AppChip>(sortChip.first).label;
+      await tester.ensureVisible(sortChip.first);
+      await tester.pumpAndSettle();
       await tester.tap(sortChip.first);
       await tester.pumpAndSettle();
       await binding.takeScreenshot('android-40b-documents-sort-menu');
