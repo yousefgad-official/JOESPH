@@ -527,6 +527,12 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                             icon: Icons.folder_open_outlined,
                             title: strings.t(L.emptyDocuments),
                             message: strings.t(L.emptyDocumentsHint),
+                            // Compact here, not the tall version: with the
+                            // full vertical padding the note under the message
+                            // still ended under the bottom bar at rest, and a
+                            // line the user has to scroll to find is a line
+                            // they do not read.
+                            compact: true,
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(
