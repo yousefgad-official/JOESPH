@@ -299,8 +299,11 @@ class AppTheme {
         overlayColor: c.brand.withValues(alpha: 0.12),
       ),
       switchTheme: SwitchThemeData(
+        // Off, the thumb is the tertiary text tone rather than the surface: on
+        // the alt surface a surface-coloured thumb was 1.1:1, so the control
+        // read as an empty capsule.
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.onBrand : c.surface,
+          (s) => s.contains(WidgetState.selected) ? c.onBrand : c.textTertiary,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? c.brand : c.surfaceAlt,

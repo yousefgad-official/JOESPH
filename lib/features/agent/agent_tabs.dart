@@ -45,7 +45,10 @@ class AgentPermissionsTab extends ConsumerWidget {
                     value: permissions[permission] ?? permission.defaultOn,
                     onChanged: (value) =>
                         setAgentPermission(context, ref, permission, value),
-                    activeThumbColor: c.brand,
+                    // No thumb colour here: it was set to `c.brand`, the same
+                    // colour the selected track is painted, so an on switch was
+                    // one flat blue capsule. The theme already picks a thumb
+                    // that reads against the track in both states.
                   ),
                 ),
             ],
