@@ -29,6 +29,20 @@ class S {
   static const dashHabits = 'dashHabits';
   // Names of the categories the app seeds itself. A category the user creates
   // keeps the name they typed; these follow the interface language.
+  static const categoriesTitle = 'categoriesTitle';
+  static const categoryNew = 'categoryNew';
+  static const categoryEdit = 'categoryEdit';
+  static const categoryName = 'categoryName';
+  static const categoryExpenses = 'categoryExpenses';
+  static const categoryIncomes = 'categoryIncomes';
+  static const categoryNone = 'categoryNone';
+  static const categoryDeleteTitle = 'categoryDeleteTitle';
+  static const categoryDeleteBody = 'categoryDeleteBody';
+  static const categoryMoveTitle = 'categoryMoveTitle';
+  static const categoryMoveBody = 'categoryMoveBody';
+  static const categoryUncategorised = 'categoryUncategorised';
+  static const categoriesOpen = 'categoriesOpen';
+  static const categoryManageBody = 'categoryManageBody';
   static const catFood = 'catFood';
   static const dashBalanceOpening = 'dashBalanceOpening';
   static const navChat = 'navChat';
@@ -240,6 +254,20 @@ const Map<String, String> screensAr = {
   S.dashBudgetLeft: 'فاضل',
   S.dashRecent: 'آخر الحركات',
   S.dashSeeAll: 'شوف الكل',
+  S.categoriesTitle: 'التصنيفات',
+  S.categoryNew: 'تصنيف جديد',
+  S.categoryEdit: 'تعديل التصنيف',
+  S.categoryName: 'الاسم',
+  S.categoryExpenses: 'مصروف',
+  S.categoryIncomes: 'دخل',
+  S.categoryNone: 'مفيش تصنيفات هنا لسه',
+  S.categoryDeleteTitle: 'تحذف التصنيف؟',
+  S.categoryDeleteBody: 'التصنيف هيتشال من القائمة. مفيش معاملات عليه.',
+  S.categoryMoveTitle: 'فين تروح المعاملات؟',
+  S.categoryMoveBody: 'عليه {count} معاملة. اختار تصنيف تاني تتنقل ليه، أو سيبها من غير تصنيف. مفيش معاملة هتتحذف.',
+  S.categoryUncategorised: 'من غير تصنيف',
+  S.categoriesOpen: 'التصنيفات',
+  S.categoryManageBody: 'اكتب تصنيفاتك انت، لكل مصروف ودخل، واختار لها أيقونة ولون.',
   S.catFood: 'طعام ومشروبات',
   S.dashBalanceOpening: 'مع الأرصدة الافتتاحية',
   S.navChat: 'محادثة',
@@ -441,6 +469,20 @@ const Map<String, String> screensEn = {
   S.dashBudgetLeft: 'left',
   S.dashRecent: 'Recent activity',
   S.dashSeeAll: 'See all',
+  S.categoriesTitle: 'Categories',
+  S.categoryNew: 'New category',
+  S.categoryEdit: 'Edit category',
+  S.categoryName: 'Name',
+  S.categoryExpenses: 'Expense',
+  S.categoryIncomes: 'Income',
+  S.categoryNone: 'No categories here yet',
+  S.categoryDeleteTitle: 'Delete this category?',
+  S.categoryDeleteBody: 'It is removed from the list. Nothing is filed under it.',
+  S.categoryMoveTitle: 'Where do the transactions go?',
+  S.categoryMoveBody: '{count} transactions use it. Pick another category for them, or leave them uncategorised. No transaction is deleted.',
+  S.categoryUncategorised: 'Uncategorised',
+  S.categoriesOpen: 'Categories',
+  S.categoryManageBody: 'Write your own expense and income categories, each with its own icon and colour.',
   S.catFood: 'Food',
   S.dashBalanceOpening: 'with opening balances',
   S.navChat: 'Chat',

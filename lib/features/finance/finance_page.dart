@@ -9,6 +9,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/category_labels.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
+import 'categories_page.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/app_button.dart';
@@ -350,6 +351,25 @@ class _FinancePageState extends ConsumerState<FinancePage> {
             ),
           ),
         ],
+        const SizedBox(height: Space.xxl),
+        AppSectionHeader(
+          title: s.t(S.categoriesTitle),
+          actionLabel: s.t(S.categoriesOpen),
+          // A category could only be picked, never written. This is the door
+          // to the screen that adds, renames and removes them.
+          onAction: () => CategoriesPage.open(context),
+        ),
+        const SizedBox(height: Space.m),
+        AppCard(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.category_outlined),
+            title: Text(s.t(S.categoriesTitle)),
+            subtitle: Text(s.t(S.categoryManageBody)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => CategoriesPage.open(context),
+          ),
+        ),
         const SizedBox(height: Space.xxl),
         AppSectionHeader(
           title: s.t(S.finBudgets),

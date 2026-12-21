@@ -70,6 +70,32 @@ class DriftCategoryRepository implements CategoryRepository {
   }
 
   @override
+  Future<int> transactionCount(String categoryId) async {
+    final count = _db.txnEntries.id.count();
+    final row = await (_db.selectOnly(_db.txnEntries)
+          ..addColumns(<Expression<Object>>[count])
+          ..where(_db.txnEntries.categoryId.equals(categoryId)))
+        .getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  @override
+  Future<void> remove(String categoryId, {String? reassignTo}) async {
+    await _db.transaction(() async {
+      // The rows move first: a transaction that pointed at a category that no
+      // longer exists would show up as uncategorised anyway, but doing it in
+      // this order means the delete can never leave a dangling reference even
+      // if it is interrupted.
+      await (_db.update(_db.txnEntries)
+            ..where((t) => t.categoryId.equals(categoryId)))
+          .write(TxnEntriesCompanion(categoryId: Value(reassignTo)));
+      await (_db.delete(_db.categories)
+            ..where((t) => t.id.equals(categoryId)))
+          .go();
+    });
+  }
+
+  @override
   Future<void> ensureDefaults() async {
     final existing = await _db.select(_db.categories).get();
     if (existing.isNotEmpty) return;
