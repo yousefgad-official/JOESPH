@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/sections.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/core/prayer/prayer_times.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +19,25 @@ void main() {
   testWidgets('the next prayer follows the clock', (tester) async {
     await app.main();
     await tester.pumpAndSettle(const Duration(seconds: 30));
+
+    // The first-run notification dialog sits over the whole shell and absorbs
+    // the tap: without this the tab press lands on the barrier, the hit test
+    // says so, and no sheet opens. Dismissing it is part of reaching the app.
+    final dialog = find.byType(AlertDialog);
+    if (dialog.evaluate().isNotEmpty) {
+      // The copy comes from the string table, not a literal: the Arabic label
+      // carries a tanween that a hand-typed copy would get wrong.
+      final later = find.descendant(
+        of: dialog.first,
+        matching: find.text(
+          AppStrings(const Locale('ar')).t(S.notificationPermissionLater),
+        ),
+      );
+      if (later.evaluate().isNotEmpty) {
+        await tester.tap(later.first);
+        await tester.pumpAndSettle();
+      }
+    }
 
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
