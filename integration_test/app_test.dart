@@ -748,8 +748,21 @@ void main() {
       await tester.enterText(searchField.first, 'zzz-no-such-file');
       await tester.pumpAndSettle();
       await _settle(tester);
+      // The empty state is one row of the screen's list now, below the tools
+      // header, so a lazy list leaves it unbuilt until it is scrolled into
+      // view. Looking for it without scrolling found nothing on a phone-sized
+      // emulator and failed the run.
+      final emptyNote = find.text('لا مستندات بعد');
+      if (emptyNote.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          emptyNote,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+      }
       expect(
-        find.text('لا مستندات بعد'),
+        emptyNote,
         findsWidgets,
         reason: 'a search with no match has to say the list is empty',
       );

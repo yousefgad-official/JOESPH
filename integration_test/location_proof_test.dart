@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/sections.dart';
+import 'package:joesph/core/l10n/app_strings.dart';
+import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/features/worship/prayer_tab.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:joesph/main.dart' as app;
@@ -30,6 +32,23 @@ void main() {
 
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
+
+    // The first launch after an install shows the notification explanation,
+    // and its barrier swallows the tap on the bar below. Dismiss it the way a
+    // thumb would, then carry on.
+    final prompt = find.byType(AlertDialog);
+    if (prompt.evaluate().isNotEmpty) {
+      final later = find.descendant(
+        of: prompt.first,
+        matching: find.text(
+          AppStrings(const Locale('ar')).t(S.notificationPermissionLater),
+        ),
+      );
+      if (later.evaluate().isNotEmpty) {
+        await tester.tap(later.first);
+        await tester.pumpAndSettle();
+      }
+    }
 
     // The tools tab is labelled «الأدوات» now; «المزيد» is the older word.
     final more = find.text('الأدوات');
