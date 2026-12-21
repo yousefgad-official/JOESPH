@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
+import 'package:joesph/domain/models/app_settings.dart';
 import 'package:joesph/domain/models/note.dart';
 import 'package:joesph/app/sections.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
@@ -874,6 +875,44 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-16-qr');
+
+    // One picture of every main screen in each theme. The contrast rules are
+    // measured in test/a11y, where every line of text and every icon is read
+    // against what is painted behind it; these are the pictures a person can
+    // look at, and a screen that is fine in one theme and unreadable in the
+    // other only shows up as a pair.
+    final AppSettings before = await container
+        .read(settingsRepositoryProvider)
+        .read();
+    for (final ThemeMode mode in <ThemeMode>[
+      ThemeMode.light,
+      ThemeMode.dark,
+    ]) {
+      await container
+          .read(settingsRepositoryProvider)
+          .write(before.copyWith(themeMode: mode, textScale: 1));
+      await _settle(tester);
+      for (final AppSection section in <AppSection>[
+        AppSection.home,
+        AppSection.finance,
+        AppSection.notes,
+        AppSection.tasks,
+        AppSection.calendar,
+        AppSection.adhkar,
+        AppSection.media,
+        AppSection.documents,
+        AppSection.assistant,
+        AppSection.settings,
+      ]) {
+        await _openSection(tester, section);
+        await _settle(tester);
+        await binding.takeScreenshot(
+          'android-40-${mode.name}-${section.name}',
+        );
+      }
+    }
+    await container.read(settingsRepositoryProvider).write(before);
+    await _settle(tester);
 
     // The proof reports its own coverage. A control that a redesign removed is
     // not a crash, but it is not nothing either: the count is compared with the
