@@ -27,7 +27,12 @@ class SplashPage extends StatelessWidget {
             colors: [Brand.cobalt, Brand.darkNavy],
           ),
         ),
+        // `expand`, because a Stack gives its non-positioned child loose
+        // constraints and lays it at the start corner: the SafeArea took the
+        // width of the wordmark and the whole block sat against the right edge
+        // instead of in the middle of the screen.
         child: Stack(
+          fit: StackFit.expand,
           children: [
             Positioned(
               top: -120,
