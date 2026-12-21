@@ -40,6 +40,10 @@ Future<void> _settle(WidgetTester tester) async {
 /// icon comes from the same enum the sheet draws from, so a rename cannot fail
 /// the device run after its screenshots.
 Future<void> _openSection(WidgetTester tester, AppSection section) async {
+  // A soft keyboard left open covers the bar the sheet is opened from, so the
+  // tap lands on nothing and the run fails on a finder instead of on the app.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle(const Duration(seconds: 1));
   final more = find.text('الأدوات');
   final name = AppStrings(const Locale('ar')).t(section.labelKey);
   if (more.evaluate().isNotEmpty) {
@@ -751,7 +755,10 @@ void main() {
       );
       await binding.takeScreenshot('android-36-documents-search-empty');
       await tester.enterText(searchField.first, '');
-      await tester.pumpAndSettle();
+      // Typing opened the keyboard, and the keyboard hides the chips below the
+      // field and the bar below them. Close it before anything looks for them.
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
       await _settle(tester);
       await binding.takeScreenshot('android-37-documents-search-cleared');
     }
