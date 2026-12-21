@@ -328,8 +328,12 @@ class _DayCell extends StatelessWidget {
       child: GestureDetector(
         onTap: () => onTap(day),
         behavior: HitTestBehavior.opaque,
+        // Material's minimum touch target is 48: the cell was 44 high and
+        // passed WCAG's 44 but not Material's, and a day cell is the control
+        // this screen is made of. The width is the month's own arithmetic
+        // (seven columns across the phone), so only the height moves.
         child: SizedBox(
-          height: 44,
+          height: 48,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
