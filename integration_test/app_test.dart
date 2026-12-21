@@ -1006,7 +1006,19 @@ void main() {
         AppSection.assistant,
         AppSection.settings,
       ]) {
-        await _openSection(tester, section);
+        // Home, the assistant and search are bar destinations; the rest live in
+        // the tools sheet, and the sheet has no row for a bar tab.
+        switch (section) {
+          case AppSection.home:
+            await tester.tap(find.byIcon(Icons.home_outlined).first);
+          case AppSection.assistant:
+            await tester.tap(find.byIcon(Icons.smart_toy_outlined).first);
+          case AppSection.search:
+            await tester.tap(find.byIcon(Icons.search_rounded).first);
+          default:
+            await _openSection(tester, section);
+        }
+        await tester.pumpAndSettle();
         await _settle(tester);
         await binding.takeScreenshot(
           'android-40-${mode.name}-${section.name}',
