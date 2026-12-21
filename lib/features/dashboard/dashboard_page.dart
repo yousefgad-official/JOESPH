@@ -120,6 +120,14 @@ class DashboardPage extends ConsumerWidget {
           ' • ${strings.t('homeSubtitle')}',
       actionsBesideTitle: true,
       actions: [
+        // The QR scanner, where the header's grid-shaped button used to be the
+        // only thing that looked like one: tapping it opened the card layout
+        // sheet instead, which is the opposite of what a scanner icon promises.
+        IconButton(
+          tooltip: strings.t(L.qr),
+          onPressed: () => onNavigate(AppSection.qr),
+          icon: const Icon(Icons.qr_code_scanner_outlined),
+        ),
         IconButton(
           tooltip: strings.t(L.customizeHome),
           onPressed: () => _customize(context, ref, layout),
