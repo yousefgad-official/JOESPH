@@ -39,6 +39,11 @@ dependencies:
   flutter_timezone: ^5.1.1
   audioplayers: ^6.8.1
   file_picker: ^13.6.3
+  # The device position, read once when the user presses "use my location",
+  # and the platform's own reverse geocoder that names the point. No server is
+  # involved and no position is ever sent anywhere.
+  geolocator: ^14.2.0
+  geocoding: ^5.1.0
   pdf: ^3.13.1
   open_filex: ^5.0.0
   mobile_scanner: ^7.5.1

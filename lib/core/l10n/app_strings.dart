@@ -483,6 +483,25 @@ class AppStrings {
     L.qiblaNote: 'الدرجة من الشمال الحقيقي. اجعل أعلى الهاتف نحو الشمال ثم اتّبع السهم.',
     L.calendarHijri: 'التاريخ الهجري في التقويم',
     L.hijriNote: 'التاريخ الهجري حسابي، وقد يبدأ الشهر يومًا قبل الإعلان الرسمي أو بعده.',
+    L.useMyLocation: 'استخدم موقعي',
+    L.locationIdleNote:
+        'بيقرا موقعك مرة واحدة لما تدوس، ويحسب المواقيت والقبلة من غير نت.',
+    L.locationReading: 'بيقرا موقعك...',
+    L.locationFixedNote: 'المواقيت والقبلة محسوبة من موقعك الحالي',
+    L.locationUnknownName: 'اسم المدينة مش معروف',
+    L.locationDeniedNote:
+        'الإذن مرفوض، فمفيش قراءة للموقع. المواقيت على المدينة اللي اخترتها. تقدر تدوس «استخدم موقعي» تاني لو غيّرت رأيك.',
+    L.locationDeniedForeverNote:
+        'إذن الموقع مقفول للتطبيق من إعدادات الجهاز. افتح إعدادات التطبيق وفعّل «الموقع».',
+    L.locationServicesOffNote:
+        'خدمات الموقع مقفولة على الجهاز كله. افتح إعدادات الموقع وفعّلها.',
+    L.locationFailedNote:
+        'مقدرتش أقرا موقعك. المواقيت على المدينة اللي اخترتها.',
+    L.locationNoAnswerNote:
+        'مفيش رد على طلب الإذن. دوس «استخدم موقعي» تاني، أو افتح إعدادات التطبيق.',
+    L.openAppSettings: 'افتح إعدادات التطبيق',
+    L.openLocationSettings: 'افتح إعدادات الموقع',
+    L.locationFromDevice: 'محسوبة من موقع جهازك',
     L.hourShort: 'س',
     L.habitsTab: 'العادات',
     L.newHabit: 'عادة جديدة',
@@ -1132,6 +1151,25 @@ class AppStrings {
     L.prayerMethodLabel: 'Calculation method',
     L.qiblaNote: 'Degrees from true north. Point the top of the phone north, then follow the arrow.',
     L.hijriNote: 'The Hijri date is arithmetic and can fall a day either side of the official announcement.',
+    L.useMyLocation: 'Use my location',
+    L.locationIdleNote:
+        'Reads your position once when you tap, and works out the times and the Qibla from it, with no network.',
+    L.locationReading: 'Reading your position...',
+    L.locationFixedNote: 'Times and Qibla worked out from your current position',
+    L.locationUnknownName: 'City name unknown',
+    L.locationDeniedNote:
+        'Permission refused, so there is no position to read. The times follow the city you picked. Tap "Use my location" again if you change your mind.',
+    L.locationDeniedForeverNote:
+        'Location is blocked for the app in the device settings. Open the app settings and turn Location on.',
+    L.locationServicesOffNote:
+        'Location is switched off for the whole device. Open the location settings and turn it on.',
+    L.locationFailedNote:
+        'The position could not be read. The times follow the city you picked.',
+    L.locationNoAnswerNote:
+        'No answer to the permission request. Tap "Use my location" again, or open the app settings.',
+    L.openAppSettings: 'Open app settings',
+    L.openLocationSettings: 'Open location settings',
+    L.locationFromDevice: 'Worked out from this device position',
     L.calendarHijri: 'Hijri date in the calendar',
     L.hourShort: 'h',
     L.habitsTab: 'Habits',

@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Where the coordinates the prayer times are worked out from came from.
+///
+/// A manual pick is the user's own choice and always wins; [device] means the
+/// point was read once from the phone when the user pressed "use my location".
+enum PrayerLocationSource { manual, device }
+
 /// Everything the user can choose about how the app behaves. Stored locally in
 /// the same database as the rest of the data.
 class AppSettings {
@@ -10,6 +16,7 @@ class AppSettings {
     this.prayerCity = 'المنصورة',
     this.prayerLatitude = 31.0409,
     this.prayerLongitude = 31.3785,
+    this.prayerLocationSource = PrayerLocationSource.manual,
     this.prayerMethodIndex = 0,
     this.pinHash,
     this.pinSalt,
@@ -32,9 +39,16 @@ class AppSettings {
   /// Where the prayer times are calculated for. Al Mansurah by default, which
   /// is where the app's owner lives; the user can pick another city or enter
   /// coordinates.
+  /// The city name shown on the prayer screen. Empty when the device answered
+  /// and the platform could not name the point: the screen then says the name
+  /// is unknown and the coordinates still drive the calculation.
   final String prayerCity;
   final double prayerLatitude;
   final double prayerLongitude;
+
+  /// Whether those coordinates came from a city the user picked or from the
+  /// device's own position.
+  final PrayerLocationSource prayerLocationSource;
 
   /// Index into [PrayerMethod.all].
   final int prayerMethodIndex;
@@ -85,6 +99,7 @@ class AppSettings {
     String? prayerCity,
     double? prayerLatitude,
     double? prayerLongitude,
+    PrayerLocationSource? prayerLocationSource,
     int? prayerMethodIndex,
     String? pinHash,
     String? pinSalt,
@@ -107,6 +122,8 @@ class AppSettings {
       prayerCity: prayerCity ?? this.prayerCity,
       prayerLatitude: prayerLatitude ?? this.prayerLatitude,
       prayerLongitude: prayerLongitude ?? this.prayerLongitude,
+      prayerLocationSource:
+          prayerLocationSource ?? this.prayerLocationSource,
       prayerMethodIndex: prayerMethodIndex ?? this.prayerMethodIndex,
       pinHash: clearLock ? null : (pinHash ?? this.pinHash),
       pinSalt: clearLock ? null : (pinSalt ?? this.pinSalt),

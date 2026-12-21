@@ -7,11 +7,14 @@ import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/location/device_location.dart';
 import '../../core/prayer/prayer_cities.dart';
+import '../../core/prayer/prayer_location.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../core/theme/tokens.dart';
-import 'prayer_location_slot.dart';
+import '../../domain/models/app_settings.dart';
 import '../common/section_card.dart';
+import 'location_control.dart';
 
 /// Prayer times, the Hijri date and the Qibla direction, all worked out on the
 /// device. No network, no server, and every screen says the times are a
@@ -30,6 +33,10 @@ class PrayerTab extends ConsumerStatefulWidget {
 class _PrayerTabState extends ConsumerState<PrayerTab> {
   Timer? _ticker;
   late DateTime _now = widget.now ?? DateTime.now();
+
+  /// What the last press of "use my location" ended in. Idle until the user
+  /// asks, and nothing here reads the device on its own.
+  LocationControlState _location = const LocationControlState.idle();
 
   @override
   void initState() {
@@ -51,6 +58,46 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     '${time.minute.toString().padLeft(2, '0')}',
     isArabic: isArabic,
   );
+
+  /// One press, one read. The point replaces the city only when the device
+  /// actually answered; every refusal leaves the manual city exactly as it was
+  /// and says which refusal it was.
+  Future<void> _useMyLocation() async {
+    if (_location.isReading) return;
+    setState(() => _location = const LocationControlState.reading());
+    final reader = ref.read(prayerLocationReaderProvider);
+    // The service caps every step it owns, and this caps the lot: whatever
+    // happens inside, the card stops saying it is reading and says why. A
+    // spinner with no end is worse than a line the user can act on.
+    final attempt = await reader.readOnce().timeout(
+      const Duration(seconds: 60),
+      onTimeout: () => const LocationRefused(LocationFailure.noAnswer),
+    );
+    if (!mounted) return;
+    switch (attempt) {
+      case final LocationFound found:
+        final repository = ref.read(settingsRepositoryProvider);
+        final settings = await repository.read();
+        await repository.write(settingsWithDeviceLocation(settings, found));
+        if (!mounted) return;
+        setState(() => _location = LocationControlState.fixed(found));
+      case final LocationRefused refused:
+        setState(
+          () => _location = LocationControlState.refused(
+            refused.reason,
+            detail: refused.detail,
+          ),
+        );
+    }
+  }
+
+  Future<void> _openAppSettings() async {
+    await ref.read(locationServiceProvider).openAppSettings();
+  }
+
+  Future<void> _openLocationSettings() async {
+    await ref.read(locationServiceProvider).openLocationSettings();
+  }
 
   String _remaining(DateTime target) {
     final delta = target.difference(_now);
@@ -74,8 +121,14 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     final city = settings?.prayerCity ?? 'المنصورة';
     final latitude = settings?.prayerLatitude ?? 31.0409;
     final longitude = settings?.prayerLongitude ?? 31.3785;
+    final locationSource =
+        settings?.prayerLocationSource ?? PrayerLocationSource.manual;
+    // An empty name means the device answered and the platform could not name
+    // the point: the screen says so rather than inventing a city.
+    final cityLabel = city.isEmpty ? strings.t(L.locationUnknownName) : city;
     final methodIndex = settings?.prayerMethodIndex ?? 0;
-    final method = PrayerMethod.all[methodIndex.clamp(0, PrayerMethod.all.length - 1)];
+    final method =
+        PrayerMethod.all[methodIndex.clamp(0, PrayerMethod.all.length - 1)];
 
     final offset = _now.timeZoneOffset;
     final times = computePrayerTimes(
@@ -89,12 +142,32 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     final bearing = qiblaBearing(latitude: latitude, longitude: longitude);
 
     final entries = <({String label, DateTime time, IconData icon})>[
-      (label: strings.t(L.fajr), time: times.fajr, icon: Icons.nightlight_round),
-      (label: strings.t(L.sunrise), time: times.sunrise, icon: Icons.wb_twilight),
-      (label: strings.t(L.dhuhr), time: times.dhuhr, icon: Icons.light_mode_outlined),
+      (
+        label: strings.t(L.fajr),
+        time: times.fajr,
+        icon: Icons.nightlight_round,
+      ),
+      (
+        label: strings.t(L.sunrise),
+        time: times.sunrise,
+        icon: Icons.wb_twilight,
+      ),
+      (
+        label: strings.t(L.dhuhr),
+        time: times.dhuhr,
+        icon: Icons.light_mode_outlined,
+      ),
       (label: strings.t(L.asr), time: times.asr, icon: Icons.wb_sunny_outlined),
-      (label: strings.t(L.maghrib), time: times.maghrib, icon: Icons.wb_twilight_outlined),
-      (label: strings.t(L.isha), time: times.isha, icon: Icons.bedtime_outlined),
+      (
+        label: strings.t(L.maghrib),
+        time: times.maghrib,
+        icon: Icons.wb_twilight_outlined,
+      ),
+      (
+        label: strings.t(L.isha),
+        time: times.isha,
+        icon: Icons.bedtime_outlined,
+      ),
     ];
 
     // The next prayer is the first prayer still ahead today, or Fajr tomorrow.
@@ -142,11 +215,15 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.mosque_outlined, size: 18, color: theme.colorScheme.secondary),
+                  Icon(
+                    Icons.mosque_outlined,
+                    size: 18,
+                    color: theme.colorScheme.secondary,
+                  ),
                   const SizedBox(width: Space.s),
                   Expanded(
                     child: Text(
-                      '$city · ${method.label}',
+                      '$cityLabel · ${method.label}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -154,6 +231,20 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                   ),
                 ],
               ),
+              if (locationSource == PrayerLocationSource.device) ...[
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 26),
+                  child: Text(
+                    '${strings.t(L.locationFromDevice)} · '
+                    '${Numerals.of('${latitude.toStringAsFixed(3)}°, ${longitude.toStringAsFixed(3)}°', isArabic: strings.isArabic)}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: Space.m),
               Container(
                 padding: const EdgeInsets.all(Space.m),
@@ -163,8 +254,11 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.notifications_active_outlined,
-                        size: 18, color: theme.colorScheme.secondary),
+                    Icon(
+                      Icons.notifications_active_outlined,
+                      size: 18,
+                      color: theme.colorScheme.secondary,
+                    ),
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
@@ -191,7 +285,11 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: [
-                      Icon(entry.icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                      Icon(
+                        entry.icon,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                       const SizedBox(width: Space.s),
                       Expanded(
                         child: Column(
@@ -252,7 +350,10 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                 height: 84,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: theme.colorScheme.secondary, width: 2),
+                  border: Border.all(
+                    color: theme.colorScheme.secondary,
+                    width: 2,
+                  ),
                 ),
                 child: Transform.rotate(
                   angle: bearing * 3.1415926535 / 180,
@@ -296,30 +397,40 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
           title: strings.t(L.prayerCity),
           child: Column(
             children: [
-              const PrayerLocationSlot(),
+              LocationControl(
+                state: _location,
+                onUseLocation: _useMyLocation,
+                onOpenAppSettings: _openAppSettings,
+                onOpenLocationSettings: _openLocationSettings,
+              ),
               const SizedBox(height: Space.m),
               DropdownButtonFormField<String>(
-                initialValue: PrayerCity.all.any((c) => c.name == city) ? city : null,
+                initialValue: PrayerCity.all.any((c) => c.name == city)
+                    ? city
+                    : null,
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: strings.t(L.prayerCity),
                   prefixIcon: const Icon(Icons.place_outlined),
                 ),
-                hint: Text(city),
+                hint: Text(cityLabel),
                 items: [
                   for (final place in PrayerCity.all)
-                    DropdownMenuItem(value: place.name, child: Text(place.name)),
+                    DropdownMenuItem(
+                      value: place.name,
+                      child: Text(place.name),
+                    ),
                 ],
                 onChanged: (value) {
                   if (value == null || settings == null) return;
-                  final place = PrayerCity.all.firstWhere((c) => c.name == value);
-                  ref.read(settingsRepositoryProvider).write(
-                    settings.copyWith(
-                      prayerCity: place.name,
-                      prayerLatitude: place.latitude,
-                      prayerLongitude: place.longitude,
-                    ),
+                  final place = PrayerCity.all.firstWhere(
+                    (c) => c.name == value,
                   );
+                  // A hand-picked city is the user's own choice: it replaces an
+                  // earlier device reading and is recorded as manual.
+                  ref
+                      .read(settingsRepositoryProvider)
+                      .write(settingsWithManualCity(settings, place));
                 },
               ),
               const SizedBox(height: Space.m),
@@ -332,13 +443,16 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
                 ),
                 items: [
                   for (var i = 0; i < PrayerMethod.all.length; i++)
-                    DropdownMenuItem(value: i, child: Text(PrayerMethod.all[i].label)),
+                    DropdownMenuItem(
+                      value: i,
+                      child: Text(PrayerMethod.all[i].label),
+                    ),
                 ],
                 onChanged: (value) {
                   if (value == null || settings == null) return;
-                  ref.read(settingsRepositoryProvider).write(
-                    settings.copyWith(prayerMethodIndex: value),
-                  );
+                  ref
+                      .read(settingsRepositoryProvider)
+                      .write(settings.copyWith(prayerMethodIndex: value));
                 },
               ),
               const SizedBox(height: Space.s),

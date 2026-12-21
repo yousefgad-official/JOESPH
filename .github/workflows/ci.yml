@@ -180,14 +180,15 @@ jobs:
       - name: Run on the emulator and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
         # A ceiling, not a stopwatch, and it has to be re-measured whenever the
-        # script starts doing more work. The 25 that was right while the drives
-        # were stalling became one second short the moment they stopped: the
-        # first run that reached every target took 24 minutes 59 seconds
-        # (50492567339, 13:33:32Z to 13:58:31Z). 40 leaves a quarter of an hour
-        # of headroom over that and still ends a hang, where the worst one seen
-        # sat silent for 57 minutes. The screenshots already taken are still
+        # script starts doing more work. main's 40 was measured on three drives
+        # (24 minutes 59 seconds on run 50492567339). This branch runs eight -
+        # the same three plus five of "use my location" - and the eight took 50
+        # minutes on run 50482973760 (11:54:17 to 12:44:17), about 25 of them
+        # the location passes alone. 60 keeps ten minutes of headroom over the
+        # measured work and still ends a hang, where the worst one seen sat
+        # silent for 57 minutes. The screenshots already taken are still
         # uploaded: the artifact step below runs on always().
-        timeout-minutes: 40
+        timeout-minutes: 60
         with:
           api-level: 34
           target: google_apis
@@ -202,7 +203,12 @@ jobs:
             adb shell settings put system pointer_location 0
             adb shell settings put global pointer_location 0
             adb shell settings put secure show_touches 0
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+            # A journey step that fails used to abort the whole block, so the
+            # proofs that come after it were never photographed and the run
+            # said nothing about them. The failure is recorded here and the
+            # run still fails at the end, after every other proof has run.
+            rm -f journey-failed
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554 || echo 'the app journey' >> journey-failed
             # An update has to install over the running app and keep what the
             # test just recorded: the same APK is installed again with -r, and
             # the dashboard is photographed before and after.
@@ -232,6 +238,101 @@ jobs:
             adb shell settings put global auto_time 0 || true
             adb shell 'date 121901302026.00' || true
             adb shell date
+            # The location proofs run before the prayer ones on purpose: the
+            # question this branch answers is the five of them, and a drive of
+            # another proof failing must not stop them from running at all.
+            #
+            # Every line here is one line on purpose. The emulator action hands
+            # each line to `sh -c` on its own, so a loop written across several
+            # lines is a syntax error that ends the whole step: run 50498424300
+            # died that way ('Syntax error: end of file unexpected (expecting
+            # "done")') right after its first location drive.
+            #
+            # The state is applied again every two seconds for the length of its
+            # drive. It cannot be set once: the drive installs its own build, and
+            # that install is what clears the permission. The same run proved it
+            # from the app's own answer - "DEVICE STATE [granted] before:
+            # permission=LocationPermission.denied", twenty seconds after a
+            # grant - and a denied permission opens the system dialog, which
+            # nobody answers, so the screen sat on "بيقرا موقعك...".
+            #
+            # A loop is stopped by a flag file rather than by killing it: a
+            # pkill pattern also matches the line that runs it, and that line is
+            # the shell the action is waiting on.
+            flutter build apk --debug
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk || true
+
+            # 1. granted: the permission is there and a position is planted.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
+            adb emu geo fix 31.3785 31.0409 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb emu geo fix 31.3785 31.0409 >/dev/null 2>&1 || true; sleep 2; done ) &
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm grant com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm grant com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; sleep 2; done ) &
+            sleep 5
+            adb logcat -c || true
+            adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=granted -d emulator-5554 || echo 'location: granted' >> proofs-failed
+
+            # 2. deniedForever: refused, and marked never to be asked again.
+            #    Both flags, one call each: pm takes a single flag name, and a
+            #    comma-joined list is rejected with "is not one of [...]".
+            #    user-set says the user answered, user-fixed says do not ask
+            #    again; revoking after the flags are set keeps them set.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-set >/dev/null 2>&1 || true; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_FINE_LOCATION user-fixed >/dev/null 2>&1 || true; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-set >/dev/null 2>&1 || true; adb shell pm set-permission-flags com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION user-fixed >/dev/null 2>&1 || true; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; sleep 2; done ) &
+            sleep 5
+            adb logcat -c || true
+            adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=deniedForever -d emulator-5554 || echo 'location: deniedForever' >> proofs-failed
+
+            # 3. denied: the dialog is answered "Don't allow" from the shell.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
+            ( for i in $(seq 1 240); do if [ -f /tmp/proof-loop-stop ]; then break; fi; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 || true; adb shell pm revoke com.joesph.joesph android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 || true; sleep 2; done ) &
+            sleep 3
+            adb logcat -c || true
+            adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
+            ( sh tools/ci/deny-location-dialog.sh & )
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=denied -d emulator-5554 || echo 'location: denied' >> proofs-failed
+
+            # 4. servicesOff: location is switched off for the whole device. The
+            #    permission does not matter here, the switch is checked first.
+            touch /tmp/proof-loop-stop || true
+            sleep 3
+            rm -f /tmp/proof-loop-stop || true
+            adb shell input keyevent 4 || true
+            adb shell settings put secure location_mode 0 || true
+            adb shell cmd location set-location-enabled false || true
+            adb logcat -c || true
+            adb forward --remove-all || true
+            adb shell am force-stop com.joesph.joesph || true
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/location_proof_test.dart --dart-define=PROOF_STATE=servicesOff -d emulator-5554 || echo 'location: servicesOff' >> proofs-failed
+
+            # 5. The fifth state, "the platform answers with nothing", is not in
+            #    this run because this emulator cannot be put in it. Two ways
+            #    were tried and both answered with the position planted for the
+            #    granted pass, cached by the system:
+            #      50506305601  location_mode 2 (network only)   -> 31.041, 31.378
+            #      50514291791  app op FINE_LOCATION ignored     -> 31.041, 31.378
+            #    The app was right both times: it was given a position, so it
+            #    used it. The behaviour that state was there to prove - the card
+            #    stops saying it is reading and says why - is proved by
+            #    test/widget/prayer_location_test.dart, "a device that never
+            #    answers stops saying it is reading", which is deterministic and
+            #    needs no device.
+            # A failed drive leaves its screenshot unwritten, so the move that
+            # names it keeps its `|| true`: the step reports every drive it ran
+            # instead of stopping at the first one that failed.
             # Each drive has to reach the app it just launched, and nothing
             # older. The tool reads the VM service announcement out of the
             # logcat buffer, so a dead process still in that buffer wins and
@@ -242,22 +343,22 @@ jobs:
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554 || echo 'prayer: before-fajr' >> proofs-failed
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-fajr.png || true
             adb shell 'date 121906002026.00' || true
             adb shell date
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554 || echo 'prayer: before-sunrise' >> proofs-failed
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-before-sunrise.png || true
             adb shell 'date 121907002026.00' || true
             adb shell date
             adb logcat -c || true
             adb forward --remove-all || true
             adb shell am force-stop com.joesph.joesph || true
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554
-            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/prayer_proof_test.dart -d emulator-5554 || echo 'prayer: after-sunrise' >> proofs-failed
+            mv screenshots/android-52-prayer.png screenshots/android-52-prayer-after-sunrise.png || true
             ls -l screenshots
             adb shell settings put system pointer_location 0 || true
             adb shell am force-stop com.joesph.joesph || true
@@ -285,6 +386,11 @@ jobs:
             adb shell settings put system pointer_location 0 || true
             adb exec-out screencap -p > screenshots/android-06-release-launch.png
             FRAMES=$(adb shell dumpsys gfxinfo com.joesph.joesph | tr -d '\r' | grep -m1 'Total frames rendered' | tr -dc '0-9'); adb logcat -d > screenshots/logcat-release-launch.txt || true; echo "frames drawn by the release build: ${FRAMES:-none}"; if [ -z "$FRAMES" ] || [ "$FRAMES" -lt 1 ]; then echo '::error::the release build never drew a frame'; grep -i 'E/flutter' screenshots/logcat-release-launch.txt | tail -30 || true; exit 1; fi; if grep -q 'Unhandled Exception' screenshots/logcat-release-launch.txt; then echo '::error::the release build logged an unhandled exception'; grep -A8 'Unhandled Exception' screenshots/logcat-release-launch.txt | tail -40 || true; exit 1; fi
+            # The marker names the drive that failed, not just that one did:
+            # a bare marker in a green-looking log hides which work is broken.
+            if [ -f journey-failed ]; then echo '::error::the app journey failed'; cat journey-failed; fi
+            if [ -f proofs-failed ]; then echo '::error::a device proof failed; the rest of the proofs ran anyway, see the screenshots'; cat proofs-failed; fi
+            if [ -f journey-failed ] || [ -f proofs-failed ]; then exit 1; fi
             ls -l screenshots
       - uses: actions/upload-artifact@v4
         # Keep the screenshots even when a later proof step fails: they are how

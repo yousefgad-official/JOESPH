@@ -28,6 +28,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyPrayerLat = 'prayer_latitude';
   static const _keyPrayerLng = 'prayer_longitude';
   static const _keyPrayerMethod = 'prayer_method';
+  static const _keyPrayerLocationSource = 'prayer_location_source';
   static const _keyPinHash = 'lock_pin_hash';
   static const _keyPinSalt = 'lock_pin_salt';
   static const _keyTextScale = 'text_scale';
@@ -85,6 +86,10 @@ class DriftSettingsRepository implements SettingsRepository {
         SettingsEntriesCompanion.insert(
           key: _keyPrayerMethod,
           value: settings.prayerMethodIndex.toString(),
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyPrayerLocationSource,
+          value: settings.prayerLocationSource.name,
         ),
         SettingsEntriesCompanion.insert(
           key: _keyTextScale,
@@ -226,6 +231,10 @@ class DriftSettingsRepository implements SettingsRepository {
       prayerCity: map[_keyPrayerCity] ?? 'المنصورة',
       prayerLatitude: double.tryParse(map[_keyPrayerLat] ?? '') ?? 31.0409,
       prayerLongitude: double.tryParse(map[_keyPrayerLng] ?? '') ?? 31.3785,
+      prayerLocationSource: PrayerLocationSource.values.firstWhere(
+        (source) => source.name == map[_keyPrayerLocationSource],
+        orElse: () => PrayerLocationSource.manual,
+      ),
       prayerMethodIndex: int.tryParse(map[_keyPrayerMethod] ?? '') ?? 0,
       pinHash: map[_keyPinHash],
       pinSalt: map[_keyPinSalt],
