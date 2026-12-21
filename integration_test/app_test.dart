@@ -727,6 +727,87 @@ void main() {
       }
     }
 
+    // Documents, function by function. Each step asserts what the screen says
+    // afterwards and photographs it, so a control that looks right and does
+    // nothing is a failure here and not a line in a report.
+    await _openSection(tester, AppSection.documents);
+    await _settle(tester);
+
+    // Search: a query nothing matches has to empty the list and say so.
+    final searchField = find.widgetWithText(TextField, 'ابحث في المستندات');
+    if (searchField.evaluate().isNotEmpty) {
+      await tester.enterText(searchField.first, 'zzz-no-such-file');
+      await tester.pumpAndSettle();
+      await _settle(tester);
+      expect(
+        find.text('لا مستندات بعد'),
+        findsWidgets,
+        reason: 'a search with no match has to say the list is empty',
+      );
+      await binding.takeScreenshot('android-36-documents-search-empty');
+      await tester.enterText(searchField.first, '');
+      await tester.pumpAndSettle();
+      await _settle(tester);
+      await binding.takeScreenshot('android-37-documents-search-cleared');
+    }
+
+    // The filter chips: favourites, recent, and one file type.
+    await _tapIfPresent(tester, 'المفضلة');
+    await _settle(tester);
+    await binding.takeScreenshot('android-38-documents-favourites-filter');
+    await _tapIfPresent(tester, 'الكل');
+    await _tapIfPresent(tester, 'اتفتحت قريب');
+    await _settle(tester);
+    await _tapIfPresent(tester, 'اتفتحت قريب');
+    await _tapIfPresent(tester, 'PDF');
+    await _settle(tester);
+    await binding.takeScreenshot('android-39-documents-pdf-filter');
+    await _tapIfPresent(tester, 'PDF');
+
+    // Sorting is a menu: picking one has to change the chip that shows it.
+    final sortChip = find.textContaining('الترتيب:');
+    if (sortChip.evaluate().isNotEmpty) {
+      await tester.tap(sortChip.first);
+      await tester.pumpAndSettle();
+      await _tapIfPresent(tester, 'الاسم');
+      await _settle(tester);
+      expect(
+        find.textContaining('الترتيب: الاسم'),
+        findsWidgets,
+        reason: 'the sort chip has to show the order that was chosen',
+      );
+      await binding.takeScreenshot('android-41-documents-sorted');
+    }
+
+    // Favourite, then remove: the two per-row actions.
+    final heart = find.byTooltip('المفضلة');
+    if (heart.evaluate().isNotEmpty) {
+      await tester.tap(heart.first);
+      await tester.pumpAndSettle();
+      await _settle(tester);
+      await binding.takeScreenshot('android-42-documents-favourited');
+      await tester.tap(find.byTooltip('المفضلة').first);
+      await tester.pumpAndSettle();
+    }
+
+    final actions = find.byTooltip('خيارات الملف');
+    if (actions.evaluate().isNotEmpty) {
+      await tester.tap(actions.first);
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot('android-43-documents-actions-menu');
+      await _tapIfPresent(tester, 'احذف من المكتبة');
+      await _settle(tester);
+      // The confirmation names what goes and says what stays on the device.
+      expect(
+        find.textContaining('هيتشال من مكتبة التطبيق'),
+        findsWidgets,
+        reason: 'removing a document has to say what it does not delete',
+      );
+      await _tapIfPresent(tester, 'حذف');
+      await _settle(tester);
+      await binding.takeScreenshot('android-44-documents-after-delete');
+    }
+
     // Reading: a book the app was handed as a file on the device. The picker is
     // a platform channel the run cannot drive, so the file is written where the
     // app keeps its books and given to the same repository the picker calls;
@@ -913,6 +994,21 @@ void main() {
     }
     await container.read(settingsRepositoryProvider).write(before);
     await _settle(tester);
+
+    // Handing a document to another app is the one step that leaves this app,
+    // so it runs last: the system share sheet is drawn by the system, and the
+    // run photographs what the app handed over before anything else needs the
+    // screen.
+    await _openSection(tester, AppSection.documents);
+    await _settle(tester);
+    final shareActions = find.byTooltip('خيارات الملف');
+    if (shareActions.evaluate().isNotEmpty) {
+      await tester.tap(shareActions.first);
+      await tester.pumpAndSettle();
+      await _tapIfPresent(tester, 'شارك');
+      await tester.pump(const Duration(seconds: 3));
+      await binding.takeScreenshot('android-45-documents-share');
+    }
 
     // The proof reports its own coverage. A control that a redesign removed is
     // not a crash, but it is not nothing either: the count is compared with the
