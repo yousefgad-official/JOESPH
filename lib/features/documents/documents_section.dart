@@ -23,8 +23,12 @@ class _DocumentsSectionState extends State<DocumentsSection> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    return Column(
-      children: [
+    // The section builds its own page root, so it owns the status-bar inset:
+    // without it the tabs started at y=0 and sat under the clock and battery.
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
         Padding(
           padding: const EdgeInsetsDirectional.only(
             start: Layout.screen,
@@ -45,7 +49,8 @@ class _DocumentsSectionState extends State<DocumentsSection> {
             children: const [DocumentsPage(), ReadingPage(embedded: true)],
           ),
         ),
-      ],
+        ],
+      ),
     );
   }
 }
