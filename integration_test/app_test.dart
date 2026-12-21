@@ -767,6 +767,15 @@ void main() {
         reason: 'a search with no match has to say the list is empty',
       );
       await binding.takeScreenshot('android-36-documents-search-empty');
+      // Scrolling to the empty note pushed the search field out of the list,
+      // and a lazy list drops a row that far off screen: the field has to be
+      // brought back before it can be typed in again.
+      await tester.scrollUntilVisible(
+        searchField,
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.enterText(searchField.first, '');
       // Typing opened the keyboard, and the keyboard hides the chips below the
       // field and the bar below them. Close it before anything looks for them.
