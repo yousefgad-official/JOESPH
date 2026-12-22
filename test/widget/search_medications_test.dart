@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('باراسيتامول'), findsWidgets);
-    expect(find.text('الأدوية (١)'), findsOneWidget);
+    expect(find.text('الأدوية (1)'), findsOneWidget);
     expect(
       find.text('مش متاح للبحث دلوقتي: الأذكار، العادات — مفيش فهرس بحث ليهم لسه.'),
       findsOneWidget,
