@@ -57,9 +57,10 @@ void main() {
 
     // The page is there, with both exports on it.
     expect(find.text(strings.t(L.reports)), findsWidgets);
-    // The report itself, and the digit inside "last 6 months" converted.
-    expect(find.text('آخر ٦ أشهر'), findsWidgets);
-    expect(find.text('آخر 6 أشهر'), findsNothing);
+    // The report itself, and the digit inside "last 6 months" is Latin like
+    // every other digit in the app.
+    expect(find.text('آخر 6 أشهر'), findsWidgets);
+    expect(find.text('آخر ٦ أشهر'), findsNothing);
 
     // The exports sit further down the list.
     for (var i = 0; i < 6; i++) {

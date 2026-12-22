@@ -78,21 +78,21 @@ class Dates {
   ];
 
   static String monthYear(DateTime value, String locale) => locale == 'ar'
-      ? '${arabicMonths[value.month - 1]} ${Numerals.arabic('${value.year}')}'
+      ? '${arabicMonths[value.month - 1]} ${Numerals.of('${value.year}', isArabic: true)}'
       : DateFormat.yMMMM('en').format(value);
 
   static String monthShort(DateTime value, String locale) =>
       locale == 'ar' ? arabicMonths[value.month - 1] : DateFormat.MMM('en').format(value);
 
   static String dayMonth(DateTime value, String locale) => locale == 'ar'
-      ? '${Numerals.arabic('${value.day}')} ${arabicMonths[value.month - 1]}'
+      ? '${Numerals.of('${value.day}', isArabic: true)} ${arabicMonths[value.month - 1]}'
       : DateFormat('d MMM', 'en').format(value);
 
   static String fullDate(DateTime value, String locale) => locale == 'ar'
       ? '${arabicWeekdays[value.weekday - 1]}، '
-            '${Numerals.arabic('${value.day}')} '
+            '${Numerals.of('${value.day}', isArabic: true)} '
             '${arabicMonths[value.month - 1]} '
-            '${Numerals.arabic('${value.year}')}'
+            '${Numerals.of('${value.year}', isArabic: true)}'
       : DateFormat.yMMMEd('en').format(value);
 
   static String time(DateTime value, String locale) =>

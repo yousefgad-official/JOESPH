@@ -51,7 +51,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The screen is Arabic, so the number beside the slider is Arabic-Indic.
-    expect(find.text('١٤٥%'), findsOneWidget);
+    expect(find.text('145%'), findsOneWidget);
     final slider = tester.widget<Slider>(find.byType(Slider));
     expect(slider.value, 1.45);
     expect(slider.max, 1.45);

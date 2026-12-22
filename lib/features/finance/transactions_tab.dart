@@ -202,7 +202,7 @@ class TransactionsTabState extends ConsumerState<TransactionsTab> {
   Future<void> _confirmDelete(Txn txn, Category? category) async {
     final strings = context.strings;
     final amount = Money(txn.amountMinor, txn.currency).format();
-    final shown = strings.isArabic ? Numerals.arabic(amount) : amount;
+    final shown = strings.isArabic ? Numerals.latin(amount) : amount;
     final what = category == null ? shown : '$shown · ${category.name}';
     if (!await confirmDelete(context, what: what)) return;
     await ref.read(transactionRepositoryProvider).delete(txn.id);

@@ -99,8 +99,8 @@ void main() {
     expect(strings.t(L.pastMonth), isNotEmpty);
 
     // This month: December's 2,000, and no "past month" marker.
-    expect(find.text('ديسمبر ٢٠٢٦'), findsWidgets);
-    expect(find.textContaining('٢,٠٠٠.٠٠'), findsWidgets);
+    expect(find.text('ديسمبر 2026'), findsWidgets);
+    expect(find.textContaining('2,000.00'), findsWidgets);
     expect(find.text(strings.t(L.pastMonth)), findsNothing);
 
     // One month back: November's 3,000, and the screen says it is a past month.
@@ -120,14 +120,14 @@ void main() {
     rects.sort((a, b) => a.left.compareTo(b.left));
     await tester.tapAt(rects.last.center);
     await settle(tester);
-    expect(find.text('نوفمبر ٢٠٢٦'), findsWidgets);
-    expect(find.textContaining('٣,٠٠٠.٠٠'), findsWidgets);
+    expect(find.text('نوفمبر 2026'), findsWidgets);
+    expect(find.textContaining('3,000.00'), findsWidgets);
     expect(find.text(strings.t(L.pastMonth)), findsOneWidget);
 
     // And back home in one press.
     await tester.tap(find.text(strings.t(L.thisMonth)).first);
     await settle(tester);
-    expect(find.text('ديسمبر ٢٠٢٦'), findsWidgets);
+    expect(find.text('ديسمبر 2026'), findsWidgets);
     expect(find.text(strings.t(L.pastMonth)), findsNothing);
   });
 }

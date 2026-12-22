@@ -1,4 +1,4 @@
-// The Arabic digit gate.
+// The digit gate.
 //
 // WHAT IT COVERS: the fourteen sections reachable through AppSection, each
 // rendered with real records in a real (in-memory) database. An empty screen
@@ -25,10 +25,12 @@
 //    test/widget/assistant_settings_note_test.dart.
 //
 // Every screen is rendered in Arabic and every string in the widget tree is
-// read. A Latin digit anywhere fails the test unless the screen and the string
-// are named in [_allowed]. The user's rule: on an Arabic screen a number is
-// written in Arabic-Indic digits. It broke three times in one day (a trend
-// label, a badge, the header date), so a test holds it instead of an eye.
+// read. An Arabic-Indic digit anywhere fails the test unless the screen and the
+// string are named in [_allowed]. The owner's rule, decided on 22 December
+// 2026: digits on every screen are Latin (0-9), in both languages, so a number
+// reads the same in the app as it does in the rest of his work. The gate used
+// to hold the opposite rule; it holds this one the same way, because a rule
+// without a test is an intention.
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -61,16 +63,12 @@ import 'package:joesph/domain/models/task_item.dart';
 import 'package:joesph/domain/models/txn.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Latin digits that are allowed on purpose, keyed by screen name. Every entry
-/// is a decision, not an oversight: name the string and say why.
-const Map<String, List<String>> _allowed = {
-  // A copyright notice is a legal line drawn left to right, with the year as
-  // the ASCII year next to a Latin brand name. Converting the digits would
-  // break the one line on the screen that is deliberately not Arabic.
-  'settings-bottom': ['© 2026 JOESPH — كل الحقوق محفوظة'],
-};
+/// Arabic-Indic digits that are allowed on purpose, keyed by screen name.
+/// Every entry is a decision, not an oversight: name the string and say why.
+const Map<String, List<String>> _allowed = {};
 
-final _digit = RegExp(r'[0-9]');
+/// Arabic-Indic and extended Arabic-Indic digits.
+final _digit = RegExp('[\u0660-\u0669\u06F0-\u06F9]');
 
 /// A small but real set of records: an account with two transactions, a task
 /// with a due date, an event, a habit and a budget. Without them the screens
@@ -175,7 +173,7 @@ Future<void> _seed(AppDatabase db, DateTime now) async {
     Note(
       id: 'n1',
       title: 'ملاحظات الاجتماع',
-      body: 'المراجعة يوم ١٩ والتسليم بعدها.',
+      body: 'المراجعة يوم 19 والتسليم بعدها.',
       folderId: 'f1',
       tags: const ['شغل'],
       createdAt: now,
@@ -227,7 +225,7 @@ void main() {
   ];
 
   for (final (section, name) in screens) {
-    testWidgets('no Latin digits on the Arabic $name screen', (tester) async {
+    testWidgets('no Arabic-Indic digits on the Arabic $name screen', (tester) async {
       tester.view.physicalSize = const Size(412 * 3, 915 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -286,18 +284,19 @@ void main() {
         offenders,
         isEmpty,
         reason:
-            'Latin digits on the Arabic $name screen: '
+            'Arabic-Indic digits on the Arabic $name screen: '
             '${offenders.toSet().join(' | ')}',
       );
     });
   }
 
-  // An exception list only stays honest while it is short and every entry has
-  // a reason. This fails the moment a second one is added, so whoever adds it
-  // has to change a number in a test and the change is visible in review.
-  test('the exception list is one entry, and it says why', () {
-    expect(_allowed.length, 1);
-    expect(_allowed.keys.single, 'settings-bottom');
+  // An exception list only stays honest while it is empty and every entry has
+  // a reason. The list is empty today: every screen draws Latin digits, the
+  // adhkar quotations included, because the book's own counts are rendered by
+  // the same formatter. Whoever needs an exception has to add one here, in a
+  // test that fails first, and say why in review.
+  test('the exception list is empty', () {
+    expect(_allowed, isEmpty);
   });
 
   // The sections above are what the bar and the tools sheet open. The rest of

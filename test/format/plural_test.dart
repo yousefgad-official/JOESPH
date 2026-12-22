@@ -1,5 +1,5 @@
 // Arabic changes the noun with the number, and the app counted everything with
-// one form: "٣ مهمة" instead of "٣ مهام". These are the rules, not a style.
+// one form: "3 مهمة" instead of "3 مهام". These are the rules, not a style.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/core/format/plural.dart';
 
@@ -14,17 +14,17 @@ void main() {
   );
 
   test('Arabic picks the form the number asks for', () {
-    expect(ar(0), '٠ مهام');
+    expect(ar(0), '0 مهام');
     expect(ar(1), 'مهمة واحدة');
     expect(ar(2), 'مهمتان');
-    expect(ar(3), '٣ مهام');
-    expect(ar(10), '١٠ مهام');
-    expect(ar(11), '١١ مهمة');
-    expect(ar(25), '٢٥ مهمة');
-    expect(ar(100), '١٠٠ مهمة');
+    expect(ar(3), '3 مهام');
+    expect(ar(10), '10 مهام');
+    expect(ar(11), '11 مهمة');
+    expect(ar(25), '25 مهمة');
+    expect(ar(100), '100 مهمة');
     // The hundreds do not change the form: 103 counts as three again.
-    expect(ar(103), '١٠٣ مهام');
-    expect(ar(111), '١١١ مهمة');
+    expect(ar(103), '103 مهام');
+    expect(ar(111), '111 مهمة');
   });
 
   test('zero can say something better than a plural', () {

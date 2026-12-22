@@ -112,13 +112,13 @@ void main() {
       createdAt: DateTime(2026, 12, 1),
     );
 
-    test('an Arabic app reads the dose time in Arabic-Indic digits', () {
+    test('an Arabic app reads the dose time in Latin digits', () {
       final text = medicationReminderMessage(dosed(), '08:00', isArabic: true);
 
-      expect(text, contains('٠٨:٠٠'));
-      expect(text, isNot(contains('08:00')));
+      expect(text, contains('08:00'));
+      expect(text, isNot(contains('٠٨:٠٠')));
       // The dose is a number the user reads too, so it goes the same way.
-      expect(text, contains('٥٠٠٠٠'));
+      expect(text, contains('50000'));
     });
 
     test('an English app keeps the digits Latin', () {
@@ -131,7 +131,7 @@ void main() {
     test('a medicine with no dose says just the name and the time', () {
       final text = medicationReminderMessage(medicine(), '20:00', isArabic: true);
 
-      expect(text, 'أموكسيسيلين · ٢٠:٠٠');
+      expect(text, 'أموكسيسيلين · 20:00');
     });
 
     test('sync hands that same text to the scheduler', () async {
@@ -142,7 +142,7 @@ void main() {
         now: today,
       );
 
-      expect(scheduler.bodies, ['أموكسيسيلين · ٠٨:٠٠', 'أموكسيسيلين · ٢٠:٠٠']);
+      expect(scheduler.bodies, ['أموكسيسيلين · 08:00', 'أموكسيسيلين · 20:00']);
     });
   });
 }

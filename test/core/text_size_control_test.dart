@@ -14,7 +14,7 @@ void main() {
     // 100% sitting beside Arabic copy on the settings screen.
     expect(
       TextSizeControl.percentLabel(TextSizeControl.snap(1.0), isArabic: true),
-      '١٠٠%',
+      '100%',
     );
   });
 

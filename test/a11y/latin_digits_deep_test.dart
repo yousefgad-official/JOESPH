@@ -1,13 +1,13 @@
-// The Arabic digit gate, one layer deeper.
+// The digit gate, one layer deeper.
 //
-// test/a11y/arabic_digits_test.dart renders the fourteen sections and reads
+// test/a11y/latin_digits_test.dart renders the fourteen sections and reads
 // every string. That covers the first screen of each section. It does not
 // reach the screens and panels underneath them, and those are where the
 // numbers live: a board with a count per column, a habit grid with a four-week
 // tally, a medication list with doses and days.
 //
 // This file opens those surfaces directly, with real records, and reads the
-// same way: any Latin digit in the tree fails unless the surface and the string
+// same way: any Arabic-Indic digit in the tree fails unless the surface and the string
 // are named below. Every exception here is a decision, not an oversight.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,21 +43,13 @@ import 'package:joesph/features/tasks/habits_tab.dart';
 import 'package:joesph/features/tasks/task_board_page.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A Latin digit anywhere in a rendered string.
-final _digit = RegExp(r'[0-9]');
+/// An Arabic-Indic digit anywhere in a rendered string.
+final _digit = RegExp('[\u0660-\u0669\u06F0-\u06F9]');
 
-/// Strings that may keep a Latin digit, per surface, with the reason.
-const _allowed = <String, List<String>>{
-  'the About card': [
-    // One LTR legal notice: the year sits inside a line that has to name the
-    // brand in Latin, which the brand rules fix. Turning only the year would
-    // leave the notice in two numeral systems in one line. Decided by Youssef,
-    // 19 Dec 2026: a copyright year is written Latin by legal convention, and
-    // it is not data the user reads. The build number used to be here too; it
-    // is off the screen now, so the exception went with it.
-    '© 2026 JOESPH — كل الحقوق محفوظة',
-  ],
-};
+/// Strings that may keep an Arabic-Indic digit, per surface, with the reason.
+/// Empty: every surface below draws Latin digits since the owner's decision of
+/// 22 December 2026, including the About notice that used to need an exception.
+const _allowed = <String, List<String>>{};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -247,26 +239,26 @@ void main() {
     expect(
       offenders,
       isEmpty,
-      reason: 'Latin digits on $surface: ${offenders.toSet().join(' | ')}',
+      reason: 'Arabic-Indic digits on $surface: ${offenders.toSet().join(' | ')}',
     );
   }
 
-  testWidgets('no Latin digits on the task board', (tester) async {
+  testWidgets('no Arabic-Indic digits on the task board', (tester) async {
     await pump(tester, const TaskBoardPage());
     expectNoLatinDigits(tester, 'the task board');
   });
 
-  testWidgets('no Latin digits on the habits tab', (tester) async {
+  testWidgets('no Arabic-Indic digits on the habits tab', (tester) async {
     await pump(tester, const HabitsTab());
     expectNoLatinDigits(tester, 'the habits tab');
   });
 
-  testWidgets('no Latin digits on the medication screen', (tester) async {
+  testWidgets('no Arabic-Indic digits on the medication screen', (tester) async {
     await pump(tester, const MedicationPage());
     expectNoLatinDigits(tester, 'the medication screen');
   });
 
-  testWidgets('no Latin digits on the budget card', (tester) async {
+  testWidgets('no Arabic-Indic digits on the budget card', (tester) async {
     await pump(
       tester,
       SingleChildScrollView(
@@ -289,7 +281,7 @@ void main() {
     expectNoLatinDigits(tester, 'the budget card');
   });
 
-  testWidgets('no Latin digits on the spending chart', (tester) async {
+  testWidgets('no Arabic-Indic digits on the spending chart', (tester) async {
     await pump(
       tester,
       SingleChildScrollView(
@@ -315,22 +307,22 @@ void main() {
     expectNoLatinDigits(tester, 'the spending chart');
   });
 
-  testWidgets('no Latin digits on the debts tab', (tester) async {
+  testWidgets('no Arabic-Indic digits on the debts tab', (tester) async {
     await pump(tester, const DebtsTab());
     expectNoLatinDigits(tester, 'the debts tab');
   });
 
-  testWidgets('no Latin digits on the goals tab', (tester) async {
+  testWidgets('no Arabic-Indic digits on the goals tab', (tester) async {
     await pump(tester, const GoalsTab());
     expectNoLatinDigits(tester, 'the goals tab');
   });
 
-  testWidgets('no Latin digits on the recurring tab', (tester) async {
+  testWidgets('no Arabic-Indic digits on the recurring tab', (tester) async {
     await pump(tester, const RecurringTab());
     expectNoLatinDigits(tester, 'the recurring tab');
   });
 
-  testWidgets('no Latin digits on the backup settings', (tester) async {
+  testWidgets('no Arabic-Indic digits on the backup settings', (tester) async {
     await pump(
       tester,
       const SingleChildScrollView(child: BackupSection()),
@@ -338,7 +330,7 @@ void main() {
     expectNoLatinDigits(tester, 'the backup settings');
   });
 
-  testWidgets('no Latin digits after a rejected backup password', (tester) async {
+  testWidgets('no Arabic-Indic digits after a rejected backup password', (tester) async {
     // The same shape as the PIN below: the message only exists after the field
     // is refused, so a guard that builds the screen and stops never sees it.
     await pump(
@@ -376,7 +368,7 @@ void main() {
     );
   });
 
-  testWidgets('no Latin digits after a rejected PIN', (tester) async {
+  testWidgets('no Arabic-Indic digits after a rejected PIN', (tester) async {
     // The screen guards built each surface in its empty state, and the strings
     // a user reads at the worst moment are the ones that only appear after
     // they get something wrong. This one draws «الرمز من 4 إلى 8 أرقام» and was
@@ -411,7 +403,7 @@ void main() {
     );
   });
 
-  testWidgets('no Latin digits in the About card', (tester) async {
+  testWidgets('no Arabic-Indic digits in the About card', (tester) async {
     // The About card is the last section of the settings page and the page
     // scrolls, so the window is made tall enough to hold the whole page: the
     // check has to be about the card, not about how far the list happened to
@@ -428,7 +420,7 @@ void main() {
     expectNoLatinDigits(tester, 'the About card', within: card);
   });
 
-  testWidgets('no Latin digits in the split editor', (tester) async {
+  testWidgets('no Arabic-Indic digits in the split editor', (tester) async {
     // The split editor is a dialog opened from a transaction row. Its entry
     // point is public, so the guard opens it the way the row does instead of
     // leaving the surface to a screenshot.

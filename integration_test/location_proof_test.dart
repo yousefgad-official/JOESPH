@@ -158,7 +158,7 @@ void main() {
       // some other place proves the read happened, not that the times came from
       // the point the shell planted. 31.041 and 31.378 are Al Mansurah.
       expect(
-        find.textContaining('٣١.٠٤١'),
+        find.textContaining('31.041'),
         findsOneWidget,
         reason: 'the times have to be worked out from the planted point',
       );

@@ -215,7 +215,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                     decoration: InputDecoration(
                       labelText: strings.t('amount'),
                       hintText: strings.isArabic
-                          ? Numerals.arabic(strings.t('amountHint'))
+                          ? Numerals.latin(strings.t('amountHint'))
                           : strings.t('amountHint'),
                       // The field shows the same symbol every other screen
                       // shows, not the ISO code: EGP250 reads as a code glued
@@ -482,7 +482,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
       }
     }
     final amount = Money(existing.amountMinor, existing.currency).format();
-    final shown = strings.isArabic ? Numerals.arabic(amount) : amount;
+    final shown = strings.isArabic ? Numerals.latin(amount) : amount;
     final what = category == null ? shown : '$shown · ${category.name}';
     if (!await confirmDelete(context, what: what)) return;
     await ref.read(transactionRepositoryProvider).delete(existing.id);

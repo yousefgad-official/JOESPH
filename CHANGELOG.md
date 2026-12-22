@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3
+
+- **Every digit on every screen is Latin (0-9).** The owner's decision of
+  22 December 2026: the app reads the same as the rest of his work, in both
+  languages, on every surface — prayer times, counters, dates, amounts, the
+  tasbeeh total, the change log. The Arabic-Indic forms are still accepted
+  where a user types them (a phone keyboard on an Arabic layout produces them)
+  and are never drawn. The two a11y gates that used to hold the opposite rule
+  now hold this one, on the same fourteen screens and the same deep surfaces.
+- **A day cell in the month grid is 48 high**, Material's minimum touch target
+  (it was 44, which passes WCAG and not Material).
+
 ## 0.2.2
 
 - **"Use my location" on the prayer screen.** One press reads the phone's own

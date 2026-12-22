@@ -65,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مسح سجل التغييرات؟'), findsOneWidget);
-    expect(find.textContaining('٣ تغيير'), findsOneWidget);
+    expect(find.textContaining('3 تغيير'), findsOneWidget);
     // Nothing has gone yet: the question is still on the screen.
     expect(await audit.count(), 3);
 

@@ -136,7 +136,7 @@ void main() {
     );
     // The Arabic screen writes the numbers in Arabic-Indic digits, like every
     // other number it draws.
-    expect(find.textContaining('٣١.٠٤١°'), findsOneWidget);
+    expect(find.textContaining('31.041°'), findsOneWidget);
 
     final stored = await settings.read();
     expect(stored.prayerLocationSource, PrayerLocationSource.device);

@@ -13,8 +13,9 @@ int medicationReminderId(String medicationId, String slot) =>
 /// one, and the time.
 ///
 /// The time is a clock time the user reads, like a prayer time, so it is drawn
-/// through [Numerals]: an Arabic app that says ٠٨:٠٠ on the screen must not say
-/// 08:00 in the notification that opens it.
+/// through [Numerals]: the notification and the screen it opens have to show
+/// the same digits, and since the owner's decision of 22 December 2026 those
+/// digits are Latin in both languages.
 String medicationReminderMessage(
   Medication medication,
   String slot, {

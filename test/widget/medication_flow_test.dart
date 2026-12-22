@@ -64,7 +64,7 @@ void main() {
 
     // The default schedule is two doses a day; the first chip is the morning.
     // The chip reads Arabic-Indic digits now, like a prayer time.
-    final morning = find.text('٠٨:٠٠').first;
+    final morning = find.text('08:00').first;
     await tester.ensureVisible(morning);
     await tester.pumpAndSettle();
 

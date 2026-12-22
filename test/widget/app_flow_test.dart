@@ -148,10 +148,10 @@ void main() {
 
     expect(find.text('تم حفظ المعاملة.'), findsOneWidget);
     // The screen prints money in Arabic-Indic digits.
-    expect(find.textContaining('١٥٠.٥٠'), findsWidgets);
+    expect(find.textContaining('150.50'), findsWidgets);
   });
 
-  testWidgets('shows the Arabic amount-entry hint in Arabic digits', (
+  testWidgets('shows the amount-entry hint in Latin digits', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final amount = tester.widget<TextField>(find.byType(TextField).first);
-    expect(amount.decoration?.hintText, '٠.٠٠');
+    expect(amount.decoration?.hintText, '0.00');
   });
 
   testWidgets('switches to the desktop shell on a wide window', (tester) async {

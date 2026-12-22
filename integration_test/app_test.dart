@@ -517,7 +517,7 @@ void main() {
     await tester.pumpAndSettle();
     // The number beside the slider has to be the slider's own value.
     // Arabic-Indic, like every other number on an Arabic screen.
-    expect(find.text('١٤٥%'), findsOneWidget);
+    expect(find.text('145%'), findsOneWidget);
     await _settle(tester);
     await binding.takeScreenshot('android-27-text-largest');
     await settingsRepository.write(
