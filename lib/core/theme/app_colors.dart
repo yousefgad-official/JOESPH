@@ -2,20 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../brand/brand.dart';
 
-// The dark theme's own set, from the brief the user approved. They live here
-// rather than in Brand because they are theme values, not brand marks: the
-// light identity is the five brand colours, the dark one is its night reading.
-const Color _darkBg = Color(0xFF101827);
-const Color _darkSurface = Color(0xFF1C2638);
-// Lifted from #4D79FF: on the dark surface the old value read 3.97:1, and the
-// white label on it 3.82:1. At this value the brand reaches 5.1:1 on the
-// surface, and dark navy on it reaches 5.59:1, so the label goes navy.
-const Color _darkPrimary = Color(0xFF6B90FF);
-const Color _darkAccent = Color(0xFFFF784F);
-const Color _darkText = Color(0xFFF5F7FB);
-const Color _successDark = Color(0xFF4CBF95);
-const Color _warningDark = Color(0xFFE0A33C);
-const Color _dangerDark = Color(0xFFF0766A);
+// The dark set is not a list of constants any more: the identity brief
+// (uiux.md, 26 December 2026) gives each role its own night value, and the
+// roles are built in the theme. The old constants that used to sit here were
+// left behind by that change and nothing read them.
 
 /// Every colour the interface is allowed to use, named by the job it does.
 ///
