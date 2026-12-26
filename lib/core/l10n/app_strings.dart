@@ -26,7 +26,8 @@ class AppStrings {
   static Map<String, String> get arabic => {..._ar, ...screensAr};
   static Map<String, String> get english => {..._en, ...screensEn};
 
-  static const LocalizationsDelegate<AppStrings> delegate = _AppStringsDelegate();
+  static const LocalizationsDelegate<AppStrings> delegate =
+      _AppStringsDelegate();
 
   static AppStrings of(BuildContext context) {
     final strings = Localizations.of<AppStrings>(context, AppStrings);
@@ -47,7 +48,8 @@ class AppStrings {
     L.media: 'مركز الوسائط',
     L.loading: 'جارٍ التحميل',
     L.loadFailed: 'تعذر قراءة البيانات',
-    L.loadFailedBody: 'حصل خطأ وإحنا بنقرأ بياناتك من الجهاز. مفيش حاجة ضاعت، جرّب تاني.',
+    L.loadFailedBody:
+        'حصل خطأ وإحنا بنقرأ بياناتك من الجهاز. مفيش حاجة ضاعت، جرّب تاني.',
     L.documents: 'المستندات',
     L.scanTitle: 'ماسح المستندات',
     L.scanName: 'اسم المستند',
@@ -64,19 +66,22 @@ class AppStrings {
     L.scanSave: 'احفظ PDF',
     L.scanSaved: 'المستند اتحفظ في المكتبة',
     L.scanFailed: 'مقدرتش أحفظ المستند',
-    L.scanCameraUnavailable: 'الكاميرا مش متاحة على الجهاز ده، استخدم «أضف صور».',
+    L.scanCameraUnavailable:
+        'الكاميرا مش متاحة على الجهاز ده، استخدم «أضف صور».',
     L.scanDefaultTitle: 'مستند ممسوح',
     L.scanOpen: 'افتح الماسح',
     L.fileRename: 'غيّر الاسم',
     L.fileRenameHint: 'الاسم في المكتبة',
     L.fileDelete: 'احذف من المكتبة',
-    L.fileDeleteMessage: 'هيتشال من مكتبة التطبيق. الملف نفسه على الجهاز مش هيتحذف.',
+    L.fileDeleteMessage:
+        'هيتشال من مكتبة التطبيق. الملف نفسه على الجهاز مش هيتحذف.',
     L.fileShare: 'شارك',
     L.fileCopy: 'انسخ لمجلد',
     L.fileMove: 'انقل لمجلد',
     L.fileCopyDone: 'الملف اتنسخ',
     L.fileMoveDone: 'الملف اتنقل',
-    L.fileMoveMessage: 'هيتنسخ في المجلد اللي تختاره، وبعدها الأصل هيتشال من مكانه القديم.',
+    L.fileMoveMessage:
+        'هيتنسخ في المجلد اللي تختاره، وبعدها الأصل هيتشال من مكانه القديم.',
     L.chooseFolder: 'اختار مجلد',
     L.documentsWord: 'مستند وورد',
     L.documentsText: 'ملف نصي',
@@ -102,8 +107,7 @@ class AppStrings {
     L.kindWordShort: 'وورد',
     L.kindTextShort: 'نصي',
     L.kindImageShort: 'صورة',
-    L.emptyMedicationsHint:
-        'سجّل الدوا وجرعته، والتطبيق يذكّرك في وقته — من غير ما يشخّص ولا يغيّر الجرعة.',
+    L.emptyMedicationsHint: 'سجّل الدوا وجرعته، والتطبيق يذكّرك في وقته — من غير ما يشخّص ولا يغيّر الجرعة.',
     L.sortOldest: 'الأقدم إضافة',
     L.sortName: 'الاسم',
     L.sortSize: 'الحجم',
@@ -120,7 +124,8 @@ class AppStrings {
     L.pdfOpenFailed: 'مقدرتش أفتح الملف ده',
     L.pdfResumed: 'كمّلت من آخر صفحة وقفت عندها',
     L.scanStraighten: 'تقويم الصفحة',
-    L.scanStraightenHint: 'اسحب الزوايا الأربع على حدود الصفحة، والتطبيق هيخليها مستطيل.',
+    L.scanStraightenHint:
+        'اسحب الزوايا الأربع على حدود الصفحة، والتطبيق هيخليها مستطيل.',
     L.scanStraightenDone: 'قوّم',
     L.scanStraightenAuto: 'دوّر على الحدود',
     L.scanStraightenFailed: 'مقدرتش أقوّم الصفحة',
@@ -175,8 +180,7 @@ class AppStrings {
     L.filters: 'تصفية',
     L.error: 'حدث خطأ',
     L.retry: 'إعادة المحاولة',
-    L.medicationReminderFailed:
-        'التذكير مش متسجل — الميعاد مش هيرن. اتأكد إن التطبيق مسموح له بالإشعارات، وجرّب تاني.',
+    L.medicationReminderFailed: 'التذكير مش متسجل — الميعاد مش هيرن. اتأكد إن التطبيق مسموح له بالإشعارات، وجرّب تاني.',
     L.deleteConfirmTitle: 'تأكيد الحذف',
     L.deleteConfirmBody: 'لا يمكن التراجع عن هذا الإجراء.',
     L.deletedItem: 'تم الحذف.',
@@ -285,8 +289,7 @@ class AppStrings {
     L.favouritesOnly: 'المفضلة',
     L.repetition: 'التكرار',
     L.prayerUseMyLocation: 'استخدم موقعي',
-    L.prayerUseMyLocationWhy:
-        'مش متاح لسه: محتاج إذن الموقع وقراءة الموقع من الجهاز. اختار مدينتك من القائمة دلوقتي.',
+    L.prayerUseMyLocationWhy: 'مش متاح لسه: محتاج إذن الموقع وقراءة الموقع من الجهاز. اختار مدينتك من القائمة دلوقتي.',
     L.readerFileFailed:
         'الملف مش موجود على الجهاز، أو مش قادر يتفتح. ضيفه تاني من ملفاتك.',
     L.readerPreview: 'الصفحة بتترسم من الملف على الجهاز.',
@@ -299,15 +302,23 @@ class AppStrings {
     L.readerEnginePending:
         'محرك عرض PDF لسه مش مربوط — الصفحة هتترسم هنا زي ما هي في الملف.',
     L.readerGoToPage: 'روح لصفحة',
+    L.readerSearch: 'بحث في الكتاب',
+    L.readerSearchHint: 'اكتب كلمة تدور عليها',
+    L.readerSearchGo: 'دوّر',
+    L.readerSearchScanning: 'بيدور... صفحة',
+    L.readerOf: 'من',
+    L.readerSearchNoText: 'الكتاب ده صور مسح من غير نص، فمفيش كلام يتدوّر عليه. الفهرس والعلامات شغالين عادي.',
+    L.readerSearchNoResults: 'مفيش نتيجة للكلمة دي في الكتاب.',
+    L.readerSearchHits: 'نتيجة',
+    L.readerSearchMore: '(البحث وقف عند أول 200 نتيجة)',
     L.bookAddFromDevice: 'ضيف كتاب من جهازك',
     L.bookAdding: 'بضيف الكتاب وقراءة صفحاته...',
-    L.bookCopyFailed:
-        'مش قادر أنسخ الملف جوه التطبيق (ممكن المساحة مش كفاية)، فالكتاب ماتضافش.',
-    L.documentCopyFailed:
-        'فيه ملفات ماتضافتش: مش قادر أنسخها جوه التطبيق (ممكن المساحة مش كفاية).',
+    L.bookCopyFailed: 'مش قادر أنسخ الملف جوه التطبيق (ممكن المساحة مش كفاية)، فالكتاب ماتضافش.',
+    L.documentCopyFailed: 'فيه ملفات ماتضافتش: مش قادر أنسخها جوه التطبيق (ممكن المساحة مش كفاية).',
     L.bookFileMissing: 'الملف مش موجود',
     L.bookOnDevice: 'على الجهاز',
-    L.bookFileMissingWhy: 'الملف اتشال من الجهاز. ضيفه تاني من ملفاتك عشان تقرأه.',
+    L.bookFileMissingWhy:
+        'الملف اتشال من الجهاز. ضيفه تاني من ملفاتك عشان تقرأه.',
     L.bookRemove: 'شيل الكتاب من المكتبة',
     L.readingTab: 'القراءة',
     L.documentsTab: 'المستندات',
@@ -321,8 +332,7 @@ class AppStrings {
     L.bookContinue: 'استكمال القراءة',
     L.bookRemoveDownload: 'امسح التحميل',
     L.bookPagesUnit: 'صفحة',
-    L.bookLibrarySource:
-        'الكتب بتتضاف من ملفات جهازك — مش متضمنة جوه التطبيق.',
+    L.bookLibrarySource: 'الكتب بتتضاف من ملفات جهازك — مش متضمنة جوه التطبيق.',
     L.bookDownloadUnavailable: 'مفيش رابط مكتبة متحدد لسه، فالتحميل مش متاح.',
     L.readMore: 'اقرأ المزيد',
     L.chooseChapter: 'اختر الباب',
@@ -347,7 +357,8 @@ class AppStrings {
     L.addFiles: 'إضافة ملفات',
     L.emptyMedia: 'لا ملفات بعد',
     L.emptyMediaHint: 'أضف ملفات صوت أو فيديو من جهازك. التطبيق لا ينسخها ولا يرفعها، ويحفظ مكان التوقف فقط.',
-    L.mediaLocalNote: 'ملفاتك المحلية فقط. لا محتوى مرفق مع التطبيق ولا تحميل من الإنترنت.',
+    L.mediaLocalNote:
+        'ملفاتك المحلية فقط. لا محتوى مرفق مع التطبيق ولا تحميل من الإنترنت.',
     L.play: 'تشغيل',
     L.pause: 'إيقاف مؤقت',
     L.playbackSpeed: 'السرعة',
@@ -359,7 +370,8 @@ class AppStrings {
     L.videoSubtitle: 'الترجمة',
     L.videoAudioTrack: 'المسار الصوتي',
     L.videoSubtitleLoaded: 'اتحمّلت الترجمة',
-    L.videoUnsupported: 'الملف ده مش بيشتغل على الجهاز ده. جرّب صيغة تانية زي MP4 أو MKV.',
+    L.videoUnsupported:
+        'الملف ده مش بيشتغل على الجهاز ده. جرّب صيغة تانية زي MP4 أو MKV.',
     L.videoBack10: 'رجوع 10 ثواني',
     L.videoForward10: 'تقدّم 10 ثواني',
     L.videoSpeed: 'السرعة',
@@ -376,7 +388,8 @@ class AppStrings {
     L.exportFailed: 'معرفناش ننشئ الملف. جرّب تاني.',
     L.documentsLocalNote: 'تُفتح المستندات في تطبيق الجهاز. ملفات PDF التي ينشئها JOESPH تحمل ترويسة العلامة في أسفل كل صفحة.',
     L.searchDocuments: 'ابحث في المستندات',
-    L.pdfViewerNote: 'معرفناش نفتح الملف ده جوه التطبيق. جرّب تفتحه من تطبيق تاني.',
+    L.pdfViewerNote:
+        'معرفناش نفتح الملف ده جوه التطبيق. جرّب تفتحه من تطبيق تاني.',
     L.monthlySummary: 'الملخص الشهري',
     L.netBalance: 'الصافي',
     L.qrScanTab: 'مسح',
@@ -390,15 +403,15 @@ class AppStrings {
     L.qrGenerate: 'إنشاء الرمز',
     L.qrEmptyHistory: 'لا رموز بعد',
     L.qrClearHistory: 'تفريغ السجل',
-    L.qrClearHistoryMessage: 'هيتمسح كل السجل المحفوظ على الجهاز، ومش ممكن ترجعه من التطبيق.',
+    L.qrClearHistoryMessage:
+        'هيتمسح كل السجل المحفوظ على الجهاز، ومش ممكن ترجعه من التطبيق.',
     L.qrCameraNote: 'المسح بالكاميرا يحتاج جهازًا به كاميرا؛ على الحاسوب استخدم اللصق أو أدخل الرمز يدويًا.',
     L.qrCopied: 'تم النسخ',
     L.qrSaveImage: 'حفظ كصورة',
     L.qrPayloadHint: 'النص أو الرابط',
     L.assistantNotConfigured: 'المساعد مش مفعّل بعد. ضيف مزوّدك (عنوان الخدمة والموديل والمفتاح) من زر الإعدادات، ومش هيشتغل قبل كده.',
     L.assistantReady: 'المساعد جاهز. اكتب سؤالك تحت.',
-    L.assistantContextNote:
-        'كل سؤال بيتبعت مع آخر 10 رسائل عشان السياق، والتكلفة بتتحسب على مزوّد الخدمة اللي إنت حاطط مفتاحه.',
+    L.assistantContextNote: 'كل سؤال بيتبعت مع آخر 10 رسائل عشان السياق، والتكلفة بتتحسب على مزوّد الخدمة اللي إنت حاطط مفتاحه.',
     L.assistantConfigure: 'إعدادات المزود',
     L.assistantBaseUrl: 'عنوان الخدمة (OpenAI-compatible)',
     L.assistantModel: 'الموديل',
@@ -406,15 +419,18 @@ class AppStrings {
     L.assistantKeyNote: 'المفتاح محفوظ في خزنة الجهاز المشفّرة، مش في قاعدة البيانات، وبيتبعت للمزود اللي اخترته بس.',
     L.assistantGeminiPreset: 'استخدم Google Gemini',
     L.assistantKeySource: 'مفتاح Gemini بتاعك تجيبه من aistudio.google.com/apikey — التطبيق مش بيوفّر مفتاح.',
-    L.assistantHttpsOnly: 'لازم يكون رابط المزود https، عشان المفتاح ما يتبعتش على الشبكة مكشوف.',
+    L.assistantHttpsOnly:
+        'لازم يكون رابط المزود https، عشان المفتاح ما يتبعتش على الشبكة مكشوف.',
     L.assistantSend: 'إرسال',
     L.assistantHint: 'اكتب رسالتك',
     L.assistantClear: 'تفريغ المحادثة',
     L.assistantError: 'تعذر الوصول إلى المزود',
     L.assistantNeedsKey: 'المساعد محتاج مفتاح. حط مفتاحك من الإعدادات ← مفتاح API، وهيتحفظ مشفّر على الجهاز.',
     L.assistantBadKey: 'المفتاح مرفوض. اتأكد إنه صح وإنه شغال على المزود، أو غيّره من الإعدادات.',
-    L.assistantRateLimited: 'الطلبات كتير أو الحصة اليومية خلصت. استنى شوية وجرب تاني.',
-    L.assistantOffline: 'الاتصال اتقطع قبل ما الرد يخلص. اللي وصل محفوظ، وجرب تاني.',
+    L.assistantRateLimited:
+        'الطلبات كتير أو الحصة اليومية خلصت. استنى شوية وجرب تاني.',
+    L.assistantOffline:
+        'الاتصال اتقطع قبل ما الرد يخلص. اللي وصل محفوظ، وجرب تاني.',
     L.assistantSending: 'جارٍ الإرسال…',
     L.assistantPrivacy: 'JOESPH لا يوفّر مفتاحًا ولا يدفع مقابل أي واجهة. الاتصال يذهب مباشرة إلى المزود الذي تضبطه أنت.',
     L.newDebt: 'التزام جديد',
@@ -484,7 +500,8 @@ class AppStrings {
     L.nextMoment: 'القادم',
     L.prayerCity: 'المدينة',
     L.prayerMethodLabel: 'طريقة الحساب',
-    L.qiblaNote: 'الدرجة من الشمال الحقيقي. اجعل أعلى الهاتف نحو الشمال ثم اتّبع السهم.',
+    L.qiblaNote:
+        'الدرجة من الشمال الحقيقي. اجعل أعلى الهاتف نحو الشمال ثم اتّبع السهم.',
     L.calendarHijri: 'التاريخ الهجري في التقويم',
     L.hijriNote: 'التاريخ الهجري حسابي، وقد يبدأ الشهر يومًا قبل الإعلان الرسمي أو بعده.',
     L.useMyLocation: 'استخدم موقعي',
@@ -493,16 +510,13 @@ class AppStrings {
     L.locationReading: 'بيقرا موقعك...',
     L.locationFixedNote: 'المواقيت والقبلة محسوبة من موقعك الحالي',
     L.locationUnknownName: 'اسم المدينة مش معروف',
-    L.locationDeniedNote:
-        'الإذن مرفوض، فمفيش قراءة للموقع. المواقيت على المدينة اللي اخترتها. تقدر تدوس «استخدم موقعي» تاني لو غيّرت رأيك.',
-    L.locationDeniedForeverNote:
-        'إذن الموقع مقفول للتطبيق من إعدادات الجهاز. افتح إعدادات التطبيق وفعّل «الموقع».',
+    L.locationDeniedNote: 'الإذن مرفوض، فمفيش قراءة للموقع. المواقيت على المدينة اللي اخترتها. تقدر تدوس «استخدم موقعي» تاني لو غيّرت رأيك.',
+    L.locationDeniedForeverNote: 'إذن الموقع مقفول للتطبيق من إعدادات الجهاز. افتح إعدادات التطبيق وفعّل «الموقع».',
     L.locationServicesOffNote:
         'خدمات الموقع مقفولة على الجهاز كله. افتح إعدادات الموقع وفعّلها.',
     L.locationFailedNote:
         'مقدرتش أقرا موقعك. المواقيت على المدينة اللي اخترتها.',
-    L.locationNoAnswerNote:
-        'مفيش رد على طلب الإذن. دوس «استخدم موقعي» تاني، أو افتح إعدادات التطبيق.',
+    L.locationNoAnswerNote: 'مفيش رد على طلب الإذن. دوس «استخدم موقعي» تاني، أو افتح إعدادات التطبيق.',
     L.openAppSettings: 'افتح إعدادات التطبيق',
     L.openLocationSettings: 'افتح إعدادات الموقع',
     L.locationFromDevice: 'محسوبة من موقع جهازك',
@@ -533,7 +547,8 @@ class AppStrings {
     L.medicationTimes: 'المواعيد',
     L.medicationTimesHint: 'اكتب المواعيد مثل 08:00 و 20:00',
     L.medicationStock: 'الكمية المتبقية',
-    L.medicationDisclaimer: 'التطبيق يذكّر فقط، ولا يشخّص ولا يغيّر جرعة وصفها الطبيب.',
+    L.medicationDisclaimer:
+        'التطبيق يذكّر فقط، ولا يشخّص ولا يغيّر جرعة وصفها الطبيب.',
     L.medicationAdherence: 'الالتزام بآخر 7 أيام',
     L.medicationRefill: 'الكمية أوشكت على الانتهاء',
     L.medicationRefillAt: 'نبّهني عند',
@@ -562,7 +577,8 @@ class AppStrings {
     L.auditJsonImported: 'اتستورد ملف JSON',
     L.backupPassword: 'كلمة سر النسخة',
     L.backupPasswordAgain: 'أعد كتابة كلمة السر',
-    L.backupPasswordNote: 'كلمة السر دي مش محفوظة في التطبيق. لو نسيتها مش هنقدر نفتح النسخة.',
+    L.backupPasswordNote:
+        'كلمة السر دي مش محفوظة في التطبيق. لو نسيتها مش هنقدر نفتح النسخة.',
     L.backupPasswordShort: 'كلمة السر لازم 8 حروف على الأقل',
     L.backupPasswordMismatch: 'الكلمتين مش زي بعض',
     L.backupCreated: 'اتعملت النسخة:',
@@ -571,7 +587,8 @@ class AppStrings {
     L.backupMadeOn: 'تاريخ النسخة:',
     L.backupAppVersion: 'إصدار التطبيق:',
     L.backupRows: 'عدد الصفوف:',
-    L.backupRestoreWarning: 'الاستعادة هتمسح البيانات الحالية كلها وتحط بيانات النسخة.',
+    L.backupRestoreWarning:
+        'الاستعادة هتمسح البيانات الحالية كلها وتحط بيانات النسخة.',
     L.backupRestoreNow: 'استعيد',
     L.backupRestored: 'رجعت البيانات من النسخة',
     L.backupWrongPassword: 'كلمة السر غلط. جرّب تاني.',
@@ -584,7 +601,8 @@ class AppStrings {
     L.lockUnlock: 'افتح',
     L.lockBiometric: 'افتح بالبصمة',
     L.lockBiometricReason: 'افتح قفل JOESPH ببصمتك',
-    L.lockBiometricUnavailable: 'الجهاز ده مفيهوش بصمة متسجلة، فالرمز هو الطريق الوحيد.',
+    L.lockBiometricUnavailable:
+        'الجهاز ده مفيهوش بصمة متسجلة، فالرمز هو الطريق الوحيد.',
     L.lockBiometricOn: 'افتح بالبصمة كمان',
     L.lockSection: 'قفل التطبيق',
     L.lockSet: 'ضع رمز قفل',
@@ -610,8 +628,7 @@ class AppStrings {
     L.auditClear: 'امسح السجل',
     L.auditClearTitle: 'مسح سجل التغييرات؟',
     // {n} is the number of entries the log actually holds.
-    L.auditClearMessage:
-        'هيتمسح {n} تغيير من السجل نهائيًا، ومش هينفع ترجعهم.',
+    L.auditClearMessage: 'هيتمسح {n} تغيير من السجل نهائيًا، ومش هينفع ترجعهم.',
     L.auditCleared: 'اتمسح سجل التغييرات',
     L.auditEmpty: 'مفيش تغييرات مسجلة بعد',
     L.auditShowing: 'بيظهر آخر',
@@ -644,10 +661,8 @@ class AppStrings {
     L.aboutSection: 'حول التطبيق',
     L.developerCreditLabel: 'المطوّر',
     L.deleteAllData: 'حذف كل البيانات',
-    L.deleteAllDataConfirm:
-        'سيُحذف كل ما سجّلته نهائيًا ولا يمكن استرجاعه. النسخ الاحتياطية المشفّرة اللي عملتها بتفضل على الجهاز، وبتتفتح بكلمة سرّها.',
-    L.aboutBody:
-        'تطبيق واحد لإدارة حياتك: المالية والميزانية، المهام والملاحظات، التقويم والتذكيرات، الأذكار والتسبيح، الوسائط، المستندات، وماسح QR.',
+    L.deleteAllDataConfirm: 'سيُحذف كل ما سجّلته نهائيًا ولا يمكن استرجاعه. النسخ الاحتياطية المشفّرة اللي عملتها بتفضل على الجهاز، وبتتفتح بكلمة سرّها.',
+    L.aboutBody: 'تطبيق واحد لإدارة حياتك: المالية والميزانية، المهام والملاحظات، التقويم والتذكيرات، الأذكار والتسبيح، الوسائط، المستندات، وماسح QR.',
     L.rights: 'كل الحقوق محفوظة',
     L.roadmap: 'خطة المراحل',
     L.newNote: 'ملاحظة جديدة',
@@ -701,7 +716,8 @@ class AppStrings {
     L.reopen: 'إعادة فتح',
     L.taskSaved: 'تم حفظ المهمة.',
     L.emptyTasks: 'لا توجد مهام هنا',
-    L.emptyTasksHint: 'أضف مهمة لتبدأ، وحدد لها تاريخًا لتراها في اليوم المناسب.',
+    L.emptyTasksHint:
+        'أضف مهمة لتبدأ، وحدد لها تاريخًا لتراها في اليوم المناسب.',
     L.subtasks: 'المهام الفرعية',
     L.newProject: 'مشروع جديد',
     L.projectName: 'اسم المشروع',
@@ -749,7 +765,8 @@ class AppStrings {
     L.scanSave: 'Save PDF',
     L.scanSaved: 'Saved to the document library',
     L.scanFailed: 'The document could not be saved',
-    L.scanCameraUnavailable: 'The camera is not available on this device. Use Add photos.',
+    L.scanCameraUnavailable:
+        'The camera is not available on this device. Use Add photos.',
     L.scanDefaultTitle: 'Scanned document',
     L.scanOpen: 'Open the scanner',
     L.fileRename: 'Rename',
@@ -761,7 +778,8 @@ class AppStrings {
     L.fileMove: 'Move to a folder',
     L.fileCopyDone: 'Copied',
     L.fileMoveDone: 'Moved',
-    L.fileMoveMessage: 'It is copied to the folder you pick, then the old copy is deleted.',
+    L.fileMoveMessage:
+        'It is copied to the folder you pick, then the old copy is deleted.',
     L.chooseFolder: 'Choose a folder',
     L.documentsWord: 'Word document',
     L.documentsText: 'Text file',
@@ -787,8 +805,7 @@ class AppStrings {
     L.kindWordShort: 'Word',
     L.kindTextShort: 'Text',
     L.kindImageShort: 'Image',
-    L.emptyMedicationsHint:
-        'Add a medicine and its dose and the app reminds you on time. It never diagnoses or changes a dose.',
+    L.emptyMedicationsHint: 'Add a medicine and its dose and the app reminds you on time. It never diagnoses or changes a dose.',
     L.sortOldest: 'Oldest first',
     L.sortName: 'Name',
     L.sortSize: 'Size',
@@ -857,8 +874,7 @@ class AppStrings {
     L.filters: 'Filters',
     L.error: 'Something went wrong',
     L.retry: 'Retry',
-    L.medicationReminderFailed:
-        'The reminder is not scheduled, so this dose will not ring. Check that the app is allowed to send notifications and try again.',
+    L.medicationReminderFailed: 'The reminder is not scheduled, so this dose will not ring. Check that the app is allowed to send notifications and try again.',
     L.deleteConfirmTitle: 'Delete?',
     L.deleteConfirmBody: 'This cannot be undone.',
     L.deletedItem: 'Deleted.',
@@ -949,7 +965,8 @@ class AppStrings {
     L.invalidBalance: 'Enter a valid balance.',
     L.sameAccountError: 'Cannot transfer to the same account.',
     L.categoryRequired: 'Choose a category.',
-    L.accountHasMovements: 'This account still has movements, so it cannot be deleted.',
+    L.accountHasMovements:
+        'This account still has movements, so it cannot be deleted.',
     L.accountHasRules: 'Recurring rules still post from this account.',
     L.accountArchiveHint: 'Archive it instead, or delete its movements first.',
     L.accountRequired: 'Choose an account.',
@@ -969,30 +986,32 @@ class AppStrings {
     L.favouritesOnly: 'Favourites',
     L.repetition: 'Repetitions',
     L.prayerUseMyLocation: 'Use my location',
-    L.prayerUseMyLocationWhy:
-        'Not available yet: it needs location permission and a reading from the device. Pick your city from the list for now.',
-    L.readerFileFailed:
-        'The file is not on the device, or it cannot be opened. Add it again from your files.',
+    L.prayerUseMyLocationWhy: 'Not available yet: it needs location permission and a reading from the device. Pick your city from the list for now.',
+    L.readerFileFailed: 'The file is not on the device, or it cannot be opened. Add it again from your files.',
     L.readerPreview: 'The page is drawn from the file on the device.',
     L.readerBookmarks: 'Bookmarks',
     L.readerOutline: 'Contents',
-    L.readerNoOutline:
-        'This book is scanned images with no digital contents. Use the page slider below.',
+    L.readerNoOutline: 'This book is scanned images with no digital contents. Use the page slider below.',
     L.readerBookmark: 'Bookmark',
     L.readerReadingMode: 'Reading mode',
-    L.readerEnginePending:
-        'The PDF engine is not connected yet. The page will be drawn here exactly as it is in the file.',
+    L.readerEnginePending: 'The PDF engine is not connected yet. The page will be drawn here exactly as it is in the file.',
     L.readerGoToPage: 'Go to page',
+    L.readerSearch: 'Search the book',
+    L.readerSearchHint: 'Type a word to look for',
+    L.readerSearchGo: 'Search',
+    L.readerSearchScanning: 'Searching... page',
+    L.readerOf: 'of',
+    L.readerSearchNoText: 'This book is scanned images with no text, so there is nothing to search. Contents and bookmarks still work.',
+    L.readerSearchNoResults: 'No page in this book has that word.',
+    L.readerSearchHits: 'Hits',
+    L.readerSearchMore: '(the search stopped at the first 200 hits)',
     L.bookAddFromDevice: 'Add a book from your device',
     L.bookAdding: 'Adding the book and reading its pages...',
-    L.bookCopyFailed:
-        'The file could not be copied into the app (storage may be full), so the book was not added.',
-    L.documentCopyFailed:
-        'Some files were not added: they could not be copied into the app (storage may be full).',
+    L.bookCopyFailed: 'The file could not be copied into the app (storage may be full), so the book was not added.',
+    L.documentCopyFailed: 'Some files were not added: they could not be copied into the app (storage may be full).',
     L.bookFileMissing: 'File missing',
     L.bookOnDevice: 'On device',
-    L.bookFileMissingWhy:
-        'The file was removed from the device. Add it again from your files to read it.',
+    L.bookFileMissingWhy: 'The file was removed from the device. Add it again from your files to read it.',
     L.bookRemove: 'Remove from the library',
     L.readingTab: 'Reading',
     L.documentsTab: 'Documents',
@@ -1008,7 +1027,8 @@ class AppStrings {
     L.bookPagesUnit: 'pages',
     L.bookLibrarySource:
         'Books are added from your own files. None are bundled with the app.',
-    L.bookDownloadUnavailable: 'No library link is set yet, so downloading is unavailable.',
+    L.bookDownloadUnavailable:
+        'No library link is set yet, so downloading is unavailable.',
     L.readMore: 'Read more',
     L.chooseChapter: 'Choose a chapter',
     L.remainingCount: 'Remaining',
@@ -1059,7 +1079,8 @@ class AppStrings {
     L.exportFailed: 'Could not create the file. Try again.',
     L.documentsLocalNote: 'Documents open in your device viewer. PDFs JOESPH creates carry the brand footer on every page.',
     L.searchDocuments: 'Search documents',
-    L.pdfViewerNote: 'This file would not open in the app. Try opening it from another app.',
+    L.pdfViewerNote:
+        'This file would not open in the app. Try opening it from another app.',
     L.monthlySummary: 'Monthly summary',
     L.netBalance: 'Net',
     L.qrScanTab: 'Scan',
@@ -1080,8 +1101,7 @@ class AppStrings {
     L.qrPayloadHint: 'Text or link',
     L.assistantNotConfigured: 'The assistant is not active yet. Add your provider (base URL, model and key) from the settings button; it will not answer before that.',
     L.assistantReady: 'The assistant is ready. Type your question below.',
-    L.assistantContextNote:
-        'Each question is sent with the last 10 messages for context. Your provider bills you on the key you entered.',
+    L.assistantContextNote: 'Each question is sent with the last 10 messages for context. Your provider bills you on the key you entered.',
     L.assistantConfigure: 'Provider settings',
     L.assistantBaseUrl: 'Base URL (OpenAI-compatible)',
     L.assistantModel: 'Model',
@@ -1146,7 +1166,8 @@ class AppStrings {
     L.isha: 'Isha',
     L.qibla: 'Qibla direction',
     L.prayerCalcNote: 'These times are calculated on the device for this location and can differ by a few minutes from your mosque.',
-    L.upcomingBody: 'Coming events show up here, with the time and reminder you set.',
+    L.upcomingBody:
+        'Coming events show up here, with the time and reminder you set.',
     L.next: 'Next',
     L.saveFailed: 'Could not save. Try again.',
     L.prayerReminderTitle: 'Prayer time',
@@ -1170,21 +1191,17 @@ class AppStrings {
     L.qiblaNote: 'Degrees from true north. Point the top of the phone north, then follow the arrow.',
     L.hijriNote: 'The Hijri date is arithmetic and can fall a day either side of the official announcement.',
     L.useMyLocation: 'Use my location',
-    L.locationIdleNote:
-        'Reads your position once when you tap, and works out the times and the Qibla from it, with no network.',
+    L.locationIdleNote: 'Reads your position once when you tap, and works out the times and the Qibla from it, with no network.',
     L.locationReading: 'Reading your position...',
-    L.locationFixedNote: 'Times and Qibla worked out from your current position',
+    L.locationFixedNote:
+        'Times and Qibla worked out from your current position',
     L.locationUnknownName: 'City name unknown',
-    L.locationDeniedNote:
-        'Permission refused, so there is no position to read. The times follow the city you picked. Tap "Use my location" again if you change your mind.',
-    L.locationDeniedForeverNote:
-        'Location is blocked for the app in the device settings. Open the app settings and turn Location on.',
-    L.locationServicesOffNote:
-        'Location is switched off for the whole device. Open the location settings and turn it on.',
+    L.locationDeniedNote: 'Permission refused, so there is no position to read. The times follow the city you picked. Tap "Use my location" again if you change your mind.',
+    L.locationDeniedForeverNote: 'Location is blocked for the app in the device settings. Open the app settings and turn Location on.',
+    L.locationServicesOffNote: 'Location is switched off for the whole device. Open the location settings and turn it on.',
     L.locationFailedNote:
         'The position could not be read. The times follow the city you picked.',
-    L.locationNoAnswerNote:
-        'No answer to the permission request. Tap "Use my location" again, or open the app settings.',
+    L.locationNoAnswerNote: 'No answer to the permission request. Tap "Use my location" again, or open the app settings.',
     L.openAppSettings: 'Open app settings',
     L.openLocationSettings: 'Open location settings',
     L.locationFromDevice: 'Worked out from this device position',
@@ -1199,7 +1216,8 @@ class AppStrings {
     L.streakLabel: 'Streak',
     L.bestStreak: 'Best',
     L.keptLastFourWeeks: 'Kept in the last four weeks',
-    L.habitNote: 'One tap marks your day. A missed day does not undo what you built.',
+    L.habitNote:
+        'One tap marks your day. A missed day does not undo what you built.',
     L.habitDoneToday: 'Done today',
     L.dayMon: 'Mon',
     L.dayTue: 'Tue',
@@ -1232,7 +1250,8 @@ class AppStrings {
     L.autoBackupLast: 'Last automatic backup:',
     L.autoBackupPath: 'Backups are in:',
     L.autoBackupShare: 'Send the latest backup to yourself',
-    L.autoBackupNoneYet: 'There is no automatic backup yet. Turn automatic backup on first.',
+    L.autoBackupNoneYet:
+        'There is no automatic backup yet. Turn automatic backup on first.',
     L.autoBackupSavePassword: 'Save this password',
     L.autoBackupPasswordWarning: 'This is the only time the password is shown. Without it the backup cannot be opened, and nobody can recover it for you.',
     L.autoBackupPasswordShort: 'The password must be at least 12 characters.',
@@ -1254,7 +1273,8 @@ class AppStrings {
     L.backupMadeOn: 'Made on:',
     L.backupAppVersion: 'App version:',
     L.backupRows: 'Rows:',
-    L.backupRestoreWarning: 'Restoring replaces all current data with the backup.',
+    L.backupRestoreWarning:
+        'Restoring replaces all current data with the backup.',
     L.backupRestoreNow: 'Restore',
     L.backupRestored: 'Data restored from the backup',
     L.backupWrongPassword: 'Wrong password. Try again.',
@@ -1313,7 +1333,8 @@ class AppStrings {
     L.english: 'English',
     L.theme: 'Theme',
     L.fontSize: 'Text size',
-    L.fontSizeSample: 'This is a sample at the size you will see on every screen.',
+    L.fontSizeSample:
+        'This is a sample at the size you will see on every screen.',
     L.themeSystem: 'System',
     L.themeLight: 'Light',
     L.themeDark: 'Dark',
@@ -1332,8 +1353,7 @@ class AppStrings {
         'Everything you recorded will be permanently deleted and cannot be '
         'recovered. The encrypted backups you made stay on the device and open '
         'with their own password.',
-    L.aboutBody:
-        'One app for your life: money and budgets, tasks and notes, calendar and reminders, adhkar and tasbeeh, media, documents and QR.',
+    L.aboutBody: 'One app for your life: money and budgets, tasks and notes, calendar and reminders, adhkar and tasbeeh, media, documents and QR.',
     L.rights: 'All rights reserved',
     L.roadmap: 'Roadmap',
     L.newNote: 'New note',
@@ -1349,7 +1369,8 @@ class AppStrings {
     L.linkTask: 'Link a task',
     L.txnFiles: 'Movement files',
     L.addFile: 'Add a file',
-    L.txnFilesAfterSave: 'You can attach a receipt or a file once the movement is saved.',
+    L.txnFilesAfterSave:
+        'You can attach a receipt or a file once the movement is saved.',
     L.noTasksToLink: 'No open tasks to link',
     L.linkedTasks: 'Linked tasks',
     L.yourNameHint: 'The name the greeting uses',
@@ -1387,7 +1408,8 @@ class AppStrings {
     L.reopen: 'Reopen',
     L.taskSaved: 'Task saved.',
     L.emptyTasks: 'Nothing here',
-    L.emptyTasksHint: 'Add a task and give it a date to see it on the right day.',
+    L.emptyTasksHint:
+        'Add a task and give it a date to see it on the right day.',
     L.subtasks: 'Subtasks',
     L.newProject: 'New project',
     L.projectName: 'Project name',
@@ -1423,5 +1445,3 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
 extension AppStringsContext on BuildContext {
   AppStrings get strings => AppStrings.of(this);
 }
-
-

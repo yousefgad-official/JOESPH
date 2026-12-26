@@ -37,6 +37,7 @@ import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:joesph/domain/models/book.dart';
 import 'package:joesph/data/repositories/memory_book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
+import 'package:joesph/features/documents/book_search_sheet.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';
 import 'package:joesph/domain/models/task_item.dart';
@@ -50,6 +51,37 @@ Future<void> _loadFont(String family, List<String> paths) async {
     loader.addFont(Future.value(ByteData.view(bytes.buffer)));
   }
   await loader.load();
+}
+
+/// Opens the book search over an empty page so the sheet itself is captured.
+class _SearchSheetPreview extends StatelessWidget {
+  const _SearchSheetPreview();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Builder(
+      builder: (inner) => Center(
+        child: TextButton(
+          onPressed: () => showModalBottomSheet<int>(
+            context: inner,
+            isScrollControlled: true,
+            useSafeArea: true,
+            builder: (_) => BookSearchSheet(
+              total: 586,
+              autofocus: false,
+              loadPageText: (number) async => switch (number) {
+                12 || 51 || 52 => 'باب فضل الصَّلَاة على وقتها ومن تركها',
+                88 => 'والصلاة على النبي صلى الله عليه وسلم',
+                130 => 'الصلاه في جماعة تفضل صلاة الفذ',
+                _ => 'باب في الأذكار',
+              },
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Books for the capture only. The app ships an empty library, so this is what
@@ -669,7 +701,7 @@ void main() {
       (AppSection.calendar, 'calendar'),
       (AppSection.finance, 'finance'),
       (AppSection.assistant, 'assistant'),
-        (AppSection.search, 'search'),
+      (AppSection.search, 'search'),
       (AppSection.settings, 'settings'),
     ]) {
       testWidgets('${screen.$2}-$lang-$theme', (tester) async {
@@ -759,6 +791,51 @@ void main() {
       });
     }
   }
+  // The contents drawer and the search are the two surfaces the reader gained,
+  // so each is captured on its own.
+  testWidgets('reader-outline-ar-light', (tester) async {
+    await shootScreen(
+      tester,
+      screen: ReaderPage(
+        book: _FixtureBooks.sample,
+        previewOnly: true,
+        previewOutline: const [
+          ReaderOutlineEntry(title: 'المقدمة', page: 3),
+          ReaderOutlineEntry(title: 'باب التوحيد', page: 9),
+          ReaderOutlineEntry(title: 'فضل التوحيد', page: 12, depth: 1),
+          ReaderOutlineEntry(title: 'ما جاء في الشرك', page: 21, depth: 1),
+          ReaderOutlineEntry(title: 'باب الصلاة', page: 44),
+          ReaderOutlineEntry(title: 'فضل الصلاة على وقتها', page: 51, depth: 1),
+          ReaderOutlineEntry(title: 'الخاتمة', page: 160),
+        ],
+      ),
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-reader-outline-ar-light-v2',
+      type: (tester) async {
+        await tester.tap(find.byIcon(Icons.list_alt));
+        await tester.pumpAndSettle();
+      },
+    );
+  });
+
+  testWidgets('reader-search-ar-light', (tester) async {
+    await shootScreen(
+      tester,
+      screen: const _SearchSheetPreview(),
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-reader-search-ar-light-v2',
+      type: (tester) async {
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'الصلاة');
+        await tester.tap(find.byIcon(Icons.search).last);
+        await tester.pumpAndSettle();
+      },
+    );
+  });
+
   for (final variant in const [
     ('ar', 'light', ThemeMode.light),
     ('en', 'dark', ThemeMode.dark),

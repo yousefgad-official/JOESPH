@@ -287,6 +287,15 @@ class L {
   static const readerReadingMode = 'readerReadingMode';
   static const readerEnginePending = 'readerEnginePending';
   static const readerGoToPage = 'readerGoToPage';
+  static const readerSearch = 'readerSearch';
+  static const readerSearchHint = 'readerSearchHint';
+  static const readerSearchGo = 'readerSearchGo';
+  static const readerSearchScanning = 'readerSearchScanning';
+  static const readerOf = 'readerOf';
+  static const readerSearchNoText = 'readerSearchNoText';
+  static const readerSearchNoResults = 'readerSearchNoResults';
+  static const readerSearchHits = 'readerSearchHits';
+  static const readerSearchMore = 'readerSearchMore';
   static const bookAddFromDevice = 'bookAddFromDevice';
   static const bookAdding = 'bookAdding';
   static const bookCopyFailed = 'bookCopyFailed';

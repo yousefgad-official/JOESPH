@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdfx/pdfx.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import 'book_search_sheet.dart';
 
 import '../../core/documents/reading_positions.dart';
 import '../../core/format/numerals.dart';
@@ -18,14 +21,24 @@ import '../../domain/models/book.dart';
 /// 4.19 on cream, the preview note 4.41 on white and the page bar 4.19.
 const double _quietInk = 0.7;
 
-/// The reader: the page itself, drawn from the file by pdfx, with the page
-/// number, a bookmark, a reading mode and the contents drawer.
+/// The reader: the page itself, drawn from the file by pdfrx, with the page
+/// number, a bookmark, a reading mode, the contents drawer and a search inside
+/// the book.
 ///
 /// The page comes from the file the user added; nothing is invented. The
 /// position and the bookmarks are kept by file path, so a book reopens where it
-/// was left even after the app restarts.
+/// was left even after the app restarts. The contents drawer is filled from the
+/// outline the file itself carries; a scanned book has none, so the drawer
+/// falls back to the page list instead of showing an empty list. The search
+/// reads the file's own text layer, so it is offered only when the file has
+/// one, and it says so plainly when it does not.
 class ReaderPage extends ConsumerStatefulWidget {
-  const ReaderPage({super.key, required this.book, this.previewOnly = false});
+  const ReaderPage({
+    super.key,
+    required this.book,
+    this.previewOnly = false,
+    this.previewOutline = const <ReaderOutlineEntry>[],
+  });
 
   final Book book;
 
@@ -33,16 +46,25 @@ class ReaderPage extends ConsumerStatefulWidget {
   /// draws the chrome with an empty page area instead of opening the file.
   final bool previewOnly;
 
+  /// Used by the capture tests: the outline the drawer draws in the capture.
+  /// A real book's outline comes from the file itself.
+  final List<ReaderOutlineEntry> previewOutline;
+
   @override
   ConsumerState<ReaderPage> createState() => _ReaderPageState();
 }
 
 class _ReaderPageState extends ConsumerState<ReaderPage> {
-  PdfControllerPinch? _controller;
+  final PdfViewerController _viewer = PdfViewerController();
   ReadingPositions? _positions;
+  PdfDocument? _document;
+  List<ReaderOutlineEntry> _outline = const <ReaderOutlineEntry>[];
+  bool _outlineDone = false;
   int _page = 1;
   int _pages = 0;
   bool _failed = false;
+  bool _ready = false;
+  bool _searchable = false;
   bool _readingMode = false;
   Set<int> _bookmarks = <int>{};
 
@@ -52,6 +74,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     if (widget.previewOnly) {
       _pages = widget.book.pages;
       _page = widget.book.lastPage == 0 ? 1 : widget.book.lastPage;
+      // The capture draws the chrome only: the search button is part of the
+      // chrome, so it is drawn whether or not the fixture file has text.
+      _searchable = true;
+      _outline = widget.previewOutline;
+      _outlineDone = true;
       return;
     }
     _load();
@@ -67,35 +94,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       final positions = await ReadingPositions.open();
       final page = await positions.pageOf(path);
       final bookmarks = await positions.bookmarksOf(path);
-      final document = PdfDocument.openFile(path);
-      final controller = PdfControllerPinch(
-        document: document,
-        initialPage: page,
-      );
-      if (!mounted) {
-        // The reader was popped while the document was opening: the controller
-        // holds the open document, so it is closed here instead of leaking it.
-        controller.dispose();
-        return;
-      }
-      final count = (await document).pagesCount;
       if (!mounted) return;
       setState(() {
         _positions = positions;
-        _controller = controller;
         _page = page;
-        _pages = count;
         _bookmarks = bookmarks.toSet();
+        _ready = true;
       });
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
   }
 
   void _remember(int page) {
@@ -106,8 +114,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
   void _goTo(int page) {
     final target = page.clamp(1, _pages == 0 ? 1 : _pages);
-    _controller?.jumpToPage(target);
     setState(() => _page = target);
+    if (_viewer.isReady) {
+      unawaited(_viewer.goToPage(pageNumber: target));
+    }
     _remember(target);
   }
 
@@ -117,6 +127,87 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       if (!_bookmarks.add(_page)) _bookmarks.remove(_page);
     });
     if (path != null) await _positions?.toggleBookmark(path, _page);
+  }
+
+  /// The document the viewer opened. The page count, the outline and whether
+  /// the file carries a text layer all come from it, never from the record.
+  Future<void> _onDocument(PdfDocument? document) async {
+    if (document == null) return;
+    _document = document;
+    if (mounted) setState(() => _pages = document.pages.length);
+    await _loadOutline(document);
+    await _probeText(document);
+  }
+
+  Future<void> _loadOutline(PdfDocument document) async {
+    var items = const <ReaderOutlineEntry>[];
+    try {
+      final nodes = await document.loadOutline();
+      final collected = <ReaderOutlineEntry>[];
+      void walk(List<PdfOutlineNode> level, int depth) {
+        for (final node in level) {
+          final title = node.title.trim();
+          final page = node.dest?.pageNumber;
+          if (title.isNotEmpty && page != null && page > 0) {
+            collected.add(
+              ReaderOutlineEntry(title: title, page: page, depth: depth),
+            );
+          }
+          if (node.children.isNotEmpty) walk(node.children, depth + 1);
+        }
+      }
+
+      walk(nodes, 0);
+      items = collected;
+    } catch (_) {
+      // A damaged outline is not a damaged book: the drawer falls back to the
+      // page list, which always works.
+    }
+    if (!mounted) return;
+    setState(() {
+      _outline = items;
+      _outlineDone = true;
+    });
+  }
+
+  /// A text layer is what the search reads. The first pages answer it: a book
+  /// that carries text has it on the first page, and a scan never grows one.
+  Future<void> _probeText(PdfDocument document) async {
+    var found = false;
+    final pages = document.pages.length;
+    for (final number in <int>{1, 2, 3, if (pages > 10) pages ~/ 2}) {
+      if (number < 1 || number > pages) continue;
+      try {
+        final text = await document.pages[number - 1].loadText();
+        if ((text?.fullText ?? '').trim().length > 40) {
+          found = true;
+          break;
+        }
+      } catch (_) {
+        // A page that cannot be read proves nothing either way; the next one
+        // is asked instead.
+      }
+    }
+    if (!mounted) return;
+    setState(() => _searchable = found);
+  }
+
+  Future<void> _openSearch() async {
+    final document = _document;
+    if (document == null) return;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => BookSearchSheet(
+        total: _pages == 0 ? document.pages.length : _pages,
+        loadPageText: (number) async {
+          final text = await document.pages[number - 1].loadText();
+          return text?.fullText ?? '';
+        },
+      ),
+    );
+    if (picked != null && mounted) _goTo(picked);
   }
 
   @override
@@ -136,6 +227,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         page: _page,
         pages: _pages,
         bookmarks: _bookmarks,
+        outline: _outline,
+        outlineDone: _outlineDone,
         onPick: (page) {
           Navigator.of(context).pop();
           _goTo(page);
@@ -151,9 +244,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                 pages: _pages,
                 bookmarked: _bookmarks.contains(_page),
                 readingMode: _readingMode,
+                searchable: _searchable,
                 ink: ink,
                 onBack: () => Navigator.of(context).maybePop(),
                 onBookmark: _toggleBookmark,
+                onSearch: _openSearch,
                 onReadingMode: () =>
                     setState(() => _readingMode = !_readingMode),
                 onOutline: () => Scaffold.of(innerContext).openEndDrawer(),
@@ -167,7 +262,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                       borderRadius: BorderRadius.circular(Radii.md),
                       border: Border.all(color: c.border),
                     ),
-                    child: _body(strings, theme, ink),
+                    child: _body(strings, theme, ink, pageColor),
                   ),
                 ),
               ),
@@ -185,7 +280,12 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
     );
   }
 
-  Widget _body(AppStrings strings, ThemeData theme, Color ink) {
+  Widget _body(
+    AppStrings strings,
+    ThemeData theme,
+    Color ink,
+    Color pageColor,
+  ) {
     if (_failed) {
       return Center(
         child: Padding(
@@ -211,8 +311,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
         ),
       );
     }
-    final controller = _controller;
-    if (controller == null) {
+    if (!_ready) {
       return const Center(child: CircularProgressIndicator());
     }
     return ClipRRect(
@@ -227,33 +326,45 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                 0, 0, -1, 0, 214, //
                 0, 0, 0, 1, 0, //
               ]),
-              child: _view(controller, strings),
+              child: _view(strings, pageColor),
             )
-          : _view(controller, strings),
+          : _view(strings, pageColor),
     );
   }
 
-  Widget _view(PdfControllerPinch controller, AppStrings strings) =>
-      PdfViewPinch(
-        controller: controller,
-        padding: Space.xs,
-        onPageChanged: (page) {
-          setState(() => _page = page);
-          _remember(page);
-        },
-        builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
-          options: DefaultBuilderOptions(
-            loaderSwitchDuration: const Duration(milliseconds: 200),
-          ),
-          documentLoaderBuilder: (_) =>
-              const Center(child: CircularProgressIndicator()),
-          pageLoaderBuilder: (_) =>
-              const Center(child: CircularProgressIndicator()),
-          errorBuilder: (_, error) => Center(
-            child: Text(strings.t(L.readerFileFailed), textAlign: TextAlign.center),
-          ),
-        ),
-      );
+  Widget _view(AppStrings strings, Color pageColor) => PdfViewer.file(
+    widget.book.filePath!,
+    controller: _viewer,
+    initialPageNumber: _page,
+    params: PdfViewerParams(
+      backgroundColor: pageColor,
+      onDocumentChanged: _onDocument,
+      onPageChanged: (pageNumber) {
+        if (pageNumber == null) return;
+        setState(() => _page = pageNumber);
+        _remember(pageNumber);
+      },
+      loadingBannerBuilder: (_, _, _) =>
+          const Center(child: CircularProgressIndicator()),
+      errorBannerBuilder: (_, _, _, _) => Center(
+        child: Text(strings.t(L.readerFileFailed), textAlign: TextAlign.center),
+      ),
+    ),
+  );
+}
+
+/// One line of the file's own outline, flattened for the drawer. Public so a
+/// capture can draw the drawer with a sample book.
+class ReaderOutlineEntry {
+  const ReaderOutlineEntry({
+    required this.title,
+    required this.page,
+    this.depth = 0,
+  });
+
+  final String title;
+  final int page;
+  final int depth;
 }
 
 class _TopBar extends StatelessWidget {
@@ -263,9 +374,11 @@ class _TopBar extends StatelessWidget {
     required this.pages,
     required this.bookmarked,
     required this.readingMode,
+    required this.searchable,
     required this.ink,
     required this.onBack,
     required this.onBookmark,
+    required this.onSearch,
     required this.onReadingMode,
     required this.onOutline,
   });
@@ -275,9 +388,11 @@ class _TopBar extends StatelessWidget {
   final int pages;
   final bool bookmarked;
   final bool readingMode;
+  final bool searchable;
   final Color ink;
   final VoidCallback onBack;
   final VoidCallback onBookmark;
+  final VoidCallback onSearch;
   final VoidCallback onReadingMode;
   final VoidCallback onOutline;
 
@@ -302,13 +417,12 @@ class _TopBar extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(color: ink),
+                  style: theme.textTheme.titleSmall?.copyWith(color: ink),
                 ),
                 Text(
-                  pages == 0
-                      ? Numerals.count(page, isArabic: strings.isArabic)
-                      : '${Numerals.count(page, isArabic: strings.isArabic)} / '
-                            '${Numerals.count(pages, isArabic: strings.isArabic)}',
+                  '${Numerals.count(page, isArabic: strings.isArabic)} '
+                  '${strings.t(L.readerOf)} '
+                  '${Numerals.count(pages, isArabic: strings.isArabic)}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: ink.withValues(alpha: _quietInk),
                   ),
@@ -321,9 +435,15 @@ class _TopBar extends StatelessWidget {
             onPressed: onBookmark,
             icon: Icon(
               bookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: bookmarked ? context.colors.accentInk : ink,
+              color: ink,
             ),
           ),
+          if (searchable)
+            IconButton(
+              tooltip: strings.t(L.readerSearch),
+              onPressed: onSearch,
+              icon: Icon(Icons.search, color: ink),
+            ),
           IconButton(
             tooltip: strings.t(L.readerReadingMode),
             onPressed: onReadingMode,
@@ -362,9 +482,8 @@ class _PageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = Theme.of(
-      context,
-    ).textTheme.labelSmall?.copyWith(color: ink.withValues(alpha: _quietInk));
+    final label = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: ink.withValues(alpha: _quietInk));
     if (pages <= 1) return const SizedBox(height: Space.l);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.m),
@@ -386,14 +505,17 @@ class _PageBar extends StatelessWidget {
   }
 }
 
-/// The contents drawer. A scanned book has no digital outline, so the drawer
-/// explains that and keeps the page list, instead of showing an empty list.
+/// The contents drawer: the file's own outline when it has one, and the page
+/// list when it does not. A scanned book has no digital outline, so the drawer
+/// says that and keeps the page list, instead of showing an empty list.
 class _OutlineDrawer extends StatelessWidget {
   const _OutlineDrawer({
     required this.book,
     required this.page,
     required this.pages,
     required this.bookmarks,
+    required this.outline,
+    required this.outlineDone,
     required this.onPick,
   });
 
@@ -401,6 +523,8 @@ class _OutlineDrawer extends StatelessWidget {
   final int page;
   final int pages;
   final Set<int> bookmarks;
+  final List<ReaderOutlineEntry> outline;
+  final bool outlineDone;
   final ValueChanged<int> onPick;
 
   @override
@@ -419,16 +543,6 @@ class _OutlineDrawer extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            if (!book.hasText)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.l),
-                child: Text(
-                  strings.t(L.readerNoOutline),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: c.textSecondary),
-                ),
-              ),
             if (bookmarks.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsetsDirectional.only(
@@ -462,25 +576,76 @@ class _OutlineDrawer extends StatelessWidget {
               ),
               const SizedBox(height: Space.m),
             ],
-            const SizedBox(height: Space.m),
-            Expanded(
-              child: pages == 0
-                  ? const SizedBox.shrink()
-                  : ListView.builder(
-                      itemCount: pages,
-                      itemBuilder: (context, index) => ListTile(
-                        dense: true,
-                        selected: index + 1 == page,
-                        title: Text(
-                          Numerals.count(index + 1, isArabic: strings.isArabic),
-                        ),
-                        onTap: () => onPick(index + 1),
-                      ),
-                    ),
-            ),
+            Expanded(child: _contents(context, strings, c)),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _contents(BuildContext context, AppStrings strings, JoesphColors c) {
+    if (!outlineDone) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (outline.isNotEmpty) {
+      return ListView.builder(
+        itemCount: outline.length,
+        itemBuilder: (context, index) {
+          final item = outline[index];
+          final here = item.page == page;
+          return ListTile(
+            dense: true,
+            selected: here,
+            contentPadding: EdgeInsetsDirectional.only(
+              start: Space.l + Space.m * item.depth,
+              end: Space.l,
+            ),
+            title: Text(
+              item.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontWeight: here ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+            trailing: Text(
+              Numerals.count(item.page, isArabic: strings.isArabic),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: c.textSecondary),
+            ),
+            onTap: () => onPick(item.page),
+          );
+        },
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.l),
+          child: Text(
+            strings.t(L.readerNoOutline),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: c.textSecondary),
+          ),
+        ),
+        const SizedBox(height: Space.m),
+        Expanded(
+          child: pages == 0
+              ? const SizedBox.shrink()
+              : ListView.builder(
+                  itemCount: pages,
+                  itemBuilder: (context, index) => ListTile(
+                    dense: true,
+                    selected: index + 1 == page,
+                    title: Text(
+                      Numerals.count(index + 1, isArabic: strings.isArabic),
+                    ),
+                    onTap: () => onPick(index + 1),
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }
