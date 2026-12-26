@@ -71,6 +71,21 @@ jobs:
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs JOESPH-0.3.0-arm64.apk | grep -i 'SHA-256' | tee apk-cert.txt
 
+      - name: Build the arm64-only APK
+        # The universal file carries one architecture too, but at 84 MB it is
+        # larger than the messenger that delivers it will accept. The split
+        # build is the same app for the same phone, and it fits.
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+
+      - name: Hash the arm64-only APK
+        run: |
+          apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          ls -l "$apk"
+          cp "$apk" JOESPH-0.3.0-arm64-only.apk
+          sha256sum JOESPH-0.3.0-arm64-only.apk | tee arm64.sha256
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs JOESPH-0.3.0-arm64-only.apk | grep -i 'SHA-256' | tee arm64-cert.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: joesph-apk-0.3.0
@@ -78,4 +93,7 @@ jobs:
             JOESPH-0.3.0-arm64.apk
             apk.sha256
             apk-cert.txt
+            JOESPH-0.3.0-arm64-only.apk
+            arm64.sha256
+            arm64-cert.txt
           if-no-files-found: error
