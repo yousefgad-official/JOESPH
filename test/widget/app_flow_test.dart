@@ -90,7 +90,7 @@ void main() {
     expect(find.byType(AppSidebar), findsNothing);
   });
 
-  testWidgets('dashboard header actions stay left of the greeting', (
+  testWidgets('the header carries the scanner and nothing else', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -99,30 +99,33 @@ void main() {
     final greeting = find.text(
       const AppStrings(Locale('ar')).t('greetingMorning'),
     );
-    final settings = find.descendant(
+    final scanner = find.descendant(
       of: page,
-      matching: find.byIcon(Icons.settings_outlined),
-    );
-    final customize = find.descendant(
-      of: page,
-      matching: find.byIcon(Icons.dashboard_customize_outlined),
+      matching: find.byIcon(Icons.qr_code_scanner_outlined),
     );
     expect(page, findsOneWidget);
     expect(greeting, findsOneWidget);
-    expect(settings, findsOneWidget);
-    expect(customize, findsOneWidget);
+    expect(scanner, findsOneWidget);
 
-    final greetingRect = tester.getRect(greeting);
-    final settingsRect = tester.getRect(settings);
-    final customizeRect = tester.getRect(customize);
-    expect(settingsRect.left, lessThan(customizeRect.left));
-    expect(customizeRect.right, lessThan(greetingRect.left));
+    // The gear and the grid that used to sit beside it repeated what the
+    // bottom bar already offers, and the owner asked for the scanner alone.
     expect(
-      (settingsRect.center.dy - greetingRect.center.dy).abs(),
-      lessThanOrEqualTo(1),
+      find.descendant(of: page, matching: find.byIcon(Icons.settings_outlined)),
+      findsNothing,
     );
     expect(
-      (customizeRect.center.dy - greetingRect.center.dy).abs(),
+      find.descendant(
+        of: page,
+        matching: find.byIcon(Icons.dashboard_customize_outlined),
+      ),
+      findsNothing,
+    );
+
+    // The scanner sits on the greeting's line, at the far edge of the row.
+    final greetingRect = tester.getRect(greeting);
+    final scannerRect = tester.getRect(scanner);
+    expect(
+      (scannerRect.center.dy - greetingRect.center.dy).abs(),
       lessThanOrEqualTo(1),
     );
   });

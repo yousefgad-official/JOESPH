@@ -131,16 +131,11 @@ class DashboardPage extends ConsumerWidget {
           onPressed: () => onNavigate(AppSection.qr),
           icon: const Icon(Icons.qr_code_scanner_outlined),
         ),
-        IconButton(
-          tooltip: strings.t(L.customizeHome),
-          onPressed: () => _customize(context, ref, layout),
-          icon: const Icon(Icons.dashboard_customize_outlined),
-        ),
-        IconButton(
-          tooltip: strings.t('settings'),
-          onPressed: () => onNavigate(AppSection.settings),
-          icon: const Icon(Icons.settings_outlined),
-        ),
+        // Only the scanner here. The grid and the gear that used to sit beside
+        // it repeated what the bottom bar already offers (the tools sheet holds
+        // every section, settings included), and three icons in a header read
+        // as three equal choices when one of them was the only one that acted
+        // on this screen.
       ],
       child: ListView(
         // Room at the end of the list so a confirmation pill never lands on a card.
@@ -1135,84 +1130,6 @@ class DashboardPage extends ConsumerWidget {
   // Customizing
   // ---------------------------------------------------------------------
 
-  Future<void> _customize(
-    BuildContext context,
-    WidgetRef ref,
-    DashboardLayout layout,
-  ) {
-    final strings = context.strings;
-    final theme = Theme.of(context);
-    final notifier = ref.read(dashboardLayoutProvider.notifier);
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => SizedBox(
-        height: MediaQuery.sizeOf(sheetContext).height * 0.7,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              child: Text(
-                strings.t(L.customizeHomeHint),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: Space.s),
-            Expanded(
-              child: ReorderableListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: Space.m),
-                itemCount: layout.order.length,
-                onReorderItem: notifier.move,
-                itemBuilder: (context, index) {
-                  final card = layout.order[index];
-                  return Card(
-                    key: ValueKey(card.name),
-                    child: SwitchListTile(
-                      value: layout.isVisible(card),
-                      onChanged: (_) => notifier.toggle(card),
-                      title: Text(_cardTitle(context, card)),
-                      secondary: const Icon(Icons.drag_handle),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(Space.m),
-              child: TextButton.icon(
-                onPressed: () => notifier.reset(),
-                icon: const Icon(Icons.restart_alt),
-                label: Text(strings.t(L.customizeHomeReset)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _cardTitle(BuildContext context, DashboardWidget card) {
-    final strings = context.strings;
-    return switch (card) {
-      DashboardWidget.balance => strings.t('totalBalance'),
-      DashboardWidget.monthFlow => strings.t(L.netWorth),
-      DashboardWidget.budgetLeft => strings.t('expensesByCategory'),
-      DashboardWidget.recentTransactions => strings.t('recentTransactions'),
-      DashboardWidget.tasksToday => strings.t(L.dashTasksToday),
-      DashboardWidget.calendarToday => strings.t(L.dashCalendarToday),
-      DashboardWidget.upcomingBills => strings.t(L.dashUpcomingBills),
-      DashboardWidget.debts => strings.t(L.debtsTab),
-      DashboardWidget.goals => strings.t(L.goalsTab),
-      DashboardWidget.medications => strings.t(L.medication),
-      DashboardWidget.adhkar => strings.t(L.dashAdhkarToday),
-      DashboardWidget.habits => strings.t(L.dashHabitsToday),
-      DashboardWidget.notes => strings.t(L.dashNotesRecent),
-      DashboardWidget.files => strings.t(L.dashFilesRecent),
-    };
-  }
 }
 
 class _EmptyLine extends StatelessWidget {
@@ -1560,4 +1477,85 @@ class _AssistantCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The home-customisation sheet, opened from settings: the dashboard header
+/// carries only the scanner now, and the switches needed a home.
+Future<void> showCustomizeHome(
+  BuildContext context,
+  WidgetRef ref,
+  DashboardLayout layout,
+) {
+  final strings = context.strings;
+  final theme = Theme.of(context);
+  final notifier = ref.read(dashboardLayoutProvider.notifier);
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheetContext) => SizedBox(
+      height: MediaQuery.sizeOf(sheetContext).height * 0.7,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: Text(
+              strings.t(L.customizeHomeHint),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.s),
+          Expanded(
+            child: ReorderableListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              itemCount: layout.order.length,
+              onReorderItem: notifier.move,
+              itemBuilder: (context, index) {
+                final card = layout.order[index];
+                return Card(
+                  key: ValueKey(card.name),
+                  child: SwitchListTile(
+                    value: layout.isVisible(card),
+                    onChanged: (_) => notifier.toggle(card),
+                    title: Text(_dashboardCardTitle(context, card)),
+                    secondary: const Icon(Icons.drag_handle),
+                  ),
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(Space.m),
+            child: TextButton.icon(
+              onPressed: () => notifier.reset(),
+              icon: const Icon(Icons.restart_alt),
+              label: Text(strings.t(L.customizeHomeReset)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+String _dashboardCardTitle(BuildContext context, DashboardWidget card) {
+  final strings = context.strings;
+  return switch (card) {
+    DashboardWidget.balance => strings.t('totalBalance'),
+    DashboardWidget.monthFlow => strings.t(L.netWorth),
+    DashboardWidget.budgetLeft => strings.t('expensesByCategory'),
+    DashboardWidget.recentTransactions => strings.t('recentTransactions'),
+    DashboardWidget.tasksToday => strings.t(L.dashTasksToday),
+    DashboardWidget.calendarToday => strings.t(L.dashCalendarToday),
+    DashboardWidget.upcomingBills => strings.t(L.dashUpcomingBills),
+    DashboardWidget.debts => strings.t(L.debtsTab),
+    DashboardWidget.goals => strings.t(L.goalsTab),
+    DashboardWidget.medications => strings.t(L.medication),
+    DashboardWidget.adhkar => strings.t(L.dashAdhkarToday),
+    DashboardWidget.habits => strings.t(L.dashHabitsToday),
+    DashboardWidget.notes => strings.t(L.dashNotesRecent),
+    DashboardWidget.files => strings.t(L.dashFilesRecent),
+  };
 }

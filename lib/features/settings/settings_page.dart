@@ -20,6 +20,8 @@ import '../../core/notifications/reminder_scheduler.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
+import '../../domain/models/dashboard_layout.dart';
+import '../dashboard/dashboard_page.dart';
 import '../common/brand_mark.dart';
 import '../common/notification_permission_notice.dart';
 import '../../design/app_dialog.dart';
@@ -101,6 +103,26 @@ class SettingsPage extends ConsumerWidget {
             onTap: () {
               ref.read(appSectionProvider.notifier).set(AppSection.assistant);
               Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
+        ),
+        _section(
+          context,
+          L.customizeHome,
+          AppListTile(
+            title: strings.t(L.customizeHome),
+            subtitle: strings.t(L.customizeHomeHint),
+            icon: Icons.dashboard_customize_outlined,
+            iconColor: context.colors.brand,
+            showChevron: true,
+            // The dashboard header carries only the scanner now: the grid that
+            // used to open this repeated the tools sheet, so the switches moved
+            // here, where the rest of the personalisation lives.
+            onTap: () {
+              final layout =
+                  ref.read(dashboardLayoutProvider).value ??
+                  DashboardLayout.defaults;
+              showCustomizeHome(context, ref, layout);
             },
           ),
         ),
