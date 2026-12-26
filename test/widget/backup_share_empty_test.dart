@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/app.dart';
+import 'package:joesph/app/sections.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
@@ -17,6 +18,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Sharing used to be a bare return when there was nothing to share: the
 /// button did nothing at all. It has to say why nothing went out.
+class _FixedSection extends AppSectionNotifier {
+  _FixedSection(this.section);
+  final AppSection section;
+  @override
+  AppSection build() => section;
+}
+
 void main() {
   late AppDatabase db;
 
@@ -47,15 +55,15 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           splashDurationProvider.overrideWithValue(Duration.zero),
+          // Straight to settings: the home bar no longer carries a gear, and
+          // what is under test is the backup section, not the way to it.
+          appSectionProvider.overrideWith(() => _FixedSection(AppSection.settings)),
         ],
         child: const JoesphApp(),
       ),
     );
     await tester.pumpAndSettle();
 
-    // Settings is not one of the four tabs and not in the tools sheet: it has
-    // its own button in the home app bar.
-    await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await tester.pumpAndSettle();
 
     final button = find.text('ابعت آخر نسخة لنفسك');

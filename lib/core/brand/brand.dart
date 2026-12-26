@@ -26,8 +26,8 @@ class Brand {
   static const String developerCreditAr = 'برمجة المهندس يوسف جاد';
 
   // Kept equal to pubspec.yaml by test/brand/version_test.dart.
-  static const String appVersion = '0.3.5';
-  static const int buildNumber = 11;
+  static const String appVersion = '0.3.6';
+  static const int buildNumber = 12;
   static const String releaseYear = '2026';
 
   // Typography from the owner's official identity: Montserrat sets Latin and

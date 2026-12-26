@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/app.dart';
+import 'package:joesph/app/sections.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
@@ -30,6 +31,13 @@ class _StuckAudit implements AuditRepository {
 /// The audit line records what happened; it does not make it happen. Awaiting
 /// it before closing the screen or showing the confirmation leaves the user
 /// with a saved row and no sign of it - and a second tap saves it again.
+class _FixedSection extends AppSectionNotifier {
+  _FixedSection(this.section);
+  final AppSection section;
+  @override
+  AppSection build() => section;
+}
+
 void main() {
   late AppDatabase db;
 
@@ -56,6 +64,8 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           splashDurationProvider.overrideWithValue(Duration.zero),
+          // The shell opens on settings: the home bar no longer carries a gear.
+          appSectionProvider.overrideWith(() => _FixedSection(AppSection.settings)),
           auditRepositoryProvider.overrideWithValue(_StuckAudit()),
         ],
         child: const JoesphApp(),
@@ -63,13 +73,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('الإعدادات').first);
     await tester.pumpAndSettle();
 
-    final setPin = find.text('ضع رمز قفل').first;
-    await tester.ensureVisible(setPin);
+    // The lock section sits far down the settings page, so the page has to be
+    // scrolled to it before the row exists in the tree.
+    final setPin = find.text('ضع رمز قفل', skipOffstage: false);
+    await tester.ensureVisible(setPin.first);
     await tester.pumpAndSettle();
-    await tester.tap(setPin);
+    await tester.tap(setPin.first);
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextField);

@@ -37,8 +37,20 @@ void main() {
     final empty = await repository.watchConfig().first;
     expect(empty.isConfigured, isFalse);
 
+    // A provider address and a model are not enough: nothing can be asked
+    // without a key, so the assistant stays off until one is saved.
     await repository.saveConfig(
       const AssistantConfig(baseUrl: 'https://api.example.com/v1', model: 'm1'),
+    );
+    final withoutKey = await repository.watchConfig().first;
+    expect(withoutKey.isConfigured, isFalse);
+
+    await repository.saveConfig(
+      const AssistantConfig(
+        baseUrl: 'https://api.example.com/v1',
+        model: 'm1',
+        apiKey: 'k',
+      ),
     );
 
     final saved = await repository.watchConfig().first;
