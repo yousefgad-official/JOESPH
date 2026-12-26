@@ -385,6 +385,10 @@ class L {
   static const assistantHint = 'assistantHint';
   static const assistantClear = 'assistantClear';
   static const assistantError = 'assistantError';
+  static const assistantNeedsKey = 'assistantNeedsKey';
+  static const assistantBadKey = 'assistantBadKey';
+  static const assistantRateLimited = 'assistantRateLimited';
+  static const assistantOffline = 'assistantOffline';
   static const assistantSending = 'assistantSending';
   static const assistantPrivacy = 'assistantPrivacy';
 

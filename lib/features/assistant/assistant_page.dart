@@ -1,9 +1,9 @@
-import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/assistant/assistant_stream.dart';
 import '../../core/assistant/assistant_context.dart';
 import '../agent/agent_page.dart';
 import '../../core/l10n/app_strings.dart';
@@ -74,49 +74,45 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     }
 
     setState(() => _sending = true);
-    try {
-      final response = await ref
-          .read(httpClientProvider)
-          .post(
-            config.completionsUri,
-            headers: {
-              'Content-Type': 'application/json',
-              if (config.hasKey)
-                'Authorization': 'Bearer ${config.effectiveKey}',
-            },
-            body: jsonEncode(
-              assistantRequestBody(
-                config,
-                priorHistory,
-                question: text,
-                system: _systemPrompt(),
-              ),
-            ),
-          )
-          .timeout(const Duration(seconds: 45));
+    // The reply is stored as an empty message first and filled in as the
+    // provider writes it: a spinner that hides the words until the end is the
+    // same wait with less to read.
+    final replyId = await repository.addMessage('assistant', '');
+    final buffer = StringBuffer();
+    var lastWrite = DateTime.fromMillisecondsSinceEpoch(0);
 
-      String reply;
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final body = jsonDecode(utf8.decode(response.bodyBytes));
-        final choices = body['choices'] as List?;
-        final content = choices == null || choices.isEmpty
-            ? null
-            : (choices.first['message']?['content'] as String?);
-        reply = content?.trim().isNotEmpty == true
-            ? content!.trim()
-            : '${strings.t(L.assistantError)} (${response.statusCode})';
-      } else {
-        reply = '${strings.t(L.assistantError)} (${response.statusCode})';
-      }
-      await repository.addMessage('assistant', reply);
-    } catch (error) {
-      await repository.addMessage(
-        'assistant',
-        '${strings.t(L.assistantError)}: $error',
-      );
-    } finally {
-      if (mounted) setState(() => _sending = false);
+    Future<void> flush({bool force = false}) async {
+      final now = DateTime.now();
+      if (!force && now.difference(lastWrite).inMilliseconds < 120) return;
+      lastWrite = now;
+      await repository.updateMessage(replyId, buffer.toString());
     }
+
+    await for (final chunk
+        in streamAssistantReply(
+          client: ref.read(httpClientProvider),
+          config: config,
+          history: priorHistory,
+          question: text,
+          system: _systemPrompt(),
+        )) {
+      if (chunk.failure != null) {
+        final message = switch (chunk.failure!) {
+          AssistantFailure.noKey => strings.t(L.assistantNeedsKey),
+          AssistantFailure.badKey => strings.t(L.assistantBadKey),
+          AssistantFailure.rateLimited => strings.t(L.assistantRateLimited),
+          AssistantFailure.disconnected => strings.t(L.assistantOffline),
+          AssistantFailure.provider => strings.t(L.assistantError),
+        };
+        buffer.write(buffer.isEmpty ? message : '\n\n$message');
+        await flush(force: true);
+        break;
+      }
+      buffer.write(chunk.text);
+      await flush();
+    }
+    await flush(force: true);
+    if (mounted) setState(() => _sending = false);
   }
 
   /// The context the switches allow. Read at send time, so a switch flipped a

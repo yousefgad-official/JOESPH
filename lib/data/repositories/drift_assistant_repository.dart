@@ -35,17 +35,25 @@ class DriftAssistantRepository implements AssistantRepository {
   }
 
   @override
-  Future<void> addMessage(String role, String content) async {
+  Future<String> addMessage(String role, String content) async {
+    final id = const Uuid().v4();
     await _db
         .into(_db.assistantMessages)
         .insert(
           AssistantMessagesCompanion.insert(
-            id: const Uuid().v4(),
+            id: id,
             role: role,
             content: content,
             createdAt: DateTime.now(),
           ),
         );
+    return id;
+  }
+
+  @override
+  Future<void> updateMessage(String id, String content) async {
+    await (_db.update(_db.assistantMessages)..where((t) => t.id.equals(id)))
+        .write(AssistantMessagesCompanion(content: Value(content)));
   }
 
   @override

@@ -85,6 +85,9 @@ class AssistantConfig {
   bool get isSecure => Uri.tryParse(baseUrl.trim())?.scheme == 'https';
 
   /// The chat completions endpoint for an OpenAI-compatible provider.
+  /// The same endpoint, asked to stream.
+  Uri get streamUri => completionsUri;
+
   Uri get completionsUri {
     final base = (baseUrl.trim().isEmpty ? geminiBaseUrl : baseUrl.trim())
         .replaceAll(RegExp(r'/+$'), '');
@@ -117,12 +120,14 @@ Map<String, Object?> assistantRequestBody(
   required String question,
   String? system,
   int max = 11,
+  bool stream = false,
 }) {
   final context = history.length <= max - 1
       ? history
       : history.sublist(history.length - (max - 1));
   return {
     'model': config.modelFor(question),
+    if (stream) 'stream': true,
     'messages': [
       // What the permissions tab allows the model to know. Absent when nothing
       // is switched on, so a request with every permission off carries the
