@@ -29,7 +29,8 @@ jobs:
 
       - run: dart run build_runner build
 
-      - run: flutter build windows --release
+      # Same define as the APK: one key, both builds, and no key in the source.
+      - run: flutter build windows --release --dart-define=GEMINI_KEY=${{ secrets.GEMINI_KEY }}
 
       - name: The executable has to exist
         shell: pwsh

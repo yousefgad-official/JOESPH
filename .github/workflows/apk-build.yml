@@ -57,7 +57,10 @@ jobs:
 
       - run: dart run build_runner build
 
-      - run: flutter build apk --release --target-platform android-arm64
+      # The assistant's key travels in as a build define, never in the source:
+      # the repository secret GEMINI_KEY is empty when the owner has not set it,
+      # and a build without it simply has no built-in key.
+      - run: flutter build apk --release --target-platform android-arm64 --dart-define=GEMINI_KEY=${{ secrets.GEMINI_KEY }}
 
       - name: Hash, size and certificate
         # `flutter build apk --target-platform android-arm64` writes one file
@@ -75,7 +78,7 @@ jobs:
         # The universal file carries one architecture too, but at 84 MB it is
         # larger than the messenger that delivers it will accept. The split
         # build is the same app for the same phone, and it fits.
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64 --dart-define=GEMINI_KEY=${{ secrets.GEMINI_KEY }}
 
       - name: Hash the arm64-only APK
         run: |
