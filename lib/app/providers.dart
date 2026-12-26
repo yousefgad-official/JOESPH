@@ -45,6 +45,7 @@ import '../domain/models/tasbeeh.dart';
 import '../domain/finance/category_spend.dart';
 import '../domain/finance/totals.dart';
 import '../domain/models/txn.dart';
+import '../domain/models/txn_attachment.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/budget_alert_repository.dart';
 import '../domain/repositories/budget_repository.dart';
@@ -448,6 +449,13 @@ final foldersProvider = StreamProvider<List<Folder>>(
 final noteTagsProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(noteRepositoryProvider).watchTags(),
 );
+
+/// The files hung on one transaction, by transaction id.
+final txnAttachmentsProvider =
+    StreamProvider.family<List<TxnAttachment>, String>(
+      (ref, txnId) =>
+          ref.watch(transactionRepositoryProvider).watchAttachments(txnId),
+    );
 
 /// The tasks a note is tied to, by note id.
 final noteTaskIdsProvider = StreamProvider.family<List<String>, String>(

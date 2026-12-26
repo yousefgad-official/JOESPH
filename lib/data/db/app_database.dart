@@ -48,6 +48,7 @@ part 'app_database.g.dart';
     Books,
     NoteAttachments,
     NoteTaskLinks,
+    TxnAttachments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -57,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -67,6 +68,10 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
+      // v16 hangs files on a transaction.
+      if (from < 16) {
+        await m.createTable(txnAttachments);
+      }
       // v15 ties a note to the tasks it belongs to.
       if (from < 15) {
         await m.createTable(noteTaskLinks);

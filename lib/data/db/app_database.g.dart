@@ -14449,6 +14449,358 @@ class NoteTaskLinksCompanion extends UpdateCompanion<NoteTaskLinkRow> {
   }
 }
 
+class $TxnAttachmentsTable extends TxnAttachments
+    with TableInfo<$TxnAttachmentsTable, TxnAttachmentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TxnAttachmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _txnIdMeta = const VerificationMeta('txnId');
+  @override
+  late final GeneratedColumn<String> txnId = GeneratedColumn<String>(
+    'txn_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id)',
+    ),
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, txnId, path, name, addedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'txn_attachments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TxnAttachmentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('txn_id')) {
+      context.handle(
+        _txnIdMeta,
+        txnId.isAcceptableOrUnknown(data['txn_id']!, _txnIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_txnIdMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TxnAttachmentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TxnAttachmentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      txnId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}txn_id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TxnAttachmentsTable createAlias(String alias) {
+    return $TxnAttachmentsTable(attachedDatabase, alias);
+  }
+}
+
+class TxnAttachmentRow extends DataClass
+    implements Insertable<TxnAttachmentRow> {
+  final String id;
+  final String txnId;
+  final String path;
+  final String name;
+  final DateTime addedAt;
+  const TxnAttachmentRow({
+    required this.id,
+    required this.txnId,
+    required this.path,
+    required this.name,
+    required this.addedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['txn_id'] = Variable<String>(txnId);
+    map['path'] = Variable<String>(path);
+    map['name'] = Variable<String>(name);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    return map;
+  }
+
+  TxnAttachmentsCompanion toCompanion(bool nullToAbsent) {
+    return TxnAttachmentsCompanion(
+      id: Value(id),
+      txnId: Value(txnId),
+      path: Value(path),
+      name: Value(name),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory TxnAttachmentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TxnAttachmentRow(
+      id: serializer.fromJson<String>(json['id']),
+      txnId: serializer.fromJson<String>(json['txnId']),
+      path: serializer.fromJson<String>(json['path']),
+      name: serializer.fromJson<String>(json['name']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'txnId': serializer.toJson<String>(txnId),
+      'path': serializer.toJson<String>(path),
+      'name': serializer.toJson<String>(name),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+    };
+  }
+
+  TxnAttachmentRow copyWith({
+    String? id,
+    String? txnId,
+    String? path,
+    String? name,
+    DateTime? addedAt,
+  }) => TxnAttachmentRow(
+    id: id ?? this.id,
+    txnId: txnId ?? this.txnId,
+    path: path ?? this.path,
+    name: name ?? this.name,
+    addedAt: addedAt ?? this.addedAt,
+  );
+  TxnAttachmentRow copyWithCompanion(TxnAttachmentsCompanion data) {
+    return TxnAttachmentRow(
+      id: data.id.present ? data.id.value : this.id,
+      txnId: data.txnId.present ? data.txnId.value : this.txnId,
+      path: data.path.present ? data.path.value : this.path,
+      name: data.name.present ? data.name.value : this.name,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TxnAttachmentRow(')
+          ..write('id: $id, ')
+          ..write('txnId: $txnId, ')
+          ..write('path: $path, ')
+          ..write('name: $name, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, txnId, path, name, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TxnAttachmentRow &&
+          other.id == this.id &&
+          other.txnId == this.txnId &&
+          other.path == this.path &&
+          other.name == this.name &&
+          other.addedAt == this.addedAt);
+}
+
+class TxnAttachmentsCompanion extends UpdateCompanion<TxnAttachmentRow> {
+  final Value<String> id;
+  final Value<String> txnId;
+  final Value<String> path;
+  final Value<String> name;
+  final Value<DateTime> addedAt;
+  final Value<int> rowid;
+  const TxnAttachmentsCompanion({
+    this.id = const Value.absent(),
+    this.txnId = const Value.absent(),
+    this.path = const Value.absent(),
+    this.name = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TxnAttachmentsCompanion.insert({
+    required String id,
+    required String txnId,
+    required String path,
+    this.name = const Value.absent(),
+    required DateTime addedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       txnId = Value(txnId),
+       path = Value(path),
+       addedAt = Value(addedAt);
+  static Insertable<TxnAttachmentRow> custom({
+    Expression<String>? id,
+    Expression<String>? txnId,
+    Expression<String>? path,
+    Expression<String>? name,
+    Expression<DateTime>? addedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (txnId != null) 'txn_id': txnId,
+      if (path != null) 'path': path,
+      if (name != null) 'name': name,
+      if (addedAt != null) 'added_at': addedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TxnAttachmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? txnId,
+    Value<String>? path,
+    Value<String>? name,
+    Value<DateTime>? addedAt,
+    Value<int>? rowid,
+  }) {
+    return TxnAttachmentsCompanion(
+      id: id ?? this.id,
+      txnId: txnId ?? this.txnId,
+      path: path ?? this.path,
+      name: name ?? this.name,
+      addedAt: addedAt ?? this.addedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (txnId.present) {
+      map['txn_id'] = Variable<String>(txnId.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TxnAttachmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('txnId: $txnId, ')
+          ..write('path: $path, ')
+          ..write('name: $name, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14496,6 +14848,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $NoteTaskLinksTable noteTaskLinks = $NoteTaskLinksTable(this);
+  late final $TxnAttachmentsTable txnAttachments = $TxnAttachmentsTable(this);
   late final Index idxTxnOccurredAt = Index(
     'idx_txn_occurred_at',
     'CREATE INDEX idx_txn_occurred_at ON transactions (occurred_at)',
@@ -14590,6 +14943,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     books,
     noteAttachments,
     noteTaskLinks,
+    txnAttachments,
     idxTxnOccurredAt,
     idxTxnAccount,
     idxTxnCategory,
@@ -15696,6 +16050,24 @@ final class $$TxnEntriesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$TxnAttachmentsTable, List<TxnAttachmentRow>>
+  _txnAttachmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.txnAttachments,
+    aliasName: 'transactions__id__txn_attachments__txn_id',
+  );
+
+  $$TxnAttachmentsTableProcessedTableManager get txnAttachmentsRefs {
+    final manager = $$TxnAttachmentsTableTableManager(
+      $_db,
+      $_db.txnAttachments,
+    ).filter((f) => f.txnId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_txnAttachmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TxnEntriesTableFilterComposer
@@ -15838,6 +16210,31 @@ class $$TxnEntriesTableFilterComposer
           }) => $$TxnSplitsTableFilterComposer(
             $db: $db,
             $table: $db.txnSplits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> txnAttachmentsRefs(
+    Expression<bool> Function($$TxnAttachmentsTableFilterComposer f) f,
+  ) {
+    final $$TxnAttachmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.txnAttachments,
+      getReferencedColumn: (t) => t.txnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TxnAttachmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.txnAttachments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -16105,6 +16502,31 @@ class $$TxnEntriesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> txnAttachmentsRefs<T extends Object>(
+    Expression<T> Function($$TxnAttachmentsTableAnnotationComposer a) f,
+  ) {
+    final $$TxnAttachmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.txnAttachments,
+      getReferencedColumn: (t) => t.txnId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TxnAttachmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.txnAttachments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TxnEntriesTableTableManager
@@ -16125,6 +16547,7 @@ class $$TxnEntriesTableTableManager
             bool categoryId,
             bool transferAccountId,
             bool txnSplitsRefs,
+            bool txnAttachmentsRefs,
           })
         > {
   $$TxnEntriesTableTableManager(_$AppDatabase db, $TxnEntriesTable table)
@@ -16212,10 +16635,14 @@ class $$TxnEntriesTableTableManager
                 categoryId = false,
                 transferAccountId = false,
                 txnSplitsRefs = false,
+                txnAttachmentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [if (txnSplitsRefs) db.txnSplits],
+                  explicitlyWatchedTables: [
+                    if (txnSplitsRefs) db.txnSplits,
+                    if (txnAttachmentsRefs) db.txnAttachments,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -16290,6 +16717,26 @@ class $$TxnEntriesTableTableManager
                           referencedColumn: 'txn_id',
                           typedResults: items,
                         ),
+                      if (txnAttachmentsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TxnRow,
+                          $TxnEntriesTable,
+                          TxnAttachmentRow,
+                          $TxnAttachmentsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TxnEntriesTableReferences
+                              ._txnAttachmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TxnEntriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).txnAttachmentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'txn_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -16315,6 +16762,7 @@ typedef $$TxnEntriesTableProcessedTableManager =
         bool categoryId,
         bool transferAccountId,
         bool txnSplitsRefs,
+        bool txnAttachmentsRefs,
       })
     >;
 typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
@@ -25747,6 +26195,328 @@ typedef $$NoteTaskLinksTableProcessedTableManager =
       NoteTaskLinkRow,
       PrefetchHooks Function({bool noteId, bool taskId})
     >;
+typedef $$TxnAttachmentsTableCreateCompanionBuilder =
+    TxnAttachmentsCompanion Function({
+      required String id,
+      required String txnId,
+      required String path,
+      Value<String> name,
+      required DateTime addedAt,
+      Value<int> rowid,
+    });
+typedef $$TxnAttachmentsTableUpdateCompanionBuilder =
+    TxnAttachmentsCompanion Function({
+      Value<String> id,
+      Value<String> txnId,
+      Value<String> path,
+      Value<String> name,
+      Value<DateTime> addedAt,
+      Value<int> rowid,
+    });
+
+final class $$TxnAttachmentsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $TxnAttachmentsTable, TxnAttachmentRow> {
+  $$TxnAttachmentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TxnEntriesTable _txnIdTable(_$AppDatabase db) =>
+      db.txnEntries.createAlias('txn_attachments__txn_id__transactions__id');
+
+  $$TxnEntriesTableProcessedTableManager get txnId {
+    final $_column = $_itemColumn<String>('txn_id')!;
+
+    final manager = $$TxnEntriesTableTableManager(
+      $_db,
+      $_db.txnEntries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_txnIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TxnAttachmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $TxnAttachmentsTable> {
+  $$TxnAttachmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TxnEntriesTableFilterComposer get txnId {
+    final $$TxnEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.txnId,
+      referencedTable: $db.txnEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TxnEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.txnEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TxnAttachmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TxnAttachmentsTable> {
+  $$TxnAttachmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TxnEntriesTableOrderingComposer get txnId {
+    final $$TxnEntriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.txnId,
+      referencedTable: $db.txnEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TxnEntriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.txnEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TxnAttachmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TxnAttachmentsTable> {
+  $$TxnAttachmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  $$TxnEntriesTableAnnotationComposer get txnId {
+    final $$TxnEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.txnId,
+      referencedTable: $db.txnEntries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TxnEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.txnEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TxnAttachmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TxnAttachmentsTable,
+          TxnAttachmentRow,
+          $$TxnAttachmentsTableFilterComposer,
+          $$TxnAttachmentsTableOrderingComposer,
+          $$TxnAttachmentsTableAnnotationComposer,
+          $$TxnAttachmentsTableCreateCompanionBuilder,
+          $$TxnAttachmentsTableUpdateCompanionBuilder,
+          (TxnAttachmentRow, $$TxnAttachmentsTableReferences),
+          TxnAttachmentRow,
+          PrefetchHooks Function({bool txnId})
+        > {
+  $$TxnAttachmentsTableTableManager(
+    _$AppDatabase db,
+    $TxnAttachmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TxnAttachmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TxnAttachmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TxnAttachmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> txnId = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TxnAttachmentsCompanion(
+                id: id,
+                txnId: txnId,
+                path: path,
+                name: name,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String txnId,
+                required String path,
+                Value<String> name = const Value.absent(),
+                required DateTime addedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TxnAttachmentsCompanion.insert(
+                id: id,
+                txnId: txnId,
+                path: path,
+                name: name,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TxnAttachmentsTable, TxnAttachmentRow>(table),
+                  $$TxnAttachmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({txnId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (txnId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.txnId,
+                        referencedTable: $$TxnAttachmentsTableReferences
+                            ._txnIdTable(db),
+                        referencedColumn: $$TxnAttachmentsTableReferences
+                            ._txnIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TxnAttachmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TxnAttachmentsTable,
+      TxnAttachmentRow,
+      $$TxnAttachmentsTableFilterComposer,
+      $$TxnAttachmentsTableOrderingComposer,
+      $$TxnAttachmentsTableAnnotationComposer,
+      $$TxnAttachmentsTableCreateCompanionBuilder,
+      $$TxnAttachmentsTableUpdateCompanionBuilder,
+      (TxnAttachmentRow, $$TxnAttachmentsTableReferences),
+      TxnAttachmentRow,
+      PrefetchHooks Function({bool txnId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -25816,4 +26586,6 @@ class $AppDatabaseManager {
       $$NoteAttachmentsTableTableManager(_db, _db.noteAttachments);
   $$NoteTaskLinksTableTableManager get noteTaskLinks =>
       $$NoteTaskLinksTableTableManager(_db, _db.noteTaskLinks);
+  $$TxnAttachmentsTableTableManager get txnAttachments =>
+      $$TxnAttachmentsTableTableManager(_db, _db.txnAttachments);
 }

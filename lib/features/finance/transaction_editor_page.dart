@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -9,10 +12,12 @@ import '../../core/format/numerals.dart';
 import '../common/confirm_delete.dart';
 import '../../core/format/money.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/finance_extras.dart';
 import '../../domain/models/category.dart';
+import '../../domain/models/txn_attachment.dart';
 import '../../domain/models/txn.dart';
 import '../common/toast.dart';
 import 'widgets/split_editor.dart';
@@ -332,6 +337,19 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: Space.l),
+                  // A receipt or an invoice on the movement. Only once the
+                  // movement exists: a file needs a row to hang on, and the row
+                  // is written by the save button below.
+                  if (widget.existing != null)
+                    _TxnFiles(txnId: widget.existing!.id)
+                  else
+                    Text(
+                      strings.t(L.txnFilesAfterSave),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   const SizedBox(height: Space.xl),
                   FilledButton(
                     onPressed: _save,
@@ -490,5 +508,86 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     if (!mounted) return;
     Navigator.of(context).pop();
     showToast(context, strings.t('deletedItem'));
+  }
+}
+
+/// The files hung on one transaction.
+class _TxnFiles extends ConsumerWidget {
+  const _TxnFiles({required this.txnId});
+
+  final String txnId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final files =
+        ref.watch(txnAttachmentsProvider(txnId)).value ??
+        const <TxnAttachment>[];
+    return Wrap(
+      spacing: Space.s,
+      runSpacing: Space.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final file in files)
+          InputChip(
+            avatar: Icon(
+              file.isImage
+                  ? Icons.image_outlined
+                  : Icons.insert_drive_file_outlined,
+              size: 15,
+            ),
+            label: Text(
+              file.name.isEmpty ? strings.t(L.txnFiles) : file.name,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onDeleted: () async {
+              await ref
+                  .read(transactionRepositoryProvider)
+                  .removeAttachment(file.id);
+              try {
+                final onDisk = File(file.path);
+                if (onDisk.existsSync()) await onDisk.delete();
+              } catch (_) {}
+            },
+          ),
+        ActionChip(
+          avatar: const Icon(Icons.attach_file, size: 15),
+          label: Text(strings.t(L.addFile)),
+          onPressed: () => _add(context, ref),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 2400,
+        imageQuality: 88,
+      );
+      if (picked == null) return;
+      final directory = await ref.read(documentsDirectoryProvider)();
+      final folder = Directory('${directory.path}/receipts');
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final id = const Uuid().v4();
+      final target = '${folder.path}/$id.$extension';
+      await File(picked.path).copy(target);
+      await ref
+          .read(transactionRepositoryProvider)
+          .addAttachment(
+            TxnAttachment(
+              id: id,
+              txnId: txnId,
+              path: target,
+              name: picked.name,
+              addedAt: DateTime.now(),
+            ),
+          );
+    } catch (_) {
+      if (context.mounted) showToast(context, strings.t(S.actionFailed));
+    }
   }
 }

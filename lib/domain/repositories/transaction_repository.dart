@@ -1,5 +1,6 @@
 import '../models/finance_extras.dart';
 import '../models/txn.dart';
+import '../models/txn_attachment.dart';
 
 abstract class TransactionRepository {
   Stream<List<Txn>> watchRecent({int limit = 20});
@@ -30,6 +31,15 @@ abstract class TransactionRepository {
   Future<void> delete(String id);
 
   Future<void> deleteAll();
+
+  /// The files hung on one transaction, oldest first.
+  Stream<List<TxnAttachment>> watchAttachments(String txnId);
+
+  Future<void> addAttachment(TxnAttachment attachment);
+
+  /// Drops the row. The caller deletes the file: the repository does not own
+  /// the filesystem.
+  Future<void> removeAttachment(String id);
 }
 
 /// Thrown when a movement cannot be stored as it stands. A transfer with no
@@ -43,4 +53,5 @@ class InvalidTransferException implements Exception {
 
   @override
   String toString() => 'InvalidTransferException: $reason';
+
 }

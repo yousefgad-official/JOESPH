@@ -542,3 +542,19 @@ class NoteTaskLinks extends Table {
   @override
   Set<Column<Object>> get primaryKey => {noteId, taskId};
 }
+
+/// One file hung on a transaction: a receipt photo, an invoice, a PDF.
+///
+/// Same shape as a note's files: the bytes live in the app's own folder and the
+/// row keeps the path, so the database stays small.
+@DataClassName('TxnAttachmentRow')
+class TxnAttachments extends Table {
+  TextColumn get id => text()();
+  TextColumn get txnId => text().references(TxnEntries, #id)();
+  TextColumn get path => text()();
+  TextColumn get name => text().withDefault(const Constant(''))();
+  DateTimeColumn get addedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

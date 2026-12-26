@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../core/format/dates.dart';
 import '../../domain/models/finance_extras.dart';
 import '../../domain/models/txn.dart';
+import '../../domain/models/txn_attachment.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../db/app_database.dart';
 
@@ -156,11 +157,55 @@ class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
+  @override
+  Stream<List<TxnAttachment>> watchAttachments(String txnId) {
+    final select = _db.select(_db.txnAttachments)
+      ..where((t) => t.txnId.equals(txnId))
+      ..orderBy([(t) => OrderingTerm.asc(t.addedAt)]);
+    return select.watch().map(
+      (rows) => rows
+          .map(
+            (row) => TxnAttachment(
+              id: row.id,
+              txnId: row.txnId,
+              path: row.path,
+              name: row.name,
+              addedAt: row.addedAt,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  @override
+  Future<void> addAttachment(TxnAttachment attachment) async {
+    await _db
+        .into(_db.txnAttachments)
+        .insertOnConflictUpdate(
+          TxnAttachmentsCompanion.insert(
+            id: attachment.id,
+            txnId: attachment.txnId,
+            path: attachment.path,
+            name: Value(attachment.name),
+            addedAt: attachment.addedAt,
+          ),
+        );
+  }
+
+  @override
+  Future<void> removeAttachment(String id) async {
+    await (_db.delete(_db.txnAttachments)..where((t) => t.id.equals(id))).go();
+  }
+
+  @override
   Future<void> delete(String id) async {
-    // The split lines reference the transaction, so they go first, in the same
-    // transaction: a bare delete hit the foreign key and failed silently.
+    // The split lines and the files reference the transaction, so they go
+    // first, in the same transaction: a bare delete hit the foreign key and
+    // failed silently.
     await _db.transaction(() async {
       await (_db.delete(_db.txnSplits)..where((s) => s.txnId.equals(id))).go();
+      await (_db.delete(_db.txnAttachments)..where((a) => a.txnId.equals(id)))
+          .go();
       await (_db.delete(_db.txnEntries)..where((t) => t.id.equals(id))).go();
     });
   }

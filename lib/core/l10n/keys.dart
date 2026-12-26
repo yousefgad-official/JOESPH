@@ -199,6 +199,9 @@ class L {
   static const addImage = 'addImage';
   static const yourName = 'yourName';
   static const linkTask = 'linkTask';
+  static const txnFiles = 'txnFiles';
+  static const addFile = 'addFile';
+  static const txnFilesAfterSave = 'txnFilesAfterSave';
   static const noTasksToLink = 'noTasksToLink';
   static const linkedTasks = 'linkedTasks';
   static const yourNameHint = 'yourNameHint';
