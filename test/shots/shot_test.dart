@@ -728,23 +728,34 @@ void main() {
       },
     );
   });
-  for (final screen in const [
-    (AppSection.notes, 'notes'),
-    (AppSection.documents, 'documents'),
-    (AppSection.health, 'health'),
-    (AppSection.adhkar, 'adhkar'),
-    (AppSection.qr, 'qr'),
-    (AppSection.media, 'media'),
+  // Every screen, both themes, both directions. These six used to be captured
+  // in Arabic light only, so a dark-mode defect on them had no picture to show
+  // it; the design brief asks for light and dark of each screen.
+  for (final variant in const [
+    ('ar', 'light', ThemeMode.light),
+    ('ar', 'dark', ThemeMode.dark),
+    ('en', 'light', ThemeMode.light),
+    ('en', 'dark', ThemeMode.dark),
   ]) {
-    testWidgets('${screen.$2}-ar-light', (tester) async {
-      await shoot(
-        tester,
-        section: screen.$1,
-        language: 'ar',
-        mode: ThemeMode.light,
-        name: 'joesph-${screen.$2}-ar-light-v2',
-      );
-    });
+    final (lang, theme, mode) = variant;
+    for (final screen in const [
+      (AppSection.notes, 'notes'),
+      (AppSection.documents, 'documents'),
+      (AppSection.health, 'health'),
+      (AppSection.adhkar, 'adhkar'),
+      (AppSection.qr, 'qr'),
+      (AppSection.media, 'media'),
+    ]) {
+      testWidgets('${screen.$2}-$lang-$theme', (tester) async {
+        await shoot(
+          tester,
+          section: screen.$1,
+          language: lang,
+          mode: mode,
+          name: 'joesph-${screen.$2}-$lang-$theme-v2',
+        );
+      });
+    }
   }
   for (final variant in const [
     ('ar', 'light', ThemeMode.light),
