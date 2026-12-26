@@ -14,6 +14,7 @@ import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
+import '../../domain/models/task_item.dart';
 import '../../domain/models/note_attachment.dart';
 import '../common/dialog_utils.dart';
 import '../common/toast.dart';
@@ -338,6 +339,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       onAdd: _addImage,
                       onRemove: _removeAttachment,
                     ),
+                    const SizedBox(height: Space.s),
+                    _LinkedTasks(noteId: _id),
                     const SizedBox(height: Space.m),
                     Row(
                       children: [
@@ -539,5 +542,74 @@ class _Thumb extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// The tasks this note belongs to, and the one way to add another.
+class _LinkedTasks extends ConsumerWidget {
+  const _LinkedTasks({required this.noteId});
+
+  final String noteId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final ids = ref.watch(noteTaskIdsProvider(noteId)).value ?? const <String>[];
+    // Every task, not the current view's list: a note can be tied to a task
+    // that is not in today's filter.
+    final tasks = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
+    final byId = {for (final task in tasks) task.id: task};
+    return Wrap(
+      spacing: Space.s,
+      runSpacing: Space.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final id in ids)
+          InputChip(
+            avatar: const Icon(Icons.check_circle_outline_rounded, size: 15),
+            label: Text(byId[id]?.title ?? strings.t(L.linkedTasks)),
+            onDeleted: () =>
+                ref.read(noteRepositoryProvider).unlinkTask(noteId, id),
+          ),
+        ActionChip(
+          avatar: const Icon(Icons.link, size: 15),
+          label: Text(strings.t(L.linkTask)),
+          onPressed: () => _pick(context, ref, tasks, ids),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pick(
+    BuildContext context,
+    WidgetRef ref,
+    List<TaskItem> tasks,
+    List<String> linked,
+  ) async {
+    final strings = context.strings;
+    final open = tasks.where((t) => !linked.contains(t.id)).toList();
+    if (open.isEmpty) {
+      showToast(context, strings.t(L.noTasksToLink));
+      return;
+    }
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final task in open)
+              ListTile(
+                leading: const Icon(Icons.check_circle_outline_rounded),
+                title: Text(task.title),
+                onTap: () => Navigator.of(sheetContext).pop(task.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    await ref.read(noteRepositoryProvider).linkTask(noteId, chosen);
   }
 }

@@ -98,6 +98,46 @@ void main() {
     expect(find.text('إضافة صورة'), findsOneWidget);
   });
 
+  testWidgets('the editor offers a way to link a task', (tester) async {
+    await seed('n1', 'ملاحظة مربوطة');
+    await pumpApp(tester);
+    await tester.tap(find.text('ملاحظة مربوطة'));
+    await tester.pumpAndSettle();
+
+    final linkChip = find.text('اربط بمهمة');
+    await tester.scrollUntilVisible(
+      linkChip,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(linkChip, findsOneWidget);
+  });
+
+  testWidgets('a linked task is shown on the note by its title', (tester) async {
+    await seed('n1', 'ملاحظة مربوطة');
+    // A real task row, so the link has something to point at.
+    await db.customStatement(
+      "INSERT INTO tasks (id, title, priority, status, created_at, updated_at) "
+      "VALUES ('t1', 'مراجعة التقرير', 'normal', 'open', "
+      "${now.millisecondsSinceEpoch}, ${now.millisecondsSinceEpoch})",
+    );
+    await notes.linkTask('n1', 't1');
+
+    await pumpApp(tester);
+    await tester.tap(find.text('ملاحظة مربوطة'));
+    await tester.pumpAndSettle();
+
+    // The link row sits below the body, so the editor has to be scrolled to it.
+    final linkChip = find.text('اربط بمهمة');
+    await tester.scrollUntilVisible(
+      linkChip,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('مراجعة التقرير'), findsOneWidget);
+  });
+
   testWidgets('a note with no files shows only the add button', (tester) async {
     await seed('n1', 'ملاحظة فاضية');
     await pumpApp(tester);

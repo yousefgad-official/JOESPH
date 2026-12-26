@@ -198,6 +198,9 @@ class L {
   static const addTag = 'addTag';
   static const addImage = 'addImage';
   static const yourName = 'yourName';
+  static const linkTask = 'linkTask';
+  static const noTasksToLink = 'noTasksToLink';
+  static const linkedTasks = 'linkedTasks';
   static const yourNameHint = 'yourNameHint';
   static const noteFiles = 'noteFiles';
   static const pinned = 'pinned';

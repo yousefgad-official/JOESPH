@@ -163,6 +163,9 @@ class DriftNoteRepository implements NoteRepository {
     // file nothing can ever show or remove.
     await (_db.delete(_db.noteAttachments)..where((t) => t.noteId.equals(id)))
         .go();
+    // Its links go with it, for the same reason its files do.
+    await (_db.delete(_db.noteTaskLinks)..where((t) => t.noteId.equals(id)))
+        .go();
     await (_db.delete(_db.notes)..where((t) => t.id.equals(id))).go();
   }
 
@@ -199,6 +202,36 @@ class DriftNoteRepository implements NoteRepository {
             addedAt: attachment.addedAt,
           ),
         );
+  }
+
+  @override
+  Stream<List<String>> watchTaskIds(String noteId) {
+    final select = _db.select(_db.noteTaskLinks)
+      ..where((t) => t.noteId.equals(noteId));
+    return select.watch().map(
+      (rows) => rows.map((row) => row.taskId).toList(),
+    );
+  }
+
+  @override
+  Future<void> linkTask(String noteId, String taskId) async {
+    await _db
+        .into(_db.noteTaskLinks)
+        .insertOnConflictUpdate(
+          NoteTaskLinksCompanion.insert(
+            noteId: noteId,
+            taskId: taskId,
+            createdAt: DateTime.now(),
+          ),
+        );
+  }
+
+  @override
+  Future<void> unlinkTask(String noteId, String taskId) async {
+    await (_db.delete(_db.noteTaskLinks)..where(
+          (t) => t.noteId.equals(noteId) & t.taskId.equals(taskId),
+        ))
+        .go();
   }
 
   @override

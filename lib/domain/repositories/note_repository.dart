@@ -47,4 +47,11 @@ abstract class NoteRepository {
   /// Drops the row. The caller deletes the file: the repository does not own
   /// the filesystem.
   Future<void> removeAttachment(String id);
+
+  /// The tasks a note is tied to.
+  Stream<List<String>> watchTaskIds(String noteId);
+
+  Future<void> linkTask(String noteId, String taskId);
+
+  Future<void> unlinkTask(String noteId, String taskId);
 }

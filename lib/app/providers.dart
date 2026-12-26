@@ -449,6 +449,11 @@ final noteTagsProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(noteRepositoryProvider).watchTags(),
 );
 
+/// The tasks a note is tied to, by note id.
+final noteTaskIdsProvider = StreamProvider.family<List<String>, String>(
+  (ref, noteId) => ref.watch(noteRepositoryProvider).watchTaskIds(noteId),
+);
+
 /// The files hung on one note, by note id.
 final noteAttachmentsProvider =
     StreamProvider.family<List<NoteAttachment>, String>(

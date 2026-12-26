@@ -529,3 +529,16 @@ class NoteAttachments extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// One link between a note and a task. The spec asks for notes to be tied to
+/// the work they belong to; the link is a row of its own so either side can be
+/// listed from it.
+@DataClassName('NoteTaskLinkRow')
+class NoteTaskLinks extends Table {
+  TextColumn get noteId => text().references(Notes, #id)();
+  TextColumn get taskId => text().references(TaskEntries, #id)();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {noteId, taskId};
+}
