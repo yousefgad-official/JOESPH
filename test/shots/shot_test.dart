@@ -223,18 +223,18 @@ void main() {
 
   setUpAll(() async {
     _stubAudioPlayer();
-    await _loadFont('Tajawal', [
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Medium.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
-      'assets/fonts/Tajawal-ExtraBold.ttf',
+    await _loadFont('IBMPlexSansArabic', [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
     ]);
-    await _loadFont('Montserrat', [
-      'assets/fonts/Montserrat-Regular.ttf',
-      'assets/fonts/Montserrat-Medium.ttf',
-      'assets/fonts/Montserrat-SemiBold.ttf',
-      'assets/fonts/Montserrat-Bold.ttf',
-      'assets/fonts/Montserrat-ExtraBold.ttf',
+    await _loadFont('Inter', [
+      'assets/fonts/Inter-400.ttf',
+      'assets/fonts/Inter-500.ttf',
+      'assets/fonts/Inter-600.ttf',
+      'assets/fonts/Inter-700.ttf',
+      'assets/fonts/Inter-800.ttf',
     ]);
     // The icon font ships with the SDK, not with the app: a widget test has to
     // load it or every icon renders as an empty box.

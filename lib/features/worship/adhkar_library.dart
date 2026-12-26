@@ -28,7 +28,16 @@ class AdhkarLibrary {
 
   /// The chapters read every day, in the order a day meets them. They stay at
   /// the top of the list; the rest follow in the book's own order.
-  static const List<int> dailyChapterIds = <int>[27, 25, 1, 28];
+  static const List<int> dailyChapterIds = <int>[
+    morningEveningChapterId,
+    25,
+    1,
+    28,
+  ];
+
+  /// The book's chapter «أذكار الصباح والمساء»: one chapter of texts read twice
+  /// a day, shown as two sessions so each reading has its own counters.
+  static const int morningEveningChapterId = 27;
 
   static Future<List<AdhkarChapter>> load(AssetBundle bundle) async {
     final book = parse(await bundle.loadString(assetPath));

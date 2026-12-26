@@ -85,7 +85,8 @@ class AppTheme {
       secondaryContainer: c.brandSoft,
       onSecondaryContainer: c.textPrimary,
       tertiary: c.accent,
-      onTertiary: Brand.pureWhite,
+      // The accent is gold: white on it reads 1.9, the deep navy 8.7.
+      onTertiary: Brand.navy,
       error: c.danger,
       onError: Brand.pureWhite,
       surface: c.surface,

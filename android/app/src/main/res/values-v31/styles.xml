@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- From Android 12 the system draws the splash itself, on the colour it is
-         given here, so the mark lands on brand cobalt instead of white. -->
+         given here, so the mark lands on the brand navy instead of white. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/brand_cobalt</item>

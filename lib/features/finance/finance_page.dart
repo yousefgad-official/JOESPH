@@ -769,7 +769,7 @@ class _TxnRow extends StatelessWidget {
         child: Icon(
           income ? Icons.south_west_rounded : Icons.north_east_rounded,
           size: 18,
-          color: income ? c.success : c.accent,
+          color: income ? c.success : c.accentInk,
         ),
       ),
       title: label,

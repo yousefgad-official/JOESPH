@@ -32,12 +32,20 @@ class DriftWorshipRepository implements WorshipRepository {
   }
 
   @override
-  Future<void> incrementDhikr(String dhikrId, DateTime day) async {
+  Future<void> incrementDhikr(
+    String dhikrId,
+    DateTime day, {
+    String session = '',
+  }) async {
     final key = _key(day);
+    // One row per dhikr per session: the morning reading and the evening one
+    // are the same texts, and counting them in one row made the evening start
+    // already finished.
+    final storedId = WorshipRepository.sessionKey(dhikrId, session);
     await _db.transaction(() async {
       final existing =
           await (_db.select(_db.adhkarProgress)..where(
-                (t) => t.dhikrId.equals(dhikrId) & t.day.equals(key),
+                (t) => t.dhikrId.equals(storedId) & t.day.equals(key),
               ))
               .getSingleOrNull();
       final now = DateTime.now();
@@ -46,7 +54,7 @@ class DriftWorshipRepository implements WorshipRepository {
             .into(_db.adhkarProgress)
             .insert(
               AdhkarProgressCompanion.insert(
-                dhikrId: dhikrId,
+                dhikrId: storedId,
                 day: key,
                 count: const Value(1),
                 updatedAt: now,
@@ -54,7 +62,7 @@ class DriftWorshipRepository implements WorshipRepository {
             );
       } else {
         await (_db.update(_db.adhkarProgress)..where(
-              (t) => t.dhikrId.equals(dhikrId) & t.day.equals(key),
+              (t) => t.dhikrId.equals(storedId) & t.day.equals(key),
             ))
             .write(
               AdhkarProgressCompanion(

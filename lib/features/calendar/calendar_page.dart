@@ -365,7 +365,7 @@ class _DayCell extends StatelessWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   color: hasEvents
-                      ? (isToday ? c.onPrimary : c.accent)
+                      ? (isToday ? c.onPrimary : c.accentInk)
                       : Colors.transparent,
                   shape: BoxShape.circle,
                 ),

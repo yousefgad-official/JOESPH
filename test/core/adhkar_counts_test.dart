@@ -52,7 +52,10 @@ void main() {
 
     // Each of these states its own number in the text.
     expect(repeatWhere('قُلْ هُوَ اللَّهُ أَحَدٌ'), 3, reason: 'the three Quls');
-    expect(repeatWhere('حَسْبِيَ اللَّهُ'), 7);
+    // The book gives this one once. The file said seven, which comes from a
+    // separate report the book does not carry here, and the counter made the
+    // reader say it seven times.
+    expect(repeatWhere('حَسْبِيَ اللَّهُ'), 1);
     expect(repeatWhere('رَضِيتُ بِاللَّهِ'), 3);
     expect(repeatWhere('أَسْتَغْفِرُ اللَّهَ'), 100);
   });

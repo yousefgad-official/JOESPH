@@ -22,7 +22,10 @@ import '../../domain/models/calendar_event.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/models/dashboard_layout.dart';
 import '../../domain/models/txn.dart';
+import '../../domain/models/adhkar.dart';
+import '../../domain/repositories/worship_repository.dart';
 import '../common/brand_mark.dart';
+import '../worship/adhkar_library.dart';
 import '../common/money_text.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
@@ -914,7 +917,24 @@ class DashboardPage extends ConsumerWidget {
     final strings = context.strings;
     final theme = Theme.of(context);
     final counts = ref.watch(adhkarDayProvider).value ?? const <String, int>{};
-    final total = counts.values.fold<int>(0, (sum, value) => sum + value);
+    // How many of the day's adhkar are finished, not how many taps were made:
+    // adding every count together produced one number that grew with each tap
+    // and told the reader nothing.
+    final library = ref.watch(adhkarLibraryProvider).value ?? const [];
+    final items = [
+      for (final chapter in library)
+        if (chapter.isDaily) ...chapter.items,
+    ];
+    int doneCount(Dhikr item) {
+      final morning = counts[WorshipRepository.sessionKey(item.id, 'am')] ?? 0;
+      final evening = counts[WorshipRepository.sessionKey(item.id, 'pm')] ?? 0;
+      final plain = counts[item.id] ?? 0;
+      final best = [morning, evening, plain].reduce((a, b) => a > b ? a : b);
+      return best >= item.repeat ? 1 : 0;
+    }
+
+    final done = items.fold<int>(0, (sum, item) => sum + doneCount(item));
+    final total = items.length;
     return SectionCard(
       title: strings.t(L.dashAdhkarToday),
       trailing: TextButton(
@@ -930,7 +950,7 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(width: Space.s),
           Text(
-            '$total',
+            '$done / $total',
             textDirection: TextDirection.ltr,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
@@ -938,7 +958,7 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(width: Space.xs),
           Text(
-            strings.t(L.tasbeehTab),
+            strings.t(L.adhkarTab),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1429,7 +1449,9 @@ class _ProgressCard extends StatelessWidget {
                     : '${Numerals.count(habitsDone, isArabic: ar)}/'
                           '${Numerals.count(habitsTotal, isArabic: ar)}',
                 label: s.t(S.dashHabits),
-                tone: c.accent,
+                // The gold itself reads 1.96 on a card; the ink of that gold
+                // is the same hue taken dark enough to be read.
+                tone: c.accentInk,
               ),
               _MiniStat(
                 icon: Icons.bolt_rounded,

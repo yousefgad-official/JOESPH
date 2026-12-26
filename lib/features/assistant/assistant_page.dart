@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/assistant/assistant_context.dart';
+import '../agent/agent_page.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
@@ -83,7 +85,12 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
                 'Authorization': 'Bearer ${config.apiKey.trim()}',
             },
             body: jsonEncode(
-              assistantRequestBody(config, priorHistory, question: text),
+              assistantRequestBody(
+                config,
+                priorHistory,
+                question: text,
+                system: _systemPrompt(),
+              ),
             ),
           )
           .timeout(const Duration(seconds: 45));
@@ -110,6 +117,35 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  /// The context the switches allow. Read at send time, so a switch flipped a
+  /// second ago is already in effect.
+  String _systemPrompt() {
+    final permissions =
+        ref.read(agentPermissionsProvider).value ??
+        const <AgentPermission, bool>{};
+    final allowed = <AgentPermission>{
+      for (final permission in AgentPermission.values)
+        if (permissions[permission] ?? permission.defaultOn) permission,
+    };
+    final balances = ref.read(accountBalancesProvider).value ?? const [];
+    final totalBalance = balances.fold<int>(
+      0,
+      (sum, balance) => sum + balance.balanceMinor,
+    );
+    final tasks = ref.read(tasksProvider).value ?? const [];
+    final settings = ref.read(settingsProvider).value;
+    return assistantSystemPrompt(
+      permissions: allowed,
+      isArabic: settings?.languageCode != 'en',
+      currency: settings?.currency ?? 'EGP',
+      totalBalanceMinor: totalBalance,
+      todayTasks: [
+        for (final task in tasks)
+          if (!task.isDone) task.title,
+      ],
+    );
   }
 
   Future<void> _openSettings() async {

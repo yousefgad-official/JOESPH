@@ -18,7 +18,7 @@ class BrandLogo extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: Brand.accentOrange.withValues(alpha: 0.18),
+            color: Brand.navy.withValues(alpha: 0.28),
             blurRadius: size * 0.25,
             offset: Offset(0, size * 0.06),
           ),

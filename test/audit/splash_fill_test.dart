@@ -41,14 +41,14 @@ void main() {
   }
 
   setUpAll(() async {
-    await loadFont('Tajawal', [
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
+    await loadFont('IBMPlexSansArabic', [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
     ]);
-    await loadFont('Montserrat', [
-      'assets/fonts/Montserrat-Regular.ttf',
-      'assets/fonts/Montserrat-Bold.ttf',
-      'assets/fonts/Montserrat-ExtraBold.ttf',
+    await loadFont('Inter', [
+      'assets/fonts/Inter-400.ttf',
+      'assets/fonts/Inter-700.ttf',
+      'assets/fonts/Inter-800.ttf',
     ]);
   });
 

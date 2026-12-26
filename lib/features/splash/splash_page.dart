@@ -18,13 +18,13 @@ class SplashPage extends StatelessWidget {
       body: SizedBox.expand(
         child: DecoratedBox(
         decoration: const BoxDecoration(
-          // Cobalt into the dark navy: the two colours the icon is drawn with,
-          // so the launch window the system paints and the first frame are one
-          // surface instead of a colour change.
+          // Midnight into the deep navy, the two colours the icon is drawn
+          // with, so the launch window the system paints and the first frame
+          // are one surface instead of a colour change.
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Brand.cobalt, Brand.darkNavy],
+            colors: [Brand.midnight, Brand.navy],
           ),
         ),
         // `expand`, because a Stack gives its non-positioned child loose
@@ -39,7 +39,7 @@ class SplashPage extends StatelessWidget {
               right: -80,
               child: _Glow(
                 size: 320,
-                color: Brand.accentOrange.withValues(alpha: 0.18),
+                color: Brand.gold.withValues(alpha: 0.16),
               ),
             ),
             Positioned(
@@ -47,7 +47,7 @@ class SplashPage extends StatelessWidget {
               left: -100,
               child: _Glow(
                 size: 380,
-                color: Brand.cobalt.withValues(alpha: 0.45),
+                color: Brand.royal.withValues(alpha: 0.35),
               ),
             ),
             SafeArea(
@@ -72,7 +72,7 @@ class SplashPage extends StatelessWidget {
                     Container(
                       height: 1,
                       width: 120,
-                      color: Brand.accentOrange.withValues(alpha: 0.55),
+                      color: Brand.gold.withValues(alpha: 0.55),
                     ),
                     const SizedBox(height: 16),
                     const DeveloperCredit(color: Brand.pureWhite),

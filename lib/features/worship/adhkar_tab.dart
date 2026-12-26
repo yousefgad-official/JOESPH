@@ -7,6 +7,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/adhkar.dart';
+import '../../domain/repositories/worship_repository.dart';
 import '../common/section_card.dart';
 import 'adhkar_library.dart';
 
@@ -83,7 +84,26 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
             _FavouritesTile(chapters: chapters),
             const SizedBox(height: Space.m),
             for (final chapter in visible) ...[
-              _ChapterTile(chapter: chapter),
+              if (chapter.id == AdhkarLibrary.morningEveningChapterId) ...[
+                // The book gives the morning and the evening adhkar as one
+                // chapter of twenty-four texts read twice a day. One list with
+                // one set of counters meant the evening opened already done, so
+                // each reading is its own session with its own numbers.
+                _ChapterTile(
+                  chapter: chapter,
+                  title: strings.t(L.adhkarMorning),
+                  session: 'am',
+                  icon: Icons.wb_sunny_outlined,
+                ),
+                const SizedBox(height: Space.s),
+                _ChapterTile(
+                  chapter: chapter,
+                  title: strings.t(L.adhkarEvening),
+                  session: 'pm',
+                  icon: Icons.nightlight_outlined,
+                ),
+              ] else
+                _ChapterTile(chapter: chapter),
               const SizedBox(height: Space.s),
             ],
           ],
@@ -196,9 +216,20 @@ class _FavouritesTile extends ConsumerWidget {
 }
 
 class _ChapterTile extends StatelessWidget {
-  const _ChapterTile({required this.chapter});
+  const _ChapterTile({
+    required this.chapter,
+    this.title,
+    this.session = '',
+    this.icon,
+  });
 
   final AdhkarChapter chapter;
+
+  /// The name shown when a chapter is opened under more than one name: the
+  /// morning and the evening reading of the same texts.
+  final String? title;
+  final String session;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -207,24 +238,27 @@ class _ChapterTile extends StatelessWidget {
     return SectionCard(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) =>
-              AdhkarChapterPage(title: chapter.title, items: chapter.items),
+          builder: (_) => AdhkarChapterPage(
+            title: title ?? chapter.title,
+            items: chapter.items,
+            session: session,
+          ),
         ),
       ),
       child: Row(
         children: [
-          if (chapter.isDaily)
+          if (icon != null || chapter.isDaily)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: Space.s),
               child: Icon(
-                Icons.wb_sunny_outlined,
+                icon ?? Icons.wb_sunny_outlined,
                 size: 18,
                 color: theme.colorScheme.secondary,
               ),
             ),
           Expanded(
             child: Text(
-              chapter.title,
+              title ?? chapter.title,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 height: 1.4,
@@ -256,10 +290,14 @@ class AdhkarChapterPage extends ConsumerStatefulWidget {
     super.key,
     required this.title,
     required this.items,
+    this.session = '',
   });
 
   final String title;
   final List<Dhikr> items;
+
+  /// The session these counters belong to. Empty for a chapter read once.
+  final String session;
 
   @override
   ConsumerState<AdhkarChapterPage> createState() => _AdhkarChapterPageState();
@@ -276,7 +314,12 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
     final favourites =
         ref.watch(adhkarFavouritesProvider).value ?? const <String>{};
     final done = widget.items
-        .where((item) => (counts[item.id] ?? 0) >= item.repeat)
+        .where(
+          (item) =>
+              (counts[WorshipRepository.sessionKey(item.id, widget.session)] ??
+                  0) >=
+              item.repeat,
+        )
         .length;
     final total = widget.items.length;
 
@@ -341,7 +384,10 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
           for (final item in widget.items) ...[
             _DhikrCard(
               dhikr: item,
-              count: counts[item.id] ?? 0,
+              count:
+                  counts[WorshipRepository.sessionKey(item.id, widget.session)] ??
+                  0,
+              session: widget.session,
               fontSize: _fontSize,
               isFavourite: favourites.contains(item.id),
             ),
@@ -358,12 +404,14 @@ class _DhikrCard extends ConsumerWidget {
   const _DhikrCard({
     required this.dhikr,
     required this.count,
+    required this.session,
     required this.fontSize,
     required this.isFavourite,
   });
 
   final Dhikr dhikr;
   final int count;
+  final String session;
   final double fontSize;
   final bool isFavourite;
 
@@ -379,7 +427,11 @@ class _DhikrCard extends ConsumerWidget {
           ? null
           : () => ref
                 .read(worshipRepositoryProvider)
-                .incrementDhikr(dhikr.id, ref.read(todayProvider)),
+                .incrementDhikr(
+                  dhikr.id,
+                  ref.read(todayProvider),
+                  session: session,
+                ),
       borderRadius: Radii.cardBorder,
       child: Container(
         decoration: BoxDecoration(
@@ -508,7 +560,11 @@ class _DhikrCard extends ConsumerWidget {
                       ? null
                       : () => ref
                             .read(worshipRepositoryProvider)
-                            .incrementDhikr(dhikr.id, ref.read(todayProvider)),
+                            .incrementDhikr(
+                  dhikr.id,
+                  ref.read(todayProvider),
+                  session: session,
+                ),
                   icon: Icon(complete ? Icons.check : Icons.add, size: 18),
                   label: Text(
                     complete

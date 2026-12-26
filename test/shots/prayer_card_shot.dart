@@ -37,15 +37,18 @@ void main() {
   setUpAll(() async {
     // Without the real fonts every Arabic glyph renders as an empty box, and
     // a screenshot of boxes proves nothing to the person reading it.
-    await _loadFont('Tajawal', [
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Medium.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
-      'assets/fonts/Tajawal-ExtraBold.ttf',
+    await _loadFont('IBMPlexSansArabic', [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
+      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
     ]);
-    await _loadFont('Montserrat', [
-      'assets/fonts/Montserrat-Regular.ttf',
-      'assets/fonts/Montserrat-Bold.ttf',
+    await _loadFont('Inter', [
+      'assets/fonts/Inter-400.ttf',
+      'assets/fonts/Inter-500.ttf',
+      'assets/fonts/Inter-600.ttf',
+      'assets/fonts/Inter-700.ttf',
+      'assets/fonts/Inter-800.ttf',
     ]);
     final iconFont = File(
       '${Platform.environment['FLUTTER_ROOT'] ?? '/tmp/flutter'}'

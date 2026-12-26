@@ -77,6 +77,7 @@ Map<String, Object?> assistantRequestBody(
   AssistantConfig config,
   List<AssistantMessage> history, {
   required String question,
+  String? system,
   int max = 11,
 }) {
   final context = history.length <= max - 1
@@ -85,6 +86,11 @@ Map<String, Object?> assistantRequestBody(
   return {
     'model': config.model,
     'messages': [
+      // What the permissions tab allows the model to know. Absent when nothing
+      // is switched on, so a request with every permission off carries the
+      // conversation and nothing else.
+      if (system != null && system.trim().isNotEmpty)
+        {'role': 'system', 'content': system.trim()},
       for (final message in context)
         {'role': message.role, 'content': message.content},
       {'role': 'user', 'content': question},

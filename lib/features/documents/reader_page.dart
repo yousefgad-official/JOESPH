@@ -321,7 +321,7 @@ class _TopBar extends StatelessWidget {
             onPressed: onBookmark,
             icon: Icon(
               bookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: bookmarked ? context.colors.accent : ink,
+              color: bookmarked ? context.colors.accentInk : ink,
             ),
           ),
           IconButton(

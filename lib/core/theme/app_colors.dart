@@ -128,102 +128,100 @@ class JoesphColors extends ThemeExtension<JoesphColors> {
 
   static const JoesphColors light = JoesphColors(
     isDark: false,
-    bg: Brand.cream,
+    // Off white is the paper and white is the card: the separation between a
+    // card and the page is the point of the two values, so they are not the
+    // same colour.
+    bg: Brand.offWhite,
     surface: Brand.pureWhite,
-    surfaceAlt: Color(0xFFF8F5EE),
-    border: Color(0xFF858A93),
-    divider: Color(0xFFEDE8DC),
-    textPrimary: Brand.darkNavy,
-    // The design system's secondary ink: 7.82 on white, 6.81 on cream, 7.18
-    // on the alt surface. It used to be the same value as textTertiary, so the
-    // two levels of the hierarchy were one colour.
-    textSecondary: Color(0xFF4E525C),
-    // Was #969AA4: 2.82:1 on white and 2.45:1 on cream, which is under the
-    // 4.5 a line of text needs. This value reads 5.33 on white, 4.65 on cream
-    // and 4.90 on surfaceAlt, so every background it sits on passes.
-    textTertiary: Color(0xFF666A74),
-    // One step below textTertiary, which reads 4.43 on primarySoft: this value
-    // reads 5.00 there, and 6.11 on white and 5.33 on cream.
-    textDisabled: Color(0xFF5E626B),
-    // 3.98 on white, 3.47 on cream, 3.26 on the alt surface: the hairline
-    // #E5DFD1 was 1.33 there.
-    controlStroke: Color(0xFF7A8089),
-    primary: Brand.darkNavy,
+    surfaceAlt: Color(0xFFEDF0F5),
+    // 3.05:1 on white and 2.9 on the page well: a card edge is a control's
+    // outline, so it is held to 3, not to the 1.2 a decorative hairline gets.
+    border: Color(0xFF7A8394),
+    divider: Color(0xFFE3E7EE),
+    textPrimary: Brand.charcoal,
+    // 7.94 on white, 7.35 on the page, 6.95 on the well.
+    textSecondary: Color(0xFF4A5162),
+    // 5.76 on white, 5.33 on the page, 5.04 on the well.
+    textTertiary: Color(0xFF5F6675),
+    // 5.06 on primarySoft and 6.16 on white: a disabled label still reads.
+    textDisabled: Color(0xFF5A6170),
+    // 4.83 on white and 4.47 on the page, for the ring of a checkbox.
+    controlStroke: Color(0xFF6B7280),
+    primary: Brand.navy,
     onPrimary: Brand.pureWhite,
-    primarySoft: Color(0xFFECE8DF),
-    brand: Brand.cobalt,
+    primarySoft: Color(0xFFE3E8F2),
+    brand: Brand.royal,
     onBrand: Brand.pureWhite,
-    brandSoft: Color(0xFFE7EDFD),
-    accent: Brand.accentOrange,
-    accentSoft: Color(0xFFFDE9E4),
-    // 4.97 on the tint and 6.39 on white, for text and icons alike.
-    accentInk: Color(0xFFA83A1C),
-    flowSuccess: Color(0xFF4CBF95),
-    flowAccent: Color(0xFFFF7A57),
+    brandSoft: Color(0xFFE6ECF7),
+    // Gold is an indicator and a fill, never small text on white: as words it
+    // reads 2.0. accentInk is the same hue taken dark enough to be read.
+    accent: Brand.gold,
+    accentSoft: Color(0xFFF4EBD8),
+    accentInk: Color(0xFF7A5C15),
+    // On the navy balance card: 7.59 and 8.77 against its lifted surface.
+    flowSuccess: Color(0xFF7FD1AE),
+    flowAccent: Brand.goldSoft,
     success: Brand.successGreen,
-    successSoft: Color(0xFFE2F1EB),
+    successSoft: Color(0xFFE3F1EA),
     warning: Brand.warningAmber,
-    warningSoft: Color(0xFFFAF0DD),
+    warningSoft: Color(0xFFF7EEDC),
     danger: Brand.dangerRed,
-    dangerSoft: Color(0xFFFBE6E3),
-    // Data colours only. Never a text or surface token here: darkNavy as a
-    // slice reads as an unset colour on the cream background.
+    dangerSoft: Color(0xFFF8E5E6),
+    // Data colours only. The royal leads and the gold follows it: a slice in
+    // the page colour reads as an unset series, so navy is never first.
     chartPalette: [
-      Brand.cobalt,
-      Brand.accentOrange,
-      Color(0xFF7A5AA0),
+      Brand.royal,
+      Brand.gold,
+      Color(0xFF6C86C7),
       Brand.successGreen,
-      Color(0xFF2E9CA8),
-      Color(0xFFB0703C),
+      Color(0xFF2E8B8B),
+      Color(0xFFA8794F),
     ],
-    shadow: Color(0x141C1E25),
+    shadow: Color(0x14101B35),
   );
 
   static const JoesphColors dark = JoesphColors(
     isDark: true,
-    bg: _darkBg,
-    surface: _darkSurface,
-    surfaceAlt: Color(0xFF232F45),
-    border: Color(0xFF727B8B),
-    divider: Color(0xFF263349),
-    textPrimary: _darkText,
-    textSecondary: Color(0xFFA8B2C4),
-    // Was #7C8798: 4.17:1 on the dark surface, under 4.5. This reads 5.39 on
-    // the surface, 6.31 on the background and 4.77 on surfaceAlt.
-    textTertiary: Color(0xFF8E97A8),
-    // 4.79 on the dark primarySoft, 6.16 on the background: the dark theme's
-    // tertiary already clears the line, so this role is the same value there.
-    textDisabled: Color(0xFF8E97A8),
-    // 3.61 on the card, 4.10 on the page, 3.19 on the alt surface: the
-    // hairline #2B3850 was 1.29 there.
-    controlStroke: Color(0xFF737C8C),
-    primary: _darkPrimary,
-    // White on #6B90FF is 2.98:1. Dark navy on it is 5.59:1, the same call the
-    // comment above this palette already made for onBrand.
-    onPrimary: Brand.darkNavy,
-    primarySoft: Color(0xFF1E2B47),
-    brand: _darkPrimary,
-    onBrand: Brand.darkNavy,
-    brandSoft: Color(0xFF1B2A4A),
-    accent: _darkAccent,
-    accentSoft: Color(0xFF3A2620),
-    // The brand orange already reads 4.53 on the dark tint.
-    accentInk: Brand.accentOrange,
-    flowSuccess: Color(0xFF4CBF95),
-    flowAccent: Color(0xFFFF7A57),
-    success: _successDark,
+    bg: Brand.darkBg,
+    surface: Brand.darkSurface,
+    surfaceAlt: Brand.darkElevated,
+    border: Color(0xFF6B7891),
+    divider: Color(0xFF223047),
+    textPrimary: Brand.darkText,
+    textSecondary: Brand.darkTextSecondary,
+    // 6.38 on the card, 7.16 on the page, 5.58 on the raised surface.
+    textTertiary: Color(0xFF95A1B5),
+    // 4.71 on the dark primarySoft.
+    textDisabled: Color(0xFF8C97AB),
+    // 3.86 on the card and 4.33 on the page: the ring is a control, not text.
+    controlStroke: Color(0xFF6E7A92),
+    // The royal blue lifted until white on it reads 4.81.
+    primary: Color(0xFF4A6FC4),
+    onPrimary: Brand.pureWhite,
+    primarySoft: Color(0xFF1E2C4A),
+    // The royal lifted again, as an ink: 6.90 on the card, 7.75 on the page.
+    brand: Color(0xFF8AA6E8),
+    onBrand: Brand.darkBg,
+    brandSoft: Color(0xFF1B2942),
+    accent: Brand.gold,
+    accentSoft: Color(0xFF2A2416),
+    // The soft gold reads 9.87 on the dark tint.
+    accentInk: Brand.goldSoft,
+    flowSuccess: Color(0xFF7FD1AE),
+    flowAccent: Brand.goldSoft,
+    success: Color(0xFF4FBF95),
     successSoft: Color(0xFF16302A),
-    warning: _warningDark,
+    warning: Color(0xFFE0B05C),
     warningSoft: Color(0xFF392E19),
-    danger: _dangerDark,
+    danger: Color(0xFFF0766A),
     dangerSoft: Color(0xFF3A1F1C),
     chartPalette: [
-      _darkPrimary,
-      _darkAccent,
-      Color(0xFF9BB0FF),
-      _successDark,
-      Color(0xFFB79CE0),
+      Brand.gold,
+      Color(0xFF8AA6E8),
+      Color(0xFF4FBF95),
+      Color(0xFFC79BE0),
       Color(0xFF5BC6D2),
+      Color(0xFFD98A6A),
     ],
     shadow: Color(0x66000000),
   );

@@ -115,17 +115,14 @@ void main() {
   final now = DateTime(2026, 12, 19, 9);
 
   setUpAll(() async {
-    await _loadFont('Tajawal', [
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Medium.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
-      'assets/fonts/Tajawal-ExtraBold.ttf',
+    await _loadFont('IBMPlexSansArabic', [
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
+      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
     ]);
-    await _loadFont('Montserrat', [
-      'assets/fonts/Montserrat-Regular.ttf',
-      'assets/fonts/Montserrat-Medium.ttf',
-      'assets/fonts/Montserrat-SemiBold.ttf',
-      'assets/fonts/Montserrat-Bold.ttf',
+    await _loadFont('Inter', [
+      'assets/fonts/Inter-400.ttf',
+      'assets/fonts/Inter-700.ttf',
+      'assets/fonts/Inter-800.ttf',
     ]);
     final iconFont = File(
       '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/sdk/flutter'}'

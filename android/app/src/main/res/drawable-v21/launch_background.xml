@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The window the OS paints before Flutter draws its first frame: the cobalt
+<!-- The window the OS paints before Flutter draws its first frame: the midnight navy
      the splash opens on, with the mark centred, so the launch reads as one
      screen instead of a colour change. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
