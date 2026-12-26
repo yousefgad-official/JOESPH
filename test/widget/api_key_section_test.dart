@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/app/app.dart';
+import 'package:joesph/app/sections.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/core/assistant/assistant_key_store.dart';
 import 'package:joesph/data/db/app_database.dart';
@@ -11,6 +12,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// The API key the user pastes in the settings: kept in the keystore, shown
 /// back masked, and removable.
+class _FixedSection extends AppSectionNotifier {
+  _FixedSection(this.section);
+  final AppSection section;
+  @override
+  AppSection build() => section;
+}
+
 void main() {
   late AppDatabase db;
   late InMemoryAssistantKeyStore keys;
@@ -46,14 +54,15 @@ void main() {
           databaseProvider.overrideWithValue(db),
           assistantKeyStoreProvider.overrideWithValue(keys),
           splashDurationProvider.overrideWithValue(Duration.zero),
+          appSectionProvider.overrideWith(() => _FixedSection(AppSection.settings)),
         ],
         child: const JoesphApp(),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.settings_outlined).first);
-    await tester.pumpAndSettle();
+    // The shell is fixed to settings for this file: the dashboard header no
+    // longer carries a gear, and what is under test is the key section.
   }
 
   testWidgets('a pasted key is stored, then shown masked with change and clear', (
@@ -62,14 +71,14 @@ void main() {
     await openSettings(tester);
 
     final empty = find.text('مفيش مفتاح محفوظ');
-    await tester.scrollUntilVisible(
-      empty,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(empty);
+    await tester.pumpAndSettle();
     expect(empty, findsOneWidget);
 
-    await tester.tap(find.text('حط المفتاح'));
+    final addButton = find.text('حط المفتاح');
+    await tester.ensureVisible(addButton);
+    await tester.pumpAndSettle();
+    await tester.tap(addButton);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).last, key);
@@ -93,7 +102,10 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('امسح'));
+    final clearButton = find.text('امسح');
+    await tester.ensureVisible(clearButton);
+    await tester.pumpAndSettle();
+    await tester.tap(clearButton);
     await tester.pumpAndSettle();
 
     expect(find.text('تمسح المفتاح؟'), findsOneWidget);

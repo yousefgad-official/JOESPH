@@ -81,8 +81,8 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
             config.completionsUri,
             headers: {
               'Content-Type': 'application/json',
-              if (config.apiKey.trim().isNotEmpty)
-                'Authorization': 'Bearer ${config.apiKey.trim()}',
+              if (config.hasKey)
+                'Authorization': 'Bearer ${config.effectiveKey}',
             },
             body: jsonEncode(
               assistantRequestBody(

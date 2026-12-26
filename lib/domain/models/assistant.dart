@@ -30,15 +30,52 @@ class AssistantConfig {
   final String model;
   final String apiKey;
 
-  bool get isConfigured =>
-      baseUrl.trim().isNotEmpty && model.trim().isNotEmpty;
+  /// A build that carries a key needs nothing from the user: the endpoint and
+  /// the model fall back to Google's own.
+  bool get isConfigured => hasKey;
 
   /// Google's OpenAI-compatible endpoint and the model the app offers for it.
-  /// The user pastes a key of their own; the app ships no key, and none is
-  /// written anywhere in the repository or the build.
+  ///
+  /// The key the app is built with comes from the build machine, never from
+  /// this file: `flutter build --dart-define=GEMINI_KEY=...`, which the build
+  /// script fills from `local.properties` (`gemini.key`) or from the
+  /// `JOE_GEMINI_API_KEY` environment variable. Nothing secret is written in
+  /// the repository, and a build without the define simply has no built-in key
+  /// and asks the user for their own.
   static const String geminiBaseUrl =
       'https://generativelanguage.googleapis.com/v1beta/openai/';
-  static const String geminiModel = 'gemini-2.5-flash';
+
+  /// The model the app asks for by default, and the one it switches to when a
+  /// message is long enough to want the bigger model.
+  static const String geminiModel = 'gemini-flash-lite-latest';
+  static const String geminiLongModel = 'gemini-3-flash-preview';
+
+  /// Roughly where a message stops being a short question: past this the reply
+  /// is asked of the larger model.
+  static const int longMessageChars = 1200;
+
+  /// The key baked in at build time, empty when the build had none.
+  static const String builtInKey = String.fromEnvironment('GEMINI_KEY');
+
+  /// The key a request uses: the user's own if they pasted one, otherwise the
+  /// one the build carried.
+  String get effectiveKey {
+    final own = apiKey.trim();
+    return own.isNotEmpty ? own : builtInKey.trim();
+  }
+
+  bool get hasKey => effectiveKey.isNotEmpty;
+
+  /// The model to ask for this message: the configured one when the user chose
+  /// it, otherwise the small model, raised to the larger one for a long
+  /// message.
+  String modelFor(String question) {
+    final chosen = model.trim();
+    if (chosen.isNotEmpty) return chosen;
+    return question.length >= longMessageChars
+        ? geminiLongModel
+        : geminiModel;
+  }
 
   /// Where a key of the user's own comes from.
   static const String geminiKeyPage = 'aistudio.google.com/apikey';
@@ -49,7 +86,8 @@ class AssistantConfig {
 
   /// The chat completions endpoint for an OpenAI-compatible provider.
   Uri get completionsUri {
-    final base = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    final base = (baseUrl.trim().isEmpty ? geminiBaseUrl : baseUrl.trim())
+        .replaceAll(RegExp(r'/+$'), '');
     return Uri.parse('$base/chat/completions');
   }
 }
@@ -84,7 +122,7 @@ Map<String, Object?> assistantRequestBody(
       ? history
       : history.sublist(history.length - (max - 1));
   return {
-    'model': config.model,
+    'model': config.modelFor(question),
     'messages': [
       // What the permissions tab allows the model to know. Absent when nothing
       // is switched on, so a request with every permission off carries the
