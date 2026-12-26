@@ -60,17 +60,22 @@ jobs:
       - run: flutter build apk --release --target-platform android-arm64
 
       - name: Hash, size and certificate
+        # `flutter build apk --target-platform android-arm64` writes one file
+        # called app-release.apk; the per-ABI name only appears with
+        # --split-per-abi. Naming it here is what makes the artefact obvious to
+        # the person installing it.
         run: |
-          apk=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          ls -l "$apk"
-          sha256sum "$apk" | tee apk.sha256
+          ls -l build/app/outputs/flutter-apk/
+          cp build/app/outputs/flutter-apk/app-release.apk JOESPH-0.3.0-arm64.apk
+          sha256sum JOESPH-0.3.0-arm64.apk | tee apk.sha256
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs "$apk" | grep -i 'SHA-256' || true
+          "$apksigner" verify --print-certs JOESPH-0.3.0-arm64.apk | grep -i 'SHA-256' | tee apk-cert.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: joesph-apk-0.3.0
           path: |
-            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            JOESPH-0.3.0-arm64.apk
             apk.sha256
+            apk-cert.txt
           if-no-files-found: error
