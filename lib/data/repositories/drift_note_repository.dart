@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/note.dart';
+import '../../domain/models/note_attachment.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../db/app_database.dart';
 
@@ -158,7 +159,51 @@ class DriftNoteRepository implements NoteRepository {
   @override
   Future<void> deletePermanently(String id) async {
     await (_db.delete(_db.noteTags)..where((t) => t.noteId.equals(id))).go();
+    // A deleted note takes its files' rows with it: a row without a note is a
+    // file nothing can ever show or remove.
+    await (_db.delete(_db.noteAttachments)..where((t) => t.noteId.equals(id)))
+        .go();
     await (_db.delete(_db.notes)..where((t) => t.id.equals(id))).go();
+  }
+
+  @override
+  Stream<List<NoteAttachment>> watchAttachments(String noteId) {
+    final select = _db.select(_db.noteAttachments)
+      ..where((t) => t.noteId.equals(noteId))
+      ..orderBy([(t) => OrderingTerm.asc(t.addedAt)]);
+    return select.watch().map(
+      (rows) => rows
+          .map(
+            (row) => NoteAttachment(
+              id: row.id,
+              noteId: row.noteId,
+              path: row.path,
+              name: row.name,
+              addedAt: row.addedAt,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  @override
+  Future<void> addAttachment(NoteAttachment attachment) async {
+    await _db
+        .into(_db.noteAttachments)
+        .insertOnConflictUpdate(
+          NoteAttachmentsCompanion.insert(
+            id: attachment.id,
+            noteId: attachment.noteId,
+            path: attachment.path,
+            name: Value(attachment.name),
+            addedAt: attachment.addedAt,
+          ),
+        );
+  }
+
+  @override
+  Future<void> removeAttachment(String id) async {
+    await (_db.delete(_db.noteAttachments)..where((t) => t.id.equals(id))).go();
   }
 
   @override

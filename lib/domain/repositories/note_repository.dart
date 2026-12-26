@@ -1,4 +1,5 @@
 import '../models/note.dart';
+import '../models/note_attachment.dart';
 
 enum NoteView { active, favorites, archived, trash }
 
@@ -37,4 +38,13 @@ abstract class NoteRepository {
 
   /// Replaces the tags of a note, creating any tag that does not exist yet.
   Future<void> setTags(String noteId, List<String> tagNames);
+
+  /// The files hung on one note, oldest first.
+  Stream<List<NoteAttachment>> watchAttachments(String noteId);
+
+  Future<void> addAttachment(NoteAttachment attachment);
+
+  /// Drops the row. The caller deletes the file: the repository does not own
+  /// the filesystem.
+  Future<void> removeAttachment(String id);
 }

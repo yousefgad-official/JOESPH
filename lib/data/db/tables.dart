@@ -512,3 +512,20 @@ class Books extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// One file hung on a note: an image the user added from the device.
+///
+/// The bytes stay in the app's own files directory and only the path is stored
+/// here, so the database stays small and a backup can carry the row without
+/// carrying megabytes.
+@DataClassName('NoteAttachmentRow')
+class NoteAttachments extends Table {
+  TextColumn get id => text()();
+  TextColumn get noteId => text().references(Notes, #id)();
+  TextColumn get path => text()();
+  TextColumn get name => text().withDefault(const Constant(''))();
+  DateTimeColumn get addedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

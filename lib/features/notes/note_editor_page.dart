@@ -1,17 +1,22 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../common/confirm_delete.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
+import '../../domain/models/note_attachment.dart';
 import '../common/dialog_utils.dart';
+import '../common/toast.dart';
 import 'notes_page.dart';
 
 /// The note editor autosaves half a second after typing stops, and again when
@@ -328,6 +333,12 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ],
                     ),
                     const SizedBox(height: Space.m),
+                    _NoteFiles(
+                      noteId: _id,
+                      onAdd: _addImage,
+                      onRemove: _removeAttachment,
+                    ),
+                    const SizedBox(height: Space.m),
                     Row(
                       children: [
                         Icon(
@@ -355,6 +366,55 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
         ),
       ),
     );
+  }
+
+  /// Copies the picked image into the app's own folder and hangs it on the
+  /// note. The picker hands back a path in a cache the system clears, so a row
+  /// pointing at it would show a broken image a week later.
+  Future<void> _addImage() async {
+    final strings = context.strings;
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 2400,
+        imageQuality: 88,
+      );
+      if (picked == null) return;
+      // The note has to exist before its file does: the row points at a note.
+      await _save();
+      final directory = await ref.read(documentsDirectoryProvider)();
+      final folder = Directory('${directory.path}/note-files');
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+      final extension = picked.path.split('.').last.toLowerCase();
+      final id = const Uuid().v4();
+      final target = '${folder.path}/$id.$extension';
+      await File(picked.path).copy(target);
+      await ref
+          .read(noteRepositoryProvider)
+          .addAttachment(
+            NoteAttachment(
+              id: id,
+              noteId: _id,
+              path: target,
+              name: picked.name,
+              addedAt: DateTime.now(),
+            ),
+          );
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(S.actionFailed));
+    }
+  }
+
+  Future<void> _removeAttachment(NoteAttachment attachment) async {
+    await ref.read(noteRepositoryProvider).removeAttachment(attachment.id);
+    // The row is gone either way; a file the app can no longer reach is only
+    // clutter, so its absence is not an error.
+    try {
+      final file = File(attachment.path);
+      if (file.existsSync()) await file.delete();
+    } catch (_) {}
+    if (mounted) setState(() {});
   }
 
   Future<void> _promptForTag() async {
@@ -388,5 +448,96 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     if (tag == null || tag.trim().isEmpty) return;
     setState(() => _tags.add(tag.trim()));
     await _save();
+  }
+}
+
+/// The files hung on a note: a strip of thumbnails and one way to add another.
+class _NoteFiles extends ConsumerWidget {
+  const _NoteFiles({
+    required this.noteId,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final String noteId;
+  final Future<void> Function() onAdd;
+  final Future<void> Function(NoteAttachment) onRemove;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final files =
+        ref.watch(noteAttachmentsProvider(noteId)).value ??
+        const <NoteAttachment>[];
+    return Wrap(
+      spacing: Space.s,
+      runSpacing: Space.s,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final file in files)
+          _Thumb(file: file, onRemove: () => onRemove(file)),
+        ActionChip(
+          avatar: const Icon(Icons.image_outlined, size: 15),
+          label: Text(strings.t(L.addImage)),
+          onPressed: onAdd,
+        ),
+      ],
+    );
+  }
+}
+
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.file, required this.onRemove});
+
+  final NoteAttachment file;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final exists = File(file.path).existsSync();
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: Radii.fieldBorder,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: file.isImage && exists
+              ? Image.file(File(file.path), fit: BoxFit.cover)
+              : Icon(
+                  // A file that is gone still deserves its row: the user can
+                  // see what was there and remove it.
+                  exists
+                      ? Icons.insert_drive_file_outlined
+                      : Icons.broken_image_outlined,
+                  size: 22,
+                ),
+        ),
+        PositionedDirectional(
+          top: -6,
+          end: -6,
+          child: GestureDetector(
+            onTap: onRemove,
+            child: Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.error,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.close,
+                size: 13,
+                color: Theme.of(context).colorScheme.onError,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

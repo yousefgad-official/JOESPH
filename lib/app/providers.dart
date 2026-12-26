@@ -34,6 +34,7 @@ import '../domain/models/budget.dart';
 import '../domain/models/calendar_event.dart';
 import '../domain/models/category.dart';
 import '../domain/models/note.dart';
+import '../domain/models/note_attachment.dart';
 import '../domain/models/task_item.dart';
 import '../domain/models/assistant.dart';
 import '../domain/models/finance_extras.dart';
@@ -447,6 +448,13 @@ final foldersProvider = StreamProvider<List<Folder>>(
 final noteTagsProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(noteRepositoryProvider).watchTags(),
 );
+
+/// The files hung on one note, by note id.
+final noteAttachmentsProvider =
+    StreamProvider.family<List<NoteAttachment>, String>(
+      (ref, noteId) =>
+          ref.watch(noteRepositoryProvider).watchAttachments(noteId),
+    );
 
 /// Tasks: which view and which project.
 class TasksQuery {

@@ -196,6 +196,8 @@ class L {
   static const folderName = 'folderName';
   static const tags = 'tags';
   static const addTag = 'addTag';
+  static const addImage = 'addImage';
+  static const noteFiles = 'noteFiles';
   static const pinned = 'pinned';
   static const favorites = 'favorites';
   static const pin = 'pin';
