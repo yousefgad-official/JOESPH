@@ -61,7 +61,7 @@ void main() {
   test('a branded PDF is a real PDF file with Arabic in it', () async {
     // The font comes from the asset the app ships, which is what makes the
     // Arabic readable instead of empty boxes.
-    final fontBytes = File('assets/fonts/Cairo.ttf').readAsBytesSync();
+    final fontBytes = File(BrandedPdf.fontAsset).readAsBytesSync();
     final font = pw.Font.ttf(ByteData.view(fontBytes.buffer));
 
     final bytes = await BrandedPdf.build(

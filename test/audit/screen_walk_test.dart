@@ -1,12 +1,10 @@
 // Walks every section of the real app and presses what the section offers.
 //
-// NOT VERIFIED YET. This file was written on 2026-12-26 and has not been run to
-// green: the build host has 2 GB of RAM, and compiling this test together with
-// the app tree kills the Dart front-end (`Error: The Dart compiler exited
-// unexpectedly`, after the kernel logged `Out of memory: Killed process
-// dart:frontend_s`). It has not been shown to pass, so it is not evidence of
-// anything yet. Run it on a machine with 8 GB, with `--timeout 300s` because
-// the walk takes about two minutes:
+// Verified on 2026-12-26: the first run failed on every section, because the
+// create sheet's grid tiles were 2.3 points too short for a two-line label on a
+// 393-wide phone. The tiles were fixed (app_shell.dart) and the walk passes.
+// The compiler needs room: run it alone, with `--timeout 300s`, on a machine
+// with more than 2 GB of RAM.
 //
 // The owner asked for proof that the buttons do something without a device in
 // hand. This opens each section in the real widget tree, checks it painted with

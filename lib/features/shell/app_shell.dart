@@ -372,9 +372,11 @@ class _CreateGrid extends StatelessWidget {
       crossAxisCount: 3,
       mainAxisSpacing: Space.m,
       crossAxisSpacing: Space.m,
-      // A square tile: at 1.05 the icon, the gap and a two-line label were
-      // 1.5 points taller than the tile and the last line was clipped.
-      childAspectRatio: 1.0,
+      // A tile slightly taller than it is wide. At 1.05 the icon, the gap and a
+      // two-line label were 1.5 points too tall; at 1.0 they were still 2.3 too
+      // tall on a 393-wide phone, where three columns leave 83.7 points a tile
+      // and the label wraps. 0.92 gives the two lines the room they need.
+      childAspectRatio: 0.92,
       physics: const NeverScrollableScrollPhysics(),
       children: [
         for (final option in options)
@@ -398,6 +400,10 @@ class _CreateGrid extends StatelessWidget {
                   Text(
                     option.$2,
                     textAlign: TextAlign.center,
+                    // A longer label wraps to two lines and stops there: the
+                    // third line would fall outside the tile.
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: text.labelMedium,
                   ),
                 ],

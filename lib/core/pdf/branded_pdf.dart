@@ -11,11 +11,19 @@ import '../brand/brand.dart';
 class BrandedPdf {
   const BrandedPdf._();
 
-  /// The Cairo font the app already ships, so Arabic in a generated PDF is real
+  /// The Arabic face the app ships, so Arabic in a generated PDF is real
   /// Arabic. Without it the built-in PDF fonts have no Arabic glyphs at all.
+  ///
+  /// This pointed at `Cairo.ttf`, a single file that the identity work replaced
+  /// with weighted faces; the load then failed into the catch below and every
+  /// exported PDF came out with no Arabic in it. One constant, used by the
+  /// loader and by the test, so the name cannot drift again.
+  static const String fontAsset =
+      'assets/fonts/IBMPlexSansArabic-Regular.ttf';
+
   static Future<pw.Font?> loadFont() async {
     try {
-      final data = await rootBundle.load('assets/fonts/Cairo.ttf');
+      final data = await rootBundle.load(fontAsset);
       return pw.Font.ttf(data);
     } catch (_) {
       return null;
