@@ -65,10 +65,12 @@ void main() {
       reason: 'the book attribution must not be clipped to a fixed line count',
     );
 
-    // The tab lists the book's chapters, the daily one first.
-    expect(find.text('أذكار الصباح والمساء'), findsOneWidget);
+    // The book gives the morning and the evening as one chapter read twice, so
+    // the tab lists it as two sessions: each reading has its own counters.
+    expect(find.text('أذكار الصباح'), findsOneWidget);
+    expect(find.text('أذكار المساء'), findsOneWidget);
 
-    await tester.tap(find.text('أذكار الصباح والمساء').first);
+    await tester.tap(find.text('أذكار الصباح').first);
     await tester.pumpAndSettle();
 
     // Every card carries the book's own takhrij as a line that opens, and the
