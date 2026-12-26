@@ -175,17 +175,21 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
               start: Layout.screen,
               end: Layout.screen,
             ),
-            child: Row(
+            // A Wrap, not a Row: the sentence and the button are two blocks
+            // that share a line while they fit and take one each when they do
+            // not. Montserrat sets wider than the face this row was drawn for,
+            // and the button was pushed 62 points off the edge.
+            child: Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    strings.t(L.bookLibrarySource),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.colors.textSecondary,
-                    ),
+                Text(
+                  strings.t(L.bookLibrarySource),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: context.colors.textSecondary,
                   ),
                 ),
-                const SizedBox(width: Space.s),
                 addButton,
               ],
             ),

@@ -3,7 +3,7 @@ description: "JOESPH - Personal Life Management. Offline-first personal life man
 publish_to: 'none'
 
 # Version is kept in one place and mirrored by the release workflow.
-version: 0.3.2+8
+version: 0.3.3+9
 
 environment:
   sdk: ^3.14.3
@@ -82,27 +82,27 @@ flutter:
   # separator U+066C among them). All three ship with the app under the SIL
   # Open Font License, whose text sits beside them in the same folder.
   fonts:
-    - family: Inter
+    - family: Montserrat
       fonts:
-        - asset: assets/fonts/Inter-400.ttf
+        - asset: assets/fonts/Montserrat-400.ttf
           weight: 400
-        - asset: assets/fonts/Inter-500.ttf
+        - asset: assets/fonts/Montserrat-500.ttf
           weight: 500
-        - asset: assets/fonts/Inter-600.ttf
+        - asset: assets/fonts/Montserrat-600.ttf
           weight: 600
-        - asset: assets/fonts/Inter-700.ttf
+        - asset: assets/fonts/Montserrat-700.ttf
           weight: 700
-        - asset: assets/fonts/Inter-800.ttf
+        - asset: assets/fonts/Montserrat-800.ttf
           weight: 800
-    - family: IBMPlexSansArabic
+    - family: Tajawal
       fonts:
-        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/Tajawal-Regular.ttf
           weight: 400
-        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+        - asset: assets/fonts/Tajawal-Medium.ttf
           weight: 500
-        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+        - asset: assets/fonts/Tajawal-Medium.ttf
           weight: 600
-        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+        - asset: assets/fonts/Tajawal-Bold.ttf
           weight: 700
     - family: Cairo
       fonts:

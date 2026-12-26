@@ -26,38 +26,43 @@ class Brand {
   static const String developerCreditAr = 'برمجة المهندس يوسف جاد';
 
   // Kept equal to pubspec.yaml by test/brand/version_test.dart.
-  static const String appVersion = '0.3.0';
-  static const int buildNumber = 6;
+  static const String appVersion = '0.3.3';
+  static const int buildNumber = 9;
   static const String releaseYear = '2026';
 
-  // Typography from the identity brief of 2026-12-26: Inter sets Latin and
-  // IBM Plex Sans Arabic sets Arabic. Cairo is the fallback and carries the
-  // glyphs Plex does not, such as the Arabic thousands separator U+066C that a
+  // Typography from the owner's official identity: Montserrat sets Latin and
+  // Tajawal sets Arabic. Cairo stays as the fallback and carries the glyphs
+  // Tajawal does not, such as the Arabic thousands separator U+066C that a
   // pasted or model-written number can bring with it.
-  static const String fontLatin = 'Inter';
-  static const String fontArabic = 'IBMPlexSansArabic';
+  static const String fontLatin = 'Montserrat';
+  static const String fontArabic = 'Tajawal';
   static const List<String> fontFallback = <String>[fontArabic, 'Cairo'];
 
-  // The palette from the identity brief: a deep navy that carries the brand, a
-  // royal blue for actions, and a gold that marks things without ever taking
-  // the page over. Light and dark are designed against these same eight values
-  // so the two themes are one identity.
-  static const Color navy = Color(0xFF101B35);
-  static const Color midnight = Color(0xFF172544);
-  static const Color royal = Color(0xFF3157A4);
-  static const Color gold = Color(0xFFD6B56D);
-  static const Color goldSoft = Color(0xFFE7CC91);
+  // The owner's official palette: Cobalt Blue carries the brand and its
+  // actions, Accent Orange marks things without taking the page over, Dark
+  // Navy is the ink and the night, and Light Cream is the page. Everything else
+  // here is a step of those four.
+  static const Color cobalt = Color(0xFF2857EC);
+  static const Color orange = Color(0xFFF06647);
+  static const Color darkNavyInk = Color(0xFF1C1E25);
+  static const Color cream = Color(0xFFF3EFE6);
+
+  static const Color navy = darkNavyInk;
+  static const Color midnight = Color(0xFF24262F);
+  static const Color royal = cobalt;
+  static const Color gold = orange;
+  static const Color goldSoft = Color(0xFFFF8A6B);
   static const Color pureWhite = Color(0xFFFFFFFF);
-  static const Color offWhite = Color(0xFFF5F6F9);
-  static const Color lightGray = Color(0xFFE8EBF0);
-  static const Color charcoal = Color(0xFF252B38);
+  static const Color offWhite = cream;
+  static const Color lightGray = Color(0xFFE3DDD0);
+  static const Color charcoal = Color(0xFF2A2D36);
 
   // The night reading of the same identity.
-  static const Color darkBg = Color(0xFF0C1220);
-  static const Color darkSurface = Color(0xFF151E30);
-  static const Color darkElevated = Color(0xFF1C2940);
-  static const Color darkText = Color(0xFFF5F7FC);
-  static const Color darkTextSecondary = Color(0xFFA6B0C2);
+  static const Color darkBg = Color(0xFF14161B);
+  static const Color darkSurface = Color(0xFF1C1E25);
+  static const Color darkElevated = Color(0xFF262932);
+  static const Color darkText = Color(0xFFF6F2EA);
+  static const Color darkTextSecondary = Color(0xFFA9AEB8);
 
   /// The fixed ink the mark and the balance card are drawn on, in both themes.
   static const Color darkNavy = navy;

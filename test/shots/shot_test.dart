@@ -223,19 +223,21 @@ void main() {
 
   setUpAll(() async {
     _stubAudioPlayer();
-    await _loadFont('IBMPlexSansArabic', [
-      'assets/fonts/IBMPlexSansArabic-Regular.ttf',
-      'assets/fonts/IBMPlexSansArabic-Medium.ttf',
-      'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
-      'assets/fonts/IBMPlexSansArabic-Bold.ttf',
+    // The families the theme asks for, by the names it asks for: a renamed
+    // family that the test does not load draws every Arabic letter as a box.
+    await _loadFont('Tajawal', [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
     ]);
-    await _loadFont('Inter', [
-      'assets/fonts/Inter-400.ttf',
-      'assets/fonts/Inter-500.ttf',
-      'assets/fonts/Inter-600.ttf',
-      'assets/fonts/Inter-700.ttf',
-      'assets/fonts/Inter-800.ttf',
+    await _loadFont('Montserrat', [
+      'assets/fonts/Montserrat-400.ttf',
+      'assets/fonts/Montserrat-500.ttf',
+      'assets/fonts/Montserrat-600.ttf',
+      'assets/fonts/Montserrat-700.ttf',
+      'assets/fonts/Montserrat-800.ttf',
     ]);
+    await _loadFont('Cairo', ['assets/fonts/Cairo-400.ttf']);
     // The icon font ships with the SDK, not with the app: a widget test has to
     // load it or every icon renders as an empty box.
     final iconFont = File(
