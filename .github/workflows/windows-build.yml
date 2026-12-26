@@ -1,0 +1,68 @@
+# The Windows build, on a Windows runner.
+#
+# Flutter cannot cross-compile a Windows binary: `flutter build windows` needs
+# MSVC on Windows itself. This job is that machine, and the artefact is the
+# installer the owner double-clicks, not a folder of files.
+name: JOESPH Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/windows-0.3.0
+
+jobs:
+  installer:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - run: dart run build_runner build
+
+      - run: flutter build windows --release
+
+      - name: The executable has to exist
+        shell: pwsh
+        run: |
+          $exe = "build\windows\x64\runner\Release\joesph.exe"
+          if (-not (Test-Path $exe)) { throw "executable missing" }
+          Get-Item $exe | Select-Object Name, Length
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $line = Select-String -Path pubspec.yaml -Pattern '^version:\s*(.+)$' | Select-Object -First 1
+          $ver = $line.Matches[0].Groups[1].Value.Split('+')[0].Trim()
+          if (-not $ver) { throw "no version in pubspec.yaml" }
+          Write-Host "installer version: $ver"
+          choco install innosetup --no-progress -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$ver tools\windows\joesph.iss
+          Get-ChildItem dist\JOESPH-Setup-*.exe | Select-Object Name, Length
+
+      - name: Hash and size
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist\JOESPH-Setup-*.exe | Select-Object -First 1
+          if (-not $exe) { throw "no installer in dist" }
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Tee-Object -FilePath windows.sha256
+          "bytes: $($exe.Length)" | Tee-Object -FilePath windows.sha256 -Append
+          Write-Host "size: $($exe.Length) bytes"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: joesph-windows-installer
+          path: |
+            dist/JOESPH-Setup-*.exe
+            windows.sha256
+          if-no-files-found: error
