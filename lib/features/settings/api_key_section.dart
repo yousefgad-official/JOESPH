@@ -35,6 +35,10 @@ class ApiKeySection extends ConsumerWidget {
     final AssistantConfig config =
         ref.watch(assistantConfigProvider).value ?? const AssistantConfig();
     final bool hasKey = config.apiKey.trim().isNotEmpty;
+    // A key the build carried is a default, not a lock: the section says which
+    // one is in use and always leaves the user's own key one tap away.
+    final bool hasBuiltIn = AssistantConfig.builtInKey.trim().isNotEmpty;
+    final bool builtInInUse = !hasKey && hasBuiltIn;
 
     return SectionCard(
       title: s.t(S.setApiKey),
@@ -42,12 +46,20 @@ class ApiKeySection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            hasKey ? maskApiKey(config.apiKey) : s.t(S.apiKeyNone),
+            hasKey
+                ? maskApiKey(config.apiKey)
+                : builtInInUse
+                ? s.t(S.apiKeyBuiltIn)
+                : s.t(S.apiKeyNone),
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: Space.xs),
           Text(
-            hasKey ? s.t(S.apiKeyStoredBody) : s.t(S.apiKeyNoneBody),
+            hasKey
+                ? s.t(S.apiKeyStoredBody)
+                : builtInInUse
+                ? s.t(S.apiKeyBuiltInBody)
+                : s.t(S.apiKeyNoneBody),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -70,6 +82,22 @@ class ApiKeySection extends ConsumerWidget {
               ],
             ],
           ),
+          if (hasKey && hasBuiltIn) ...[
+            const SizedBox(height: Space.xs),
+            Text(
+              s.t(S.apiKeyOwnWins),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          if (hasKey && hasBuiltIn)
+            Text(
+              s.t(S.apiKeyClearToBuiltIn),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
         ],
       ),
     );

@@ -38,6 +38,10 @@ class S {
   static const apiKeyClear = 'apiKeyClear';
   static const apiKeyClearTitle = 'apiKeyClearTitle';
   static const apiKeyClearBody = 'apiKeyClearBody';
+  static const apiKeyBuiltIn = 'apiKeyBuiltIn';
+  static const apiKeyBuiltInBody = 'apiKeyBuiltInBody';
+  static const apiKeyOwnWins = 'apiKeyOwnWins';
+  static const apiKeyClearToBuiltIn = 'apiKeyClearToBuiltIn';
   static const apiKeyField = 'apiKeyField';
   static const apiKeyPrivacy = 'apiKeyPrivacy';
   static const categoriesTitle = 'categoriesTitle';
@@ -269,6 +273,10 @@ const Map<String, String> screensAr = {
   S.apiKeyNone: 'مفيش مفتاح محفوظ',
   S.apiKeyNoneBody: 'التطبيق شغال من غير مفتاح، والمساعد الذكي مقفول لحد ما تحط مفتاحك. المفتاح بيتحفظ في خزنة الجهاز، مش في قاعدة البيانات ولا في نسخة الاحتياطي.',
   S.apiKeyStoredBody: 'محفوظ في خزنة الجهاز. بيتقرأ من مكان واحد وقت كل طلب، ومش بيظهر كامل تاني.',
+  S.apiKeyBuiltIn: 'المفتاح الافتراضي شغال',
+  S.apiKeyBuiltInBody: 'التطبيق جاي بمفتاح مبني، والمساعد شغال بيه من غير أي إعداد منك. تقدر تحط مفتاحك بدله في أي وقت، ومفتاحك بياخد الأولوية عليه.',
+  S.apiKeyOwnWins: 'مفتاحك هو اللي شغال دلوقتي، وهو أولوية على المفتاح المبني.',
+  S.apiKeyClearToBuiltIn: 'لو مسحت مفتاحك، المساعد هيرجع للمفتاح المبني.',
   S.apiKeySet: 'حط المفتاح',
   S.apiKeyChange: 'غيّر',
   S.apiKeyClear: 'امسح',
