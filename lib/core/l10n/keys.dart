@@ -197,6 +197,8 @@ class L {
   static const tags = 'tags';
   static const addTag = 'addTag';
   static const addImage = 'addImage';
+  static const yourName = 'yourName';
+  static const yourNameHint = 'yourNameHint';
   static const noteFiles = 'noteFiles';
   static const pinned = 'pinned';
   static const favorites = 'favorites';

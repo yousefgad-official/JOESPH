@@ -10,6 +10,7 @@ enum PrayerLocationSource { manual, device }
 /// the same database as the rest of the data.
 class AppSettings {
   const AppSettings({
+    this.userName = '',
     this.languageCode = 'ar',
     this.themeMode = ThemeMode.dark,
     this.currency = 'EGP',
@@ -31,6 +32,10 @@ class AppSettings {
     this.autoBackupPath,
     this.notificationPermissionPrompted = false,
   });
+
+  /// The name the greeting uses. Empty until the user types one, and the
+  /// greeting then stands alone instead of saying "يا".
+  final String userName;
 
   final String languageCode;
   final ThemeMode themeMode;
@@ -93,6 +98,7 @@ class AppSettings {
   Locale get locale => Locale(languageCode);
 
   AppSettings copyWith({
+    String? userName,
     String? languageCode,
     ThemeMode? themeMode,
     String? currency,
@@ -116,6 +122,7 @@ class AppSettings {
     bool? notificationPermissionPrompted,
   }) {
     return AppSettings(
+      userName: userName ?? this.userName,
       languageCode: languageCode ?? this.languageCode,
       themeMode: themeMode ?? this.themeMode,
       currency: currency ?? this.currency,

@@ -59,6 +59,20 @@ class SettingsPage extends ConsumerWidget {
           S.setAccount,
           Column(
             children: [
+              // The greeting calls the user by this name; empty means it
+              // simply says good morning.
+              TextFormField(
+                initialValue: settings.userName,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: strings.t(L.yourName),
+                  helperText: strings.t(L.yourNameHint),
+                  prefixIcon: const Icon(Icons.person_outline),
+                ),
+                onChanged: (value) =>
+                    repository.write(settings.copyWith(userName: value.trim())),
+              ),
+              const SizedBox(height: Space.m),
               DropdownButtonFormField<String>(
                 initialValue: settings.currency,
                 decoration: InputDecoration(

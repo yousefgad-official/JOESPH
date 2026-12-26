@@ -21,6 +21,7 @@ class DriftSettingsRepository implements SettingsRepository {
   /// test can point at a temporary folder.
   final Future<Directory> Function() _supportDirectory;
 
+  static const _keyUserName = 'user_name';
   static const _keyLanguage = 'language';
   static const _keyTheme = 'theme';
   static const _keyCurrency = 'currency';
@@ -59,6 +60,10 @@ class DriftSettingsRepository implements SettingsRepository {
   Future<void> write(AppSettings settings) async {
     await _db.batch((batch) {
       batch.insertAllOnConflictUpdate(_db.settingsEntries, [
+        SettingsEntriesCompanion.insert(
+          key: _keyUserName,
+          value: settings.userName,
+        ),
         SettingsEntriesCompanion.insert(
           key: _keyLanguage,
           value: settings.languageCode,
@@ -225,6 +230,7 @@ class DriftSettingsRepository implements SettingsRepository {
       orElse: () => ThemeMode.dark,
     );
     return AppSettings(
+      userName: map[_keyUserName] ?? '',
       languageCode: map[_keyLanguage] ?? 'ar',
       themeMode: themeMode,
       currency: map[_keyCurrency] ?? 'EGP',

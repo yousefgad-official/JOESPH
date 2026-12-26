@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../domain/models/app_settings.dart';
 import '../../app/sections.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/dates.dart';
@@ -50,6 +51,7 @@ class DashboardPage extends ConsumerWidget {
     final layout =
         ref.watch(dashboardLayoutProvider).value ?? DashboardLayout.defaults;
     final now = ref.watch(todayProvider);
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final locale = strings.locale.languageCode;
 
     // The progress card at the top of the home screen, from the same rows the
@@ -117,7 +119,7 @@ class DashboardPage extends ConsumerWidget {
 
     return PageScaffold(
       leading: const BrandLogo(size: 40),
-      title: _greetingKey(now, strings),
+      title: _greeting(now, strings, settings.userName),
       subtitle:
           '${Numerals.of(Dates.fullDate(now, locale), isArabic: strings.isArabic)}'
           ' • ${strings.t('homeSubtitle')}',
@@ -245,10 +247,22 @@ class DashboardPage extends ConsumerWidget {
     };
   }
 
-  String _greetingKey(DateTime now, AppStrings strings) {
-    if (now.hour < 12) return strings.t('greetingMorning');
-    if (now.hour < 17) return strings.t('greetingAfternoon');
-    return strings.t('greetingEvening');
+  /// The greeting follows the clock and, once the user has typed a name, calls
+  /// them by it. Morning runs from five until noon, the afternoon until five,
+  /// and the evening covers the rest of the day including the hours after
+  /// midnight: the owner's screenshot showed «صباح الخير» at half past twelve
+  /// at night, which is not what anyone says then. With no name the greeting
+  /// stands alone rather than saying «يا».
+  String _greeting(DateTime now, AppStrings strings, String name) {
+    final hour = now.hour;
+    final base = hour >= 5 && hour < 12
+        ? strings.t('greetingMorning')
+        : hour >= 12 && hour < 17
+        ? strings.t('greetingAfternoon')
+        : strings.t('greetingEvening');
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return base;
+    return strings.isArabic ? '$base يا $trimmed' : '$base, $trimmed';
   }
 
   // ---------------------------------------------------------------------
