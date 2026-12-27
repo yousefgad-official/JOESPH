@@ -132,6 +132,42 @@ class Notes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// A dhikr the user added themselves, with the virtue they wrote beside it.
+@DataClassName('CustomAdhkarRow')
+class CustomAdhkar extends Table {
+  TextColumn get id => text()();
+  // Named body, not text: a column called text shadows the builder that makes
+  // text columns, and the generator cannot read the table.
+  TextColumn get body => text()();
+  /// What the user wrote about its virtue or where it came from, if anything.
+  TextColumn get source => text().nullable()();
+  /// The count the user wants to reach, when they set one.
+  IntColumn get target => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One dhikr on the tasbeeh: its words, the target the user chose for it, and
+/// how far they have counted. The user picks which one they are counting.
+@DataClassName('TasbeehCounterRow')
+@TableIndex(name: 'idx_tasbeeh_counter_dhikr', columns: {#dhikrId})
+class TasbeehCounters extends Table {
+  TextColumn get id => text()();
+  /// The dhikr this counter counts: a shipped one by its id, or one the user
+  /// added, whose words are copied into [text] so the counter still works if
+  /// the dhikr is deleted.
+  TextColumn get dhikrId => text().nullable()();
+  TextColumn get body => text()();
+  IntColumn get target => integer().nullable()();
+  IntColumn get count => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// One earlier state of a note, kept so a change can be undone.
 @DataClassName('NoteVersionRow')
 @TableIndex(name: 'idx_note_version_note', columns: {#noteId})

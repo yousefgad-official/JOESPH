@@ -49,6 +49,8 @@ part 'app_database.g.dart';
     NoteAttachments,
     NoteTaskLinks,
     NoteVersions,
+    CustomAdhkar,
+    TasbeehCounters,
     TxnAttachments,
   ],
 )
@@ -59,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,6 +71,12 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
+      // v21 holds the adhkar the user adds and the counters they put on the
+      // tasbeeh.
+      if (from < 21) {
+        await m.createTable(customAdhkar);
+        await m.createTable(tasbeehCounters);
+      }
       // v20 keeps the earlier states of a note.
       if (from < 20) {
         await m.createTable(noteVersions);
