@@ -667,10 +667,6 @@ class AppStrings {
     L.exportCsv: 'تصدير المعاملات CSV',
     L.exportCsvDone: 'تم حفظ الملف في:',
     L.exportCsvEmpty: 'لا توجد معاملات للتصدير.',
-    L.privacyNote:
-        'كل بياناتك محفوظة على جهازك. لا حساب، ولا إعلانات، ولا تتبّع. التطبيق '
-        'مش بيتصل بالشبكة إلا لو إنت فعّلت المساعد وحطيت مفتاح مزوّدك، وساعتها '
-        'سؤالك بيروح للمزوّد ده وبس.',
     L.aboutSection: 'حول التطبيق',
     L.developerCreditLabel: 'المطوّر',
     L.deleteAllData: 'حذف كل البيانات',
@@ -1370,10 +1366,6 @@ class AppStrings {
     L.exportCsv: 'Export transactions as CSV',
     L.exportCsvDone: 'File saved to:',
     L.exportCsvEmpty: 'No transactions to export.',
-    L.privacyNote:
-        'All your data stays on this device. No account, no ads, no tracking. '
-        'The app only uses the network if you set up the assistant with your '
-        'own provider key, and then only your question goes to that provider.',
     L.aboutSection: 'About',
     L.developerCreditLabel: 'Developer',
     L.deleteAllData: 'Delete all data',

@@ -190,28 +190,6 @@ class DashboardPage extends ConsumerWidget {
           ],
           _AssistantCard(onNavigate: onNavigate),
           const SizedBox(height: Space.l),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.lock_outline,
-                size: 13,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  strings.t(L.privacyNote),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.s),
           Text(
             Brand.name,
             textAlign: TextAlign.center,
@@ -1631,10 +1609,10 @@ class _NamePromptState extends ConsumerState<_NamePrompt> {
             ),
           ),
           const SizedBox(width: Space.s),
-          IconButton.filled(
-            tooltip: strings.t(L.yourNameSave),
+          AppButton(
+            label: strings.t(L.yourNameSave),
+            size: AppButtonSize.sm,
             onPressed: _save,
-            icon: const Icon(Icons.check),
           ),
         ],
       ),

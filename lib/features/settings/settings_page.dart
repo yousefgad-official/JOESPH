@@ -140,11 +140,7 @@ class SettingsPage extends ConsumerWidget {
             },
           ),
         ),
-        _section(
-          context,
-          S.setApiKey,
-          const ApiKeySection(),
-        ),
+        _section(context, S.setApiKey, const ApiKeySection()),
         _section(context, S.setNotifications, const _ReminderSection()),
         _section(
           context,
@@ -231,26 +227,6 @@ class SettingsPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const BackupSection(),
-              const SizedBox(height: Space.l),
-              Row(
-                children: [
-                  Icon(
-                    Icons.shield_outlined,
-                    size: 16,
-                    color: context.colors.success,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      strings.t(L.privacyNote),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: Space.l),
               OutlinedButton.icon(
                 onPressed: () => _confirmDeleteAll(context, ref),

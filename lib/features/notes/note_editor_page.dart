@@ -11,7 +11,6 @@ import '../common/confirm_delete.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
 import '../../domain/models/task_item.dart';
@@ -265,38 +264,17 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ),
                     ),
                     const Divider(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String?>(
-                            initialValue: _folderId,
-                            isDense: true,
-                            decoration: InputDecoration(
-                              labelText: strings.t('folders'),
-                              prefixIcon: const Icon(
-                                Icons.folder_outlined,
-                                size: 18,
-                              ),
-                            ),
-                            items: [
-                              DropdownMenuItem<String?>(
-                                value: null,
-                                child: Text(strings.t('noFolder')),
-                              ),
-                              for (final folder in folders)
-                                DropdownMenuItem<String?>(
-                                  value: folder.id,
-                                  child: Text(folder.name),
-                                ),
-                            ],
-                            onChanged: (value) {
-                              setState(() => _folderId = value);
-                              _save();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: Space.s),
-                        IconButton.filledTonal(
+                    // One field, with the new-folder action inside it: the
+                    // square button that sat beside the field was clipped by
+                    // the row and read as a broken control.
+                    DropdownButtonFormField<String?>(
+                      initialValue: _folderId,
+                      isDense: true,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: strings.t('folders'),
+                        prefixIcon: const Icon(Icons.folder_outlined, size: 18),
+                        suffixIcon: IconButton(
                           tooltip: strings.t('newFolder'),
                           onPressed: () async {
                             final folder = await promptForFolder(
@@ -308,59 +286,82 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                             setState(() => _folderId = folder.id);
                             await _save();
                           },
-                          icon: const Icon(Icons.create_new_folder_outlined),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Space.m),
-                    Wrap(
-                      spacing: Space.s,
-                      runSpacing: Space.s,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        for (final tag in _tags)
-                          InputChip(
-                            label: Text(tag),
-                            onDeleted: () {
-                              setState(() => _tags.remove(tag));
-                              _save();
-                            },
+                          icon: const Icon(
+                            Icons.create_new_folder_outlined,
+                            size: 20,
                           ),
-                        ActionChip(
-                          avatar: const Icon(Icons.add, size: 15),
-                          label: Text(strings.t('addTag')),
-                          onPressed: _promptForTag,
                         ),
+                      ),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text(strings.t('noFolder')),
+                        ),
+                        for (final folder in folders)
+                          DropdownMenuItem<String?>(
+                            value: folder.id,
+                            child: Text(folder.name),
+                          ),
                       ],
+                      onChanged: (value) {
+                        setState(() => _folderId = value);
+                        _save();
+                      },
                     ),
                     const SizedBox(height: Space.m),
-                    _NoteFiles(
-                      noteId: _id,
-                      onAdd: _addImage,
-                      onRemove: _removeAttachment,
-                    ),
-                    const SizedBox(height: Space.s),
-                    _LinkedTasks(noteId: _id),
-                    const SizedBox(height: Space.m),
+                    // The three actions are one row of equal buttons: stacked
+                    // chips of different widths read as a list of options
+                    // rather than the three things a note can carry.
                     Row(
                       children: [
-                        Icon(
-                          Icons.cloud_off_outlined,
-                          size: 13,
-                          color: context.colors.success,
-                        ),
-                        const SizedBox(width: 6),
                         Expanded(
-                          child: Text(
-                            strings.t(L.privacyNote),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
+                          child: _NoteAction(
+                            icon: Icons.sell_outlined,
+                            label: strings.t('addTag'),
+                            onPressed: _promptForTag,
+                          ),
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: _NoteAction(
+                            icon: Icons.image_outlined,
+                            label: strings.t(L.addImage),
+                            onPressed: _addImage,
+                          ),
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: _NoteAction(
+                            icon: Icons.link,
+                            label: strings.t(L.linkTask),
+                            onPressed: () => _linkTask(context, ref),
                           ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: Space.m),
+                    // What is already on the note, above the actions that add
+                    // to it: the tags, the pictures and the linked tasks.
+                    if (_tags.isNotEmpty) ...[
+                      Wrap(
+                        spacing: Space.s,
+                        runSpacing: Space.s,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final tag in _tags)
+                            InputChip(
+                              label: Text(tag),
+                              onDeleted: () {
+                                setState(() => _tags.remove(tag));
+                                _save();
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: Space.s),
+                    ],
+                    _NoteFiles(noteId: _id, onRemove: _removeAttachment),
+                    _LinkedTasks(noteId: _id),
                   ],
                 ),
               ),
@@ -369,6 +370,38 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
         ),
       ),
     );
+  }
+
+  /// Picks a task to tie this note to. Every task, not the current view's
+  /// list: a note can be tied to a task that is not in today's filter.
+  Future<void> _linkTask(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    final tasks = ref.read(boardTasksProvider).value ?? const <TaskItem>[];
+    final linked = ref.read(noteTaskIdsProvider(_id)).value ?? const <String>[];
+    final open = tasks.where((t) => !linked.contains(t.id)).toList();
+    if (open.isEmpty) {
+      showToast(context, strings.t(L.noTasksToLink));
+      return;
+    }
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final task in open)
+              ListTile(
+                leading: const Icon(Icons.check_circle_outline_rounded),
+                title: Text(task.title),
+                onTap: () => Navigator.of(sheetContext).pop(task.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    await ref.read(noteRepositoryProvider).linkTask(_id, chosen);
   }
 
   /// Copies the picked image into the app's own folder and hangs it on the
@@ -456,19 +489,13 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
 
 /// The files hung on a note: a strip of thumbnails and one way to add another.
 class _NoteFiles extends ConsumerWidget {
-  const _NoteFiles({
-    required this.noteId,
-    required this.onAdd,
-    required this.onRemove,
-  });
+  const _NoteFiles({required this.noteId, required this.onRemove});
 
   final String noteId;
-  final Future<void> Function() onAdd;
   final Future<void> Function(NoteAttachment) onRemove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = context.strings;
     final files =
         ref.watch(noteAttachmentsProvider(noteId)).value ??
         const <NoteAttachment>[];
@@ -479,11 +506,6 @@ class _NoteFiles extends ConsumerWidget {
       children: [
         for (final file in files)
           _Thumb(file: file, onRemove: () => onRemove(file)),
-        ActionChip(
-          avatar: const Icon(Icons.image_outlined, size: 15),
-          label: Text(strings.t(L.addImage)),
-          onPressed: onAdd,
-        ),
       ],
     );
   }
@@ -554,7 +576,8 @@ class _LinkedTasks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
-    final ids = ref.watch(noteTaskIdsProvider(noteId)).value ?? const <String>[];
+    final ids =
+        ref.watch(noteTaskIdsProvider(noteId)).value ?? const <String>[];
     // Every task, not the current view's list: a note can be tied to a task
     // that is not in today's filter.
     final tasks = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
@@ -571,45 +594,50 @@ class _LinkedTasks extends ConsumerWidget {
             onDeleted: () =>
                 ref.read(noteRepositoryProvider).unlinkTask(noteId, id),
           ),
-        ActionChip(
-          avatar: const Icon(Icons.link, size: 15),
-          label: Text(strings.t(L.linkTask)),
-          onPressed: () => _pick(context, ref, tasks, ids),
-        ),
       ],
     );
   }
+}
 
-  Future<void> _pick(
-    BuildContext context,
-    WidgetRef ref,
-    List<TaskItem> tasks,
-    List<String> linked,
-  ) async {
-    final strings = context.strings;
-    final open = tasks.where((t) => !linked.contains(t.id)).toList();
-    if (open.isEmpty) {
-      showToast(context, strings.t(L.noTasksToLink));
-      return;
-    }
-    final chosen = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final task in open)
-              ListTile(
-                leading: const Icon(Icons.check_circle_outline_rounded),
-                title: Text(task.title),
-                onTap: () => Navigator.of(sheetContext).pop(task.id),
-              ),
-          ],
-        ),
+/// One of the three things a note can carry, drawn as a button of the same
+/// size as its neighbours: the row only reads as a row when the three agree.
+class _NoteAction extends StatelessWidget {
+  const _NoteAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(58),
+        padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+        shape: RoundedRectangleBorder(borderRadius: Radii.fieldBorder),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
-    if (chosen == null) return;
-    await ref.read(noteRepositoryProvider).linkTask(noteId, chosen);
   }
 }

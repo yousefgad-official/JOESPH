@@ -590,6 +590,10 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    // The editor as it stands: the three actions in one row of equal buttons,
+    // the folder field with its action inside it, and no privacy line at the
+    // bottom.
+    await binding.takeScreenshot('android-08a-note-editor');
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
     await _settle(tester);

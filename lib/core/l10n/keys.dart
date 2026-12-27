@@ -176,7 +176,6 @@ class L {
   static const exportCsv = 'exportCsv';
   static const exportCsvDone = 'exportCsvDone';
   static const exportCsvEmpty = 'exportCsvEmpty';
-  static const privacyNote = 'privacyNote';
   static const aboutSection = 'aboutSection';
   static const developerCreditLabel = 'developerCreditLabel';
   static const deleteAllData = 'deleteAllData';
