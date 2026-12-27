@@ -20,6 +20,7 @@ class Note {
     required this.body,
     this.bodyDelta,
     this.colorHex,
+    this.reminderAt,
     this.folderId,
     this.tags = const <String>[],
     this.pinned = false,
@@ -40,6 +41,9 @@ class Note {
 
   /// The note's own colour, as `#RRGGBB`, or null for the page's own.
   final String? colorHex;
+
+  /// When the user asked to be reminded of this note, if they did.
+  final DateTime? reminderAt;
   final String? folderId;
   final List<String> tags;
   final bool pinned;
@@ -67,6 +71,8 @@ class Note {
     String? bodyDelta,
     String? colorHex,
     bool clearColor = false,
+    DateTime? reminderAt,
+    bool clearReminder = false,
     String? folderId,
     bool clearFolder = false,
     List<String>? tags,
@@ -83,6 +89,7 @@ class Note {
       body: body ?? this.body,
       bodyDelta: bodyDelta ?? this.bodyDelta,
       colorHex: clearColor ? null : (colorHex ?? this.colorHex),
+      reminderAt: clearReminder ? null : (reminderAt ?? this.reminderAt),
       folderId: clearFolder ? null : (folderId ?? this.folderId),
       tags: tags ?? this.tags,
       pinned: pinned ?? this.pinned,

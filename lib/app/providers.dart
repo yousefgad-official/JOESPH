@@ -465,6 +465,10 @@ final foldersProvider = StreamProvider<List<Folder>>(
   (ref) => ref.watch(noteRepositoryProvider).watchFolders(),
 );
 
+final noteRemindersProvider = StreamProvider<List<Note>>(
+  (ref) => ref.watch(noteRepositoryProvider).watchReminders(),
+);
+
 final noteTagsProvider = StreamProvider<List<String>>(
   (ref) => ref.watch(noteRepositoryProvider).watchTags(),
 );
@@ -580,10 +584,14 @@ final monthEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   final month = ref.watch(calendarMonthProvider);
   final end = DateTime(month.year, month.month + 1);
   final tasks = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
+  final notes = ref.watch(noteRemindersProvider).value ?? const <Note>[];
   return ref
       .watch(eventRepositoryProvider)
       .watchRange(month, end)
-      .map((events) => mergeCalendarReminders(events, tasks, month, end));
+      .map(
+        (events) =>
+            mergeCalendarReminders(events, tasks, month, end, notes: notes),
+      );
 });
 
 /// The events plus one row per open task due inside the range, in time order.
@@ -595,10 +603,22 @@ List<CalendarEvent> mergeCalendarReminders(
   List<CalendarEvent> events,
   List<TaskItem> tasks,
   DateTime from,
-  DateTime to,
-) {
+  DateTime to, {
+  List<Note> notes = const <Note>[],
+}) {
   return <CalendarEvent>[
     ...events,
+    for (final note in notes)
+      if (note.reminderAt != null)
+        if (!note.reminderAt!.isBefore(from) && note.reminderAt!.isBefore(to))
+          CalendarEvent(
+            id: '$noteReminderPrefix${note.id}',
+            title: note.title.trim().isEmpty ? note.preview : note.title,
+            startsAt: note.reminderAt!,
+            endsAt: note.reminderAt!.add(const Duration(minutes: 30)),
+            createdAt: note.reminderAt!,
+            updatedAt: note.reminderAt!,
+          ),
     for (final task in tasks)
       if (!task.isDone && task.dueAt != null)
         if (!task.dueAt!.isBefore(from) && task.dueAt!.isBefore(to))
@@ -616,6 +636,9 @@ List<CalendarEvent> mergeCalendarReminders(
 /// The mark a calendar row carries when it came from a task rather than from
 /// an event the user entered.
 const String taskReminderPrefix = 'task:';
+
+/// The same mark, for a note that carries a reminder.
+const String noteReminderPrefix = 'note:';
 
 class CalendarViewNotifier extends Notifier<CalendarViewMode> {
   @override

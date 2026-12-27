@@ -62,6 +62,15 @@ class DriftNoteRepository implements NoteRepository {
     return select.watch().asyncMap(_withTags);
   }
 
+  @override
+  Stream<List<Note>> watchReminders() {
+    final select = _db.select(_db.notes)
+      ..where((t) => t.reminderAt.isNotNull())
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([(t) => OrderingTerm.asc(t.reminderAt)]);
+    return select.watch().asyncMap(_withTags);
+  }
+
   Future<List<Note>> _withTags(List<NoteRow> rows) async {
     if (rows.isEmpty) return const [];
     final ids = rows.map((row) => row.id).toList();
@@ -84,6 +93,7 @@ class DriftNoteRepository implements NoteRepository {
             body: row.body,
             bodyDelta: row.bodyDelta,
             colorHex: row.colorHex,
+            reminderAt: row.reminderAt,
             folderId: row.folderId,
             tags: byNote[row.id] ?? const [],
             pinned: row.pinned,
@@ -121,6 +131,7 @@ class DriftNoteRepository implements NoteRepository {
               body: Value(note.body),
               bodyDelta: Value(note.bodyDelta),
               colorHex: Value(note.colorHex),
+              reminderAt: Value(note.reminderAt),
               folderId: Value(note.folderId),
               pinned: Value(note.pinned),
               favorite: Value(note.favorite),

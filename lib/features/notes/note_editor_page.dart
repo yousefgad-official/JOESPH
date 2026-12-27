@@ -13,6 +13,7 @@ import '../common/confirm_delete.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/format/dates.dart';
 import '../../core/format/numerals.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
@@ -52,6 +53,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   String? _folderId;
   late List<String> _tags;
   String? _colorHex;
+  DateTime? _reminderAt;
   bool _finding = false;
   final TextEditingController _findController = TextEditingController();
   final TextEditingController _replaceController = TextEditingController();
@@ -67,6 +69,34 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   bool _saved = false;
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
+
+  /// Asks for the day and the time of the reminder, then keeps it on the note.
+  /// The calendar reads it from here, so there is nothing to keep in step.
+  Future<void> _pickReminder() async {
+    final now = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _reminderAt ?? now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_reminderAt ?? now),
+    );
+    if (time == null || !mounted) return;
+    setState(() {
+      _reminderAt = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        time.hour,
+        time.minute,
+      );
+    });
+    await _save();
+  }
 
   /// Replaces the next place the word appears, and says nothing when it does
   /// not appear: a toast for a miss would be noise on every keystroke.
@@ -133,6 +163,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _folderId = note?.folderId ?? widget.initialFolderId;
     _tags = List<String>.from(note?.tags ?? const <String>[]);
     _colorHex = note?.colorHex;
+    _reminderAt = note?.reminderAt;
 
     _titleController.addListener(_scheduleSave);
     _quill.addListener(_documentChanged);
@@ -205,6 +236,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             folderId: _folderId,
             tags: _tags,
             colorHex: _colorHex,
+            reminderAt: _reminderAt,
             pinned: _pinned,
             favorite: _favorite,
             archived: _archived,
@@ -491,6 +523,16 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       onPick: (hex) {
                         setState(() => _colorHex = hex);
                         _save();
+                      },
+                    ),
+                    const SizedBox(height: Space.xs),
+                    _ReminderRow(
+                      value: _reminderAt,
+                      locale: strings.locale.languageCode,
+                      onPick: _pickReminder,
+                      onClear: () async {
+                        setState(() => _reminderAt = null);
+                        await _save();
                       },
                     ),
                     const SizedBox(height: Space.m),
@@ -1230,6 +1272,64 @@ class _FindReplaceBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The note's reminder: one line that says when it is, or asks for one.
+class _ReminderRow extends StatelessWidget {
+  const _ReminderRow({
+    required this.value,
+    required this.locale,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final DateTime? value;
+  final String locale;
+  final Future<void> Function() onPick;
+  final Future<void> Function() onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = context.strings;
+    return Row(
+      children: [
+        Icon(
+          value == null ? Icons.alarm_add_outlined : Icons.alarm_on,
+          size: 18,
+          color: value == null
+              ? theme.colorScheme.onSurfaceVariant
+              : context.colors.brand,
+        ),
+        const SizedBox(width: Space.xs),
+        Expanded(
+          child: Text(
+            value == null
+                ? strings.t('noteReminder')
+                : '${Dates.dayMonth(value!, locale)} · ${Dates.time(value!, locale)}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: value == null
+                  ? theme.colorScheme.onSurfaceVariant
+                  : theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+        if (value != null)
+          IconButton(
+            tooltip: strings.t('remove'),
+            visualDensity: VisualDensity.compact,
+            onPressed: onClear,
+            icon: const Icon(Icons.close, size: 16),
+          ),
+        TextButton(
+          onPressed: onPick,
+          child: Text(
+            value == null ? strings.t('addReminder') : strings.t('change'),
+          ),
+        ),
+      ],
     );
   }
 }

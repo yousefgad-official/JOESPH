@@ -191,6 +191,10 @@ class L {
   static const noteTitle = 'noteTitle';
   static const noteBody = 'noteBody';
   static const words = 'words';
+  static const noteReminder = 'noteReminder';
+  static const addReminder = 'addReminder';
+  static const change = 'change';
+  static const remove = 'remove';
   static const findReplace = 'findReplace';
   static const find = 'find';
   static const replace = 'replace';

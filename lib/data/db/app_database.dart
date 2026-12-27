@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +68,10 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
+      // v19 gives a note a reminder, shown in the app's calendar.
+      if (from < 19) {
+        await m.addColumn(notes, notes.reminderAt);
+      }
       // v18 lets a note carry its own colour.
       if (from < 18) {
         await m.addColumn(notes, notes.colorHex);

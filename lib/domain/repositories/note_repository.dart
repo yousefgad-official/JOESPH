@@ -37,6 +37,9 @@ abstract class NoteRepository {
   /// All tag names in use, for the filter row.
   Stream<List<String>> watchTags();
 
+  /// The notes that carry a reminder, soonest first.
+  Stream<List<Note>> watchReminders();
+
   /// Replaces the tags of a note, creating any tag that does not exist yet.
   Future<void> setTags(String noteId, List<String> tagNames);
 

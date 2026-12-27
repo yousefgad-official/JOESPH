@@ -8,7 +8,6 @@ import 'package:joesph/app/app.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_note_repository.dart';
 import 'package:joesph/domain/models/note.dart';
-import 'package:joesph/features/notes/note_editor_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

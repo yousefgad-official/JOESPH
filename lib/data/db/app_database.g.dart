@@ -2768,6 +2768,17 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _reminderAtMeta = const VerificationMeta(
+    'reminderAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reminderAt = GeneratedColumn<DateTime>(
+    'reminder_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _colorHexMeta = const VerificationMeta(
     'colorHex',
   );
@@ -2885,6 +2896,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     id,
     title,
     body,
+    reminderAt,
     colorHex,
     bodyDelta,
     folderId,
@@ -2922,6 +2934,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
       context.handle(
         _bodyMeta,
         body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('reminder_at')) {
+      context.handle(
+        _reminderAtMeta,
+        reminderAt.isAcceptableOrUnknown(data['reminder_at']!, _reminderAtMeta),
       );
     }
     if (data.containsKey('color_hex')) {
@@ -3003,6 +3021,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      reminderAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reminder_at'],
+      ),
       colorHex: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color_hex'],
@@ -3053,6 +3075,10 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   final String title;
   final String body;
 
+  /// When the note should remind the user. It is projected into the app's
+  /// calendar rather than copied there, so there is one source of truth.
+  final DateTime? reminderAt;
+
   /// The note's own colour, as a hex string. Empty means the page's own.
   final String? colorHex;
 
@@ -3071,6 +3097,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     required this.id,
     required this.title,
     required this.body,
+    this.reminderAt,
     this.colorHex,
     this.bodyDelta,
     this.folderId,
@@ -3087,6 +3114,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
+    if (!nullToAbsent || reminderAt != null) {
+      map['reminder_at'] = Variable<DateTime>(reminderAt);
+    }
     if (!nullToAbsent || colorHex != null) {
       map['color_hex'] = Variable<String>(colorHex);
     }
@@ -3112,6 +3142,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: Value(id),
       title: Value(title),
       body: Value(body),
+      reminderAt: reminderAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderAt),
       colorHex: colorHex == null && nullToAbsent
           ? const Value.absent()
           : Value(colorHex),
@@ -3141,6 +3174,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
+      reminderAt: serializer.fromJson<DateTime?>(json['reminderAt']),
       colorHex: serializer.fromJson<String?>(json['colorHex']),
       bodyDelta: serializer.fromJson<String?>(json['bodyDelta']),
       folderId: serializer.fromJson<String?>(json['folderId']),
@@ -3159,6 +3193,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
+      'reminderAt': serializer.toJson<DateTime?>(reminderAt),
       'colorHex': serializer.toJson<String?>(colorHex),
       'bodyDelta': serializer.toJson<String?>(bodyDelta),
       'folderId': serializer.toJson<String?>(folderId),
@@ -3175,6 +3210,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     String? id,
     String? title,
     String? body,
+    Value<DateTime?> reminderAt = const Value.absent(),
     Value<String?> colorHex = const Value.absent(),
     Value<String?> bodyDelta = const Value.absent(),
     Value<String?> folderId = const Value.absent(),
@@ -3188,6 +3224,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id: id ?? this.id,
     title: title ?? this.title,
     body: body ?? this.body,
+    reminderAt: reminderAt.present ? reminderAt.value : this.reminderAt,
     colorHex: colorHex.present ? colorHex.value : this.colorHex,
     bodyDelta: bodyDelta.present ? bodyDelta.value : this.bodyDelta,
     folderId: folderId.present ? folderId.value : this.folderId,
@@ -3203,6 +3240,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
+      reminderAt: data.reminderAt.present
+          ? data.reminderAt.value
+          : this.reminderAt,
       colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
       bodyDelta: data.bodyDelta.present ? data.bodyDelta.value : this.bodyDelta,
       folderId: data.folderId.present ? data.folderId.value : this.folderId,
@@ -3221,6 +3261,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('reminderAt: $reminderAt, ')
           ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
@@ -3239,6 +3280,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id,
     title,
     body,
+    reminderAt,
     colorHex,
     bodyDelta,
     folderId,
@@ -3256,6 +3298,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           other.id == this.id &&
           other.title == this.title &&
           other.body == this.body &&
+          other.reminderAt == this.reminderAt &&
           other.colorHex == this.colorHex &&
           other.bodyDelta == this.bodyDelta &&
           other.folderId == this.folderId &&
@@ -3271,6 +3314,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   final Value<String> id;
   final Value<String> title;
   final Value<String> body;
+  final Value<DateTime?> reminderAt;
   final Value<String?> colorHex;
   final Value<String?> bodyDelta;
   final Value<String?> folderId;
@@ -3285,6 +3329,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.reminderAt = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
@@ -3300,6 +3345,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     required String id,
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.reminderAt = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
@@ -3317,6 +3363,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? body,
+    Expression<DateTime>? reminderAt,
     Expression<String>? colorHex,
     Expression<String>? bodyDelta,
     Expression<String>? folderId,
@@ -3332,6 +3379,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (body != null) 'body': body,
+      if (reminderAt != null) 'reminder_at': reminderAt,
       if (colorHex != null) 'color_hex': colorHex,
       if (bodyDelta != null) 'body_delta': bodyDelta,
       if (folderId != null) 'folder_id': folderId,
@@ -3349,6 +3397,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Value<String>? id,
     Value<String>? title,
     Value<String>? body,
+    Value<DateTime?>? reminderAt,
     Value<String?>? colorHex,
     Value<String?>? bodyDelta,
     Value<String?>? folderId,
@@ -3364,6 +3413,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       id: id ?? this.id,
       title: title ?? this.title,
       body: body ?? this.body,
+      reminderAt: reminderAt ?? this.reminderAt,
       colorHex: colorHex ?? this.colorHex,
       bodyDelta: bodyDelta ?? this.bodyDelta,
       folderId: folderId ?? this.folderId,
@@ -3388,6 +3438,9 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
+    }
+    if (reminderAt.present) {
+      map['reminder_at'] = Variable<DateTime>(reminderAt.value);
     }
     if (colorHex.present) {
       map['color_hex'] = Variable<String>(colorHex.value);
@@ -3428,6 +3481,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('reminderAt: $reminderAt, ')
           ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
@@ -17756,6 +17810,7 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   required String id,
   Value<String> title,
   Value<String> body,
+  Value<DateTime?> reminderAt,
   Value<String?> colorHex,
   Value<String?> bodyDelta,
   Value<String?> folderId,
@@ -17771,6 +17826,7 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<String> id,
   Value<String> title,
   Value<String> body,
+  Value<DateTime?> reminderAt,
   Value<String?> colorHex,
   Value<String?> bodyDelta,
   Value<String?> folderId,
@@ -17881,6 +17937,11 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<String> get body => $composableBuilder(
     column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18047,6 +18108,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get colorHex => $composableBuilder(
     column: $table.colorHex,
     builder: (column) => ColumnOrderings(column),
@@ -18128,6 +18194,11 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get colorHex =>
       $composableBuilder(column: $table.colorHex, builder: (column) => column);
@@ -18288,6 +18359,7 @@ class $$NotesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<DateTime?> reminderAt = const Value.absent(),
                 Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
@@ -18302,6 +18374,7 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                reminderAt: reminderAt,
                 colorHex: colorHex,
                 bodyDelta: bodyDelta,
                 folderId: folderId,
@@ -18318,6 +18391,7 @@ class $$NotesTableTableManager
                 required String id,
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<DateTime?> reminderAt = const Value.absent(),
                 Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
@@ -18332,6 +18406,7 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                reminderAt: reminderAt,
                 colorHex: colorHex,
                 bodyDelta: bodyDelta,
                 folderId: folderId,

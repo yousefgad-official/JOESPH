@@ -111,6 +111,9 @@ class Notes extends Table {
   TextColumn get id => text()();
   TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get body => text().withDefault(const Constant(''))();
+  /// When the note should remind the user. It is projected into the app's
+  /// calendar rather than copied there, so there is one source of truth.
+  DateTimeColumn get reminderAt => dateTime().nullable()();
   /// The note's own colour, as a hex string. Empty means the page's own.
   TextColumn get colorHex => text().nullable()();
   /// The rich text, as a Quill delta in JSON. [body] stays the plain text of

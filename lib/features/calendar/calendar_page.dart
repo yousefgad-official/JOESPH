@@ -12,6 +12,7 @@ import '../../design/app_button.dart';
 import '../../design/app_card.dart';
 import '../../design/app_list_tile.dart';
 import '../../domain/models/task_item.dart';
+import '../notes/note_editor_page.dart';
 import '../tasks/task_editor_page.dart';
 import '../../design/app_scaffold.dart';
 import '../../design/app_states.dart';
@@ -141,14 +142,30 @@ class CalendarPage extends ConsumerWidget {
                     index: i,
                     // A row that came from a task opens the task, not an event
                     // that does not exist under that id.
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            dayEvents[i].id.startsWith(taskReminderPrefix)
-                            ? TaskEditorPage(task: _taskOf(dayEvents[i], ref))
-                            : EventEditorPage(event: dayEvents[i]),
-                      ),
-                    ),
+                    onTap: () async {
+                      final row = dayEvents[i];
+                      if (row.id.startsWith(noteReminderPrefix)) {
+                        final note = await ref
+                            .read(noteRepositoryProvider)
+                            .findById(
+                              row.id.substring(noteReminderPrefix.length),
+                            );
+                        if (note == null || !context.mounted) return;
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NoteEditorPage(note: note),
+                          ),
+                        );
+                        return;
+                      }
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => row.id.startsWith(taskReminderPrefix)
+                              ? TaskEditorPage(task: _taskOf(row, ref))
+                              : EventEditorPage(event: row),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ],
