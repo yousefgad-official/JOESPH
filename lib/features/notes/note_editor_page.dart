@@ -915,10 +915,9 @@ class _FormatBar extends StatelessWidget {
         icon: Icon(Icons.format_clear, size: 18, color: colors.textSecondary),
       ),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: buttons),
-    );
+    // Wrapped, not scrolled: a formatting button the user has to hunt for by
+    // sliding a strip is a button that is not there.
+    return Wrap(children: buttons);
   }
 
   Widget _divider(ThemeData theme) => Container(
