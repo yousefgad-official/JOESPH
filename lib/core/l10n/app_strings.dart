@@ -302,6 +302,7 @@ class AppStrings {
     L.readerEnginePending:
         'محرك عرض PDF لسه مش مربوط — الصفحة هتترسم هنا زي ما هي في الملف.',
     L.readerGoToPage: 'روح لصفحة',
+    L.pdfResetZoom: 'ملاءمة الصفحة',
     L.readerSearch: 'بحث في الكتاب',
     L.readerSearchHint: 'اكتب كلمة تدور عليها',
     L.readerSearchGo: 'دوّر',
@@ -996,6 +997,7 @@ class AppStrings {
     L.readerReadingMode: 'Reading mode',
     L.readerEnginePending: 'The PDF engine is not connected yet. The page will be drawn here exactly as it is in the file.',
     L.readerGoToPage: 'Go to page',
+    L.pdfResetZoom: 'Fit the page',
     L.readerSearch: 'Search the book',
     L.readerSearchHint: 'Type a word to look for',
     L.readerSearchGo: 'Search',

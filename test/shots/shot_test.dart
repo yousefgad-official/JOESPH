@@ -37,6 +37,7 @@ import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:joesph/domain/models/book.dart';
 import 'package:joesph/data/repositories/memory_book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
+import 'package:joesph/features/documents/book_outline.dart';
 import 'package:joesph/features/documents/book_search_sheet.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';

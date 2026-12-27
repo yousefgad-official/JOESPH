@@ -287,6 +287,7 @@ class L {
   static const readerReadingMode = 'readerReadingMode';
   static const readerEnginePending = 'readerEnginePending';
   static const readerGoToPage = 'readerGoToPage';
+  static const pdfResetZoom = 'pdfResetZoom';
   static const readerSearch = 'readerSearch';
   static const readerSearchHint = 'readerSearchHint';
   static const readerSearchGo = 'readerSearchGo';

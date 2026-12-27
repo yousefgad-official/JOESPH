@@ -2,7 +2,12 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pdfx/pdfx.dart';
+
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:pdfrx/pdfrx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,72 +62,83 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
     final repository = ref.read(bookRepositoryProvider);
     setState(() => _adding = true);
     try {
-    for (final file in files) {
-      final path = file.path;
-      if (path == null) continue;
-      // The picker hands back a copy inside the app cache, and Android clears
-      // that cache whenever it likes. The book is copied into the app's own
-      // storage first, so it is still there next week.
-      final support = await getApplicationSupportDirectory();
-      final books = Directory('${support.path}/books');
-      if (!books.existsSync()) books.createSync(recursive: true);
-      final stored = File(
-        '${books.path}/book-${DateTime.now().microsecondsSinceEpoch}.pdf',
-      );
-      var sizeBytes = file.lengthSync() ?? 0;
-      try {
-        await File(path).copy(stored.path);
-        sizeBytes = stored.lengthSync();
-      } catch (_) {
-        // Without the copy the book would live in the cache and disappear, so
-        // it is not added at all: the user is told, instead of getting a book
-        // that looks fine and is gone tomorrow.
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(strings.t(L.bookCopyFailed))),
-          );
-        }
-        continue;
-      }
-      final storedPath = stored.path;
-
-      // The file itself answers three questions the library needs: how many
-      // pages it has, what its first page looks like, and whether it can be
-      // drawn at all. A file that cannot be opened is still added — the user
-      // picked it — but without a page count or a cover.
-      var pages = 0;
-      String? cover;
-      try {
-        final document = await PdfDocument.openFile(storedPath);
-        pages = document.pagesCount;
-        final page = await document.getPage(1);
-        final image = await page.render(
-          width: page.width * 0.35,
-          height: page.height * 0.35,
-          format: PdfPageImageFormat.png,
+      for (final file in files) {
+        final path = file.path;
+        if (path == null) continue;
+        // The picker hands back a copy inside the app cache, and Android clears
+        // that cache whenever it likes. The book is copied into the app's own
+        // storage first, so it is still there next week.
+        final support = await getApplicationSupportDirectory();
+        final books = Directory('${support.path}/books');
+        if (!books.existsSync()) books.createSync(recursive: true);
+        final stored = File(
+          '${books.path}/book-${DateTime.now().microsecondsSinceEpoch}.pdf',
         );
-        if (image != null) {
-          final directory = await getApplicationSupportDirectory();
-          final coverFile = File(
-            '${directory.path}/book-cover-'
-            '${DateTime.now().microsecondsSinceEpoch}.png',
-          );
-          await coverFile.writeAsBytes(image.bytes);
-          cover = coverFile.path;
+        var sizeBytes = file.lengthSync() ?? 0;
+        try {
+          await File(path).copy(stored.path);
+          sizeBytes = stored.lengthSync();
+        } catch (_) {
+          // Without the copy the book would live in the cache and disappear, so
+          // it is not added at all: the user is told, instead of getting a book
+          // that looks fine and is gone tomorrow.
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(strings.t(L.bookCopyFailed))),
+            );
+          }
+          continue;
         }
-        await page.close();
-        await document.close();
-      } catch (_) {
-        // Nothing to report here: the book is added without a page count and
-        // the row shows a letter instead of a cover.
-      }
-      await repository.addFromDevice(
-        path: storedPath,
-        title: file.name.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
-        sizeBytes: sizeBytes,
-        pages: pages,
-        coverPath: cover,
-      );
+        final storedPath = stored.path;
+
+        // The file itself answers three questions the library needs: how many
+        // pages it has, what its first page looks like, and whether it can be
+        // drawn at all. A file that cannot be opened is still added — the user
+        // picked it — but without a page count or a cover.
+        var pages = 0;
+        String? cover;
+        try {
+          final document = await PdfDocument.openFile(storedPath);
+          pages = document.pages.length;
+          final page = document.pages.first;
+          final image = await page.render(
+            width: (page.width * 0.35).round(),
+            height: (page.height * 0.35).round(),
+          );
+          if (image != null) {
+            // The engine hands back raw pixels, so the PNG is written here: the
+            // cover is a file on the device like the book itself.
+            final encoded = await _pngFromBgra(
+              image.pixels,
+              image.width,
+              image.height,
+            );
+            image.dispose();
+            if (encoded != null) {
+              final directory = await getApplicationSupportDirectory();
+              final coverFile = File(
+                '${directory.path}/book-cover-'
+                '${DateTime.now().microsecondsSinceEpoch}.png',
+              );
+              await coverFile.writeAsBytes(encoded);
+              cover = coverFile.path;
+            }
+          }
+          await document.dispose();
+        } catch (_) {
+          // Nothing to report here: the book is added without a page count and
+          // the row shows a letter instead of a cover.
+        }
+        await repository.addFromDevice(
+          path: storedPath,
+          title: file.name.replaceAll(
+            RegExp(r'\.pdf$', caseSensitive: false),
+            '',
+          ),
+          sizeBytes: sizeBytes,
+          pages: pages,
+          coverPath: cover,
+        );
       }
     } finally {
       if (mounted) setState(() => _adding = false);
@@ -186,9 +202,8 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
               children: [
                 Text(
                   strings.t(L.bookLibrarySource),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.colors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.textSecondary),
                 ),
                 addButton,
               ],
@@ -211,9 +226,8 @@ class _ReadingPageState extends ConsumerState<ReadingPage> {
                   const SizedBox(width: Space.s),
                   Text(
                     strings.t(L.bookAdding),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.colors.textSecondary,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: context.colors.textSecondary),
                   ),
                 ],
               ),
@@ -263,7 +277,10 @@ class _Summary extends StatelessWidget {
           Expanded(
             child: AppKeyValue(
               label: strings.t(L.bookFileMissing),
-              value: Numerals.count(books.length - onDevice, isArabic: isArabic),
+              value: Numerals.count(
+                books.length - onDevice,
+                isArabic: isArabic,
+              ),
             ),
           ),
         ],
@@ -304,7 +321,8 @@ class _BookRow extends ConsumerWidget {
             child: SizedBox(
               width: 52,
               height: 72,
-              child: book.coverPath != null && File(book.coverPath!).existsSync()
+              child:
+                  book.coverPath != null && File(book.coverPath!).existsSync()
                   // The first page as it is in the file: a real cover, made
                   // when the book was added.
                   ? Image.file(File(book.coverPath!), fit: BoxFit.cover)
@@ -384,8 +402,7 @@ class _BookRow extends ConsumerWidget {
                       ),
                     ],
                   ),
-                ]
-                else
+                ] else
                   Row(
                     children: [
                       Expanded(child: AppProgressBar(value: book.readFraction)),
@@ -418,4 +435,23 @@ String bookSize(int bytes) {
   // One decimal: the user is deciding what to keep on their device, so 10.8 MB
   // must not read as 11 MB.
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
+/// Encodes the engine's BGRA pixels as PNG, so a cover can be written to the
+/// device as a file.
+Future<Uint8List?> _pngFromBgra(Uint8List pixels, int width, int height) {
+  final completer = Completer<Uint8List?>();
+  ui.decodeImageFromPixels(pixels, width, height, ui.PixelFormat.bgra8888, (
+    image,
+  ) async {
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      completer.complete(data?.buffer.asUint8List());
+    } catch (_) {
+      image.dispose();
+      completer.complete(null);
+    }
+  });
+  return completer.future;
 }

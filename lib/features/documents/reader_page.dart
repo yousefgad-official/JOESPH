@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import 'book_outline.dart';
 import 'book_search_sheet.dart';
 
 import '../../core/documents/reading_positions.dart';
@@ -13,7 +14,6 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
-import '../../design/design.dart';
 import '../../domain/models/book.dart';
 
 /// The page counter and the small notes are the same ink at reduced strength.
@@ -140,29 +140,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   }
 
   Future<void> _loadOutline(PdfDocument document) async {
-    var items = const <ReaderOutlineEntry>[];
-    try {
-      final nodes = await document.loadOutline();
-      final collected = <ReaderOutlineEntry>[];
-      void walk(List<PdfOutlineNode> level, int depth) {
-        for (final node in level) {
-          final title = node.title.trim();
-          final page = node.dest?.pageNumber;
-          if (title.isNotEmpty && page != null && page > 0) {
-            collected.add(
-              ReaderOutlineEntry(title: title, page: page, depth: depth),
-            );
-          }
-          if (node.children.isNotEmpty) walk(node.children, depth + 1);
-        }
-      }
-
-      walk(nodes, 0);
-      items = collected;
-    } catch (_) {
-      // A damaged outline is not a damaged book: the drawer falls back to the
-      // page list, which always works.
-    }
+    final items = await loadOutline(document);
     if (!mounted) return;
     setState(() {
       _outline = items;
@@ -222,8 +200,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
 
     return Scaffold(
       backgroundColor: _readingMode ? const Color(0xFF14161B) : c.bg,
-      endDrawer: _OutlineDrawer(
-        book: widget.book,
+      endDrawer: BookOutlineDrawer(
         page: _page,
         pages: _pages,
         bookmarks: _bookmarks,
@@ -351,20 +328,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
       ),
     ),
   );
-}
-
-/// One line of the file's own outline, flattened for the drawer. Public so a
-/// capture can draw the drawer with a sample book.
-class ReaderOutlineEntry {
-  const ReaderOutlineEntry({
-    required this.title,
-    required this.page,
-    this.depth = 0,
-  });
-
-  final String title;
-  final int page;
-  final int depth;
 }
 
 class _TopBar extends StatelessWidget {
@@ -501,151 +464,6 @@ class _PageBar extends StatelessWidget {
           Text(Numerals.count(pages, isArabic: isArabic), style: label),
         ],
       ),
-    );
-  }
-}
-
-/// The contents drawer: the file's own outline when it has one, and the page
-/// list when it does not. A scanned book has no digital outline, so the drawer
-/// says that and keeps the page list, instead of showing an empty list.
-class _OutlineDrawer extends StatelessWidget {
-  const _OutlineDrawer({
-    required this.book,
-    required this.page,
-    required this.pages,
-    required this.bookmarks,
-    required this.outline,
-    required this.outlineDone,
-    required this.onPick,
-  });
-
-  final Book book;
-  final int page;
-  final int pages;
-  final Set<int> bookmarks;
-  final List<ReaderOutlineEntry> outline;
-  final bool outlineDone;
-  final ValueChanged<int> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.strings;
-    final c = context.colors;
-    return Drawer(
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.l),
-              child: Text(
-                strings.t(L.readerOutline),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            if (bookmarks.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: Space.l,
-                  end: Space.l,
-                  bottom: Space.xs,
-                ),
-                child: Text(
-                  strings.t(L.readerBookmarks),
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.l),
-                child: Wrap(
-                  spacing: Space.s,
-                  runSpacing: Space.xs,
-                  children: [
-                    for (final marked in (bookmarks.toList()..sort()))
-                      AppChip(
-                        label: Numerals.count(
-                          marked,
-                          isArabic: strings.isArabic,
-                        ),
-                        compact: true,
-                        selected: marked == page,
-                        onTap: () => onPick(marked),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Space.m),
-            ],
-            Expanded(child: _contents(context, strings, c)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _contents(BuildContext context, AppStrings strings, JoesphColors c) {
-    if (!outlineDone) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (outline.isNotEmpty) {
-      return ListView.builder(
-        itemCount: outline.length,
-        itemBuilder: (context, index) {
-          final item = outline[index];
-          final here = item.page == page;
-          return ListTile(
-            dense: true,
-            selected: here,
-            contentPadding: EdgeInsetsDirectional.only(
-              start: Space.l + Space.m * item.depth,
-              end: Space.l,
-            ),
-            title: Text(
-              item.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: here ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-            trailing: Text(
-              Numerals.count(item.page, isArabic: strings.isArabic),
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: c.textSecondary),
-            ),
-            onTap: () => onPick(item.page),
-          );
-        },
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.l),
-          child: Text(
-            strings.t(L.readerNoOutline),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: c.textSecondary),
-          ),
-        ),
-        const SizedBox(height: Space.m),
-        Expanded(
-          child: pages == 0
-              ? const SizedBox.shrink()
-              : ListView.builder(
-                  itemCount: pages,
-                  itemBuilder: (context, index) => ListTile(
-                    dense: true,
-                    selected: index + 1 == page,
-                    title: Text(
-                      Numerals.count(index + 1, isArabic: strings.isArabic),
-                    ),
-                    onTap: () => onPick(index + 1),
-                  ),
-                ),
-        ),
-      ],
     );
   }
 }

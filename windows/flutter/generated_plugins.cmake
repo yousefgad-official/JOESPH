@@ -10,7 +10,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   geolocator_windows
   local_auth_windows
   media_kit_libs_windows_video
-  pdfx
   printing
   url_launcher_windows
   share_plus

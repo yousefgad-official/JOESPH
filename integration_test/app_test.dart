@@ -14,14 +14,16 @@ import 'package:joesph/app/sections.dart';
 import 'package:joesph/core/l10n/app_strings.dart';
 import 'package:joesph/core/l10n/screens_strings.dart';
 import 'package:joesph/domain/models/media_item.dart';
+
 import 'sample_video.dart';
+
 import 'package:joesph/core/scanner/scan_pdf.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:joesph/design/design.dart';
 import 'package:joesph/features/common/page_scaffold.dart';
 import 'package:joesph/features/documents/pdf_reader_page.dart';
 import 'package:joesph/features/documents/scanner_page.dart';
-import 'package:pdfx/pdfx.dart';
+import 'package:pdfrx/pdfrx.dart';
 import 'package:joesph/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
 
@@ -248,10 +250,7 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
   // The app shell can also show a notification-permission banner with its own
   // settings shortcut. Count only controls inside the dashboard PageScaffold,
   // so this assertion tests the header, not another valid settings action.
-  final page = find.ancestor(
-    of: greeting,
-    matching: find.byType(PageScaffold),
-  );
+  final page = find.ancestor(of: greeting, matching: find.byType(PageScaffold));
   final settings = find.descendant(
     of: page,
     matching: find.byIcon(Icons.settings_outlined),
@@ -379,8 +378,11 @@ void main() {
     // No .first here: the settings list builds lazily, so the button is not in
     // the tree yet, and a .first finder throws instead of returning nothing.
     final backupButton = find.text('أنشئ نسخة احتياطية');
-    expect(await _scrollTo(tester, backupButton), isTrue,
-        reason: 'the settings list should reach the backup button');
+    expect(
+      await _scrollTo(tester, backupButton),
+      isTrue,
+      reason: 'the settings list should reach the backup button',
+    );
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-22-settings-backup');
@@ -408,8 +410,11 @@ void main() {
     final reachedPin = await _scrollTo(tester, setPinButton);
     await _settle(tester);
     await binding.takeScreenshot('android-23c-pin-row');
-    expect(reachedPin, isTrue,
-        reason: 'the settings list should reach the PIN row');
+    expect(
+      reachedPin,
+      isTrue,
+      reason: 'the settings list should reach the PIN row',
+    );
     await tester.tap(setPinButton);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '2580');
@@ -452,8 +457,9 @@ void main() {
     // The notes section writes this one later through the UI. The backup proof
     // needs a note of its own to lose and get back, and it runs before that
     // step, so it writes one here rather than assuming one exists.
-    if ((await noteRepository.watch().first)
-        .every((note) => note.title != noteTitle)) {
+    if ((await noteRepository.watch().first).every(
+      (note) => note.title != noteTitle,
+    )) {
       final now = DateTime.now();
       await noteRepository.save(
         Note(
@@ -500,8 +506,11 @@ void main() {
     await _ensureSettings(tester);
 
     final auditCard = find.text('سجل التغييرات');
-    expect(await _scrollTo(tester, auditCard), isTrue,
-        reason: 'the settings list should reach the audit log');
+    expect(
+      await _scrollTo(tester, auditCard),
+      isTrue,
+      reason: 'the settings list should reach the audit log',
+    );
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-26-audit-log');
@@ -512,8 +521,11 @@ void main() {
       (await settingsRepository.read()).copyWith(textScale: 1.45),
     );
     await tester.pumpAndSettle();
-    expect(await _scrollTo(tester, find.text('حجم الخط'), step: -300), isTrue,
-        reason: 'the settings list should reach the text size slider');
+    expect(
+      await _scrollTo(tester, find.text('حجم الخط'), step: -300),
+      isTrue,
+      reason: 'the settings list should reach the text size slider',
+    );
     await tester.pumpAndSettle();
     // The number beside the slider has to be the slider's own value.
     // Arabic-Indic, like every other number on an Arabic screen.
@@ -527,8 +539,11 @@ void main() {
 
     // The backup options: automatic schedule and the JSON door.
     final autoBackupRow = find.text('نسخة احتياطية تلقائية');
-    expect(await _scrollTo(tester, autoBackupRow), isTrue,
-        reason: 'the settings list should reach the automatic backup row');
+    expect(
+      await _scrollTo(tester, autoBackupRow),
+      isTrue,
+      reason: 'the settings list should reach the automatic backup row',
+    );
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-28-auto-backup');
@@ -722,7 +737,7 @@ void main() {
       await tester.tap(find.byTooltip('فتح').first);
       for (var i = 0; i < 60; i++) {
         await tester.pump(const Duration(milliseconds: 500));
-        if (find.byType(PdfViewPinch).evaluate().isNotEmpty) break;
+        if (find.byType(PdfViewer).evaluate().isNotEmpty) break;
       }
       await _settle(tester);
       await binding.takeScreenshot('android-32-pdf-reader');
@@ -871,11 +886,13 @@ void main() {
       sampleScanPage(),
     ], title: 'كتاب تجريبي');
     await bookFile.writeAsBytes(bookBytes, flush: true);
-    await container.read(bookRepositoryProvider).addFromDevice(
-      path: bookFile.path,
-      title: 'كتاب تجريبي',
-      sizeBytes: bookBytes.length,
-    );
+    await container
+        .read(bookRepositoryProvider)
+        .addFromDevice(
+          path: bookFile.path,
+          title: 'كتاب تجريبي',
+          sizeBytes: bookBytes.length,
+        );
     await _openSection(tester, AppSection.documents);
     expect(
       await _tapIfPresent(tester, 'القراءة'),
@@ -894,11 +911,11 @@ void main() {
     await tester.tap(find.text('كتاب تجريبي').first);
     for (var i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 500));
-      if (find.byType(PdfViewPinch).evaluate().isNotEmpty) break;
+      if (find.byType(PdfViewer).evaluate().isNotEmpty) break;
     }
     await _settle(tester);
     expect(
-      find.byType(PdfViewPinch),
+      find.byType(PdfViewer),
       findsWidgets,
       reason: 'the book page has to render inside the reader',
     );
@@ -921,11 +938,13 @@ void main() {
 
     // The scanner: a page in the list, the corner screen over it, and the
     // straightened page that comes back.
-    tester.state<NavigatorState>(find.byType(Navigator).first).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ScannerPage(initialPages: [sampleScanPage()]),
-      ),
-    );
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => ScannerPage(initialPages: [sampleScanPage()]),
+          ),
+        );
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-29-scanner');
@@ -1015,10 +1034,7 @@ void main() {
     final AppSettings before = await container
         .read(settingsRepositoryProvider)
         .read();
-    for (final ThemeMode mode in <ThemeMode>[
-      ThemeMode.light,
-      ThemeMode.dark,
-    ]) {
+    for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       await container
           .read(settingsRepositoryProvider)
           .write(before.copyWith(themeMode: mode, textScale: 1));
@@ -1049,9 +1065,7 @@ void main() {
         }
         await tester.pumpAndSettle();
         await _settle(tester);
-        await binding.takeScreenshot(
-          'android-40-${mode.name}-${section.name}',
-        );
+        await binding.takeScreenshot('android-40-${mode.name}-${section.name}');
       }
     }
     await container.read(settingsRepositoryProvider).write(before);
@@ -1092,7 +1106,8 @@ void main() {
     expect(
       _skipped,
       _expectedSkips,
-      reason: 'a step the run used to take no longer finds its control: '
+      reason:
+          'a step the run used to take no longer finds its control: '
           '${_skippedLabels.join(' | ')}',
     );
   });
