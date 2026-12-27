@@ -549,12 +549,54 @@ final selectedDayProvider = NotifierProvider<SelectedDayNotifier, DateTime>(
   SelectedDayNotifier.new,
 );
 
+/// What the calendar shows for the month: the events the user entered, and the
+/// reminders that belong to other sections.
+///
+/// The owner's rule is that every reminder in the app shows in the app's
+/// calendar on its own date and time, with one source of truth. A task is not
+/// copied into the events table: it is projected here, from the task itself, so
+/// editing or deleting the task moves or removes its row with nothing to keep
+/// in step, and nothing is ever listed twice.
 final monthEventsProvider = StreamProvider<List<CalendarEvent>>((ref) {
   final month = ref.watch(calendarMonthProvider);
+  final end = DateTime(month.year, month.month + 1);
+  final tasks = ref.watch(boardTasksProvider).value ?? const <TaskItem>[];
   return ref
       .watch(eventRepositoryProvider)
-      .watchRange(month, DateTime(month.year, month.month + 1));
+      .watchRange(month, end)
+      .map((events) => mergeCalendarReminders(events, tasks, month, end));
 });
+
+/// The events plus one row per open task due inside the range, in time order.
+///
+/// A task row carries the task's own id behind `task:`, so a screen that opens
+/// a row can tell where it came from instead of looking for an event that does
+/// not exist.
+List<CalendarEvent> mergeCalendarReminders(
+  List<CalendarEvent> events,
+  List<TaskItem> tasks,
+  DateTime from,
+  DateTime to,
+) {
+  return <CalendarEvent>[
+    ...events,
+    for (final task in tasks)
+      if (!task.isDone && task.dueAt != null)
+        if (!task.dueAt!.isBefore(from) && task.dueAt!.isBefore(to))
+          CalendarEvent(
+            id: '$taskReminderPrefix${task.id}',
+            title: task.title,
+            startsAt: task.dueAt!,
+            endsAt: task.dueAt!.add(const Duration(minutes: 30)),
+            createdAt: task.dueAt!,
+            updatedAt: task.dueAt!,
+          ),
+  ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+}
+
+/// The mark a calendar row carries when it came from a task rather than from
+/// an event the user entered.
+const String taskReminderPrefix = 'task:';
 
 class CalendarViewNotifier extends Notifier<CalendarViewMode> {
   @override

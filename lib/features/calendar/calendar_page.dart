@@ -11,6 +11,8 @@ import '../../core/theme/tokens.dart';
 import '../../design/app_button.dart';
 import '../../design/app_card.dart';
 import '../../design/app_list_tile.dart';
+import '../../domain/models/task_item.dart';
+import '../tasks/task_editor_page.dart';
 import '../../design/app_scaffold.dart';
 import '../../design/app_states.dart';
 import '../../domain/models/calendar_event.dart';
@@ -23,6 +25,17 @@ class CalendarPage extends ConsumerWidget {
 
   final VoidCallback? onOpenMore;
 
+  /// The task a projected calendar row stands for, or null when the task has
+  /// gone since the row was built.
+  TaskItem? _taskOf(CalendarEvent row, WidgetRef ref) {
+    final id = row.id.substring(taskReminderPrefix.length);
+    final tasks = ref.read(boardTasksProvider).value ?? const <TaskItem>[];
+    for (final task in tasks) {
+      if (task.id == id) return task;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = context.strings;
@@ -34,7 +47,8 @@ class CalendarPage extends ConsumerWidget {
     final now = ref.watch(todayProvider);
     final month = ref.watch(calendarMonthProvider);
     final selected = ref.watch(selectedDayProvider);
-    final monthEvents = ref.watch(monthEventsProvider).value ?? const <CalendarEvent>[];
+    final monthEvents =
+        ref.watch(monthEventsProvider).value ?? const <CalendarEvent>[];
 
     final dayEvents = monthEvents.where((e) => e.isOn(selected)).toList()
       ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
@@ -125,9 +139,14 @@ class CalendarPage extends ConsumerWidget {
                   _EventRow(
                     event: dayEvents[i],
                     index: i,
+                    // A row that came from a task opens the task, not an event
+                    // that does not exist under that id.
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => EventEditorPage(event: dayEvents[i]),
+                        builder: (_) =>
+                            dayEvents[i].id.startsWith(taskReminderPrefix)
+                            ? TaskEditorPage(task: _taskOf(dayEvents[i], ref))
+                            : EventEditorPage(event: dayEvents[i]),
                       ),
                     ),
                   ),
@@ -149,9 +168,7 @@ class CalendarPage extends ConsumerWidget {
 
   void _openEditor(BuildContext context, DateTime day) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => EventEditorPage(initialDay: day),
-      ),
+      MaterialPageRoute<void>(builder: (_) => EventEditorPage(initialDay: day)),
     );
   }
 }
@@ -195,18 +212,15 @@ class _MonthCard extends StatelessWidget {
     ];
 
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(
-        Space.m,
-        Space.m,
-        Space.m,
-        Space.l,
-      ),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.l),
       child: Column(
         children: [
           Row(
             children: [
               AppIconButton(
-                icon: rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+                icon: rtl
+                    ? Icons.chevron_right_rounded
+                    : Icons.chevron_left_rounded,
                 tone: AppIconButtonTone.plain,
                 tooltip: Dates.monthShort(
                   DateTime(month.year, month.month - 1),
@@ -225,7 +239,9 @@ class _MonthCard extends StatelessWidget {
                 ),
               ),
               AppIconButton(
-                icon: rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                icon: rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
                 tone: AppIconButtonTone.plain,
                 tooltip: Dates.monthShort(
                   DateTime(month.year, month.month + 1),
@@ -300,7 +316,9 @@ class _DayCell extends StatelessWidget {
 
     final inMonth = day.month == month.month && day.year == month.year;
     final isToday =
-        day.year == today.year && day.month == today.month && day.day == today.day;
+        day.year == today.year &&
+        day.month == today.month &&
+        day.day == today.day;
     final isSelected =
         day.year == selected.year &&
         day.month == selected.month &&

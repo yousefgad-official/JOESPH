@@ -618,6 +618,28 @@ void main() {
     await tester.pumpAndSettle();
     await _settle(tester);
     await binding.takeScreenshot('android-09-tasks');
+    // A reminder that was set in another section has to show in the calendar,
+    // at its own time: the task just created is given a due moment, and the
+    // calendar is asked for that day.
+    final reminders = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    final taskRepository = reminders.read(taskRepositoryProvider);
+    final createdTask = (await taskRepository.watchEverything().first)
+        .firstWhere(
+          (task) => task.title == 'مراجعة الحسابات',
+          orElse: () =>
+              throw StateError('the task the test wrote is not stored'),
+        );
+    await taskRepository.save(
+      createdTask.copyWith(
+        dueAt: DateTime.now().add(const Duration(hours: 2)),
+        updatedAt: DateTime.now(),
+      ),
+    );
+    await _openSection(tester, AppSection.calendar);
+    await _settle(tester);
+    await binding.takeScreenshot('android-09a-calendar-reminder');
 
     // Calendar: one event through the UI.
     await _openSection(tester, AppSection.calendar);
