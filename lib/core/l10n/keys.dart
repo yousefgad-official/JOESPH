@@ -191,6 +191,10 @@ class L {
   static const noteTitle = 'noteTitle';
   static const noteBody = 'noteBody';
   static const words = 'words';
+  static const listView = 'listView';
+  static const gridView = 'gridView';
+  static const noteColor = 'noteColor';
+  static const noteColorNone = 'noteColorNone';
   static const noteToTask = 'noteToTask';
   static const noteToTaskDone = 'noteToTaskDone';
   static const characters = 'characters';

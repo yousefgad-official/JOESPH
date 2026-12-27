@@ -2768,6 +2768,17 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _colorHexMeta = const VerificationMeta(
+    'colorHex',
+  );
+  @override
+  late final GeneratedColumn<String> colorHex = GeneratedColumn<String>(
+    'color_hex',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _bodyDeltaMeta = const VerificationMeta(
     'bodyDelta',
   );
@@ -2874,6 +2885,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     id,
     title,
     body,
+    colorHex,
     bodyDelta,
     folderId,
     pinned,
@@ -2910,6 +2922,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
       context.handle(
         _bodyMeta,
         body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('color_hex')) {
+      context.handle(
+        _colorHexMeta,
+        colorHex.isAcceptableOrUnknown(data['color_hex']!, _colorHexMeta),
       );
     }
     if (data.containsKey('body_delta')) {
@@ -2985,6 +3003,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      colorHex: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_hex'],
+      ),
       bodyDelta: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}body_delta'],
@@ -3031,6 +3053,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   final String title;
   final String body;
 
+  /// The note's own colour, as a hex string. Empty means the page's own.
+  final String? colorHex;
+
   /// The rich text, as a Quill delta in JSON. [body] stays the plain text of
   /// the same note, so search, previews and the spreadsheet export keep
   /// working on words and never on markup.
@@ -3046,6 +3071,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     required this.id,
     required this.title,
     required this.body,
+    this.colorHex,
     this.bodyDelta,
     this.folderId,
     required this.pinned,
@@ -3061,6 +3087,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
+    if (!nullToAbsent || colorHex != null) {
+      map['color_hex'] = Variable<String>(colorHex);
+    }
     if (!nullToAbsent || bodyDelta != null) {
       map['body_delta'] = Variable<String>(bodyDelta);
     }
@@ -3083,6 +3112,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: Value(id),
       title: Value(title),
       body: Value(body),
+      colorHex: colorHex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorHex),
       bodyDelta: bodyDelta == null && nullToAbsent
           ? const Value.absent()
           : Value(bodyDelta),
@@ -3109,6 +3141,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
+      colorHex: serializer.fromJson<String?>(json['colorHex']),
       bodyDelta: serializer.fromJson<String?>(json['bodyDelta']),
       folderId: serializer.fromJson<String?>(json['folderId']),
       pinned: serializer.fromJson<bool>(json['pinned']),
@@ -3126,6 +3159,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
+      'colorHex': serializer.toJson<String?>(colorHex),
       'bodyDelta': serializer.toJson<String?>(bodyDelta),
       'folderId': serializer.toJson<String?>(folderId),
       'pinned': serializer.toJson<bool>(pinned),
@@ -3141,6 +3175,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     String? id,
     String? title,
     String? body,
+    Value<String?> colorHex = const Value.absent(),
     Value<String?> bodyDelta = const Value.absent(),
     Value<String?> folderId = const Value.absent(),
     bool? pinned,
@@ -3153,6 +3188,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id: id ?? this.id,
     title: title ?? this.title,
     body: body ?? this.body,
+    colorHex: colorHex.present ? colorHex.value : this.colorHex,
     bodyDelta: bodyDelta.present ? bodyDelta.value : this.bodyDelta,
     folderId: folderId.present ? folderId.value : this.folderId,
     pinned: pinned ?? this.pinned,
@@ -3167,6 +3203,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
+      colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
       bodyDelta: data.bodyDelta.present ? data.bodyDelta.value : this.bodyDelta,
       folderId: data.folderId.present ? data.folderId.value : this.folderId,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
@@ -3184,6 +3221,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
           ..write('pinned: $pinned, ')
@@ -3201,6 +3239,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id,
     title,
     body,
+    colorHex,
     bodyDelta,
     folderId,
     pinned,
@@ -3217,6 +3256,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           other.id == this.id &&
           other.title == this.title &&
           other.body == this.body &&
+          other.colorHex == this.colorHex &&
           other.bodyDelta == this.bodyDelta &&
           other.folderId == this.folderId &&
           other.pinned == this.pinned &&
@@ -3231,6 +3271,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   final Value<String> id;
   final Value<String> title;
   final Value<String> body;
+  final Value<String?> colorHex;
   final Value<String?> bodyDelta;
   final Value<String?> folderId;
   final Value<bool> pinned;
@@ -3244,6 +3285,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
     this.pinned = const Value.absent(),
@@ -3258,6 +3300,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     required String id,
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
     this.pinned = const Value.absent(),
@@ -3274,6 +3317,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? body,
+    Expression<String>? colorHex,
     Expression<String>? bodyDelta,
     Expression<String>? folderId,
     Expression<bool>? pinned,
@@ -3288,6 +3332,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (body != null) 'body': body,
+      if (colorHex != null) 'color_hex': colorHex,
       if (bodyDelta != null) 'body_delta': bodyDelta,
       if (folderId != null) 'folder_id': folderId,
       if (pinned != null) 'pinned': pinned,
@@ -3304,6 +3349,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Value<String>? id,
     Value<String>? title,
     Value<String>? body,
+    Value<String?>? colorHex,
     Value<String?>? bodyDelta,
     Value<String?>? folderId,
     Value<bool>? pinned,
@@ -3318,6 +3364,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       id: id ?? this.id,
       title: title ?? this.title,
       body: body ?? this.body,
+      colorHex: colorHex ?? this.colorHex,
       bodyDelta: bodyDelta ?? this.bodyDelta,
       folderId: folderId ?? this.folderId,
       pinned: pinned ?? this.pinned,
@@ -3341,6 +3388,9 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
+    }
+    if (colorHex.present) {
+      map['color_hex'] = Variable<String>(colorHex.value);
     }
     if (bodyDelta.present) {
       map['body_delta'] = Variable<String>(bodyDelta.value);
@@ -3378,6 +3428,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
           ..write('pinned: $pinned, ')
@@ -17705,6 +17756,7 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   required String id,
   Value<String> title,
   Value<String> body,
+  Value<String?> colorHex,
   Value<String?> bodyDelta,
   Value<String?> folderId,
   Value<bool> pinned,
@@ -17719,6 +17771,7 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<String> id,
   Value<String> title,
   Value<String> body,
+  Value<String?> colorHex,
   Value<String?> bodyDelta,
   Value<String?> folderId,
   Value<bool> pinned,
@@ -17828,6 +17881,11 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<String> get body => $composableBuilder(
     column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorHex => $composableBuilder(
+    column: $table.colorHex,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17989,6 +18047,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get colorHex => $composableBuilder(
+    column: $table.colorHex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get bodyDelta => $composableBuilder(
     column: $table.bodyDelta,
     builder: (column) => ColumnOrderings(column),
@@ -18065,6 +18128,9 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get colorHex =>
+      $composableBuilder(column: $table.colorHex, builder: (column) => column);
 
   GeneratedColumn<String> get bodyDelta =>
       $composableBuilder(column: $table.bodyDelta, builder: (column) => column);
@@ -18222,6 +18288,7 @@ class $$NotesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
@@ -18235,6 +18302,7 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                colorHex: colorHex,
                 bodyDelta: bodyDelta,
                 folderId: folderId,
                 pinned: pinned,
@@ -18250,6 +18318,7 @@ class $$NotesTableTableManager
                 required String id,
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
@@ -18263,6 +18332,7 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                colorHex: colorHex,
                 bodyDelta: bodyDelta,
                 folderId: folderId,
                 pinned: pinned,

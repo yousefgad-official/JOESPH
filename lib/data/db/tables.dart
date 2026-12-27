@@ -111,6 +111,8 @@ class Notes extends Table {
   TextColumn get id => text()();
   TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get body => text().withDefault(const Constant(''))();
+  /// The note's own colour, as a hex string. Empty means the page's own.
+  TextColumn get colorHex => text().nullable()();
   /// The rich text, as a Quill delta in JSON. [body] stays the plain text of
   /// the same note, so search, previews and the spreadsheet export keep
   /// working on words and never on markup.

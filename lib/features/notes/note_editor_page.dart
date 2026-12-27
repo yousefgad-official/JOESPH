@@ -51,6 +51,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   late DateTime _createdAt;
   String? _folderId;
   late List<String> _tags;
+  String? _colorHex;
 
   /// Set the moment the note is deleted for good. The editor autosaves on a
   /// debounce, and that save is an upsert: without this, a write that lands
@@ -87,6 +88,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _createdAt = note?.createdAt ?? DateTime.now();
     _folderId = note?.folderId ?? widget.initialFolderId;
     _tags = List<String>.from(note?.tags ?? const <String>[]);
+    _colorHex = note?.colorHex;
 
     _titleController.addListener(_scheduleSave);
     _quill.addListener(_documentChanged);
@@ -156,6 +158,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             bodyDelta: jsonEncode(_quill.document.toDelta().toJson()),
             folderId: _folderId,
             tags: _tags,
+            colorHex: _colorHex,
             pinned: _pinned,
             favorite: _favorite,
             archived: _archived,
@@ -415,6 +418,16 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                         icon: const Icon(Icons.playlist_add_check, size: 18),
                         label: Text(strings.t(L.noteToTask)),
                       ),
+                    ),
+                    const SizedBox(height: Space.s),
+                    _ColorRow(
+                      selected: _colorHex,
+                      label: strings.t(L.noteColor),
+                      noneLabel: strings.t(L.noteColorNone),
+                      onPick: (hex) {
+                        setState(() => _colorHex = hex);
+                        _save();
+                      },
                     ),
                     const SizedBox(height: Space.m),
                     // What is already on the note, above the actions that add
@@ -968,6 +981,111 @@ class _FormatBar extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: on ? context.colors.brand : context.colors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The colours a note can take, as a row of dots the user taps.
+class _ColorRow extends StatelessWidget {
+  const _ColorRow({
+    required this.selected,
+    required this.label,
+    required this.noneLabel,
+    required this.onPick,
+  });
+
+  final String? selected;
+  final String label;
+  final String noneLabel;
+  final ValueChanged<String?> onPick;
+
+  static const colors = <String>[
+    '#F2C94C',
+    '#6FCF97',
+    '#56CCF2',
+    '#BB6BD9',
+    '#F2994A',
+    '#EB5757',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _dot(
+                  context,
+                  hex: null,
+                  tooltip: noneLabel,
+                  onTap: () => onPick(null),
+                ),
+                for (final hex in colors)
+                  _dot(
+                    context,
+                    hex: hex,
+                    tooltip: hex,
+                    onTap: () => onPick(hex),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dot(
+    BuildContext context, {
+    required String? hex,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    final isSelected = (selected ?? '') == (hex ?? '');
+    final value = hex == null
+        ? Theme.of(context).colorScheme.surface
+        : Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: Space.xs),
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: value,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).dividerColor,
+                width: isSelected ? 2.5 : 1,
+              ),
+            ),
+            child: hex == null
+                ? Icon(
+                    Icons.format_color_reset,
+                    size: 14,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  )
+                : null,
           ),
         ),
       ),

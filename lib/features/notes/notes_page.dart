@@ -52,6 +52,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
     final query = ref.watch(notesQueryProvider);
     final notesAsync = ref.watch(notesProvider);
     final folders = ref.watch(foldersProvider).value ?? const <Folder>[];
+    final tags = ref.watch(noteTagsProvider).value ?? const <String>[];
     final locale = strings.locale.languageCode;
 
     final body = Column(
@@ -80,6 +81,30 @@ class NotesPageState extends ConsumerState<NotesPage> {
                   ),
           ),
         ),
+        const SizedBox(height: Space.xs),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: [
+              ButtonSegment<bool>(
+                value: false,
+                icon: const Icon(Icons.view_list, size: 18),
+                tooltip: strings.t('listView'),
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                icon: const Icon(Icons.grid_view, size: 18),
+                tooltip: strings.t('gridView'),
+              ),
+            ],
+            selected: {query.grid},
+            onSelectionChanged: (value) => ref
+                .read(notesQueryProvider.notifier)
+                .set(query.copyWith(grid: value.first)),
+          ),
+        ),
         const SizedBox(height: Space.s),
         // One line of equal chips: the owner's rule for every filter group in
         // the app, and the reason a long label no longer makes its chip wider
@@ -96,6 +121,28 @@ class NotesPageState extends ConsumerState<NotesPage> {
               ),
           ],
         ),
+        // The tags the notes actually carry, so the row never offers an empty
+        // filter. Tapping the chosen one again clears it.
+        if (tags.isNotEmpty) ...[
+          const SizedBox(height: Space.s),
+          EqualRow(
+            scrollIfNeeded: true,
+            children: [
+              for (final tag in tags.take(12))
+                EqualChip(
+                  label: tag,
+                  selected: query.tag == tag,
+                  onTap: () => ref
+                      .read(notesQueryProvider.notifier)
+                      .set(
+                        query.tag == tag
+                            ? query.copyWith(clearTag: true)
+                            : query.copyWith(tag: tag),
+                      ),
+                ),
+            ],
+          ),
+        ],
         if (folders.isNotEmpty) ...[
           const SizedBox(height: Space.s),
           Wrap(
@@ -138,6 +185,27 @@ class NotesPageState extends ConsumerState<NotesPage> {
                   onAction: widget.embedded ? null : addNote,
                 );
               }
+              if (query.grid) {
+                return GridView.builder(
+                  padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: Space.s,
+                    crossAxisSpacing: Space.s,
+                    childAspectRatio: 0.85,
+                  ),
+                  itemCount: notes.length,
+                  itemBuilder: (context, index) => _NoteCard(
+                    note: notes[index],
+                    locale: locale,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => NoteEditorPage(note: notes[index]),
+                      ),
+                    ),
+                  ),
+                );
+              }
               return ListView.separated(
                 padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
                 itemCount: notes.length,
@@ -146,6 +214,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
                   final note = notes[index];
                   return SectionCard(
                     padding: const EdgeInsets.all(Space.m),
+                    tint: noteColor(context, note.colorHex),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => NoteEditorPage(note: note),
@@ -324,4 +393,95 @@ Future<Folder?> promptForFolder(
   );
   await ref.read(noteRepositoryProvider).saveFolder(folder);
   return folder;
+}
+
+/// The colour the user gave a note, or nothing when they gave it none.
+Color? noteColor(BuildContext context, String? hex) {
+  if (hex == null || hex.isEmpty) return null;
+  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+  if (value == null) return null;
+  final base = Color(0xFF000000 | value);
+  // A tint, not a paint: the note's words stay the page's own colour, and the
+  // card reads as coloured without shouting.
+  return Color.alphaBlend(
+    base.withValues(alpha: 0.18),
+    Theme.of(context).colorScheme.surface,
+  );
+}
+
+/// One note as a square card, for the grid the user can switch to.
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({
+    required this.note,
+    required this.locale,
+    required this.onTap,
+  });
+
+  final Note note;
+  final String locale;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = context.strings;
+    return SectionCard(
+      padding: const EdgeInsets.all(Space.m),
+      onTap: onTap,
+      tint: noteColor(context, note.colorHex),
+      expand: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (note.pinned)
+                Icon(
+                  Icons.push_pin,
+                  size: 13,
+                  color: theme.colorScheme.secondary,
+                ),
+              Expanded(
+                child: Text(
+                  note.title.isEmpty ? strings.t('newNote') : note.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: Text(
+              note.preview,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  Dates.dayMonth(note.updatedAt, locale),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (note.favorite)
+                Icon(Icons.star, size: 13, color: theme.colorScheme.secondary),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

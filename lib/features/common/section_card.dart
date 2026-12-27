@@ -12,6 +12,7 @@ class SectionCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(Space.l),
     this.onTap,
     this.expand = false,
+    this.tint,
   });
 
   final String? title;
@@ -19,6 +20,9 @@ class SectionCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
+
+  /// A colour the card takes on, for a note that the user gave one.
+  final Color? tint;
 
   /// Give the child the card's remaining height instead of its natural height.
   ///
@@ -53,6 +57,7 @@ class SectionCard extends StatelessWidget {
     );
 
     return Card(
+      color: tint,
       child: onTap == null
           ? content
           : InkWell(

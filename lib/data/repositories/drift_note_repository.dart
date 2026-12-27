@@ -16,6 +16,7 @@ class DriftNoteRepository implements NoteRepository {
     NoteView view = NoteView.active,
     String? folderId,
     String? query,
+    String? tag,
   }) {
     final select = _db.select(_db.notes);
     switch (view) {
@@ -38,10 +39,20 @@ class DriftNoteRepository implements NoteRepository {
     if (trimmed != null && trimmed.isNotEmpty) {
       final pattern = '%${trimmed.toLowerCase()}%';
       select.where(
-        (t) =>
-            t.title.lower().like(pattern) |
-            t.body.lower().like(pattern),
+        (t) => t.title.lower().like(pattern) | t.body.lower().like(pattern),
       );
+    }
+    final wantedTag = tag?.trim();
+    if (wantedTag != null && wantedTag.isNotEmpty) {
+      // The tag lives in its own table: the notes carrying it are the ones
+      // whose id appears in the join, which keeps one query for the list.
+      final tagIds = _db.selectOnly(_db.tags)
+        ..addColumns([_db.tags.id])
+        ..where(_db.tags.name.equals(wantedTag));
+      final tagged = _db.selectOnly(_db.noteTags)
+        ..addColumns([_db.noteTags.noteId])
+        ..where(_db.noteTags.tagId.isInQuery(tagIds));
+      select.where((t) => t.id.isInQuery(tagged));
     }
     select.orderBy([
       (t) => OrderingTerm.desc(t.pinned),
@@ -72,6 +83,7 @@ class DriftNoteRepository implements NoteRepository {
             title: row.title,
             body: row.body,
             bodyDelta: row.bodyDelta,
+            colorHex: row.colorHex,
             folderId: row.folderId,
             tags: byNote[row.id] ?? const [],
             pinned: row.pinned,
@@ -108,6 +120,7 @@ class DriftNoteRepository implements NoteRepository {
               title: Value(note.title),
               body: Value(note.body),
               bodyDelta: Value(note.bodyDelta),
+              colorHex: Value(note.colorHex),
               folderId: Value(note.folderId),
               pinned: Value(note.pinned),
               favorite: Value(note.favorite),
@@ -163,11 +176,13 @@ class DriftNoteRepository implements NoteRepository {
     await (_db.delete(_db.noteTags)..where((t) => t.noteId.equals(id))).go();
     // A deleted note takes its files' rows with it: a row without a note is a
     // file nothing can ever show or remove.
-    await (_db.delete(_db.noteAttachments)..where((t) => t.noteId.equals(id)))
-        .go();
+    await (_db.delete(
+      _db.noteAttachments,
+    )..where((t) => t.noteId.equals(id))).go();
     // Its links go with it, for the same reason its files do.
-    await (_db.delete(_db.noteTaskLinks)..where((t) => t.noteId.equals(id)))
-        .go();
+    await (_db.delete(
+      _db.noteTaskLinks,
+    )..where((t) => t.noteId.equals(id))).go();
     await (_db.delete(_db.notes)..where((t) => t.id.equals(id))).go();
   }
 
@@ -210,9 +225,7 @@ class DriftNoteRepository implements NoteRepository {
   Stream<List<String>> watchTaskIds(String noteId) {
     final select = _db.select(_db.noteTaskLinks)
       ..where((t) => t.noteId.equals(noteId));
-    return select.watch().map(
-      (rows) => rows.map((row) => row.taskId).toList(),
-    );
+    return select.watch().map((rows) => rows.map((row) => row.taskId).toList());
   }
 
   @override
@@ -230,10 +243,9 @@ class DriftNoteRepository implements NoteRepository {
 
   @override
   Future<void> unlinkTask(String noteId, String taskId) async {
-    await (_db.delete(_db.noteTaskLinks)..where(
-          (t) => t.noteId.equals(noteId) & t.taskId.equals(taskId),
-        ))
-        .go();
+    await (_db.delete(
+      _db.noteTaskLinks,
+    )..where((t) => t.noteId.equals(noteId) & t.taskId.equals(taskId))).go();
   }
 
   @override
@@ -305,7 +317,9 @@ class DriftNoteRepository implements NoteRepository {
       if (trimmed.isNotEmpty) cleaned.add(trimmed);
     }
 
-    await (_db.delete(_db.noteTags)..where((t) => t.noteId.equals(noteId))).go();
+    await (_db.delete(
+      _db.noteTags,
+    )..where((t) => t.noteId.equals(noteId))).go();
     if (cleaned.isEmpty) return;
 
     final existing = await _db.select(_db.tags).get();

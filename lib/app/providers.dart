@@ -393,23 +393,35 @@ class NotesQuery {
   const NotesQuery({
     this.view = NoteView.active,
     this.folderId,
+    this.tag,
     this.search = '',
+    this.grid = false,
   });
 
   final NoteView view;
   final String? folderId;
+  final String? tag;
   final String search;
+
+  /// Grid of cards or a list of rows. The user's own choice, kept with the
+  /// rest of the notes query so it survives a trip to another tab.
+  final bool grid;
 
   NotesQuery copyWith({
     NoteView? view,
     String? folderId,
     bool clearFolder = false,
+    String? tag,
+    bool clearTag = false,
     String? search,
+    bool? grid,
   }) {
     return NotesQuery(
       view: view ?? this.view,
       folderId: clearFolder ? null : (folderId ?? this.folderId),
+      tag: clearTag ? null : (tag ?? this.tag),
       search: search ?? this.search,
+      grid: grid ?? this.grid,
     );
   }
 
@@ -418,10 +430,12 @@ class NotesQuery {
       other is NotesQuery &&
       other.view == view &&
       other.folderId == folderId &&
-      other.search == search;
+      other.tag == tag &&
+      other.search == search &&
+      other.grid == grid;
 
   @override
-  int get hashCode => Object.hash(view, folderId, search);
+  int get hashCode => Object.hash(view, folderId, tag, search, grid);
 }
 
 class NotesQueryNotifier extends Notifier<NotesQuery> {
@@ -439,7 +453,12 @@ final notesProvider = StreamProvider<List<Note>>((ref) {
   final query = ref.watch(notesQueryProvider);
   return ref
       .watch(noteRepositoryProvider)
-      .watch(view: query.view, folderId: query.folderId, query: query.search);
+      .watch(
+        view: query.view,
+        folderId: query.folderId,
+        query: query.search,
+        tag: query.tag,
+      );
 });
 
 final foldersProvider = StreamProvider<List<Folder>>(

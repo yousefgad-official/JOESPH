@@ -19,6 +19,7 @@ class Note {
     required this.title,
     required this.body,
     this.bodyDelta,
+    this.colorHex,
     this.folderId,
     this.tags = const <String>[],
     this.pinned = false,
@@ -36,6 +37,9 @@ class Note {
   /// The same note as a rich-text delta, when it has been written in the
   /// editor that way. Absent on notes written before the editor was rich.
   final String? bodyDelta;
+
+  /// The note's own colour, as `#RRGGBB`, or null for the page's own.
+  final String? colorHex;
   final String? folderId;
   final List<String> tags;
   final bool pinned;
@@ -61,6 +65,8 @@ class Note {
     String? title,
     String? body,
     String? bodyDelta,
+    String? colorHex,
+    bool clearColor = false,
     String? folderId,
     bool clearFolder = false,
     List<String>? tags,
@@ -76,6 +82,7 @@ class Note {
       title: title ?? this.title,
       body: body ?? this.body,
       bodyDelta: bodyDelta ?? this.bodyDelta,
+      colorHex: clearColor ? null : (colorHex ?? this.colorHex),
       folderId: clearFolder ? null : (folderId ?? this.folderId),
       tags: tags ?? this.tags,
       pinned: pinned ?? this.pinned,

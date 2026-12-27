@@ -8,6 +8,7 @@ abstract class NoteRepository {
     NoteView view = NoteView.active,
     String? folderId,
     String? query,
+    String? tag,
   });
 
   Future<Note?> findById(String id);
