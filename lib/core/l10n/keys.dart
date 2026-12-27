@@ -195,6 +195,8 @@ class L {
   static const addReminder = 'addReminder';
   static const change = 'change';
   static const remove = 'remove';
+  static const exportMarkdown = 'exportMarkdown';
+  static const exportText = 'exportText';
   static const findReplace = 'findReplace';
   static const find = 'find';
   static const replace = 'replace';

@@ -6,6 +6,8 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
@@ -22,6 +24,7 @@ import '../../domain/models/task_item.dart';
 import '../../domain/models/note_attachment.dart';
 import '../common/dialog_utils.dart';
 import '../common/toast.dart';
+import 'note_export.dart';
 import 'notes_page.dart';
 
 /// The note editor autosaves half a second after typing stops, and again when
@@ -69,6 +72,67 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   bool _saved = false;
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
+
+  /// Writes the note as a file and hands it to the share sheet, so the user
+  /// keeps it, prints it or sends it without the app being involved.
+  Future<void> _export(NoteExportFormat format) async {
+    final strings = context.strings;
+    await _save();
+    final note = Note(
+      id: _id,
+      title: _titleController.text.trim(),
+      body: _bodyController.text.trim(),
+      bodyDelta: jsonEncode(_quill.document.toDelta().toJson()),
+      colorHex: _colorHex,
+      reminderAt: _reminderAt,
+      folderId: _folderId,
+      tags: _tags,
+      pinned: _pinned,
+      favorite: _favorite,
+      archived: _archived,
+      createdAt: _createdAt,
+      updatedAt: DateTime.now(),
+    );
+    final name = _fileName(note);
+    try {
+      final directory = await getApplicationDocumentsDirectory();
+      final File file;
+      switch (format) {
+        case NoteExportFormat.text:
+          file = File('${directory.path}/$name.txt');
+          await file.writeAsString(NoteExport.toText(note), flush: true);
+        case NoteExportFormat.markdown:
+          file = File('${directory.path}/$name.md');
+          await file.writeAsString(NoteExport.toMarkdown(note), flush: true);
+        case NoteExportFormat.pdf:
+          file = File('${directory.path}/$name.pdf');
+          await file.writeAsBytes(
+            await NoteExport.toPdf(note, rtl: strings.isArabic),
+            flush: true,
+          );
+      }
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: format.mime)],
+          subject: name,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showToast(context, strings.t(S.actionFailed));
+    }
+  }
+
+  /// A file name the user recognises, with the marks a file system refuses
+  /// taken out.
+  String _fileName(Note note) {
+    final raw = note.title.trim().isEmpty
+        ? note.preview.trim()
+        : note.title.trim();
+    final safe = raw.replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ').trim();
+    final cut = safe.length > 40 ? safe.substring(0, 40) : safe;
+    return cut.isEmpty ? 'note' : cut;
+  }
 
   /// Asks for the day and the time of the reminder, then keeps it on the note.
   /// The calendar reads it from here, so there is nothing to keep in step.
@@ -311,6 +375,12 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             PopupMenuButton<String>(
               onSelected: (value) async {
                 switch (value) {
+                  case 'exportPdf':
+                    await _export(NoteExportFormat.pdf);
+                  case 'exportMarkdown':
+                    await _export(NoteExportFormat.markdown);
+                  case 'exportText':
+                    await _export(NoteExportFormat.text);
                   case 'archive':
                     setState(() => _archived = !_archived);
                     await _save();
@@ -340,6 +410,19 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                 }
               },
               itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: 'exportPdf',
+                  child: Text(strings.t('exportPdf')),
+                ),
+                PopupMenuItem(
+                  value: 'exportMarkdown',
+                  child: Text(strings.t('exportMarkdown')),
+                ),
+                PopupMenuItem(
+                  value: 'exportText',
+                  child: Text(strings.t('exportText')),
+                ),
+                const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'archive',
                   child: Text(
@@ -1332,4 +1415,15 @@ class _ReminderRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The three files a note can leave as.
+enum NoteExportFormat {
+  pdf('application/pdf'),
+  markdown('text/markdown'),
+  text('text/plain');
+
+  const NoteExportFormat(this.mime);
+
+  final String mime;
 }
