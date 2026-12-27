@@ -28,7 +28,10 @@ Future<void> showMoreSheet(
             shrinkWrap: true,
             children: [
               for (final section in AppSection.values)
-                if (section != AppSection.home)
+                // Home and the adhkar have their own place on the bar; a
+                // section in two places is a section the user has to guess
+                // about.
+                if (section != AppSection.home && section != AppSection.adhkar)
                   ListTile(
                     shape: const RoundedRectangleBorder(
                       borderRadius: Radii.cardBorder,

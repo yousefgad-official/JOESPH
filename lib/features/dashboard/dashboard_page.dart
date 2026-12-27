@@ -150,6 +150,10 @@ class DashboardPage extends ConsumerWidget {
             _NamePrompt(settings: settings),
             const SizedBox(height: Space.m),
           ],
+          // Search moved off the bottom bar and onto the screen it searches
+          // from: the field is the way in, and it opens the same search.
+          _SearchBar(onTap: () => onNavigate(AppSection.search)),
+          const SizedBox(height: Space.m),
           _ProgressCard(
             progress: progress,
             done: doneToday.length,
@@ -1615,6 +1619,55 @@ class _NamePromptState extends ConsumerState<_NamePrompt> {
             onPressed: _save,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The way into the search, where the user starts their day.
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final c = context.colors;
+    return Semantics(
+      button: true,
+      label: strings.t(S.searchTitle),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: Radii.fieldBorder,
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: Radii.fieldBorder,
+            border: Border.all(color: c.border),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.search_rounded,
+                size: 20,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: Text(
+                  strings.t(S.searchTitle),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -348,6 +348,12 @@ class AppStrings {
     L.noSessions: 'لا جلسات بعد',
     L.tapToCount: 'اضغط للتسبيح',
     L.tasbeehReset: 'تصفير',
+    L.tasbeehResetBody: 'هيتصفر العدّاد وتبدأ جلسة جديدة، والتسبيح اللي عملته هيتسجل في «الجلسات».',
+    L.tasbeehResetEmptyBody:
+        'العدّاد صفر أصلاً. هتبدأ جلسة جديدة من غير ما يتسجل حاجة.',
+    L.tasbeehResetDone: 'اتصفّر، والتسبيح اللي فات اتسجل في الجلسات.',
+    L.tasbeehThisRound: 'الجلسة الحالية',
+
     L.sessionTarget: 'الهدف',
     L.completedOf: 'أتممت',
     L.fontSmaller: 'تصغير الخط',
@@ -1054,6 +1060,12 @@ class AppStrings {
     L.noSessions: 'No sessions yet',
     L.tapToCount: 'Tap to count',
     L.tasbeehReset: 'Reset',
+    L.tasbeehResetBody: 'The counter goes back to zero and a new round starts; what you counted is kept in the sessions.',
+    L.tasbeehResetEmptyBody:
+        'The counter is already at zero. This just starts a new round.',
+    L.tasbeehResetDone: 'Cleared, and the round before it is in the sessions.',
+    L.tasbeehThisRound: 'This round',
+
     L.sessionTarget: 'Target',
     L.completedOf: 'Completed',
     L.fontSmaller: 'Smaller text',

@@ -24,7 +24,8 @@ class TasbeehTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final theme = Theme.of(context);
-    final state = ref.watch(tasbeehProvider).value ?? const TasbeehState.initial();
+    final state =
+        ref.watch(tasbeehProvider).value ?? const TasbeehState.initial();
     final sessions = ref.watch(tasbeehSessionsProvider).value ?? const [];
 
     Future<void> count() async {
@@ -109,13 +110,10 @@ class TasbeehTab extends ConsumerWidget {
           children: [
             for (final preset in _presets)
               ChoiceChip(
-                label: Text(
-                  Numerals.of('$preset', isArabic: strings.isArabic),
-                ),
+                label: Text(Numerals.of('$preset', isArabic: strings.isArabic)),
                 selected: state.target == preset,
-                onSelected: (_) => ref
-                    .read(worshipRepositoryProvider)
-                    .setTarget(preset),
+                onSelected: (_) =>
+                    ref.read(worshipRepositoryProvider).setTarget(preset),
               ),
             ActionChip(
               avatar: const Icon(Icons.tune, size: 16),
@@ -134,35 +132,32 @@ class TasbeehTab extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      strings.t(L.lifetimeTotal),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      Numerals.of(
-                        '${state.lifetime}',
+                    // The two numbers side by side, each with its own name:
+                    // the circle counts this round, the total counts every
+                    // round since the counter was first used. Unnamed, the two
+                    // read as one number disagreeing with itself.
+                    Expanded(
+                      child: _Figure(
+                        label: strings.t(L.tasbeehThisRound),
+                        value: state.count,
                         isArabic: strings.isArabic,
                       ),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    ),
+                    Expanded(
+                      child: _Figure(
+                        label: strings.t(L.lifetimeTotal),
+                        value: state.lifetime,
+                        isArabic: strings.isArabic,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: Space.s),
               OutlinedButton.icon(
-                onPressed: () async {
-                  await ref.read(worshipRepositoryProvider).resetTasbeeh();
-                  if (context.mounted) {
-                    showToast(context, strings.t(L.tasbeehReset));
-                  }
-                },
+                onPressed: () => _reset(context, ref, state),
                 icon: const Icon(Icons.restart_alt, size: 18),
                 label: Text(strings.t(L.tasbeehReset)),
               ),
@@ -215,6 +210,42 @@ class TasbeehTab extends ConsumerWidget {
     );
   }
 
+  /// Clears the counter after a short question: the counts of the round are
+  /// written into the sessions first, so nothing the user did disappears
+  /// without a trace, and the screen updates from the same stream the circle
+  /// reads.
+  Future<void> _reset(
+    BuildContext context,
+    WidgetRef ref,
+    TasbeehState state,
+  ) async {
+    final strings = context.strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(L.tasbeehReset)),
+        content: Text(
+          state.count > 0
+              ? strings.t(L.tasbeehResetBody)
+              : strings.t(L.tasbeehResetEmptyBody),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.t(L.cancel)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.t(L.tasbeehReset)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(worshipRepositoryProvider).resetTasbeeh();
+    if (context.mounted) showToast(context, strings.t(L.tasbeehResetDone));
+  }
+
   Future<int?> _askTarget(
     BuildContext context,
     AppStrings strings,
@@ -250,5 +281,41 @@ class TasbeehTab extends ConsumerWidget {
         ],
       ),
     ).whenComplete(() => releaseControllers([controller]));
+  }
+}
+
+/// One number with the name that says what it counts.
+class _Figure extends StatelessWidget {
+  const _Figure({
+    required this.label,
+    required this.value,
+    required this.isArabic,
+  });
+
+  final String label;
+  final int value;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          Numerals.of('$value', isArabic: isArabic),
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    );
   }
 }

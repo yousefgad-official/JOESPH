@@ -169,8 +169,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         // reached from Home or the tools sheet, so it gets a way back.
         const tabs = <AppSection>[
           AppSection.home,
+          AppSection.adhkar,
           AppSection.assistant,
-          AppSection.search,
         ];
         final withBack = tabs.contains(section)
             ? page
@@ -220,8 +220,8 @@ class _MobileShell extends StatelessWidget {
   /// of a section, so it is not in this list.
   static const _destinations = <AppSection>[
     AppSection.home,
+    AppSection.adhkar,
     AppSection.assistant,
-    AppSection.search,
   ];
 
   @override
@@ -238,14 +238,14 @@ class _MobileShell extends StatelessWidget {
             selectedIcon: Icons.home_rounded,
           ),
           AppNavItem(
+            label: s.t(L.adhkar),
+            icon: Icons.mosque_outlined,
+            selectedIcon: Icons.mosque,
+          ),
+          AppNavItem(
             label: s.t(L.navAssistant),
             icon: Icons.smart_toy_outlined,
             selectedIcon: Icons.smart_toy,
-          ),
-          AppNavItem(
-            label: s.t(S.searchTitle),
-            icon: Icons.search_rounded,
-            selectedIcon: Icons.search_rounded,
           ),
           AppNavItem(
             label: s.t(S.navTools),

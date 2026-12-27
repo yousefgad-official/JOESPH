@@ -7,6 +7,7 @@ import 'package:joesph/app/app.dart';
 import 'package:joesph/app/providers.dart';
 import 'package:joesph/data/db/app_database.dart';
 import 'package:joesph/data/repositories/drift_category_repository.dart';
+import 'package:joesph/data/repositories/drift_worship_repository.dart';
 import 'package:joesph/features/worship/adhkar_library.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,5 +100,38 @@ void main() {
     expect(find.text('إجمالي التسبيح'), findsOneWidget);
     expect(find.text('الجلسات'), findsOneWidget);
     expect(find.text('لا جلسات بعد'), findsOneWidget);
+  });
+
+  testWidgets('the reset asks first, then clears and keeps the round in the '
+      'sessions', (tester) async {
+    // Three counts, the way the counter gets them, before the screen opens.
+    final repository = DriftWorshipRepository(db);
+    for (var i = 0; i < 3; i++) {
+      await repository.incrementTasbeeh();
+    }
+    await pumpApp(tester);
+    await tester.tap(find.text('الأذكار والتسبيح').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المسبحة').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('3'), findsWidgets);
+
+    await tester.tap(find.text('تصفير'));
+    await tester.pumpAndSettle();
+    // Nothing is cleared until the user says so.
+    expect(find.textContaining('هيتصفر العدّاد'), findsOneWidget);
+    expect(find.text('3'), findsWidgets);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'تصفير'));
+    await tester.pumpAndSettle();
+
+    // The counter is back to zero, the lifetime keeps counting, and the round
+    // that was there is listed in the sessions.
+    final state = await tester.runAsync(() => repository.watchTasbeeh().first);
+    expect(state!.count, 0);
+    expect(state.lifetime, 3);
+    expect(find.text('لا جلسات بعد'), findsNothing);
+    expect(find.textContaining('الهدف 33'), findsWidgets);
   });
 }

@@ -647,6 +647,30 @@ void main() {
     await _openSection(tester, AppSection.adhkar);
     await _settle(tester);
     await binding.takeScreenshot('android-12-adhkar');
+    // The tasbeeh: count a few, then the reset the owner said did nothing. The
+    // capture after the reset has to show the circle at zero and the round he
+    // counted sitting in the sessions.
+    if (await _tapIfPresent(tester, 'المسبحة')) {
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 5; i++) {
+        if (await _tapIfPresent(tester, 'اضغط للتسبيح')) {
+          await tester.pumpAndSettle();
+        }
+      }
+      await binding.takeScreenshot('android-12b-tasbeeh-counted');
+      if (await _tapIfPresent(tester, 'تصفير')) {
+        await tester.pumpAndSettle();
+        await binding.takeScreenshot('android-12b2-tasbeeh-confirm');
+        if (await _tapIfPresent(tester, 'تصفير')) {
+          await tester.pumpAndSettle();
+          await _settle(tester);
+          await binding.takeScreenshot('android-12b3-tasbeeh-after-reset');
+        }
+      }
+      if (await _tapIfPresent(tester, 'الأذكار')) {
+        await tester.pumpAndSettle();
+      }
+    }
     await tester.tap(find.textContaining('أذكار الصباح والمساء').first);
     await tester.pumpAndSettle();
     await _settle(tester);

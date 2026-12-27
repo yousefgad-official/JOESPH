@@ -26,9 +26,7 @@ class DriftWorshipRepository implements WorshipRepository {
   @override
   Stream<Set<String>> watchFavourites() {
     final query = _db.select(_db.adhkarFavourites);
-    return query.watch().map(
-      (rows) => {for (final row in rows) row.dhikrId},
-    );
+    return query.watch().map((rows) => {for (final row in rows) row.dhikrId});
   }
 
   @override
@@ -44,9 +42,8 @@ class DriftWorshipRepository implements WorshipRepository {
     final storedId = WorshipRepository.sessionKey(dhikrId, session);
     await _db.transaction(() async {
       final existing =
-          await (_db.select(_db.adhkarProgress)..where(
-                (t) => t.dhikrId.equals(storedId) & t.day.equals(key),
-              ))
+          await (_db.select(_db.adhkarProgress)
+                ..where((t) => t.dhikrId.equals(storedId) & t.day.equals(key)))
               .getSingleOrNull();
       final now = DateTime.now();
       if (existing == null) {
@@ -61,15 +58,14 @@ class DriftWorshipRepository implements WorshipRepository {
               ),
             );
       } else {
-        await (_db.update(_db.adhkarProgress)..where(
-              (t) => t.dhikrId.equals(storedId) & t.day.equals(key),
-            ))
-            .write(
-              AdhkarProgressCompanion(
-                count: Value(existing.count + 1),
-                updatedAt: Value(now),
-              ),
-            );
+        await (_db.update(
+          _db.adhkarProgress,
+        )..where((t) => t.dhikrId.equals(storedId) & t.day.equals(key))).write(
+          AdhkarProgressCompanion(
+            count: Value(existing.count + 1),
+            updatedAt: Value(now),
+          ),
+        );
       }
     });
   }
@@ -77,15 +73,16 @@ class DriftWorshipRepository implements WorshipRepository {
   @override
   Future<void> resetDay(DateTime day) async {
     final key = _key(day);
-    await (_db.delete(_db.adhkarProgress)..where((t) => t.day.equals(key))).go();
+    await (_db.delete(
+      _db.adhkarProgress,
+    )..where((t) => t.day.equals(key))).go();
   }
 
   @override
   Future<void> toggleFavourite(String dhikrId) async {
-    final existing =
-        await (_db.select(_db.adhkarFavourites)
-              ..where((t) => t.dhikrId.equals(dhikrId)))
-            .getSingleOrNull();
+    final existing = await (_db.select(
+      _db.adhkarFavourites,
+    )..where((t) => t.dhikrId.equals(dhikrId))).getSingleOrNull();
     if (existing == null) {
       await _db
           .into(_db.adhkarFavourites)
@@ -96,9 +93,9 @@ class DriftWorshipRepository implements WorshipRepository {
             ),
           );
     } else {
-      await (_db.delete(_db.adhkarFavourites)
-            ..where((t) => t.dhikrId.equals(dhikrId)))
-          .go();
+      await (_db.delete(
+        _db.adhkarFavourites,
+      )..where((t) => t.dhikrId.equals(dhikrId))).go();
     }
   }
 
@@ -133,14 +130,15 @@ class DriftWorshipRepository implements WorshipRepository {
   @override
   Future<void> setTarget(int target) async {
     final row = await _ensureState();
-    await (_db.update(_db.tasbeehStates)..where((t) => t.id.equals(row.id)))
-        .write(
-          TasbeehStatesCompanion(
-            target: Value(target),
-            count: const Value(0),
-            updatedAt: Value(DateTime.now()),
-          ),
-        );
+    await (_db.update(
+      _db.tasbeehStates,
+    )..where((t) => t.id.equals(row.id))).write(
+      TasbeehStatesCompanion(
+        target: Value(target),
+        count: const Value(0),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   @override
@@ -150,14 +148,15 @@ class DriftWorshipRepository implements WorshipRepository {
     final complete = next >= row.target;
     final now = DateTime.now();
     await _db.transaction(() async {
-      await (_db.update(_db.tasbeehStates)..where((t) => t.id.equals(row.id)))
-          .write(
-            TasbeehStatesCompanion(
-              count: Value(complete ? 0 : next),
-              lifetime: Value(row.lifetime + 1),
-              updatedAt: Value(now),
-            ),
-          );
+      await (_db.update(
+        _db.tasbeehStates,
+      )..where((t) => t.id.equals(row.id))).write(
+        TasbeehStatesCompanion(
+          count: Value(complete ? 0 : next),
+          lifetime: Value(row.lifetime + 1),
+          updatedAt: Value(now),
+        ),
+      );
       if (complete) {
         await _db
             .into(_db.tasbeehSessions)
@@ -179,15 +178,34 @@ class DriftWorshipRepository implements WorshipRepository {
   }
 
   @override
+  /// Ends the current round and starts a new one.
+  ///
+  /// A round that already has counts in it is written into the sessions list
+  /// before the counter is cleared, so the number the user was watching is not
+  /// thrown away silently: it moves to «الجلسات», and the lifetime total keeps
+  /// counting from where it was.
   Future<void> resetTasbeeh() async {
     final row = await _ensureState();
-    await (_db.update(_db.tasbeehStates)..where((t) => t.id.equals(row.id)))
-        .write(
-          TasbeehStatesCompanion(
-            count: const Value(0),
-            updatedAt: Value(DateTime.now()),
-          ),
-        );
+    final now = DateTime.now();
+    await _db.transaction(() async {
+      if (row.count > 0) {
+        await _db
+            .into(_db.tasbeehSessions)
+            .insert(
+              TasbeehSessionsCompanion.insert(
+                id: const Uuid().v4(),
+                target: row.target,
+                count: row.count,
+                finishedAt: now,
+              ),
+            );
+      }
+      await (_db.update(
+        _db.tasbeehStates,
+      )..where((t) => t.id.equals(row.id))).write(
+        TasbeehStatesCompanion(count: const Value(0), updatedAt: Value(now)),
+      );
+    });
   }
 
   @override

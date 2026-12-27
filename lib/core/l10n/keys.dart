@@ -332,6 +332,10 @@ class L {
   static const noSessions = 'noSessions';
   static const tapToCount = 'tapToCount';
   static const tasbeehReset = 'tasbeehReset';
+  static const tasbeehResetBody = 'tasbeehResetBody';
+  static const tasbeehResetEmptyBody = 'tasbeehResetEmptyBody';
+  static const tasbeehResetDone = 'tasbeehResetDone';
+  static const tasbeehThisRound = 'tasbeehThisRound';
   static const sessionTarget = 'sessionTarget';
   static const completedOf = 'completedOf';
   static const fontSmaller = 'fontSmaller';
