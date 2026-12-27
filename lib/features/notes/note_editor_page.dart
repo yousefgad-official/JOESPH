@@ -404,6 +404,18 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: Space.s),
+                    // A note that turns out to be something to do, in one
+                    // press: the task carries the note's words and stays
+                    // linked to it, so neither copy goes missing.
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _convertToTask(context, ref),
+                        icon: const Icon(Icons.playlist_add_check, size: 18),
+                        label: Text(strings.t(L.noteToTask)),
+                      ),
+                    ),
                     const SizedBox(height: Space.m),
                     // What is already on the note, above the actions that add
                     // to it: the tags, the pictures and the linked tasks.
@@ -439,6 +451,70 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
 
   /// Picks a task to tie this note to. Every task, not the current view's
   /// list: a note can be tied to a task that is not in today's filter.
+  /// Turns the note into a task: its title becomes the task's title, its
+  /// words its notes, and the two stay linked so the task can be found from
+  /// the note and the note from the task.
+  Future<void> _convertToTask(BuildContext context, WidgetRef ref) async {
+    final strings = context.strings;
+    final title = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        final controller = TextEditingController(
+          text: _titleController.text.trim().isEmpty
+              ? _firstLine()
+              : _titleController.text.trim(),
+        );
+        return AlertDialog(
+          title: Text(strings.t(L.noteToTask)),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: InputDecoration(labelText: strings.t('taskTitle')),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(strings.t(L.cancel)),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: Text(strings.t(L.noteToTask)),
+            ),
+          ],
+        );
+      },
+    );
+    if (title == null || title.isEmpty || !context.mounted) return;
+    await _save();
+    final id = const Uuid().v4();
+    final now = DateTime.now();
+    await ref
+        .read(taskRepositoryProvider)
+        .save(
+          TaskItem(
+            id: id,
+            title: title,
+            notes: _bodyController.text.trim().isEmpty
+                ? null
+                : _bodyController.text.trim(),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await ref.read(noteRepositoryProvider).linkTask(_id, id);
+    if (!context.mounted) return;
+    showToast(context, strings.t(L.noteToTaskDone));
+  }
+
+  /// The note's first line, for a task title when the note has no title.
+  String _firstLine() {
+    final text = _bodyController.text.trim();
+    if (text.isEmpty) return '';
+    final line = text.split('\n').first.trim();
+    return line.length <= 80 ? line : '${line.substring(0, 80)}…';
+  }
+
   Future<void> _linkTask(BuildContext context, WidgetRef ref) async {
     final strings = context.strings;
     final tasks = ref.read(boardTasksProvider).value ?? const <TaskItem>[];

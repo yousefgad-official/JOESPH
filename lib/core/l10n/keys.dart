@@ -191,6 +191,8 @@ class L {
   static const noteTitle = 'noteTitle';
   static const noteBody = 'noteBody';
   static const words = 'words';
+  static const noteToTask = 'noteToTask';
+  static const noteToTaskDone = 'noteToTaskDone';
   static const characters = 'characters';
   static const divider = 'divider';
   static const clearFormatting = 'clearFormatting';
