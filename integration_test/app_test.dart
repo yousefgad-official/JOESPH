@@ -333,6 +333,25 @@ Future<void> _dismissNotificationPermissionPrompt(WidgetTester tester) async {
   expect(dialog, findsNothing);
 }
 
+/// Types the owner's name into the dashboard's name prompt, the way he would.
+Future<void> _giveTheGreetingItsName(WidgetTester tester) async {
+  final prompt = find.text('التحية بتنادي عليك بإيه؟');
+  if (prompt.evaluate().isEmpty) return;
+  final field = find.byType(TextField).first;
+  await tester.enterText(field, 'يوسف');
+  await tester.pumpAndSettle();
+  final save = find.byIcon(Icons.check);
+  if (save.evaluate().isNotEmpty) {
+    await tester.tap(save.first);
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+  }
+  expect(
+    find.textContaining('يوسف'),
+    findsWidgets,
+    reason: 'the greeting has to call the owner by the name he typed',
+  );
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -342,6 +361,10 @@ void main() {
     await app.main();
     await tester.pumpAndSettle(const Duration(seconds: 30));
     await _dismissNotificationPermissionPrompt(tester);
+    // The greeting carries the owner's name, and the name starts empty: the
+    // dashboard asks for it in the greeting's own place. Typing it here is what
+    // makes the captured header the header he asked for, not a bare greeting.
+    await _giveTheGreetingItsName(tester);
 
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
