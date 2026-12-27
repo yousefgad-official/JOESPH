@@ -1,14 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
+import '../../domain/models/custom_dhikr.dart';
 import '../../domain/models/adhkar.dart';
 import '../../domain/repositories/worship_repository.dart';
 import '../common/section_card.dart';
+import '../common/toast.dart';
 import 'adhkar_library.dart';
 
 /// The adhkar of «حصن المسلم»: the chapters of the book, the daily ones first,
@@ -81,6 +84,17 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
               onChanged: (value) => setState(() => _query = value),
             ),
             const SizedBox(height: Space.m),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _addDhikr(context, ref),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(strings.t(L.addDhikr)),
+              ),
+            ),
+            const SizedBox(height: Space.m),
+            _MyAdhkar(onEdit: (dhikr) => _addDhikr(context, ref, dhikr)),
+            const SizedBox(height: Space.m),
             _FavouritesTile(chapters: chapters),
             const SizedBox(height: Space.m),
             for (final chapter in visible) ...[
@@ -109,6 +123,166 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Asks for a dhikr of the user's own: its words, what they know about its
+/// virtue or where they took it from, and how many times they want to say it.
+extension on _AdhkarTabState {
+  Future<void> _addDhikr(
+    BuildContext context,
+    WidgetRef ref, [
+    CustomDhikr? existing,
+  ]) async {
+    final strings = context.strings;
+    final body = TextEditingController(text: existing?.body ?? '');
+    final source = TextEditingController(text: existing?.source ?? '');
+    final target = TextEditingController(
+      text: existing?.target?.toString() ?? '',
+    );
+    final saved = await showDialog<CustomDhikr>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(existing == null ? L.addDhikr : L.editDhikr)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: body,
+                autofocus: true,
+                maxLines: 3,
+                minLines: 1,
+                decoration: InputDecoration(
+                  labelText: strings.t(L.dhikrText),
+                  hintText: strings.t(L.dhikrTextHint),
+                ),
+              ),
+              const SizedBox(height: Space.s),
+              TextField(
+                controller: source,
+                decoration: InputDecoration(
+                  labelText: strings.t(L.dhikrSource),
+                  helperText: strings.t(L.dhikrSourceHint),
+                ),
+              ),
+              const SizedBox(height: Space.s),
+              TextField(
+                controller: target,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: strings.t(L.dhikrTarget),
+                  helperText: strings.t(L.dhikrTargetHint),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(strings.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () {
+              final text = body.text.trim();
+              if (text.isEmpty) return;
+              Navigator.of(dialogContext).pop(
+                CustomDhikr(
+                  id: existing?.id ?? const Uuid().v4(),
+                  body: text,
+                  source: source.text.trim().isEmpty
+                      ? null
+                      : source.text.trim(),
+                  target: int.tryParse(target.text.trim()),
+                  createdAt: existing?.createdAt ?? DateTime.now(),
+                ),
+              );
+            },
+            child: Text(strings.t('save')),
+          ),
+        ],
+      ),
+    );
+    if (saved == null) return;
+    await ref.read(worshipRepositoryProvider).saveCustomDhikr(saved);
+  }
+}
+
+/// The adhkar the user wrote, in their own block: the shipped book is not
+/// theirs to change, so theirs sit apart and are the only ones they can edit
+/// or remove.
+class _MyAdhkar extends ConsumerWidget {
+  const _MyAdhkar({required this.onEdit});
+
+  final void Function(CustomDhikr dhikr) onEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final mine = ref.watch(customDhikrProvider).value ?? const <CustomDhikr>[];
+    if (mine.isEmpty) return const SizedBox.shrink();
+    return SectionCard(
+      title: strings.t(L.myAdhkar),
+      child: Column(
+        children: [
+          for (final dhikr in mine)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          dhikr.body,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.6,
+                          ),
+                        ),
+                        if ((dhikr.source ?? '').isNotEmpty)
+                          Text(
+                            dhikr.source!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (dhikr.target != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: Space.xs),
+                      child: Text(
+                        'x${dhikr.target}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.secondary,
+                        ),
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: strings.t('edit'),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => onEdit(dhikr),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                  ),
+                  IconButton(
+                    tooltip: strings.t('delete'),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => ref
+                        .read(worshipRepositoryProvider)
+                        .deleteCustomDhikr(dhikr.id),
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -338,62 +512,65 @@ class _AdhkarChapterPageState extends ConsumerState<AdhkarChapterPage> {
             end: Space.m,
             bottom: MediaQuery.paddingOf(context).bottom + Space.l,
           ),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${strings.t(L.dayProgress)} · $done ${strings.t(L.ofTotal)} $total',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${strings.t(L.dayProgress)} · $done ${strings.t(L.ofTotal)} $total',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: total == 0 ? 0 : done / total,
-                        minHeight: 6,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: total == 0 ? 0 : done / total,
+                          minHeight: 6,
+                          backgroundColor:
+                              theme.colorScheme.surfaceContainerHighest,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: strings.t(L.fontSmaller),
-                onPressed: _fontSize <= 14
-                    ? null
-                    : () => setState(() => _fontSize -= 2),
-                icon: const Icon(Icons.text_decrease),
-              ),
-              IconButton(
-                tooltip: strings.t(L.fontBigger),
-                onPressed: _fontSize >= 30
-                    ? null
-                    : () => setState(() => _fontSize += 2),
-                icon: const Icon(Icons.text_increase),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.m),
-          for (final item in widget.items) ...[
-            _DhikrCard(
-              dhikr: item,
-              count:
-                  counts[WorshipRepository.sessionKey(item.id, widget.session)] ??
-                  0,
-              session: widget.session,
-              fontSize: _fontSize,
-              isFavourite: favourites.contains(item.id),
+                IconButton(
+                  tooltip: strings.t(L.fontSmaller),
+                  onPressed: _fontSize <= 14
+                      ? null
+                      : () => setState(() => _fontSize -= 2),
+                  icon: const Icon(Icons.text_decrease),
+                ),
+                IconButton(
+                  tooltip: strings.t(L.fontBigger),
+                  onPressed: _fontSize >= 30
+                      ? null
+                      : () => setState(() => _fontSize += 2),
+                  icon: const Icon(Icons.text_increase),
+                ),
+              ],
             ),
             const SizedBox(height: Space.m),
+            for (final item in widget.items) ...[
+              _DhikrCard(
+                dhikr: item,
+                count:
+                    counts[WorshipRepository.sessionKey(
+                      item.id,
+                      widget.session,
+                    )] ??
+                    0,
+                session: widget.session,
+                fontSize: _fontSize,
+                isFavourite: favourites.contains(item.id),
+              ),
+              const SizedBox(height: Space.m),
+            ],
           ],
-        ],
         ),
       ),
     );
@@ -523,6 +700,26 @@ class _DhikrCard extends ConsumerWidget {
                 const SizedBox(width: Space.s),
                 const Spacer(),
                 IconButton(
+                  tooltip: strings.t(L.addToTasbeeh),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () async {
+                    await ref
+                        .read(worshipRepositoryProvider)
+                        .addCounter(
+                          dhikrId: dhikr.id,
+                          body: dhikr.text,
+                          target: dhikr.repeat == 0 ? null : dhikr.repeat,
+                        );
+                    if (!context.mounted) return;
+                    showToast(context, strings.t(L.addedToTasbeeh));
+                  },
+                  icon: Icon(
+                    Icons.exposure_plus_1,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                IconButton(
                   tooltip: strings.t(L.favouritesOnly),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => ref
@@ -561,10 +758,10 @@ class _DhikrCard extends ConsumerWidget {
                       : () => ref
                             .read(worshipRepositoryProvider)
                             .incrementDhikr(
-                  dhikr.id,
-                  ref.read(todayProvider),
-                  session: session,
-                ),
+                              dhikr.id,
+                              ref.read(todayProvider),
+                              session: session,
+                            ),
                   icon: Icon(complete ? Icons.check : Icons.add, size: 18),
                   label: Text(
                     complete

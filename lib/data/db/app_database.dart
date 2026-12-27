@@ -61,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -71,6 +71,11 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
+      // v22 lets a note be locked with a PIN of its own.
+      if (from < 22) {
+        await m.addColumn(notes, notes.lockHash);
+        await m.addColumn(notes, notes.lockSalt);
+      }
       // v21 holds the adhkar the user adds and the counters they put on the
       // tasbeeh.
       if (from < 21) {

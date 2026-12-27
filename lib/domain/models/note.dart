@@ -21,6 +21,8 @@ class Note {
     this.bodyDelta,
     this.colorHex,
     this.reminderAt,
+    this.lockHash,
+    this.lockSalt,
     this.folderId,
     this.tags = const <String>[],
     this.pinned = false,
@@ -44,6 +46,12 @@ class Note {
 
   /// When the user asked to be reminded of this note, if they did.
   final DateTime? reminderAt;
+
+  /// The salted hash of the note's PIN, when the note is locked.
+  final String? lockHash;
+  final String? lockSalt;
+
+  bool get isLocked => lockHash != null && lockSalt != null;
   final String? folderId;
   final List<String> tags;
   final bool pinned;
@@ -73,6 +81,9 @@ class Note {
     bool clearColor = false,
     DateTime? reminderAt,
     bool clearReminder = false,
+    String? lockHash,
+    String? lockSalt,
+    bool clearLock = false,
     String? folderId,
     bool clearFolder = false,
     List<String>? tags,
@@ -90,6 +101,8 @@ class Note {
       bodyDelta: bodyDelta ?? this.bodyDelta,
       colorHex: clearColor ? null : (colorHex ?? this.colorHex),
       reminderAt: clearReminder ? null : (reminderAt ?? this.reminderAt),
+      lockHash: clearLock ? null : (lockHash ?? this.lockHash),
+      lockSalt: clearLock ? null : (lockSalt ?? this.lockSalt),
       folderId: clearFolder ? null : (folderId ?? this.folderId),
       tags: tags ?? this.tags,
       pinned: pinned ?? this.pinned,

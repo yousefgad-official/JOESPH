@@ -2768,6 +2768,28 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _lockHashMeta = const VerificationMeta(
+    'lockHash',
+  );
+  @override
+  late final GeneratedColumn<String> lockHash = GeneratedColumn<String>(
+    'lock_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lockSaltMeta = const VerificationMeta(
+    'lockSalt',
+  );
+  @override
+  late final GeneratedColumn<String> lockSalt = GeneratedColumn<String>(
+    'lock_salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reminderAtMeta = const VerificationMeta(
     'reminderAt',
   );
@@ -2896,6 +2918,8 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     id,
     title,
     body,
+    lockHash,
+    lockSalt,
     reminderAt,
     colorHex,
     bodyDelta,
@@ -2934,6 +2958,18 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
       context.handle(
         _bodyMeta,
         body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('lock_hash')) {
+      context.handle(
+        _lockHashMeta,
+        lockHash.isAcceptableOrUnknown(data['lock_hash']!, _lockHashMeta),
+      );
+    }
+    if (data.containsKey('lock_salt')) {
+      context.handle(
+        _lockSaltMeta,
+        lockSalt.isAcceptableOrUnknown(data['lock_salt']!, _lockSaltMeta),
       );
     }
     if (data.containsKey('reminder_at')) {
@@ -3021,6 +3057,14 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      lockHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lock_hash'],
+      ),
+      lockSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lock_salt'],
+      ),
       reminderAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}reminder_at'],
@@ -3075,6 +3119,11 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   final String title;
   final String body;
 
+  /// A PIN the user put on this note, stored as a salted hash. Both columns
+  /// are set together or not at all.
+  final String? lockHash;
+  final String? lockSalt;
+
   /// When the note should remind the user. It is projected into the app's
   /// calendar rather than copied there, so there is one source of truth.
   final DateTime? reminderAt;
@@ -3097,6 +3146,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     required this.id,
     required this.title,
     required this.body,
+    this.lockHash,
+    this.lockSalt,
     this.reminderAt,
     this.colorHex,
     this.bodyDelta,
@@ -3114,6 +3165,12 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
+    if (!nullToAbsent || lockHash != null) {
+      map['lock_hash'] = Variable<String>(lockHash);
+    }
+    if (!nullToAbsent || lockSalt != null) {
+      map['lock_salt'] = Variable<String>(lockSalt);
+    }
     if (!nullToAbsent || reminderAt != null) {
       map['reminder_at'] = Variable<DateTime>(reminderAt);
     }
@@ -3142,6 +3199,12 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: Value(id),
       title: Value(title),
       body: Value(body),
+      lockHash: lockHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lockHash),
+      lockSalt: lockSalt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lockSalt),
       reminderAt: reminderAt == null && nullToAbsent
           ? const Value.absent()
           : Value(reminderAt),
@@ -3174,6 +3237,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
+      lockHash: serializer.fromJson<String?>(json['lockHash']),
+      lockSalt: serializer.fromJson<String?>(json['lockSalt']),
       reminderAt: serializer.fromJson<DateTime?>(json['reminderAt']),
       colorHex: serializer.fromJson<String?>(json['colorHex']),
       bodyDelta: serializer.fromJson<String?>(json['bodyDelta']),
@@ -3193,6 +3258,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
+      'lockHash': serializer.toJson<String?>(lockHash),
+      'lockSalt': serializer.toJson<String?>(lockSalt),
       'reminderAt': serializer.toJson<DateTime?>(reminderAt),
       'colorHex': serializer.toJson<String?>(colorHex),
       'bodyDelta': serializer.toJson<String?>(bodyDelta),
@@ -3210,6 +3277,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     String? id,
     String? title,
     String? body,
+    Value<String?> lockHash = const Value.absent(),
+    Value<String?> lockSalt = const Value.absent(),
     Value<DateTime?> reminderAt = const Value.absent(),
     Value<String?> colorHex = const Value.absent(),
     Value<String?> bodyDelta = const Value.absent(),
@@ -3224,6 +3293,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id: id ?? this.id,
     title: title ?? this.title,
     body: body ?? this.body,
+    lockHash: lockHash.present ? lockHash.value : this.lockHash,
+    lockSalt: lockSalt.present ? lockSalt.value : this.lockSalt,
     reminderAt: reminderAt.present ? reminderAt.value : this.reminderAt,
     colorHex: colorHex.present ? colorHex.value : this.colorHex,
     bodyDelta: bodyDelta.present ? bodyDelta.value : this.bodyDelta,
@@ -3240,6 +3311,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
+      lockHash: data.lockHash.present ? data.lockHash.value : this.lockHash,
+      lockSalt: data.lockSalt.present ? data.lockSalt.value : this.lockSalt,
       reminderAt: data.reminderAt.present
           ? data.reminderAt.value
           : this.reminderAt,
@@ -3261,6 +3334,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('lockHash: $lockHash, ')
+          ..write('lockSalt: $lockSalt, ')
           ..write('reminderAt: $reminderAt, ')
           ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
@@ -3280,6 +3355,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id,
     title,
     body,
+    lockHash,
+    lockSalt,
     reminderAt,
     colorHex,
     bodyDelta,
@@ -3298,6 +3375,8 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           other.id == this.id &&
           other.title == this.title &&
           other.body == this.body &&
+          other.lockHash == this.lockHash &&
+          other.lockSalt == this.lockSalt &&
           other.reminderAt == this.reminderAt &&
           other.colorHex == this.colorHex &&
           other.bodyDelta == this.bodyDelta &&
@@ -3314,6 +3393,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   final Value<String> id;
   final Value<String> title;
   final Value<String> body;
+  final Value<String?> lockHash;
+  final Value<String?> lockSalt;
   final Value<DateTime?> reminderAt;
   final Value<String?> colorHex;
   final Value<String?> bodyDelta;
@@ -3329,6 +3410,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.lockHash = const Value.absent(),
+    this.lockSalt = const Value.absent(),
     this.reminderAt = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
@@ -3345,6 +3428,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     required String id,
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.lockHash = const Value.absent(),
+    this.lockSalt = const Value.absent(),
     this.reminderAt = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
@@ -3363,6 +3448,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? body,
+    Expression<String>? lockHash,
+    Expression<String>? lockSalt,
     Expression<DateTime>? reminderAt,
     Expression<String>? colorHex,
     Expression<String>? bodyDelta,
@@ -3379,6 +3466,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (body != null) 'body': body,
+      if (lockHash != null) 'lock_hash': lockHash,
+      if (lockSalt != null) 'lock_salt': lockSalt,
       if (reminderAt != null) 'reminder_at': reminderAt,
       if (colorHex != null) 'color_hex': colorHex,
       if (bodyDelta != null) 'body_delta': bodyDelta,
@@ -3397,6 +3486,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Value<String>? id,
     Value<String>? title,
     Value<String>? body,
+    Value<String?>? lockHash,
+    Value<String?>? lockSalt,
     Value<DateTime?>? reminderAt,
     Value<String?>? colorHex,
     Value<String?>? bodyDelta,
@@ -3413,6 +3504,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       id: id ?? this.id,
       title: title ?? this.title,
       body: body ?? this.body,
+      lockHash: lockHash ?? this.lockHash,
+      lockSalt: lockSalt ?? this.lockSalt,
       reminderAt: reminderAt ?? this.reminderAt,
       colorHex: colorHex ?? this.colorHex,
       bodyDelta: bodyDelta ?? this.bodyDelta,
@@ -3438,6 +3531,12 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
+    }
+    if (lockHash.present) {
+      map['lock_hash'] = Variable<String>(lockHash.value);
+    }
+    if (lockSalt.present) {
+      map['lock_salt'] = Variable<String>(lockSalt.value);
     }
     if (reminderAt.present) {
       map['reminder_at'] = Variable<DateTime>(reminderAt.value);
@@ -3481,6 +3580,8 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('lockHash: $lockHash, ')
+          ..write('lockSalt: $lockSalt, ')
           ..write('reminderAt: $reminderAt, ')
           ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
@@ -18995,6 +19096,8 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   required String id,
   Value<String> title,
   Value<String> body,
+  Value<String?> lockHash,
+  Value<String?> lockSalt,
   Value<DateTime?> reminderAt,
   Value<String?> colorHex,
   Value<String?> bodyDelta,
@@ -19011,6 +19114,8 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<String> id,
   Value<String> title,
   Value<String> body,
+  Value<String?> lockHash,
+  Value<String?> lockSalt,
   Value<DateTime?> reminderAt,
   Value<String?> colorHex,
   Value<String?> bodyDelta,
@@ -19140,6 +19245,16 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<String> get body => $composableBuilder(
     column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lockHash => $composableBuilder(
+    column: $table.lockHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lockSalt => $composableBuilder(
+    column: $table.lockSalt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19336,6 +19451,16 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get lockHash => $composableBuilder(
+    column: $table.lockHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lockSalt => $composableBuilder(
+    column: $table.lockSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get reminderAt => $composableBuilder(
     column: $table.reminderAt,
     builder: (column) => ColumnOrderings(column),
@@ -19422,6 +19547,12 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get lockHash =>
+      $composableBuilder(column: $table.lockHash, builder: (column) => column);
+
+  GeneratedColumn<String> get lockSalt =>
+      $composableBuilder(column: $table.lockSalt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get reminderAt => $composableBuilder(
     column: $table.reminderAt,
@@ -19613,6 +19744,8 @@ class $$NotesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> lockHash = const Value.absent(),
+                Value<String?> lockSalt = const Value.absent(),
                 Value<DateTime?> reminderAt = const Value.absent(),
                 Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
@@ -19628,6 +19761,8 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                lockHash: lockHash,
+                lockSalt: lockSalt,
                 reminderAt: reminderAt,
                 colorHex: colorHex,
                 bodyDelta: bodyDelta,
@@ -19645,6 +19780,8 @@ class $$NotesTableTableManager
                 required String id,
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> lockHash = const Value.absent(),
+                Value<String?> lockSalt = const Value.absent(),
                 Value<DateTime?> reminderAt = const Value.absent(),
                 Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
@@ -19660,6 +19797,8 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                lockHash: lockHash,
+                lockSalt: lockSalt,
                 reminderAt: reminderAt,
                 colorHex: colorHex,
                 bodyDelta: bodyDelta,

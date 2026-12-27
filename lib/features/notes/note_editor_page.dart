@@ -19,6 +19,7 @@ import '../../core/format/dates.dart';
 import '../../core/format/numerals.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/lock/pin_lock.dart';
 import '../../domain/models/note.dart';
 import '../../domain/models/note_version.dart';
 import '../../domain/models/task_item.dart';
@@ -58,6 +59,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   late List<String> _tags;
   String? _colorHex;
   DateTime? _reminderAt;
+  String? _lockHash;
+  String? _lockSalt;
   String? _lastSavedDelta;
   bool _finding = false;
   final TextEditingController _findController = TextEditingController();
@@ -74,6 +77,83 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   bool _saved = false;
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
+
+  /// Puts a PIN on the note, or takes it off. The PIN itself is never stored:
+  /// only its salted hash, so a lost PIN means the note stays shut.
+  Future<void> _setLock(bool lock) async {
+    final strings = context.strings;
+    final pin = TextEditingController();
+    final again = TextEditingController();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t(lock ? 'lockNote' : 'unlockNote')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: pin,
+              autofocus: true,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: strings.t('notePin'),
+                helperText: strings.t('notePinHint'),
+              ),
+            ),
+            if (lock) ...[
+              const SizedBox(height: Space.s),
+              TextField(
+                controller: again,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: strings.t('notePinAgain'),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = pin.text.trim();
+              if (value.length < 4) return;
+              if (lock && value != again.text.trim()) return;
+              if (!lock && _lockHash != null && _lockSalt != null) {
+                if (!PinLock(
+                  hash: _lockHash!,
+                  salt: _lockSalt!,
+                ).matches(value)) {
+                  return;
+                }
+              }
+              Navigator.of(dialogContext).pop(true);
+            },
+            child: Text(strings.t('save')),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !mounted) return;
+    if (lock) {
+      final created = PinLock.create(pin.text.trim());
+      setState(() {
+        _lockHash = created.hash;
+        _lockSalt = created.salt;
+      });
+    } else {
+      setState(() {
+        _lockHash = null;
+        _lockSalt = null;
+      });
+    }
+    await _save();
+  }
 
   /// The earlier states of this note, newest first, with the words each one
   /// held. Tapping one puts it back after asking.
@@ -160,6 +240,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             bodyDelta: chosen.bodyDelta,
             colorHex: _colorHex,
             reminderAt: _reminderAt,
+            lockHash: _lockHash,
+            lockSalt: _lockSalt,
             folderId: _folderId,
             tags: _tags,
             pinned: _pinned,
@@ -328,6 +410,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _tags = List<String>.from(note?.tags ?? const <String>[]);
     _colorHex = note?.colorHex;
     _reminderAt = note?.reminderAt;
+    _lockHash = note?.lockHash;
+    _lockSalt = note?.lockSalt;
     _lastSavedBody = note?.body.trim() ?? '';
     _lastSavedDelta = note?.bodyDelta;
 
@@ -495,6 +579,10 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             PopupMenuButton<String>(
               onSelected: (value) async {
                 switch (value) {
+                  case 'lock':
+                    await _setLock(true);
+                  case 'unlock':
+                    await _setLock(false);
                   case 'history':
                     await _showHistory();
                   case 'exportPdf':
@@ -543,6 +631,12 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                 PopupMenuItem(
                   value: 'exportText',
                   child: Text(strings.t('exportText')),
+                ),
+                PopupMenuItem(
+                  value: _lockHash == null ? 'lock' : 'unlock',
+                  child: Text(
+                    strings.t(_lockHash == null ? 'lockNote' : 'unlockNote'),
+                  ),
                 ),
                 PopupMenuItem(
                   value: 'history',

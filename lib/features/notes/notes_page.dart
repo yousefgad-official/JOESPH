@@ -4,11 +4,13 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../core/lock/pin_lock.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../common/dialog_utils.dart';
+import '../lock/lock_gate.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../../design/design.dart';
@@ -198,11 +200,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
                   itemBuilder: (context, index) => _NoteCard(
                     note: notes[index],
                     locale: locale,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => NoteEditorPage(note: notes[index]),
-                      ),
-                    ),
+                    onTap: () => openNote(context, notes[index]),
                   ),
                 );
               }
@@ -215,11 +213,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
                   return SectionCard(
                     padding: const EdgeInsets.all(Space.m),
                     tint: noteColor(context, note.colorHex),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => NoteEditorPage(note: note),
-                      ),
-                    ),
+                    onTap: () => openNote(context, note),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -393,6 +387,52 @@ Future<Folder?> promptForFolder(
   );
   await ref.read(noteRepositoryProvider).saveFolder(folder);
   return folder;
+}
+
+/// Opens a note, asking for its PIN first when it carries one.
+///
+/// The lock is on the note, not on the app: a note the user put a PIN on stays
+/// shut even when the phone is already unlocked.
+Future<void> openNote(BuildContext context, Note note) async {
+  if (!note.isLocked) {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => NoteEditorPage(note: note)));
+    return;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => _NoteLockPage(
+        note: note,
+        lock: PinLock(hash: note.lockHash!, salt: note.lockSalt!),
+      ),
+    ),
+  );
+}
+
+/// The screen a locked note opens: its own PIN, then the note.
+class _NoteLockPage extends StatelessWidget {
+  const _NoteLockPage({required this.note, required this.lock});
+
+  final Note note;
+  final PinLock lock;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          note.title.trim().isEmpty ? context.strings.t('newNote') : note.title,
+        ),
+      ),
+      body: LockScreen(
+        lock: lock,
+        onUnlocked: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => NoteEditorPage(note: note)),
+        ),
+      ),
+    );
+  }
 }
 
 /// The colour the user gave a note, or nothing when they gave it none.

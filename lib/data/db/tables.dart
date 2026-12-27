@@ -111,6 +111,10 @@ class Notes extends Table {
   TextColumn get id => text()();
   TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get body => text().withDefault(const Constant(''))();
+  /// A PIN the user put on this note, stored as a salted hash. Both columns
+  /// are set together or not at all.
+  TextColumn get lockHash => text().nullable()();
+  TextColumn get lockSalt => text().nullable()();
   /// When the note should remind the user. It is projected into the app's
   /// calendar rather than copied there, so there is one source of truth.
   DateTimeColumn get reminderAt => dateTime().nullable()();
