@@ -52,6 +52,9 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   String? _folderId;
   late List<String> _tags;
   String? _colorHex;
+  bool _finding = false;
+  final TextEditingController _findController = TextEditingController();
+  final TextEditingController _replaceController = TextEditingController();
 
   /// Set the moment the note is deleted for good. The editor autosaves on a
   /// debounce, and that save is an upsert: without this, a write that lands
@@ -64,6 +67,47 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   bool _saved = false;
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
+
+  /// Replaces the next place the word appears, and says nothing when it does
+  /// not appear: a toast for a miss would be noise on every keystroke.
+  void _replaceNext() {
+    final find = _findController.text;
+    if (find.isEmpty) return;
+    final text = _quill.document.toPlainText();
+    final at = text.indexOf(find);
+    if (at < 0) return;
+    _quill.replaceText(
+      at,
+      find.length,
+      _replaceController.text,
+      TextSelection.collapsed(offset: at + _replaceController.text.length),
+    );
+    _save();
+  }
+
+  void _replaceEverywhere() {
+    final find = _findController.text;
+    if (find.isEmpty) return;
+    final text = _quill.document.toPlainText();
+    final matches = RegExp(RegExp.escape(find)).allMatches(text).toList();
+    if (matches.isEmpty) return;
+    // From the end backwards, so each replacement does not move the ones still
+    // to come.
+    for (final match in matches.reversed) {
+      _quill.replaceText(
+        match.start,
+        match.end - match.start,
+        _replaceController.text,
+        TextSelection.collapsed(offset: match.start),
+      );
+    }
+    _save();
+    if (!mounted) return;
+    showToast(
+      context,
+      '${Numerals.of('${matches.length}', isArabic: context.strings.isArabic)} ${context.strings.t('replacements')}',
+    );
+  }
 
   int get _wordCount {
     final text = _bodyController.text.trim();
@@ -103,6 +147,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _bodyController.dispose();
     _quill.dispose();
     _editorFocus.dispose();
+    _findController.dispose();
+    _replaceController.dispose();
     super.dispose();
   }
 
@@ -207,6 +253,14 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                 ),
               ),
             IconButton(
+              tooltip: strings.t('findReplace'),
+              onPressed: () => setState(() => _finding = !_finding),
+              icon: Icon(
+                Icons.find_replace,
+                color: _finding ? context.colors.brand : null,
+              ),
+            ),
+            IconButton(
               tooltip: _pinned ? strings.t('unpin') : strings.t('pin'),
               onPressed: () {
                 setState(() => _pinned = !_pinned);
@@ -301,6 +355,16 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ),
                     ),
                     const Divider(),
+                    if (_finding) ...[
+                      _FindReplaceBar(
+                        find: _findController,
+                        replace: _replaceController,
+                        onReplace: _replaceNext,
+                        onReplaceAll: _replaceEverywhere,
+                        onClose: () => setState(() => _finding = false),
+                      ),
+                      const SizedBox(height: Space.xs),
+                    ],
                     _FormatBar(controller: _quill, strings: strings),
                     const SizedBox(height: Space.xs),
                     Expanded(
@@ -1088,6 +1152,83 @@ class _ColorRow extends StatelessWidget {
                 : null,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Find and replace, over the note the user is looking at.
+class _FindReplaceBar extends StatelessWidget {
+  const _FindReplaceBar({
+    required this.find,
+    required this.replace,
+    required this.onReplace,
+    required this.onReplaceAll,
+    required this.onClose,
+  });
+
+  final TextEditingController find;
+  final TextEditingController replace;
+  final VoidCallback onReplace;
+  final VoidCallback onReplaceAll;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    return Container(
+      padding: const EdgeInsets.all(Space.xs),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: find,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: strings.t('find'),
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: strings.t('close'),
+                onPressed: onClose,
+                icon: const Icon(Icons.close, size: 18),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: replace,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: strings.t('replaceWith'),
+                    prefixIcon: const Icon(Icons.find_replace, size: 18),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.xs),
+              OutlinedButton(
+                onPressed: onReplace,
+                child: Text(strings.t('replace')),
+              ),
+              const SizedBox(width: Space.xs),
+              FilledButton(
+                onPressed: onReplaceAll,
+                child: Text(strings.t('replaceAll')),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

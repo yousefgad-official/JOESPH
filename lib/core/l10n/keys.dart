@@ -191,6 +191,12 @@ class L {
   static const noteTitle = 'noteTitle';
   static const noteBody = 'noteBody';
   static const words = 'words';
+  static const findReplace = 'findReplace';
+  static const find = 'find';
+  static const replace = 'replace';
+  static const replaceAll = 'replaceAll';
+  static const replaceWith = 'replaceWith';
+  static const replacements = 'replacements';
   static const listView = 'listView';
   static const gridView = 'gridView';
   static const noteColor = 'noteColor';
