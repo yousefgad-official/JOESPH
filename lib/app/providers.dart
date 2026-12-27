@@ -33,6 +33,7 @@ import '../domain/calendar_view.dart';
 import '../domain/models/budget.dart';
 import '../domain/models/calendar_event.dart';
 import '../domain/models/category.dart';
+import '../domain/models/custom_dhikr.dart';
 import '../domain/models/note.dart';
 import '../domain/models/note_attachment.dart';
 import '../domain/models/task_item.dart';
@@ -463,6 +464,54 @@ final notesProvider = StreamProvider<List<Note>>((ref) {
 
 final foldersProvider = StreamProvider<List<Folder>>(
   (ref) => ref.watch(noteRepositoryProvider).watchFolders(),
+);
+
+/// The adhkar the user added themselves.
+final customDhikrProvider = StreamProvider<List<CustomDhikr>>(
+  (ref) => ref.watch(worshipRepositoryProvider).watchCustomDhikr(),
+);
+
+/// The dhikr counters on the tasbeeh, in the order they were added.
+final tasbeehCountersProvider = StreamProvider<List<TasbeehCounter>>(
+  (ref) => ref.watch(worshipRepositoryProvider).watchCounters(),
+);
+
+/// Which counter the user is counting. Kept in memory: the first counter is
+/// the one they see when they open the screen.
+class SelectedCounterNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    final counters = ref.watch(tasbeehCountersProvider).value ?? const [];
+    if (counters.isEmpty) return null;
+    // The counter the user chose last, as long as it still exists; otherwise
+    // the first one, so the screen always has something to count.
+    final chosen = ref.read(selectedCounterIdProvider);
+    if (chosen != null && counters.any((c) => c.id == chosen)) return chosen;
+    return counters.first.id;
+  }
+
+  void select(String? id) {
+    ref.read(selectedCounterIdProvider.notifier).set(id);
+    state = id;
+  }
+}
+
+final selectedCounterProvider =
+    NotifierProvider<SelectedCounterNotifier, String?>(
+      SelectedCounterNotifier.new,
+    );
+
+/// The id the user picked, kept apart from the resolved counter so a rebuild
+/// does not forget the choice.
+class SelectedCounterId extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? id) => state = id;
+}
+
+final selectedCounterIdProvider = NotifierProvider<SelectedCounterId, String?>(
+  SelectedCounterId.new,
 );
 
 final noteRemindersProvider = StreamProvider<List<Note>>(

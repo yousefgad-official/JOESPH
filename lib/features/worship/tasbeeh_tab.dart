@@ -8,6 +8,8 @@ import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
+import '../../design/equal_row.dart';
+import '../../domain/models/custom_dhikr.dart';
 import '../../domain/models/tasbeeh.dart';
 import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
@@ -27,6 +29,13 @@ class TasbeehTab extends ConsumerWidget {
     final state =
         ref.watch(tasbeehProvider).value ?? const TasbeehState.initial();
     final sessions = ref.watch(tasbeehSessionsProvider).value ?? const [];
+    final counters = ref.watch(tasbeehCountersProvider).value ?? const [];
+    final selectedId = ref.watch(selectedCounterProvider);
+    TasbeehCounter? current;
+    for (final counter in counters) {
+      if (counter.id == selectedId) current = counter;
+    }
+    current ??= counters.isEmpty ? null : counters.first;
 
     Future<void> count() async {
       // Not every platform has haptics; a missing one must not stop the count.
@@ -34,6 +43,19 @@ class TasbeehTab extends ConsumerWidget {
         await HapticFeedback.selectionClick();
       } catch (_) {
         // ignored on purpose
+      }
+      final counting = current;
+      if (counting != null) {
+        final before = counting.count;
+        final after = await ref
+            .read(worshipRepositoryProvider)
+            .countOn(counting.id);
+        // Reaching the target closes the round: say so once, at that moment.
+        final target = counting.target;
+        if (target != null && after.count == 0 && before + 1 >= target) {
+          if (context.mounted) showToast(context, strings.t(L.completedToday));
+        }
+        return;
       }
       final next = await ref.read(worshipRepositoryProvider).incrementTasbeeh();
       if (next.lifetime > state.lifetime && next.count == 0) {
@@ -46,6 +68,32 @@ class TasbeehTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
       children: [
+        const SizedBox(height: Space.s),
+        if (current != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.l),
+            child: Text(
+              current.body,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(height: 1.6),
+            ),
+          ),
+        if (counters.length > 1) ...[
+          const SizedBox(height: Space.s),
+          EqualRow(
+            scrollIfNeeded: true,
+            children: [
+              for (final counter in counters)
+                EqualChip(
+                  label: counter.body,
+                  selected: counter.id == current?.id,
+                  onTap: () => ref
+                      .read(selectedCounterProvider.notifier)
+                      .select(counter.id),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: Space.s),
         Center(
           child: GestureDetector(
@@ -74,7 +122,10 @@ class TasbeehTab extends ConsumerWidget {
                   Text(
                     // A counter the user stares at: the number reads in the
                     // screen's own digits, like every other number in the app.
-                    Numerals.of('${state.count}', isArabic: strings.isArabic),
+                    Numerals.of(
+                      '${current?.count ?? state.count}',
+                      isArabic: strings.isArabic,
+                    ),
                     style: theme.textTheme.displayMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       fontSize: 64,
@@ -84,7 +135,7 @@ class TasbeehTab extends ConsumerWidget {
                   const SizedBox(height: Space.xs),
                   Text(
                     '${strings.t(L.tasbeehTarget)} '
-                    '${Numerals.of('${state.target}', isArabic: strings.isArabic)}',
+                    '${Numerals.of('${current?.target ?? state.target}', isArabic: strings.isArabic)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
