@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../domain/models/note.dart';
 import '../../domain/models/note_attachment.dart';
+import '../../domain/models/note_version.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../db/app_database.dart';
 
@@ -60,6 +61,72 @@ class DriftNoteRepository implements NoteRepository {
     ]);
 
     return select.watch().asyncMap(_withTags);
+  }
+
+  @override
+  Future<void> saveVersion(Note note, {int keep = 20}) async {
+    final existing =
+        await (_db.select(_db.noteVersions)
+              ..where((t) => t.noteId.equals(note.id))
+              ..orderBy([(t) => OrderingTerm.desc(t.savedAt)]))
+            .get();
+    // Typing the same words again is not a new state worth keeping.
+    if (existing.isNotEmpty &&
+        existing.first.body == note.body &&
+        existing.first.title == note.title) {
+      return;
+    }
+    await _db
+        .into(_db.noteVersions)
+        .insert(
+          NoteVersionsCompanion.insert(
+            id: const Uuid().v4(),
+            noteId: note.id,
+            title: Value(note.title),
+            body: Value(note.body),
+            bodyDelta: Value(note.bodyDelta),
+            savedAt: DateTime.now(),
+          ),
+        );
+    for (final old in existing.skip(keep - 1)) {
+      await (_db.delete(
+        _db.noteVersions,
+      )..where((t) => t.id.equals(old.id))).go();
+    }
+  }
+
+  @override
+  Stream<List<NoteVersion>> watchVersions(String noteId) {
+    final select = _db.select(_db.noteVersions)
+      ..where((t) => t.noteId.equals(noteId))
+      ..orderBy([(t) => OrderingTerm.desc(t.savedAt)]);
+    return select.watch().map(
+      (rows) => [
+        for (final row in rows)
+          NoteVersion(
+            id: row.id,
+            noteId: row.noteId,
+            title: row.title,
+            body: row.body,
+            bodyDelta: row.bodyDelta,
+            savedAt: row.savedAt,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> restoreVersion(String noteId, NoteVersion version) async {
+    final note = await findById(noteId);
+    if (note == null) return;
+    await save(
+      note.copyWith(
+        title: version.title,
+        body: version.body,
+        bodyDelta: version.bodyDelta,
+        updatedAt: DateTime.now(),
+      ),
+    );
   }
 
   @override

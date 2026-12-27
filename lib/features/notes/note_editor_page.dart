@@ -20,6 +20,7 @@ import '../../core/format/numerals.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
+import '../../domain/models/note_version.dart';
 import '../../domain/models/task_item.dart';
 import '../../domain/models/note_attachment.dart';
 import '../common/dialog_utils.dart';
@@ -57,6 +58,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   late List<String> _tags;
   String? _colorHex;
   DateTime? _reminderAt;
+  String? _lastSavedDelta;
   bool _finding = false;
   final TextEditingController _findController = TextEditingController();
   final TextEditingController _replaceController = TextEditingController();
@@ -72,6 +74,104 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   bool _saved = false;
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
+
+  /// The earlier states of this note, newest first, with the words each one
+  /// held. Tapping one puts it back after asking.
+  Future<void> _showHistory() async {
+    final strings = context.strings;
+    await _save();
+    final versions = await ref
+        .read(noteRepositoryProvider)
+        .watchVersions(_id)
+        .first;
+    if (!mounted) return;
+    if (versions.isEmpty) {
+      showToast(context, strings.t('noteHistoryEmpty'));
+      return;
+    }
+    final chosen = await showModalBottomSheet<NoteVersion>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.6,
+          ),
+          child: ListView.separated(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(Space.m),
+            itemCount: versions.length,
+            separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
+            itemBuilder: (context, index) {
+              final version = versions[index];
+              return ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                title: Text(
+                  version.title.isEmpty ? strings.t('newNote') : version.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  '${Dates.dayMonth(version.savedAt, strings.locale.languageCode)} · '
+                  '${Dates.time(version.savedAt, strings.locale.languageCode)}\n'
+                  '${version.preview}',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                isThreeLine: true,
+                onTap: () => Navigator.of(sheetContext).pop(version),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.t('noteHistoryRestore')),
+        content: Text(strings.t('noteHistoryRestoreNote')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.t('noteHistoryRestore')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(noteRepositoryProvider).restoreVersion(_id, chosen);
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => NoteEditorPage(
+          note: Note(
+            id: _id,
+            title: chosen.title,
+            body: chosen.body,
+            bodyDelta: chosen.bodyDelta,
+            colorHex: _colorHex,
+            reminderAt: _reminderAt,
+            folderId: _folderId,
+            tags: _tags,
+            pinned: _pinned,
+            favorite: _favorite,
+            archived: _archived,
+            createdAt: _createdAt,
+            updatedAt: DateTime.now(),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// Writes the note as a file and hands it to the share sheet, so the user
   /// keeps it, prints it or sends it without the app being involved.
@@ -228,6 +328,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _tags = List<String>.from(note?.tags ?? const <String>[]);
     _colorHex = note?.colorHex;
     _reminderAt = note?.reminderAt;
+    _lastSavedBody = note?.body.trim() ?? '';
+    _lastSavedDelta = note?.bodyDelta;
 
     _titleController.addListener(_scheduleSave);
     _quill.addListener(_documentChanged);
@@ -283,32 +385,50 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _debounce = Timer(const Duration(milliseconds: 500), _save);
   }
 
+  /// The words this editor last wrote, so a version is kept only when the
+  /// note actually changes.
+  String _lastSavedBody = '';
+
   Future<void> _save() async {
     if (_deleted) return;
     if (_titleController.text.trim().isEmpty &&
         _bodyController.text.trim().isEmpty) {
       return;
     }
-    await ref
-        .read(noteRepositoryProvider)
-        .save(
-          Note(
-            id: _id,
-            title: _titleController.text.trim(),
-            body: _bodyController.text.trim(),
-            bodyDelta: jsonEncode(_quill.document.toDelta().toJson()),
-            folderId: _folderId,
-            tags: _tags,
-            colorHex: _colorHex,
-            reminderAt: _reminderAt,
-            pinned: _pinned,
-            favorite: _favorite,
-            archived: _archived,
-            deletedAt: widget.note?.deletedAt,
-            createdAt: _createdAt,
-            updatedAt: DateTime.now(),
-          ),
-        );
+    final repository = ref.read(noteRepositoryProvider);
+    final body = _bodyController.text.trim();
+    if (_lastSavedBody.isNotEmpty && _lastSavedBody != body) {
+      await repository.saveVersion(
+        Note(
+          id: _id,
+          title: _titleController.text.trim(),
+          body: _lastSavedBody,
+          bodyDelta: _lastSavedDelta,
+          createdAt: _createdAt,
+          updatedAt: DateTime.now(),
+        ),
+      );
+    }
+    _lastSavedBody = body;
+    _lastSavedDelta = jsonEncode(_quill.document.toDelta().toJson());
+    await repository.save(
+      Note(
+        id: _id,
+        title: _titleController.text.trim(),
+        body: _bodyController.text.trim(),
+        bodyDelta: jsonEncode(_quill.document.toDelta().toJson()),
+        folderId: _folderId,
+        tags: _tags,
+        colorHex: _colorHex,
+        reminderAt: _reminderAt,
+        pinned: _pinned,
+        favorite: _favorite,
+        archived: _archived,
+        deletedAt: widget.note?.deletedAt,
+        createdAt: _createdAt,
+        updatedAt: DateTime.now(),
+      ),
+    );
     if (mounted && !_saved) setState(() => _saved = true);
   }
 
@@ -375,6 +495,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             PopupMenuButton<String>(
               onSelected: (value) async {
                 switch (value) {
+                  case 'history':
+                    await _showHistory();
                   case 'exportPdf':
                     await _export(NoteExportFormat.pdf);
                   case 'exportMarkdown':
@@ -421,6 +543,10 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                 PopupMenuItem(
                   value: 'exportText',
                   child: Text(strings.t('exportText')),
+                ),
+                PopupMenuItem(
+                  value: 'history',
+                  child: Text(strings.t('noteHistory')),
                 ),
                 const PopupMenuDivider(),
                 PopupMenuItem(

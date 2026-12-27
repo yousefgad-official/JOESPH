@@ -132,6 +132,21 @@ class Notes extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// One earlier state of a note, kept so a change can be undone.
+@DataClassName('NoteVersionRow')
+@TableIndex(name: 'idx_note_version_note', columns: {#noteId})
+class NoteVersions extends Table {
+  TextColumn get id => text()();
+  TextColumn get noteId => text().references(Notes, #id)();
+  TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get bodyDelta => text().nullable()();
+  DateTimeColumn get savedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DataClassName('TagRow')
 class Tags extends Table {
   TextColumn get id => text()();

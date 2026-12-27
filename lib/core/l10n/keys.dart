@@ -197,6 +197,10 @@ class L {
   static const remove = 'remove';
   static const exportMarkdown = 'exportMarkdown';
   static const exportText = 'exportText';
+  static const noteHistory = 'noteHistory';
+  static const noteHistoryEmpty = 'noteHistoryEmpty';
+  static const noteHistoryRestore = 'noteHistoryRestore';
+  static const noteHistoryRestoreNote = 'noteHistoryRestoreNote';
   static const findReplace = 'findReplace';
   static const find = 'find';
   static const replace = 'replace';

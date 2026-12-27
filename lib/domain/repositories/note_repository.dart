@@ -1,3 +1,4 @@
+import '../models/note_version.dart';
 import '../models/note.dart';
 import '../models/note_attachment.dart';
 
@@ -39,6 +40,16 @@ abstract class NoteRepository {
 
   /// The notes that carry a reminder, soonest first.
   Stream<List<Note>> watchReminders();
+
+  /// Keeps the state a note was in before the current save, so a change can be
+  /// undone. The newest [keep] are kept and the rest dropped.
+  Future<void> saveVersion(Note note, {int keep = 20});
+
+  /// The earlier states of one note, newest first.
+  Stream<List<NoteVersion>> watchVersions(String noteId);
+
+  /// Puts an earlier state back on the note.
+  Future<void> restoreVersion(String noteId, NoteVersion version);
 
   /// Replaces the tags of a note, creating any tag that does not exist yet.
   Future<void> setTags(String noteId, List<String> tagNames);
