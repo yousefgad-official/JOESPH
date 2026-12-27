@@ -59,6 +59,7 @@ dependencies:
   printing: ^5.15.1
   url_launcher: ^6.3.3
   pdfrx: ^3.9.1
+  flutter_quill: ^11.6.0
 
 dev_dependencies:
   flutter_test:

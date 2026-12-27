@@ -190,6 +190,10 @@ class L {
   static const newNote = 'newNote';
   static const noteTitle = 'noteTitle';
   static const noteBody = 'noteBody';
+  static const words = 'words';
+  static const characters = 'characters';
+  static const divider = 'divider';
+  static const clearFormatting = 'clearFormatting';
   static const folders = 'folders';
   static const newFolder = 'newFolder';
   static const folderName = 'folderName';

@@ -18,6 +18,7 @@ class Note {
     required this.id,
     required this.title,
     required this.body,
+    this.bodyDelta,
     this.folderId,
     this.tags = const <String>[],
     this.pinned = false,
@@ -31,6 +32,10 @@ class Note {
   final String id;
   final String title;
   final String body;
+
+  /// The same note as a rich-text delta, when it has been written in the
+  /// editor that way. Absent on notes written before the editor was rich.
+  final String? bodyDelta;
   final String? folderId;
   final List<String> tags;
   final bool pinned;
@@ -44,7 +49,10 @@ class Note {
 
   /// One line of body text for list rows.
   String get preview {
-    final flat = body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final flat = body
+        .replaceAll(RegExp(r'[#*_>`~-]'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
     if (flat.length <= 90) return flat;
     return '${flat.substring(0, 90)}…';
   }
@@ -52,6 +60,7 @@ class Note {
   Note copyWith({
     String? title,
     String? body,
+    String? bodyDelta,
     String? folderId,
     bool clearFolder = false,
     List<String>? tags,
@@ -66,6 +75,7 @@ class Note {
       id: id,
       title: title ?? this.title,
       body: body ?? this.body,
+      bodyDelta: bodyDelta ?? this.bodyDelta,
       folderId: clearFolder ? null : (folderId ?? this.folderId),
       tags: tags ?? this.tags,
       pinned: pinned ?? this.pinned,

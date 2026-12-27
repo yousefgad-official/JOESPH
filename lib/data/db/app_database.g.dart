@@ -2768,6 +2768,17 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _bodyDeltaMeta = const VerificationMeta(
+    'bodyDelta',
+  );
+  @override
+  late final GeneratedColumn<String> bodyDelta = GeneratedColumn<String>(
+    'body_delta',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _folderIdMeta = const VerificationMeta(
     'folderId',
   );
@@ -2863,6 +2874,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     id,
     title,
     body,
+    bodyDelta,
     folderId,
     pinned,
     favorite,
@@ -2898,6 +2910,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
       context.handle(
         _bodyMeta,
         body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('body_delta')) {
+      context.handle(
+        _bodyDeltaMeta,
+        bodyDelta.isAcceptableOrUnknown(data['body_delta']!, _bodyDeltaMeta),
       );
     }
     if (data.containsKey('folder_id')) {
@@ -2967,6 +2985,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      bodyDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_delta'],
+      ),
       folderId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}folder_id'],
@@ -3008,6 +3030,11 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   final String id;
   final String title;
   final String body;
+
+  /// The rich text, as a Quill delta in JSON. [body] stays the plain text of
+  /// the same note, so search, previews and the spreadsheet export keep
+  /// working on words and never on markup.
+  final String? bodyDelta;
   final String? folderId;
   final bool pinned;
   final bool favorite;
@@ -3019,6 +3046,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     required this.id,
     required this.title,
     required this.body,
+    this.bodyDelta,
     this.folderId,
     required this.pinned,
     required this.favorite,
@@ -3033,6 +3061,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     map['id'] = Variable<String>(id);
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
+    if (!nullToAbsent || bodyDelta != null) {
+      map['body_delta'] = Variable<String>(bodyDelta);
+    }
     if (!nullToAbsent || folderId != null) {
       map['folder_id'] = Variable<String>(folderId);
     }
@@ -3052,6 +3083,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: Value(id),
       title: Value(title),
       body: Value(body),
+      bodyDelta: bodyDelta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyDelta),
       folderId: folderId == null && nullToAbsent
           ? const Value.absent()
           : Value(folderId),
@@ -3075,6 +3109,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: serializer.fromJson<String>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
+      bodyDelta: serializer.fromJson<String?>(json['bodyDelta']),
       folderId: serializer.fromJson<String?>(json['folderId']),
       pinned: serializer.fromJson<bool>(json['pinned']),
       favorite: serializer.fromJson<bool>(json['favorite']),
@@ -3091,6 +3126,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       'id': serializer.toJson<String>(id),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
+      'bodyDelta': serializer.toJson<String?>(bodyDelta),
       'folderId': serializer.toJson<String?>(folderId),
       'pinned': serializer.toJson<bool>(pinned),
       'favorite': serializer.toJson<bool>(favorite),
@@ -3105,6 +3141,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     String? id,
     String? title,
     String? body,
+    Value<String?> bodyDelta = const Value.absent(),
     Value<String?> folderId = const Value.absent(),
     bool? pinned,
     bool? favorite,
@@ -3116,6 +3153,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id: id ?? this.id,
     title: title ?? this.title,
     body: body ?? this.body,
+    bodyDelta: bodyDelta.present ? bodyDelta.value : this.bodyDelta,
     folderId: folderId.present ? folderId.value : this.folderId,
     pinned: pinned ?? this.pinned,
     favorite: favorite ?? this.favorite,
@@ -3129,6 +3167,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
+      bodyDelta: data.bodyDelta.present ? data.bodyDelta.value : this.bodyDelta,
       folderId: data.folderId.present ? data.folderId.value : this.folderId,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
       favorite: data.favorite.present ? data.favorite.value : this.favorite,
@@ -3145,6 +3184,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
           ..write('pinned: $pinned, ')
           ..write('favorite: $favorite, ')
@@ -3161,6 +3201,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     id,
     title,
     body,
+    bodyDelta,
     folderId,
     pinned,
     favorite,
@@ -3176,6 +3217,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           other.id == this.id &&
           other.title == this.title &&
           other.body == this.body &&
+          other.bodyDelta == this.bodyDelta &&
           other.folderId == this.folderId &&
           other.pinned == this.pinned &&
           other.favorite == this.favorite &&
@@ -3189,6 +3231,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   final Value<String> id;
   final Value<String> title;
   final Value<String> body;
+  final Value<String?> bodyDelta;
   final Value<String?> folderId;
   final Value<bool> pinned;
   final Value<bool> favorite;
@@ -3201,6 +3244,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
     this.pinned = const Value.absent(),
     this.favorite = const Value.absent(),
@@ -3214,6 +3258,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     required String id,
     this.title = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
     this.pinned = const Value.absent(),
     this.favorite = const Value.absent(),
@@ -3229,6 +3274,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Expression<String>? id,
     Expression<String>? title,
     Expression<String>? body,
+    Expression<String>? bodyDelta,
     Expression<String>? folderId,
     Expression<bool>? pinned,
     Expression<bool>? favorite,
@@ -3242,6 +3288,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (body != null) 'body': body,
+      if (bodyDelta != null) 'body_delta': bodyDelta,
       if (folderId != null) 'folder_id': folderId,
       if (pinned != null) 'pinned': pinned,
       if (favorite != null) 'favorite': favorite,
@@ -3257,6 +3304,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Value<String>? id,
     Value<String>? title,
     Value<String>? body,
+    Value<String?>? bodyDelta,
     Value<String?>? folderId,
     Value<bool>? pinned,
     Value<bool>? favorite,
@@ -3270,6 +3318,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       id: id ?? this.id,
       title: title ?? this.title,
       body: body ?? this.body,
+      bodyDelta: bodyDelta ?? this.bodyDelta,
       folderId: folderId ?? this.folderId,
       pinned: pinned ?? this.pinned,
       favorite: favorite ?? this.favorite,
@@ -3292,6 +3341,9 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
+    }
+    if (bodyDelta.present) {
+      map['body_delta'] = Variable<String>(bodyDelta.value);
     }
     if (folderId.present) {
       map['folder_id'] = Variable<String>(folderId.value);
@@ -3326,6 +3378,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
+          ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
           ..write('pinned: $pinned, ')
           ..write('favorite: $favorite, ')
@@ -17652,6 +17705,7 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   required String id,
   Value<String> title,
   Value<String> body,
+  Value<String?> bodyDelta,
   Value<String?> folderId,
   Value<bool> pinned,
   Value<bool> favorite,
@@ -17665,6 +17719,7 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<String> id,
   Value<String> title,
   Value<String> body,
+  Value<String?> bodyDelta,
   Value<String?> folderId,
   Value<bool> pinned,
   Value<bool> favorite,
@@ -17773,6 +17828,11 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<String> get body => $composableBuilder(
     column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bodyDelta => $composableBuilder(
+    column: $table.bodyDelta,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17929,6 +17989,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bodyDelta => $composableBuilder(
+    column: $table.bodyDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get pinned => $composableBuilder(
     column: $table.pinned,
     builder: (column) => ColumnOrderings(column),
@@ -18000,6 +18065,9 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get bodyDelta =>
+      $composableBuilder(column: $table.bodyDelta, builder: (column) => column);
 
   GeneratedColumn<bool> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
@@ -18154,6 +18222,7 @@ class $$NotesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
                 Value<bool> favorite = const Value.absent(),
@@ -18166,6 +18235,7 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                bodyDelta: bodyDelta,
                 folderId: folderId,
                 pinned: pinned,
                 favorite: favorite,
@@ -18180,6 +18250,7 @@ class $$NotesTableTableManager
                 required String id,
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
                 Value<bool> favorite = const Value.absent(),
@@ -18192,6 +18263,7 @@ class $$NotesTableTableManager
                 id: id,
                 title: title,
                 body: body,
+                bodyDelta: bodyDelta,
                 folderId: folderId,
                 pinned: pinned,
                 favorite: favorite,

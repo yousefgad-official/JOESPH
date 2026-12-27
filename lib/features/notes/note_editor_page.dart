@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,6 +13,8 @@ import '../common/confirm_delete.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/format/numerals.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
 import '../../domain/models/task_item.dart';
@@ -34,6 +38,11 @@ class NoteEditorPage extends ConsumerStatefulWidget {
 class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   late final TextEditingController _titleController;
   late final TextEditingController _bodyController;
+
+  /// The note as the editor holds it. [bodyDelta] on disk is this document,
+  /// and [_bodyController] keeps the plain text of the same words.
+  late final QuillController _quill;
+  final FocusNode _editorFocus = FocusNode();
   late final String _id;
   Timer? _debounce;
   late bool _pinned;
@@ -55,6 +64,12 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
 
   bool get _isTrashed => widget.note?.isTrashed ?? false;
 
+  int get _wordCount {
+    final text = _bodyController.text.trim();
+    if (text.isEmpty) return 0;
+    return text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +77,10 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _id = note?.id ?? const Uuid().v4();
     _titleController = TextEditingController(text: note?.title ?? '');
     _bodyController = TextEditingController(text: note?.body ?? '');
+    _quill = QuillController(
+      document: _documentOf(note),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
     _pinned = note?.pinned ?? false;
     _favorite = note?.favorite ?? false;
     _archived = note?.archived ?? false;
@@ -70,17 +89,48 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _tags = List<String>.from(note?.tags ?? const <String>[]);
 
     _titleController.addListener(_scheduleSave);
-    _bodyController.addListener(_scheduleSave);
+    _quill.addListener(_documentChanged);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _titleController.removeListener(_scheduleSave);
-    _bodyController.removeListener(_scheduleSave);
+    _quill.removeListener(_documentChanged);
     _titleController.dispose();
     _bodyController.dispose();
+    _quill.dispose();
+    _editorFocus.dispose();
     super.dispose();
+  }
+
+  /// The note's rich body, or its plain text for a note written before the
+  /// editor was rich. A delta the app cannot read falls back to the words.
+  static Document _documentOf(Note? note) {
+    final delta = note?.bodyDelta;
+    if (delta != null && delta.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(delta);
+        if (decoded is List) return Document.fromJson(decoded.cast<dynamic>());
+      } catch (_) {
+        // Fall through to the plain text: a note with unreadable formatting is
+        // still a note.
+      }
+    }
+    final document = Document();
+    final text = note?.body ?? '';
+    if (text.isNotEmpty) {
+      document.insert(0, text);
+    }
+    return document;
+  }
+
+  /// The editor writes, the plain text follows, and the autosave is armed.
+  void _documentChanged() {
+    final plain = _quill.document.toPlainText();
+    if (_bodyController.text != plain) _bodyController.text = plain;
+    _scheduleSave();
+    if (mounted) setState(() {});
   }
 
   void _scheduleSave() {
@@ -102,7 +152,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
           Note(
             id: _id,
             title: _titleController.text.trim(),
-            body: _bodyController.text,
+            body: _bodyController.text.trim(),
+            bodyDelta: jsonEncode(_quill.document.toDelta().toJson()),
             folderId: _folderId,
             tags: _tags,
             pinned: _pinned,
@@ -247,21 +298,35 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ),
                     ),
                     const Divider(),
+                    _FormatBar(controller: _quill, strings: strings),
+                    const SizedBox(height: Space.xs),
                     Expanded(
-                      child: TextField(
-                        controller: _bodyController,
-                        maxLines: null,
-                        expands: true,
-                        textAlignVertical: TextAlignVertical.top,
-                        keyboardType: TextInputType.multiline,
-                        style: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
-                        decoration: InputDecoration(
-                          hintText: strings.t('noteBody'),
-                          border: InputBorder.none,
-                          filled: false,
-                          contentPadding: EdgeInsets.zero,
+                      child: QuillEditor.basic(
+                        controller: _quill,
+                        focusNode: _editorFocus,
+                        config: QuillEditorConfig(
+                          placeholder: strings.t('noteBody'),
+                          padding: EdgeInsets.zero,
                         ),
                       ),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Row(
+                      children: [
+                        Text(
+                          '${Numerals.of('$_wordCount', isArabic: strings.isArabic)} ${strings.t('words')}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: Space.m),
+                        Text(
+                          '${Numerals.of('${_bodyController.text.length}', isArabic: strings.isArabic)} ${strings.t('characters')}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                     const Divider(),
                     // One field, with the new-folder action inside it: the
@@ -637,6 +702,199 @@ class _NoteAction extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The formatting the editor offers, on one line of buttons.
+///
+/// Each button applies to the selection, the way a word processor does, so the
+/// note is written the way it looks. The paragraph styles replace one another
+/// (a heading is not also a quote), which is what the user expects from a
+/// toolbar rather than from typed markup.
+class _FormatBar extends StatelessWidget {
+  const _FormatBar({required this.controller, required this.strings});
+
+  final QuillController controller;
+  final AppStrings strings;
+
+  static const _paragraph = [
+    Attribute.h1,
+    Attribute.h2,
+    Attribute.h3,
+    Attribute.ul,
+    Attribute.ol,
+    Attribute.blockQuote,
+    Attribute.codeBlock,
+    Attribute.checked,
+  ];
+
+  void _toggle(Attribute attribute) {
+    final current = controller.getSelectionStyle().attributes[attribute.key];
+    if (attribute.key == Attribute.checked.key ||
+        attribute.key == Attribute.unchecked.key) {
+      final checked = current?.value == Attribute.checked.value;
+      controller.formatSelection(
+        checked ? Attribute.unchecked : Attribute.checked,
+      );
+      return;
+    }
+    if (attribute.isInline || attribute.key == Attribute.codeBlock.key) {
+      controller.formatSelection(
+        current == null ? attribute : Attribute.clone(attribute, null),
+      );
+      return;
+    }
+    // A paragraph style replaces whatever block style the line already has.
+    final active = _paragraph.any(
+      (candidate) =>
+          candidate.key != Attribute.checked.key &&
+          candidate.key != Attribute.unchecked.key &&
+          controller.getSelectionStyle().attributes[candidate.key]?.value ==
+              candidate.value,
+    );
+    controller.formatSelection(
+      active ? Attribute.clone(attribute, null) : attribute,
+    );
+  }
+
+  bool _isOn(Attribute attribute) {
+    if (attribute.key == Attribute.checked.key) {
+      return controller.getSelectionStyle().attributes.containsKey(
+        Attribute.checked.key,
+      );
+    }
+    return controller.getSelectionStyle().attributes.containsKey(attribute.key);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
+    final buttons = <Widget>[
+      _button(context, Icons.format_bold, Attribute.bold),
+      _button(context, Icons.format_italic, Attribute.italic),
+      _button(context, Icons.format_underlined, Attribute.underline),
+      _button(context, Icons.format_strikethrough, Attribute.strikeThrough),
+      _divider(theme),
+      _text(context, 'H1', Attribute.h1),
+      _text(context, 'H2', Attribute.h2),
+      _text(context, 'H3', Attribute.h3),
+      _divider(theme),
+      _button(context, Icons.format_list_bulleted, Attribute.ul),
+      _button(context, Icons.format_list_numbered, Attribute.ol),
+      _button(context, Icons.checklist, Attribute.checked),
+      _divider(theme),
+      _button(context, Icons.format_quote, Attribute.blockQuote),
+      _button(context, Icons.code, Attribute.codeBlock),
+      _button(
+        context,
+        Icons.horizontal_rule,
+        null,
+        onTap: () {
+          final index = controller.selection.baseOffset;
+          final length = controller.selection.extentOffset - index;
+          if (length > 0) {
+            controller.replaceText(
+              index,
+              length,
+              '\n———\n',
+              const TextSelection.collapsed(offset: 0),
+            );
+          } else {
+            final at = index < 0 ? controller.document.length - 1 : index;
+            controller.replaceText(
+              at,
+              0,
+              '\n———\n',
+              TextSelection.collapsed(offset: at + 5),
+            );
+          }
+        },
+        tooltip: strings.t('divider'),
+      ),
+      _divider(theme),
+      IconButton(
+        tooltip: strings.t('clearFormatting'),
+        onPressed: () {
+          for (final attribute in [
+            Attribute.bold,
+            Attribute.italic,
+            Attribute.underline,
+            Attribute.strikeThrough,
+            Attribute.h1,
+            Attribute.h2,
+            Attribute.h3,
+            Attribute.ul,
+            Attribute.ol,
+            Attribute.blockQuote,
+            Attribute.codeBlock,
+            Attribute.checked,
+            Attribute.unchecked,
+          ]) {
+            controller.formatSelection(Attribute.clone(attribute, null));
+          }
+        },
+        icon: Icon(Icons.format_clear, size: 18, color: colors.textSecondary),
+      ),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: buttons),
+    );
+  }
+
+  Widget _divider(ThemeData theme) => Container(
+    width: 1,
+    height: 20,
+    margin: const EdgeInsets.symmetric(horizontal: Space.xs),
+    color: theme.dividerColor,
+  );
+
+  Widget _button(
+    BuildContext context,
+    IconData icon,
+    Attribute? attribute, {
+    VoidCallback? onTap,
+    String? tooltip,
+  }) {
+    final on = attribute != null && _isOn(attribute);
+    return IconButton(
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      onPressed: onTap ?? (attribute == null ? null : () => _toggle(attribute)),
+      icon: Icon(
+        icon,
+        size: 18,
+        color: on ? context.colors.brand : context.colors.textSecondary,
+      ),
+    );
+  }
+
+  Widget _text(BuildContext context, String label, Attribute attribute) {
+    final on = _isOn(attribute);
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _toggle(attribute),
+      child: Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: on
+              ? context.colors.brand.withValues(alpha: 0.12)
+              : Colors.transparent,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: on ? context.colors.brand : context.colors.textSecondary,
+          ),
+        ),
       ),
     );
   }

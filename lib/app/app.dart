@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,6 +32,9 @@ class JoesphApp extends ConsumerWidget {
       supportedLocales: AppStrings.supportedLocales,
       localizationsDelegates: const [
         AppStrings.delegate,
+        // The rich text editor brings its own labels; without its delegate the
+        // editor throws the moment a note opens.
+        FlutterQuillLocalizations.delegate,
         // material_ui ships the Material localizations for every locale.
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
