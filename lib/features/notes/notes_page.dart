@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/format/dates.dart';
 import '../../core/lock/pin_lock.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/l10n/keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/note.dart';
 import '../../domain/repositories/note_repository.dart';
@@ -344,7 +345,7 @@ class NotesPageState extends ConsumerState<NotesPage> {
     NoteView.active => strings.t('allNotes'),
     NoteView.favorites => strings.t('favorites'),
     NoteView.archived => strings.t('archived'),
-    NoteView.trash => strings.t('trash'),
+    NoteView.trash => strings.t(L.trashShort),
   };
 }
 

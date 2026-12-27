@@ -216,6 +216,7 @@ class L {
   static const notePin = 'notePin';
   static const notePinHint = 'notePinHint';
   static const notePinAgain = 'notePinAgain';
+  static const trashShort = 'trashShort';
   static const findReplace = 'findReplace';
   static const find = 'find';
   static const replace = 'replace';

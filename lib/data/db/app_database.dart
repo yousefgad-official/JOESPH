@@ -55,6 +55,23 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
+  /// Adds a column only when the table does not already have it.
+  ///
+  /// A migration that runs twice, or a database whose shape is newer than the
+  /// version it claims, must not stop the app from opening: SQLite refuses a
+  /// duplicate column and the user is left with a database that will not load.
+  Future<void> _addColumnIfMissing(
+    Migrator migrator,
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final rows = await customSelect(
+      'PRAGMA table_info(${table.actualTableName})',
+    ).get();
+    final exists = rows.any((row) => row.read<String>('name') == column.name);
+    if (!exists) await migrator.addColumn(table, column);
+  }
+
   AppDatabase(super.executor);
 
   /// Opens the on-device database file. Nothing leaves the device.
@@ -71,11 +88,6 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       // v2 adds notes, tasks and the calendar. Existing finance data is left
       // exactly as it is.
-      // v22 lets a note be locked with a PIN of its own.
-      if (from < 22) {
-        await m.addColumn(notes, notes.lockHash);
-        await m.addColumn(notes, notes.lockSalt);
-      }
       // v21 holds the adhkar the user adds and the counters they put on the
       // tasbeeh.
       if (from < 21) {
@@ -85,18 +97,6 @@ class AppDatabase extends _$AppDatabase {
       // v20 keeps the earlier states of a note.
       if (from < 20) {
         await m.createTable(noteVersions);
-      }
-      // v19 gives a note a reminder, shown in the app's calendar.
-      if (from < 19) {
-        await m.addColumn(notes, notes.reminderAt);
-      }
-      // v18 lets a note carry its own colour.
-      if (from < 18) {
-        await m.addColumn(notes, notes.colorHex);
-      }
-      // v17 gives a note a rich body beside its plain text.
-      if (from < 17) {
-        await m.addColumn(notes, notes.bodyDelta);
       }
       // v16 hangs files on a transaction.
       if (from < 16) {
@@ -166,6 +166,19 @@ class AppDatabase extends _$AppDatabase {
       // above makes the current shape, which includes the column.
       if (from >= 8 && from < 12) {
         await m.addColumn(recurringRules, recurringRules.dueDay);
+      }
+
+      // The columns the notes gained, added last for the same reason: a
+      // database coming from before the notes table existed gets the current
+      // shape from createTable above and needs none of them.
+      if (from >= 2) {
+        if (from < 17) await _addColumnIfMissing(m, notes, notes.bodyDelta);
+        if (from < 18) await _addColumnIfMissing(m, notes, notes.colorHex);
+        if (from < 19) await _addColumnIfMissing(m, notes, notes.reminderAt);
+        if (from < 22) {
+          await _addColumnIfMissing(m, notes, notes.lockHash);
+          await _addColumnIfMissing(m, notes, notes.lockSalt);
+        }
       }
     },
     beforeOpen: (details) async {

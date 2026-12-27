@@ -160,7 +160,7 @@ void main() {
 
     // The schema has moved past 12 since this test was written; what it is
     // about is the v1 rows surviving, not the number.
-    expect(upgraded.schemaVersion, 16);
+    expect(upgraded.schemaVersion, 22);
   });
 
   test('upgrading v11 to v12 keeps the recurring rule and adds its due day',
@@ -220,7 +220,7 @@ void main() {
       isNull,
       reason: 'the old rule had no due day, and the upgrade must not invent one',
     );
-    expect(upgraded.schemaVersion, 16);
+    expect(upgraded.schemaVersion, 22);
   });
 
   test('upgrading v12 to v13 adds the reading library and keeps documents',
@@ -251,7 +251,7 @@ void main() {
     final document = (await upgraded.select(upgraded.documents).get()).single;
     expect(document.title, 'عقد');
     expect(document.path, '/data/user/0/app/files/doc-1.pdf');
-    expect(upgraded.schemaVersion, 16);
+    expect(upgraded.schemaVersion, 22);
   });
 
   test('upgrading v13 to v14 adds the files a note can carry', () async {
@@ -271,6 +271,6 @@ void main() {
     // simply has no files on it.
     final rows = await upgraded.select(upgraded.noteAttachments).get();
     expect(rows, isEmpty);
-    expect(upgraded.schemaVersion, 16);
+    expect(upgraded.schemaVersion, 22);
   });
 }

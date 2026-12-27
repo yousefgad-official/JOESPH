@@ -117,7 +117,7 @@ void main() {
   ) async {
     await pumpNotes(tester);
 
-    await tester.tap(find.widgetWithText(AppChip, 'سلة المهملات'));
+    await tester.tap(find.widgetWithText(AppChip, 'السلة'));
     await tester.pumpAndSettle();
 
     expect(find.text('ملاحظة في السلة'), findsOneWidget);
