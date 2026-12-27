@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
+import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/location/device_location.dart';
@@ -53,11 +54,9 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
     super.dispose();
   }
 
-  String _clock(DateTime time, {required bool isArabic}) => Numerals.of(
-    '${time.hour.toString().padLeft(2, '0')}:'
-    '${time.minute.toString().padLeft(2, '0')}',
-    isArabic: isArabic,
-  );
+  /// Twelve hours with a meridiem, like every other time in the app.
+  String _clock(DateTime time, {required bool isArabic}) =>
+      Dates.time(time, isArabic ? 'ar' : 'en');
 
   /// One press, one read. The point replaces the city only when the device
   /// actually answered; every refusal leaves the manual city exactly as it was
@@ -188,8 +187,12 @@ class _PrayerTabState extends ConsumerState<PrayerTab> {
         longitude: longitude,
         // Tomorrow's own offset: on the night the clocks move, today's would
         // put the Fajr this card counts down to an hour out.
-        utcOffset: DateTime(_now.year, _now.month, _now.day + 1, 12)
-            .timeZoneOffset,
+        utcOffset: DateTime(
+          _now.year,
+          _now.month,
+          _now.day + 1,
+          12,
+        ).timeZoneOffset,
         method: method,
       ).fajr,
     );

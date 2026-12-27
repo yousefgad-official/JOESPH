@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../app/sections.dart';
 import '../../core/settings/data_wipe.dart';
 import '../../core/brand/brand.dart';
 import '../../core/format/money.dart';
+import '../agent/permissions_page.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -112,12 +112,9 @@ class SettingsPage extends ConsumerWidget {
             iconColor: context.colors.brand,
             showChevron: true,
             // The permissions live inside the assistant now, so the shortcut
-            // opens the assistant's permissions tab instead of a second screen
-            // with the same switches.
-            onTap: () {
-              ref.read(appSectionProvider.notifier).set(AppSection.assistant);
-              Navigator.of(context).popUntil((route) => route.isFirst);
-            },
+            // Its own screen: switching the shell to the assistant put the chat
+            // in front of the user, who asked for the permissions.
+            onTap: () => AgentPermissionsPage.open(context),
           ),
         ),
         _section(

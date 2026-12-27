@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
+import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../design/app_dialog.dart';
@@ -64,10 +65,7 @@ class AuditSection extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _stamp(
-                            entry.at,
-                            isArabic: context.strings.isArabic,
-                          ),
+                          _stamp(entry.at, isArabic: context.strings.isArabic),
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 11,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -133,8 +131,11 @@ class AuditSection extends ConsumerWidget {
   /// "09:41 19/12" beside Arabic copy once the audit card was in its reach.
   static String _stamp(DateTime at, {required bool isArabic}) {
     String two(int value) => value.toString().padLeft(2, '0');
+    // The date in the app's digits, the time from the app's one clock: twelve
+    // hours with a meridiem, never 00-23.
     return Numerals.of(
-      '${two(at.day)}/${two(at.month)} ${two(at.hour)}:${two(at.minute)}',
+      '${two(at.day)}/${two(at.month)} '
+      '${Dates.time(at, isArabic ? 'ar' : 'en')}',
       isArabic: isArabic,
     );
   }

@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/numerals.dart';
+import '../../core/format/dates.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/notifications/habit_reminders.dart';
@@ -68,7 +69,7 @@ class HabitsTab extends ConsumerWidget {
                   icon: const Icon(Icons.alarm, size: 18),
                   label: Text(
                     '${strings.t(L.habitReminderTime)}: '
-                    '${reminderMinutes == null ? strings.t(L.habitNoReminder) : TimeOfDay(hour: reminderMinutes! ~/ 60, minute: reminderMinutes! % 60).format(context)}',
+                    '${reminderMinutes == null ? strings.t(L.habitNoReminder) : Dates.timeOfDay(reminderMinutes! ~/ 60, reminderMinutes! % 60, strings.locale.languageCode)}',
                   ),
                 ),
               ),
@@ -127,15 +128,17 @@ class HabitsTab extends ConsumerWidget {
       // is only reachable if a caller popped it another way.
       return;
     }
-    await ref.read(habitRepositoryProvider).saveHabit(
-      Habit(
-        id: const Uuid().v4(),
-        name: trimmed,
-        schedule: schedule,
-        reminderMinutes: reminderMinutes,
-        createdAt: DateTime.now(),
-      ),
-    );
+    await ref
+        .read(habitRepositoryProvider)
+        .saveHabit(
+          Habit(
+            id: const Uuid().v4(),
+            name: trimmed,
+            schedule: schedule,
+            reminderMinutes: reminderMinutes,
+            createdAt: DateTime.now(),
+          ),
+        );
     // Not awaited: the notification plugin can take a moment, and the habit is
     // already saved on screen.
     unawaited(_syncReminders(ref, strings));
@@ -145,11 +148,13 @@ class HabitsTab extends ConsumerWidget {
   /// scheduled must never undo or block what the user just saved.
   Future<void> _syncReminders(WidgetRef ref, AppStrings strings) async {
     try {
-      final habits = await ref.read(habitRepositoryProvider).watchHabits().first;
+      final habits = await ref
+          .read(habitRepositoryProvider)
+          .watchHabits()
+          .first;
       await HabitReminders(const DeviceReminderScheduler()).sync(
         habits,
-        message: (habit) =>
-            '${strings.t(L.habitReminderBody)} · ${habit.name}',
+        message: (habit) => '${strings.t(L.habitReminderBody)} · ${habit.name}',
       );
     } catch (_) {
       // The habit is saved; the next launch tries the alarm again.
@@ -170,16 +175,18 @@ class HabitsTab extends ConsumerWidget {
       initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
     );
     if (picked == null) return;
-    await ref.read(habitRepositoryProvider).saveHabit(
-      Habit(
-        id: habit.id,
-        name: habit.name,
-        schedule: habit.schedule,
-        reminderMinutes: picked.hour * 60 + picked.minute,
-        archived: habit.archived,
-        createdAt: habit.createdAt,
-      ),
-    );
+    await ref
+        .read(habitRepositoryProvider)
+        .saveHabit(
+          Habit(
+            id: habit.id,
+            name: habit.name,
+            schedule: habit.schedule,
+            reminderMinutes: picked.hour * 60 + picked.minute,
+            archived: habit.archived,
+            createdAt: habit.createdAt,
+          ),
+        );
     unawaited(_syncReminders(ref, strings));
   }
 
@@ -209,7 +216,10 @@ class HabitsTab extends ConsumerWidget {
             children: [
               Icon(Icons.repeat, size: 40, color: theme.colorScheme.secondary),
               const SizedBox(height: Space.m),
-              Text(strings.t(L.emptyHabits), style: theme.textTheme.titleMedium),
+              Text(
+                strings.t(L.emptyHabits),
+                style: theme.textTheme.titleMedium,
+              ),
               const SizedBox(height: Space.s),
               Text(
                 strings.t(L.habitNote),
@@ -243,8 +253,11 @@ class HabitsTab extends ConsumerWidget {
         final minutes = habit.reminderMinutes;
         final reminderLabel = minutes == null
             ? null
-            : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60)
-                  .format(context);
+            : Dates.timeOfDay(
+                minutes ~/ 60,
+                minutes % 60,
+                strings.locale.languageCode,
+              );
         return SectionCard(
           padding: const EdgeInsets.all(Space.m),
           child: Column(
@@ -300,7 +313,8 @@ class HabitsTab extends ConsumerWidget {
                           : Icons.alarm_on,
                       size: 18,
                     ),
-                    onPressed: () => _editReminder(context, ref, habit, strings),
+                    onPressed: () =>
+                        _editReminder(context, ref, habit, strings),
                   ),
                 ],
               ),

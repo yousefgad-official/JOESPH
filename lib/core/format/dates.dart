@@ -81,8 +81,9 @@ class Dates {
       ? '${arabicMonths[value.month - 1]} ${Numerals.of('${value.year}', isArabic: true)}'
       : DateFormat.yMMMM('en').format(value);
 
-  static String monthShort(DateTime value, String locale) =>
-      locale == 'ar' ? arabicMonths[value.month - 1] : DateFormat.MMM('en').format(value);
+  static String monthShort(DateTime value, String locale) => locale == 'ar'
+      ? arabicMonths[value.month - 1]
+      : DateFormat.MMM('en').format(value);
 
   static String dayMonth(DateTime value, String locale) => locale == 'ar'
       ? '${Numerals.of('${value.day}', isArabic: true)} ${arabicMonths[value.month - 1]}'
@@ -95,6 +96,36 @@ class Dates {
             '${Numerals.of('${value.year}', isArabic: true)}'
       : DateFormat.yMMMEd('en').format(value);
 
-  static String time(DateTime value, String locale) =>
-      Numerals.of(DateFormat.Hm(locale).format(value), isArabic: locale == 'ar');
+  /// The app's one clock: twelve hours with a meridiem, never 00-23.
+  ///
+  /// The owner's rule is that every time on every screen reads as a person says
+  /// it — «١:٣٠ م», «١٢:١٥ ص» — so a screen that needs a time calls this instead
+  /// of formatting one of its own, and there is one place to change it.
+  static String time(DateTime value, String locale) {
+    // Formatted with the English pattern and then written in the screen's own
+    // words: this needs no locale data loaded, so the same clock works in a
+    // test and on the device.
+    final isArabic = locale == 'ar';
+    final base = DateFormat('h:mm a', 'en').format(value);
+    final written = isArabic
+        ? base.replaceAll('AM', 'ص').replaceAll('PM', 'م')
+        : base;
+    return Numerals.of(written, isArabic: isArabic);
+  }
+
+  /// The same clock for an hour and a minute, so a picker's value reads like
+  /// every other time in the app instead of following the device's 24-hour
+  /// setting.
+  static String timeOfDay(int hour, int minute, String locale) =>
+      time(DateTime(2000, 1, 1, hour, minute), locale);
+
+  /// The meridiem alone, when a screen draws the hour and the half separately.
+  static String meridiem(DateTime value, String locale) => value.hour < 12
+      ? (locale == 'ar' ? 'ص' : 'AM')
+      : (locale == 'ar' ? 'م' : 'PM');
+
+  /// A time without the app's digits applied, for a caller that formats the
+  /// number itself.
+  static String timePattern(DateTime value) =>
+      DateFormat('h:mm a', 'en').format(value);
 }

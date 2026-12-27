@@ -1502,6 +1502,17 @@ Future<void> showCustomizeHome(
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: Text(
+              strings.t(L.customizeHome),
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: Space.m,
+              right: Space.m,
+              top: Space.xs,
+            ),
+            child: Text(
               strings.t(L.customizeHomeHint),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -1513,7 +1524,10 @@ Future<void> showCustomizeHome(
             child: ReorderableListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: Space.m),
               itemCount: layout.order.length,
-              onReorderItem: notifier.move,
+              // The list hands over the index after the card is taken out; the layout
+              // model does that subtraction itself, so the drop goes back one.
+              onReorderItem: (from, to) =>
+                  notifier.move(from, to > from ? to + 1 : to),
               itemBuilder: (context, index) {
                 final card = layout.order[index];
                 return Card(
