@@ -106,9 +106,7 @@ class SheetCodec {
     String? read(String name) {
       for (final file in archive.files) {
         if (file.name.toLowerCase() == name.toLowerCase()) {
-          final content = file.content;
-          if (content is List<int>) return utf8.decode(content);
-          return content.toString();
+          return utf8.decode(file.content as List<int>);
         }
       }
       return null;
@@ -134,7 +132,7 @@ class SheetCodec {
       if (target == null) continue;
       final path = target.startsWith('/')
           ? target.substring(1)
-          : 'xl/${target.replaceFirst(RegExp('^\./'), '')}';
+          : 'xl/${target.replaceFirst(RegExp(r'^\./'), '')}';
       final xml = read(path);
       if (xml == null) continue;
       tables.add(SheetTable(name: name, rows: _rows(xml, shared)));
