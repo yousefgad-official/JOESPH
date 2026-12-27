@@ -127,31 +127,28 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       // at -285, off the left edge in RTL, where they cannot be seen or tapped.
       // Wrapping puts every filter on screen at any text size; the cost is a
       // second line on the screens that need it.
-      Wrap(
-        // Centred once the text is large enough to wrap, so a second run reads
-        // as part of the same set instead of one chip stranded on the edge. At
-        // the normal size the four fit on one line and the run starts at the
-        // leading edge, which is the layout the screen was designed with: the
-        // four tasks goldens are unchanged by this commit.
-        alignment: MediaQuery.textScalerOf(context).scale(1) >= 1.5
-            ? WrapAlignment.center
-            : WrapAlignment.start,
-        spacing: Space.s,
-        runSpacing: Space.s,
+      // Four filters in one row, the same width each: wrapped, the fourth fell
+      // alone onto a second line and the four read as two groups. A chip that
+      // runs out of room shortens its own label instead of pushing the row.
+      Row(
         children: [
           for (final view in const [
             TaskView.all,
             TaskView.today,
             TaskView.overdue,
             TaskView.completed,
-          ])
-            AppChip(
-              label: _viewLabel(s, view),
-              selected: query.view == view,
-              onTap: () => ref
-                  .read(tasksQueryProvider.notifier)
-                  .set(query.copyWith(view: view)),
+          ]) ...[
+            Expanded(
+              child: AppChip(
+                label: _viewLabel(s, view),
+                selected: query.view == view,
+                onTap: () => ref
+                    .read(tasksQueryProvider.notifier)
+                    .set(query.copyWith(view: view)),
+              ),
             ),
+            if (view != TaskView.completed) const SizedBox(width: Space.xs),
+          ],
         ],
       ),
       if (_searching) ...[
