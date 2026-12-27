@@ -5,13 +5,43 @@
 // directions and measures the official lock-up and the credit against the
 // middle of the screen, so a shift is a failed assertion and not a matter of
 // opinion.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:joesph/core/theme/app_theme.dart';
 import 'package:joesph/features/common/brand_mark.dart';
 import 'package:joesph/features/splash/splash_page.dart';
 
+Future<void> _loadFont(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+}
+
 void main() {
+  setUpAll(() async {
+    // The families the theme and the credit ask for, by the names they ask for.
+    // Without them every Arabic letter is drawn as a box, and the capture shows
+    // an empty row where the credit is instead of the credit.
+    await _loadFont('Tajawal', [
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+    ]);
+    await _loadFont('Montserrat', [
+      'assets/fonts/Montserrat-400.ttf',
+      'assets/fonts/Montserrat-500.ttf',
+      'assets/fonts/Montserrat-600.ttf',
+      'assets/fonts/Montserrat-700.ttf',
+    ]);
+    await _loadFont('Cairo', ['assets/fonts/Cairo-400.ttf']);
+  });
+
   const sizes = <String, Size>{
     'phone': Size(360, 780),
     'phone-wide': Size(412, 915),

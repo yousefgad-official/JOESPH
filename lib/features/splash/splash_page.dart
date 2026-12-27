@@ -44,6 +44,9 @@ class SplashPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   const DeveloperCredit(color: Brand.darkNavyInk),
+                  // The credit sits above the gesture bar rather than against
+                  // the bottom edge of the window.
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
