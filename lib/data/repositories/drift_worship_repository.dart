@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/format/dates.dart';
+import '../../domain/models/custom_dhikr.dart';
 import '../../domain/models/tasbeeh.dart';
 import '../../domain/repositories/worship_repository.dart';
 import '../db/app_database.dart';
@@ -139,6 +140,170 @@ class DriftWorshipRepository implements WorshipRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+  }
+
+  @override
+  @override
+  Stream<List<CustomDhikr>> watchCustomDhikr() {
+    final select = _db.select(_db.customAdhkar)
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]);
+    return select.watch().map(
+      (rows) => [
+        for (final row in rows)
+          CustomDhikr(
+            id: row.id,
+            body: row.body,
+            source: row.source,
+            target: row.target,
+            createdAt: row.createdAt,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> saveCustomDhikr(CustomDhikr dhikr) async {
+    await _db
+        .into(_db.customAdhkar)
+        .insertOnConflictUpdate(
+          CustomAdhkarCompanion.insert(
+            id: dhikr.id,
+            body: dhikr.body,
+            source: Value(dhikr.source),
+            target: Value(dhikr.target),
+            createdAt: dhikr.createdAt,
+          ),
+        );
+  }
+
+  @override
+  Future<void> deleteCustomDhikr(String id) async {
+    await (_db.delete(_db.customAdhkar)..where((t) => t.id.equals(id))).go();
+  }
+
+  @override
+  Stream<List<TasbeehCounter>> watchCounters() {
+    final select = _db.select(_db.tasbeehCounters)
+      ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]);
+    return select.watch().map(
+      (rows) => [
+        for (final row in rows)
+          TasbeehCounter(
+            id: row.id,
+            dhikrId: row.dhikrId,
+            body: row.body,
+            target: row.target,
+            count: row.count,
+            createdAt: row.createdAt,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<TasbeehCounter> addCounter({
+    String? dhikrId,
+    required String body,
+    int? target,
+  }) async {
+    final existing = await _db.select(_db.tasbeehCounters).get();
+    for (final row in existing) {
+      if (row.body.trim() == body.trim()) {
+        return TasbeehCounter(
+          id: row.id,
+          dhikrId: row.dhikrId,
+          body: row.body,
+          target: row.target,
+          count: row.count,
+          createdAt: row.createdAt,
+        );
+      }
+    }
+    final counter = TasbeehCounter(
+      id: const Uuid().v4(),
+      dhikrId: dhikrId,
+      body: body,
+      target: target,
+      count: 0,
+      createdAt: DateTime.now(),
+    );
+    await _db
+        .into(_db.tasbeehCounters)
+        .insert(
+          TasbeehCountersCompanion.insert(
+            id: counter.id,
+            dhikrId: Value(dhikrId),
+            body: body,
+            target: Value(target),
+            createdAt: counter.createdAt,
+          ),
+        );
+    return counter;
+  }
+
+  @override
+  Future<TasbeehCounter> countOn(String counterId) async {
+    final row = await (_db.select(
+      _db.tasbeehCounters,
+    )..where((t) => t.id.equals(counterId))).getSingleOrNull();
+    if (row == null) throw StateError('no counter $counterId');
+    final target = row.target;
+    final next = row.count + 1;
+    final done = target != null && next >= target;
+    await _db.transaction(() async {
+      await (_db.update(
+        _db.tasbeehCounters,
+      )..where((t) => t.id.equals(counterId))).write(
+        TasbeehCountersCompanion(
+          count: Value(done ? 0 : next),
+          createdAt: Value(row.createdAt),
+        ),
+      );
+      if (done) {
+        await _db
+            .into(_db.tasbeehSessions)
+            .insert(
+              TasbeehSessionsCompanion.insert(
+                id: const Uuid().v4(),
+                target: target,
+                count: target,
+                finishedAt: DateTime.now(),
+              ),
+            );
+      }
+      // The lifetime total stays what it was: one number for the whole app.
+      final state = await _ensureState();
+      await (_db.update(
+        _db.tasbeehStates,
+      )..where((t) => t.id.equals(state.id))).write(
+        TasbeehStatesCompanion(
+          lifetime: Value(state.lifetime + 1),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    });
+    return TasbeehCounter(
+      id: row.id,
+      dhikrId: row.dhikrId,
+      body: row.body,
+      target: row.target,
+      count: done ? 0 : next,
+      createdAt: row.createdAt,
+    );
+  }
+
+  @override
+  Future<void> setCounterTarget(String counterId, int? target) async {
+    await (_db.update(_db.tasbeehCounters)
+          ..where((t) => t.id.equals(counterId)))
+        .write(TasbeehCountersCompanion(target: Value(target)));
+  }
+
+  @override
+  Future<void> removeCounter(String counterId) async {
+    await (_db.delete(
+      _db.tasbeehCounters,
+    )..where((t) => t.id.equals(counterId))).go();
   }
 
   @override

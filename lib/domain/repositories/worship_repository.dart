@@ -1,3 +1,4 @@
+import '../models/custom_dhikr.dart';
 import '../models/tasbeeh.dart';
 
 /// Adhkar progress, favourites and the tasbeeh counter. Everything is local.
@@ -33,4 +34,29 @@ abstract class WorshipRepository {
   Future<void> resetTasbeeh();
 
   Stream<List<TasbeehSession>> watchSessions({int limit = 10});
+
+  /// The adhkar the user added, newest first.
+  Stream<List<CustomDhikr>> watchCustomDhikr();
+
+  Future<void> saveCustomDhikr(CustomDhikr dhikr);
+
+  Future<void> deleteCustomDhikr(String id);
+
+  /// The dhikr counters on the tasbeeh, in the order they were added.
+  Stream<List<TasbeehCounter>> watchCounters();
+
+  /// Puts a dhikr on the tasbeeh. A dhikr already there is not added twice.
+  Future<TasbeehCounter> addCounter({
+    String? dhikrId,
+    required String body,
+    int? target,
+  });
+
+  /// Counts one on a counter, and closes it when it reaches its target.
+  Future<TasbeehCounter> countOn(String counterId);
+
+  /// Sets the target of a counter; null means no target.
+  Future<void> setCounterTarget(String counterId, int? target);
+
+  Future<void> removeCounter(String counterId);
 }
