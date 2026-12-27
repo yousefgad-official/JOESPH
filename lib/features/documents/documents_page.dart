@@ -18,6 +18,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/document_item.dart';
 import '../../design/design.dart';
+import '../../design/equal_row.dart';
 import '../common/page_scaffold.dart';
 import 'pdf_reader_page.dart';
 import 'scanner_page.dart';
@@ -318,11 +319,6 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     DocumentKind.other => Icons.insert_drive_file_outlined,
   };
 
-  /// One group of chips on its own line. A group wraps inside its line: a row
-  /// that scrolled sideways cut a chip in half and hid the rest.
-  Widget _chipRow(List<Widget> chips) =>
-      Wrap(spacing: Space.s, runSpacing: Space.xs, children: chips);
-
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
@@ -423,50 +419,55 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                   // Three groups, three rows. A filter, a file type and a sort are
                   // different questions; one wrapped block made them read as seven
                   // chips of the same kind.
-                  _chipRow([
-                    AppChip(
-                      label: strings.t(L.allGroups),
-                      selected: !_favouritesOnly && !_recentOnly,
-                      onTap: () => setState(() {
-                        _favouritesOnly = false;
-                        _recentOnly = false;
-                      }),
-                    ),
-                    AppChip(
-                      label: strings.t(L.favouritesOnly),
-                      selected: _favouritesOnly,
-                      onTap: () => setState(() => _favouritesOnly = true),
-                    ),
-                    AppChip(
-                      label: strings.t(L.recentFiles),
-                      selected: _recentOnly,
-                      onTap: () => setState(() => _recentOnly = !_recentOnly),
-                    ),
-                  ]),
-                  const SizedBox(height: Space.s),
-                  _chipRow([
-                    for (final kind in const [
-                      DocumentKind.pdf,
-                      DocumentKind.word,
-                      DocumentKind.text,
-                      DocumentKind.image,
-                    ])
-                      AppChip(
-                        // One short word each, so the four types fit one line on a
-                        // phone instead of a fifth chip hanging off the edge.
-                        label: switch (kind) {
-                          DocumentKind.pdf => 'PDF',
-                          DocumentKind.word => strings.t(L.kindWordShort),
-                          DocumentKind.text => strings.t(L.kindTextShort),
-                          DocumentKind.image => strings.t(L.kindImageShort),
-                          DocumentKind.other => strings.t(L.documentsOther),
-                        },
-                        compact: true,
-                        selected: _kind == kind,
-                        onTap: () =>
-                            setState(() => _kind = _kind == kind ? null : kind),
+                  EqualRow(
+                    children: [
+                      EqualChip(
+                        label: strings.t(L.allGroups),
+                        selected: !_favouritesOnly && !_recentOnly,
+                        onTap: () => setState(() {
+                          _favouritesOnly = false;
+                          _recentOnly = false;
+                        }),
                       ),
-                  ]),
+                      EqualChip(
+                        label: strings.t(L.favouritesOnly),
+                        selected: _favouritesOnly,
+                        onTap: () => setState(() => _favouritesOnly = true),
+                      ),
+                      EqualChip(
+                        label: strings.t(L.recentFiles),
+                        selected: _recentOnly,
+                        onTap: () => setState(() => _recentOnly = !_recentOnly),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.s),
+                  EqualRow(
+                    children: [
+                      for (final kind in const [
+                        DocumentKind.pdf,
+                        DocumentKind.word,
+                        DocumentKind.text,
+                        DocumentKind.image,
+                      ])
+                        EqualChip(
+                          // One short word each, so the four types fit one line on a
+                          // phone instead of a fifth chip hanging off the edge.
+                          label: switch (kind) {
+                            DocumentKind.pdf => 'PDF',
+                            DocumentKind.word => strings.t(L.kindWordShort),
+                            DocumentKind.text => strings.t(L.kindTextShort),
+                            DocumentKind.image => strings.t(L.kindImageShort),
+                            DocumentKind.other => strings.t(L.documentsOther),
+                          },
+                          compact: true,
+                          selected: _kind == kind,
+                          onTap: () => setState(
+                            () => _kind = _kind == kind ? null : kind,
+                          ),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: Space.s),
                   // Sorting is a menu, not a filter: it never hides a row, it only
                   // reorders the ones on screen.

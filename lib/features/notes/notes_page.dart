@@ -12,6 +12,7 @@ import '../common/dialog_utils.dart';
 import '../common/page_scaffold.dart';
 import '../common/section_card.dart';
 import '../../design/design.dart';
+import '../../design/equal_row.dart';
 import '../common/async_view.dart';
 import 'note_editor_page.dart';
 
@@ -80,14 +81,13 @@ class NotesPageState extends ConsumerState<NotesPage> {
           ),
         ),
         const SizedBox(height: Space.s),
-        // Wrapped, not scrolled sideways: a chip cut at the screen edge reads
-        // as a defect on a phone.
-        Wrap(
-          spacing: Space.s,
-          runSpacing: Space.xs,
+        // One line of equal chips: the owner's rule for every filter group in
+        // the app, and the reason a long label no longer makes its chip wider
+        // than the rest.
+        EqualRow(
           children: [
             for (final view in NoteView.values)
-              AppChip(
+              EqualChip(
                 label: _viewLabel(strings, view),
                 selected: query.view == view,
                 onTap: () => ref
