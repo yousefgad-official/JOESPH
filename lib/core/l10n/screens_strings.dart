@@ -38,10 +38,6 @@ class S {
   static const apiKeyClear = 'apiKeyClear';
   static const apiKeyClearTitle = 'apiKeyClearTitle';
   static const apiKeyClearBody = 'apiKeyClearBody';
-  static const apiKeyBuiltIn = 'apiKeyBuiltIn';
-  static const apiKeyBuiltInBody = 'apiKeyBuiltInBody';
-  static const apiKeyOwnWins = 'apiKeyOwnWins';
-  static const apiKeyClearToBuiltIn = 'apiKeyClearToBuiltIn';
   static const apiKeyField = 'apiKeyField';
   static const apiKeyPrivacy = 'apiKeyPrivacy';
   static const categoriesTitle = 'categoriesTitle';
@@ -273,10 +269,6 @@ const Map<String, String> screensAr = {
   S.apiKeyNone: 'مفيش مفتاح محفوظ',
   S.apiKeyNoneBody: 'التطبيق شغال من غير مفتاح، والمساعد الذكي مقفول لحد ما تحط مفتاحك. المفتاح بيتحفظ في خزنة الجهاز، مش في قاعدة البيانات ولا في نسخة الاحتياطي.',
   S.apiKeyStoredBody: 'محفوظ في خزنة الجهاز. بيتقرأ من مكان واحد وقت كل طلب، ومش بيظهر كامل تاني.',
-  S.apiKeyBuiltIn: 'المفتاح الافتراضي شغال',
-  S.apiKeyBuiltInBody: 'التطبيق جاي بمفتاح مبني، والمساعد شغال بيه من غير أي إعداد منك. تقدر تحط مفتاحك بدله في أي وقت، ومفتاحك بياخد الأولوية عليه.',
-  S.apiKeyOwnWins: 'مفتاحك هو اللي شغال دلوقتي، وهو أولوية على المفتاح المبني.',
-  S.apiKeyClearToBuiltIn: 'لو مسحت مفتاحك، المساعد هيرجع للمفتاح المبني.',
   S.apiKeySet: 'حط المفتاح',
   S.apiKeyChange: 'غيّر',
   S.apiKeyClear: 'امسح',
@@ -297,7 +289,8 @@ const Map<String, String> screensAr = {
   S.categoryMoveBody: 'عليه {count} معاملة. اختار تصنيف تاني تتنقل ليه، أو سيبها من غير تصنيف. مفيش معاملة هتتحذف.',
   S.categoryUncategorised: 'من غير تصنيف',
   S.categoriesOpen: 'التصنيفات',
-  S.categoryManageBody: 'اكتب تصنيفاتك انت، لكل مصروف ودخل، واختار لها أيقونة ولون.',
+  S.categoryManageBody:
+      'اكتب تصنيفاتك انت، لكل مصروف ودخل، واختار لها أيقونة ولون.',
   S.catFood: 'طعام ومشروبات',
   S.dashBalanceOpening: 'مع الأرصدة الافتتاحية',
   S.navChat: 'محادثة',
@@ -503,10 +496,6 @@ const Map<String, String> screensEn = {
   S.apiKeyNone: 'No key saved',
   S.apiKeyNoneBody: 'The app runs without a key, and the assistant stays off until you add your own. The key is kept in the device keystore, not in the database and not in a backup.',
   S.apiKeyStoredBody: 'Kept in the device keystore. Read from one place on every request, and never shown in full again.',
-  S.apiKeyBuiltIn: 'The built-in key is active',
-  S.apiKeyBuiltInBody: 'This build carries a key, so the assistant works with nothing to set up. You can put your own key in at any time, and yours always wins.',
-  S.apiKeyOwnWins: 'Your key is the one in use; it takes priority over the built-in key.',
-  S.apiKeyClearToBuiltIn: 'Clearing your key puts the assistant back on the built-in one.',
   S.apiKeySet: 'Add a key',
   S.apiKeyChange: 'Change',
   S.apiKeyClear: 'Clear',
@@ -522,7 +511,8 @@ const Map<String, String> screensEn = {
   S.categoryIncomes: 'Income',
   S.categoryNone: 'No categories here yet',
   S.categoryDeleteTitle: 'Delete this category?',
-  S.categoryDeleteBody: 'It is removed from the list. Nothing is filed under it.',
+  S.categoryDeleteBody:
+      'It is removed from the list. Nothing is filed under it.',
   S.categoryMoveTitle: 'Where do the transactions go?',
   S.categoryMoveBody: '{count} transactions use it. Pick another category for them, or leave them uncategorised. No transaction is deleted.',
   S.categoryUncategorised: 'Uncategorised',

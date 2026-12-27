@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The window the OS paints before Flutter draws its first frame: the midnight navy
-     the splash opens on, with the mark centred, so the launch reads as one
-     screen instead of a colour change. -->
+<!-- The window the OS paints before Flutter draws its first frame: the official
+     lock-up on the light background it was drawn on. The lock-up keeps its own
+     aspect ratio (3:2) and is given a width, not a square, so no letter of
+     JOESPH or PERSONAL LIFE MANAGEMENT is cropped. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/brand_cobalt" />
+    <item android:drawable="@color/brand_cream" />
     <item
-        android:width="112dp"
-        android:height="112dp"
+        android:width="240dp"
+        android:height="160dp"
         android:gravity="center"
-        android:drawable="@drawable/splash_mark" />
+        android:drawable="@drawable/splash_lockup" />
 </layer-list>

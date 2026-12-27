@@ -143,6 +143,13 @@ class DashboardPage extends ConsumerWidget {
         // Room at the end of the list so a confirmation pill never lands on a card.
         padding: const EdgeInsets.only(bottom: Space.xxl + Space.xl),
         children: [
+          // A greeting with no name in it is not the greeting the owner asked
+          // for, so while the name is missing the screen asks for it here
+          // instead of quietly leaving it out.
+          if (settings.userName.trim().isEmpty) ...[
+            _NamePrompt(settings: settings),
+            const SizedBox(height: Space.m),
+          ],
           _ProgressCard(
             progress: progress,
             done: doneToday.length,
@@ -1143,7 +1150,6 @@ class DashboardPage extends ConsumerWidget {
   // ---------------------------------------------------------------------
   // Customizing
   // ---------------------------------------------------------------------
-
 }
 
 class _EmptyLine extends StatelessWidget {
@@ -1572,4 +1578,66 @@ String _dashboardCardTitle(BuildContext context, DashboardWidget card) {
     DashboardWidget.notes => strings.t(L.dashNotesRecent),
     DashboardWidget.files => strings.t(L.dashFilesRecent),
   };
+}
+
+/// The dashboard asks for the name the greeting uses, once, in the place the
+/// greeting is: a field that saves as soon as the user types it, so the header
+/// changes on the spot. The same name lives in the settings.
+class _NamePrompt extends ConsumerStatefulWidget {
+  const _NamePrompt({required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  ConsumerState<_NamePrompt> createState() => _NamePromptState();
+}
+
+class _NamePromptState extends ConsumerState<_NamePrompt> {
+  late final TextEditingController _field = TextEditingController(
+    text: widget.settings.userName,
+  );
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _field.text.trim();
+    if (name.isEmpty) return;
+    final repository = ref.read(settingsRepositoryProvider);
+    repository.write(widget.settings.copyWith(userName: name));
+    FocusScope.of(context).unfocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    return SectionCard(
+      title: strings.t(L.yourNamePrompt),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _field,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+              decoration: InputDecoration(
+                hintText: strings.t(L.yourNameHint),
+                prefixIcon: const Icon(Icons.person_outline),
+                isDense: true,
+              ),
+            ),
+          ),
+          const SizedBox(width: Space.s),
+          IconButton.filled(
+            tooltip: strings.t(L.yourNameSave),
+            onPressed: _save,
+            icon: const Icon(Icons.check),
+          ),
+        ],
+      ),
+    );
+  }
 }

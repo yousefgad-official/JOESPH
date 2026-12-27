@@ -2,7 +2,7 @@
 //
 // The owner reported the launch screen sitting to one side instead of centred.
 // This renders the real SplashPage at phone, tablet and desktop widths in both
-// directions and measures the mark, the wordmark and the credit against the
+// directions and measures the official lock-up and the credit against the
 // middle of the screen, so a shift is a failed assertion and not a matter of
 // opinion.
 import 'package:material_ui/material_ui.dart';
@@ -33,11 +33,20 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 60));
+        // Asset images decode asynchronously: without this the capture holds an
+        // empty box where the lock-up is.
+        final context = tester.element(find.byType(SplashPage));
+        await tester.runAsync(() async {
+          await precacheImage(
+            const AssetImage('assets/brand/splash_lockup.png'),
+            context,
+          );
+        });
+        await tester.pump(const Duration(milliseconds: 60));
 
         final middle = entry.value.width / 2;
         for (final finder in <Finder>[
-          find.byType(BrandLogo),
-          find.byType(BrandWordmark),
+          find.byType(Image),
           find.byType(DeveloperCredit),
         ]) {
           expect(finder, findsOneWidget);
@@ -45,7 +54,8 @@ void main() {
           expect(
             (center.dx - middle).abs(),
             lessThan(1.5),
-            reason: '$finder sits at ${center.dx}, the screen middle is $middle',
+            reason:
+                '$finder sits at ${center.dx}, the screen middle is $middle',
           );
         }
 

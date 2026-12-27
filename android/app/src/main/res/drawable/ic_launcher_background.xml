@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The adaptive icon's own field: midnight into the deep navy, the same two
-     colours the icon art uses, so the mark sits on the brand rather than on a
-     flat square. -->
+<!-- The adaptive icon's field is the deep blue the official artwork ends on, so
+     a launcher mask that reaches past the artwork's rounded corners shows the
+     same colour instead of a seam. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <gradient
-        android:angle="315"
-        android:startColor="@color/brand_cobalt"
-        android:endColor="@color/brand_navy"
-        android:type="linear" />
+    <solid android:color="@color/brand_icon_deep" />
 </shape>

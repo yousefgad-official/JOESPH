@@ -20,49 +20,65 @@ class AssistantMessage {
 /// The provider the user brings themselves. JOESPH ships no key and pays for no
 /// API: the screen is useless until the user fills this in, and it says so.
 class AssistantConfig {
-  const AssistantConfig({
-    this.baseUrl = '',
-    this.model = '',
-    this.apiKey = '',
-  });
+  const AssistantConfig({this.baseUrl = '', this.model = '', this.apiKey = ''});
 
   final String baseUrl;
   final String model;
   final String apiKey;
 
-  /// A build that carries a key needs nothing from the user: the endpoint and
-  /// the model fall back to Google's own.
+  AssistantConfig copyWith({String? baseUrl, String? model, String? apiKey}) =>
+      AssistantConfig(
+        baseUrl: baseUrl ?? this.baseUrl,
+        model: model ?? this.model,
+        apiKey: apiKey ?? this.apiKey,
+      );
+
+  /// Whether this is Google's own endpoint or one the user typed. The screen
+  /// asks the question so it can offer the Gemini models by name and leave the
+  /// model as a text field for anything else.
+  bool get isGemini {
+    final base = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    if (base.isEmpty) return true;
+    return base == geminiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+  }
+
+  /// The assistant is on when the user has pasted a key: JOESPH ships none and
+  /// pays for no API, so nothing here works until they bring their own.
   bool get isConfigured => hasKey;
 
-  /// Google's OpenAI-compatible endpoint and the model the app offers for it.
+  /// Google's OpenAI-compatible endpoint, and the model the app offers for it.
   ///
-  /// The key the app is built with comes from the build machine, never from
-  /// this file: `flutter build --dart-define=GEMINI_KEY=...`, which the build
-  /// script fills from `local.properties` (`gemini.key`) or from the
-  /// `JOE_GEMINI_API_KEY` environment variable. Nothing secret is written in
-  /// the repository, and a build without the define simply has no built-in key
-  /// and asks the user for their own.
+  /// The default has to be a model Google actually serves today: the previous
+  /// default (`gemini-flash-lite-latest`) is retired, and asking for it answers
+  /// 404, which the screen can only report as "the provider could not be
+  /// reached". The names below are the ones the Gemini API documents as current
+  /// for new projects; the model is editable, so a newer one can be typed in
+  /// without a new build.
   static const String geminiBaseUrl =
       'https://generativelanguage.googleapis.com/v1beta/openai/';
 
   /// The model the app asks for by default, and the one it switches to when a
   /// message is long enough to want the bigger model.
-  static const String geminiModel = 'gemini-flash-lite-latest';
-  static const String geminiLongModel = 'gemini-3-flash-preview';
+  static const String geminiModel = 'gemini-3.5-flash-lite';
+  static const String geminiLongModel = 'gemini-3.8-flash';
+
+  /// The models the settings offer by name. Any other model can still be
+  /// typed: this list is a shortcut, not the whole of what the provider serves.
+  static const List<String> geminiModels = <String>[
+    'gemini-3.5-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-helium',
+    'gemini-4-neon',
+    'gemini-4-carbon',
+  ];
 
   /// Roughly where a message stops being a short question: past this the reply
   /// is asked of the larger model.
   static const int longMessageChars = 1200;
 
-  /// The key baked in at build time, empty when the build had none.
-  static const String builtInKey = String.fromEnvironment('GEMINI_KEY');
-
-  /// The key a request uses: the user's own if they pasted one, otherwise the
-  /// one the build carried.
-  String get effectiveKey {
-    final own = apiKey.trim();
-    return own.isNotEmpty ? own : builtInKey.trim();
-  }
+  /// The key a request uses. There is no key in the build and none in the
+  /// repository: this is the user's own, from the keystore, or nothing.
+  String get effectiveKey => apiKey.trim();
 
   bool get hasKey => effectiveKey.isNotEmpty;
 
@@ -72,9 +88,7 @@ class AssistantConfig {
   String modelFor(String question) {
     final chosen = model.trim();
     if (chosen.isNotEmpty) return chosen;
-    return question.length >= longMessageChars
-        ? geminiLongModel
-        : geminiModel;
+    return question.length >= longMessageChars ? geminiLongModel : geminiModel;
   }
 
   /// Where a key of the user's own comes from.

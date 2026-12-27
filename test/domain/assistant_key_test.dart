@@ -3,15 +3,15 @@ import 'package:joesph/domain/models/assistant.dart';
 
 /// Where the assistant's key comes from, and which model it asks.
 void main() {
-  test('a build with a key needs nothing from the user', () {
-    // The define is empty in a test build, so this checks the fallback path.
+  test('there is no key in the build at all', () {
+    // The owner's decision: the key is the user's own, pasted in settings. A
+    // build with no key is off until then.
     const config = AssistantConfig();
-    expect(AssistantConfig.builtInKey, '');
     expect(config.hasKey, isFalse);
     expect(config.isConfigured, isFalse);
   });
 
-  test('the user key wins over the built-in one', () {
+  test('the key is the one the user saved', () {
     const config = AssistantConfig(apiKey: 'user-key');
     expect(config.effectiveKey, 'user-key');
     expect(config.hasKey, isTrue);
@@ -46,5 +46,29 @@ void main() {
     const config = AssistantConfig(apiKey: 'k');
     final body = assistantRequestBody(config, const [], question: 'مرحبا');
     expect(body['model'], AssistantConfig.geminiModel);
+  });
+
+  test('the default model is one Google serves today', () {
+    // The previous default was retired and answered 404, which the screen could
+    // only report as "the provider could not be reached".
+    expect(AssistantConfig.geminiModel, isNotEmpty);
+    expect(AssistantConfig.geminiModels, contains(AssistantConfig.geminiModel));
+    expect(
+      AssistantConfig.geminiModels,
+      contains(AssistantConfig.geminiLongModel),
+    );
+    expect(AssistantConfig.geminiModel, isNot('gemini-flash-lite-latest'));
+  });
+
+  test('an empty endpoint is Google, a typed one is the user\'s own', () {
+    expect(const AssistantConfig().isGemini, isTrue);
+    expect(
+      const AssistantConfig(baseUrl: AssistantConfig.geminiBaseUrl).isGemini,
+      isTrue,
+    );
+    expect(
+      const AssistantConfig(baseUrl: 'https://api.example.com/v1').isGemini,
+      isFalse,
+    );
   });
 }

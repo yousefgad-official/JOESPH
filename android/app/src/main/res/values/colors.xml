@@ -6,4 +6,9 @@
     <color name="brand_cobalt">#172544</color>
     <color name="brand_navy">#101B35</color>
     <color name="brand_orange">#D6B56D</color>
+    <!-- The light the official lock-up was drawn on, and the deep blue the
+         official icon ends on: the adaptive icon's field and the launch window
+         both come from the artwork itself now. -->
+    <color name="brand_cream">#F3EFE6</color>
+    <color name="brand_icon_deep">#001173</color>
 </resources>

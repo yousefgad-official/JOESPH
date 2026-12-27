@@ -204,6 +204,8 @@ class L {
   static const txnFilesAfterSave = 'txnFilesAfterSave';
   static const noTasksToLink = 'noTasksToLink';
   static const linkedTasks = 'linkedTasks';
+  static const yourNamePrompt = 'yourNamePrompt';
+  static const yourNameSave = 'yourNameSave';
   static const yourNameHint = 'yourNameHint';
   static const noteFiles = 'noteFiles';
   static const pinned = 'pinned';
@@ -392,6 +394,16 @@ class L {
   static const assistantConfigure = 'assistantConfigure';
   static const assistantBaseUrl = 'assistantBaseUrl';
   static const assistantModel = 'assistantModel';
+  static const assistantProvider = 'assistantProvider';
+  static const assistantProviderGemini = 'assistantProviderGemini';
+  static const assistantProviderCustom = 'assistantProviderCustom';
+  static const assistantModelHint = 'assistantModelHint';
+  static const assistantTest = 'assistantTest';
+  static const assistantTestHint = 'assistantTestHint';
+  static const assistantTestNoKey = 'assistantTestNoKey';
+  static const assistantTestOk = 'assistantTestOk';
+  static const assistantTestProvider = 'assistantTestProvider';
+  static const assistantTestQuestion = 'assistantTestQuestion';
   static const assistantKey = 'assistantKey';
   static const assistantKeyNote = 'assistantKeyNote';
   static const assistantGeminiPreset = 'assistantGeminiPreset';
