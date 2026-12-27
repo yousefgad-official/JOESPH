@@ -1483,75 +1483,81 @@ class _AssistantCard extends StatelessWidget {
 
 /// The home-customisation sheet, opened from settings: the dashboard header
 /// carries only the scanner now, and the switches needed a home.
-Future<void> showCustomizeHome(
-  BuildContext context,
-  WidgetRef ref,
-  DashboardLayout layout,
-) {
-  final strings = context.strings;
-  final theme = Theme.of(context);
-  final notifier = ref.read(dashboardLayoutProvider.notifier);
+Future<void> showCustomizeHome(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (sheetContext) => SizedBox(
-      height: MediaQuery.sizeOf(sheetContext).height * 0.7,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Text(
-              strings.t(L.customizeHome),
-              style: theme.textTheme.titleMedium,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(
-              left: Space.m,
-              right: Space.m,
-              top: Space.xs,
-            ),
-            child: Text(
-              strings.t(L.customizeHomeHint),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    // The switches and the order come from the provider inside the sheet: a
+    // layout read once before opening it would leave the sheet drawing the
+    // arrangement the user just changed.
+    builder: (sheetContext) => Consumer(
+      builder: (context, ref, _) {
+        final strings = context.strings;
+        final theme = Theme.of(context);
+        final notifier = ref.read(dashboardLayoutProvider.notifier);
+        final layout =
+            ref.watch(dashboardLayoutProvider).value ??
+            DashboardLayout.defaults;
+        return SizedBox(
+          height: MediaQuery.sizeOf(sheetContext).height * 0.7,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                child: Text(
+                  strings.t(L.customizeHome),
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: Space.s),
-          Expanded(
-            child: ReorderableListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              itemCount: layout.order.length,
-              // The list hands over the index after the card is taken out; the layout
-              // model does that subtraction itself, so the drop goes back one.
-              onReorderItem: (from, to) =>
-                  notifier.move(from, to > from ? to + 1 : to),
-              itemBuilder: (context, index) {
-                final card = layout.order[index];
-                return Card(
-                  key: ValueKey(card.name),
-                  child: SwitchListTile(
-                    value: layout.isVisible(card),
-                    onChanged: (_) => notifier.toggle(card),
-                    title: Text(_dashboardCardTitle(context, card)),
-                    secondary: const Icon(Icons.drag_handle),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: Space.m,
+                  right: Space.m,
+                  top: Space.xs,
+                ),
+                child: Text(
+                  strings.t(L.customizeHomeHint),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+              const SizedBox(height: Space.s),
+              Expanded(
+                child: ReorderableListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                  itemCount: layout.order.length,
+                  // The list hands over the index after the card is taken out; the layout
+                  // model does that subtraction itself, so the drop goes back one.
+                  onReorderItem: (from, to) =>
+                      notifier.move(from, to > from ? to + 1 : to),
+                  itemBuilder: (context, index) {
+                    final card = layout.order[index];
+                    return Card(
+                      key: ValueKey(card.name),
+                      child: SwitchListTile(
+                        value: layout.isVisible(card),
+                        onChanged: (_) => notifier.toggle(card),
+                        title: Text(_dashboardCardTitle(context, card)),
+                        secondary: const Icon(Icons.drag_handle),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: TextButton.icon(
+                  onPressed: () => notifier.reset(),
+                  icon: const Icon(Icons.restart_alt),
+                  label: Text(strings.t(L.customizeHomeReset)),
+                ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(Space.m),
-            child: TextButton.icon(
-              onPressed: () => notifier.reset(),
-              icon: const Icon(Icons.restart_alt),
-              label: Text(strings.t(L.customizeHomeReset)),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     ),
   );
 }

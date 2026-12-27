@@ -607,6 +607,14 @@ class L {
   static const lockBiometricReason = 'lockBiometricReason';
   static const lockBiometricUnavailable = 'lockBiometricUnavailable';
   static const lockBiometricOn = 'lockBiometricOn';
+  static const sheetExport = 'sheetExport';
+  static const sheetExportCsv = 'sheetExportCsv';
+  static const sheetImport = 'sheetImport';
+  static const sheetImportConfirm = 'sheetImportConfirm';
+  static const sheetImportRows = 'sheetImportRows';
+  static const sheetImportErrors = 'sheetImportErrors';
+  static const sheetImportMore = 'sheetImportMore';
+  static const sheetImportNothing = 'sheetImportNothing';
   static const jsonExport = 'jsonExport';
   static const jsonImport = 'jsonImport';
   static const jsonWarning = 'jsonWarning';

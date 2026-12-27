@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -20,6 +21,8 @@ import '../../core/backup/auto_backup_folder.dart';
 import '../../core/format/dates.dart';
 import '../../data/backup/auto_backup_runner.dart';
 import '../../data/backup/backup_service.dart';
+import '../../data/backup/sheet_backup.dart';
+import '../../data/backup/sheet_codec.dart';
 import '../../domain/models/app_settings.dart';
 import '../common/dialog_utils.dart';
 import '../common/section_card.dart';
@@ -106,8 +109,14 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                 if (password.text.length < minLength) {
                   setState(
                     () => error = minLength > 8
-                        ? Numerals.of(strings.t(L.autoBackupPasswordShort), isArabic: strings.isArabic)
-                        : Numerals.of(strings.t(L.backupPasswordShort), isArabic: strings.isArabic),
+                        ? Numerals.of(
+                            strings.t(L.autoBackupPasswordShort),
+                            isArabic: strings.isArabic,
+                          )
+                        : Numerals.of(
+                            strings.t(L.backupPasswordShort),
+                            isArabic: strings.isArabic,
+                          ),
                   );
                   return;
                 }
@@ -136,10 +145,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     if (password == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      final bytes = await ref.read(backupServiceProvider).createBackup(
-        password: password,
-        appVersion: ref.read(appVersionProvider),
-      );
+      final bytes = await ref
+          .read(backupServiceProvider)
+          .createBackup(
+            password: password,
+            appVersion: ref.read(appVersionProvider),
+          );
       final directory = await getApplicationDocumentsDirectory();
       final file = await writeBackupFile(bytes: bytes, directory: directory);
       await SharePlus.instance.share(
@@ -148,8 +159,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           subject: file.uri.pathSegments.last,
         ),
       );
-      recordAudit(ref, 'backup.create',
-        strings.t(L.auditBackupCreated),);
+      recordAudit(ref, 'backup.create', strings.t(L.auditBackupCreated));
       if (!mounted) return;
       showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
     } catch (error) {
@@ -183,10 +193,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     try {
       final folder = await _autoBackupFolder();
       await repository.write(
-        settings.copyWith(
-          autoBackupEnabled: true,
-          autoBackupPath: folder.path,
-        ),
+        settings.copyWith(autoBackupEnabled: true, autoBackupPath: folder.path),
       );
       final file = await AutoBackupRunner.runIfDue(
         db: ref.read(databaseProvider),
@@ -322,49 +329,57 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     showToast(context, strings.t(L.autoBackupShare));
   }
 
-  Future<void> _exportJson() async {
+  /// The workbook, or the five csv files, that open outside the app.
+  Future<void> _exportSheets({required bool csv}) async {
     final strings = context.strings;
-    final proceed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings.t(L.jsonExport)),
-        content: Text(strings.t(L.jsonWarning)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings.t(L.cancel)),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings.t(L.jsonExport)),
-          ),
-        ],
-      ),
-    );
-    if (proceed != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      final bytes = await ref
-          .read(backupServiceProvider)
-          .exportJson(appVersion: ref.read(appVersionProvider));
+      final tables = await SheetBackup(ref.read(databaseProvider))
+          .exportTables();
       final directory = await getApplicationDocumentsDirectory();
       final stamp = DateTime.now()
           .toIso8601String()
           .replaceAll(':', '-')
           .split('.')
           .first;
-      final file = File('${directory.path}/joesph-$stamp.json');
-      await file.writeAsBytes(bytes, flush: true);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'application/json')],
-          subject: file.uri.pathSegments.last,
-        ),
+      if (!csv) {
+        final file = File('${directory.path}/joesph-$stamp.xlsx');
+        await file.writeAsBytes(SheetCodec.encodeXlsx(tables), flush: true);
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile(
+                file.path,
+                mimeType:
+                    'application/vnd.openxmlformats-officedocument.'
+                    'spreadsheetml.sheet',
+              ),
+            ],
+            subject: file.uri.pathSegments.last,
+          ),
+        );
+        if (!mounted) return;
+        showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
+      } else {
+        final folder = Directory('${directory.path}/joesph-$stamp-csv');
+        await folder.create(recursive: true);
+        final files = <XFile>[];
+        for (final table in tables) {
+          final file = File('${folder.path}/${_fileSafe(table.name)}.csv');
+          await file.writeAsBytes(SheetCodec.encodeCsv(table), flush: true);
+          files.add(XFile(file.path, mimeType: 'text/csv'));
+        }
+        await SharePlus.instance.share(
+          ShareParams(files: files, subject: 'joesph-$stamp'),
+        );
+        if (!mounted) return;
+        showToast(context, '${strings.t(L.backupCreated)} ${folder.path}');
+      }
+      recordAudit(
+        ref,
+        csv ? 'backup.exportCsv' : 'backup.exportXlsx',
+        strings.t(L.auditJsonExported),
       );
-      recordAudit(ref, 'backup.exportJson',
-        strings.t(L.auditJsonExported),);
-      if (!mounted) return;
-      showToast(context, '${strings.t(L.backupCreated)} ${file.path}');
     } catch (_) {
       if (!mounted) return;
       showToast(context, strings.t(L.backupFailed));
@@ -373,32 +388,48 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
     }
   }
 
-  Future<void> _importJson() async {
+  /// Reads a workbook or a csv back, showing what will land before it does.
+  Future<void> _importSheets() async {
     final strings = context.strings;
     final picked = await guardValue<List<PlatformFile>>(
       () => FilePicker.pickFiles(
-        dialogTitle: strings.t(L.jsonImport),
+        dialogTitle: strings.t(L.sheetImport),
         type: FileType.custom,
-        allowedExtensions: const ['json'],
+        allowedExtensions: const ['xlsx', 'csv'],
       ),
       onFailure: () {
         if (mounted) showToast(context, strings.t(S.actionFailed));
       },
     );
     if (picked == null || picked.isEmpty || picked.first.path == null) return;
-    final bytes = Uint8List.fromList(
-      await File(picked.first.path!).readAsBytes(),
-    );
+    final path = picked.first.path!;
     if (!mounted) return;
     setState(() => _busy = true);
     try {
-      final service = ref.read(backupServiceProvider);
-      final preview = await service.inspectJson(bytes: bytes);
+      final bytes = Uint8List.fromList(await File(path).readAsBytes());
+      final name = path.split(Platform.pathSeparator).last;
+      final tables = path.toLowerCase().endsWith('.csv')
+          ? [
+              SheetTable(
+                name: name.replaceAll(
+                  RegExp(r'\.csv$', caseSensitive: false),
+                  '',
+                ),
+                rows: SheetCodec.decodeCsv(utf8.decode(bytes)),
+              ),
+            ]
+          : SheetCodec.decodeXlsx(bytes);
+      final backup = SheetBackup(ref.read(databaseProvider));
+      final preview = await backup.inspect(tables);
       if (!mounted) return;
+      if (preview.totalRows == 0) {
+        showToast(context, strings.t(L.sheetImportNothing));
+        return;
+      }
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(strings.t(L.jsonImportConfirm)),
+          title: Text(strings.t(L.sheetImportConfirm)),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 380),
             child: SingleChildScrollView(
@@ -406,20 +437,36 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('${strings.t(L.backupMadeOn)} ${preview.createdAt}'),
-                  Text('${strings.t(L.backupRows)} ${preview.totalRows}'),
-                  const SizedBox(height: Space.s),
+                  Text(strings.t(L.sheetImportRows)),
+                  for (final entry in preview.counts.entries)
+                    if (entry.value > 0)
+                      Text(
+                        '${_sheetTitle(entry.key)}: ${Numerals.of('${entry.value}', isArabic: strings.isArabic)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                  if (preview.hasErrors) ...[
+                    const SizedBox(height: Space.s),
+                    Text(
+                      strings.t(L.sheetImportErrors),
+                      style: TextStyle(
+                        color: Theme.of(dialogContext).colorScheme.error,
+                      ),
+                    ),
+                    for (final error in preview.errors.take(8))
+                      Text(
+                        '${error.sheet} · ${Numerals.of('${error.row}', isArabic: strings.isArabic)} · ${error.message}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    if (preview.errors.length > 8)
+                      Text(
+                        '${strings.t(L.sheetImportMore)} ${Numerals.of('${preview.errors.length - 8}', isArabic: strings.isArabic)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                  ],
                   const SizedBox(height: Space.s),
                   Text(
                     strings.t(L.backupRestoreNote),
                     style: const TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(height: Space.s),
-                  Text(
-                    strings.t(L.backupRestoreWarning),
-                    style: TextStyle(
-                      color: Theme.of(dialogContext).colorScheme.error,
-                    ),
                   ),
                 ],
               ),
@@ -432,15 +479,14 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(strings.t(L.jsonImport)),
+              child: Text(strings.t(L.sheetImportConfirm)),
             ),
           ],
         ),
       );
       if (confirmed != true) return;
-      await service.restoreJson(bytes: bytes);
-      recordAudit(ref, 'backup.importJson',
-        strings.t(L.auditJsonImported),);
+      await backup.apply(tables);
+      recordAudit(ref, 'backup.importSheets', strings.t(L.auditJsonImported));
       if (!mounted) return;
       showToast(context, strings.t(L.backupRestored));
     } catch (_) {
@@ -450,6 +496,12 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  static String _sheetTitle(String kind) =>
+      SheetBackup.sheetTitles[kind] ?? kind;
+
+  static String _fileSafe(String name) =>
+      name.replaceAll(RegExp(r'[\\/:*?"<>|\s]'), '-');
 
   Future<void> _restore() async {
     final strings = context.strings;
@@ -522,8 +574,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       ref.invalidate(notesProvider);
       ref.invalidate(tasksProvider);
       ref.invalidate(settingsProvider);
-      recordAudit(ref, 'backup.restore',
-        strings.t(L.auditBackupRestored),);
+      recordAudit(ref, 'backup.restore', strings.t(L.auditBackupRestored));
       if (!mounted) return;
       showToast(context, strings.t(L.backupRestored));
     } on BackupFormatException catch (error) {
@@ -587,17 +638,32 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             onPressed: _busy ? null : _restore,
             icon: const Icon(Icons.restore, size: 18),
             label: Text(strings.t(L.backupRestore)),
-          ),          const SizedBox(height: Space.s),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _exportJson,
-            icon: const Icon(Icons.data_object, size: 18),
-            label: Text(strings.t(L.jsonExport)),
+          ),
+          const SizedBox(height: Space.s),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _exportSheets(csv: false),
+                  icon: const Icon(Icons.table_chart_outlined, size: 18),
+                  label: Text(strings.t(L.sheetExport)),
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _exportSheets(csv: true),
+                  icon: const Icon(Icons.description_outlined, size: 18),
+                  label: Text(strings.t(L.sheetExportCsv)),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Space.s),
           OutlinedButton.icon(
-            onPressed: _busy ? null : _importJson,
+            onPressed: _busy ? null : _importSheets,
             icon: const Icon(Icons.file_open_outlined, size: 18),
-            label: Text(strings.t(L.jsonImport)),
+            label: Text(strings.t(L.sheetImport)),
           ),
           const Divider(height: Space.l),
           SwitchListTile(
