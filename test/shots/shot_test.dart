@@ -38,6 +38,7 @@ import 'package:joesph/domain/models/book.dart';
 import 'package:joesph/data/repositories/memory_book_repository.dart';
 import 'package:joesph/domain/models/budget.dart';
 import 'package:joesph/features/documents/book_outline.dart';
+import 'package:joesph/features/tasks/task_board_page.dart';
 import 'package:joesph/features/documents/book_search_sheet.dart';
 import 'package:joesph/domain/models/calendar_event.dart';
 import 'package:joesph/domain/models/habit.dart';
@@ -792,6 +793,47 @@ void main() {
       });
     }
   }
+  // The task board on a phone: the three numbers in one row, then the list of
+  // the status picked below them.
+  testWidgets('board-ar-light', (tester) async {
+    await shootScreen(
+      tester,
+      screen: Scaffold(
+        appBar: AppBar(title: const Text('لوحة المهام')),
+        body: PhoneTaskBoard(
+          today: DateTime(2026, 12, 27, 9),
+          onMove: (_, _) {},
+          onOpen: (_) {},
+          tasks: [
+            TaskItem(
+              id: 't1',
+              title: 'مراجعة الميزانية الشهرية',
+              createdAt: DateTime(2026, 12, 20),
+              updatedAt: DateTime(2026, 12, 20),
+              dueAt: DateTime(2026, 12, 27, 18),
+            ),
+            TaskItem(
+              id: 't2',
+              title: 'تجديد الاشتراكات',
+              createdAt: DateTime(2026, 12, 21),
+              updatedAt: DateTime(2026, 12, 21),
+              dueAt: DateTime(2026, 12, 24, 10),
+            ),
+            TaskItem(
+              id: 't3',
+              title: 'مكالمة مع المهندس',
+              createdAt: DateTime(2026, 12, 22),
+              updatedAt: DateTime(2026, 12, 22),
+            ),
+          ],
+        ),
+      ),
+      language: 'ar',
+      mode: ThemeMode.light,
+      name: 'joesph-board-ar-light-v2',
+    );
+  });
+
   // The contents drawer and the search are the two surfaces the reader gained,
   // so each is captured on its own.
   testWidgets('reader-outline-ar-light', (tester) async {

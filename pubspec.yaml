@@ -3,7 +3,7 @@ description: "JOESPH - Personal Life Management. Offline-first personal life man
 publish_to: 'none'
 
 # Version is kept in one place and mirrored by the release workflow.
-version: 0.3.13+19
+version: 0.3.14+20
 
 environment:
   sdk: ^3.14.3

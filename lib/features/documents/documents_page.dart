@@ -318,19 +318,10 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     DocumentKind.other => Icons.insert_drive_file_outlined,
   };
 
-  /// One group of chips on its own line, scrolled sideways when it outgrows the
-  /// width instead of wrapping into the next group.
-  Widget _chipRow(List<Widget> chips) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (var i = 0; i < chips.length; i++) ...[
-          if (i > 0) const SizedBox(width: Space.s),
-          chips[i],
-        ],
-      ],
-    ),
-  );
+  /// One group of chips on its own line. A group wraps inside its line: a row
+  /// that scrolled sideways cut a chip in half and hid the rest.
+  Widget _chipRow(List<Widget> chips) =>
+      Wrap(spacing: Space.s, runSpacing: Space.xs, children: chips);
 
   @override
   Widget build(BuildContext context) {
@@ -360,30 +351,6 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
       onRetry: () => ref.invalidate(documentsProvider),
       builder: (context, all) => PageScaffold(
         title: strings.t(L.documents),
-        actions: [
-          // One primary action per screen: opening the scanner. Adding files and
-          // exporting sit quieter beside it.
-          AppButton(
-            label: strings.t(L.scanOpen),
-            icon: Icons.document_scanner_outlined,
-            size: AppButtonSize.sm,
-            onPressed: () => ScannerPage.open(context),
-          ),
-          AppButton(
-            label: strings.t(L.addDocuments),
-            icon: Icons.note_add_outlined,
-            variant: AppButtonVariant.secondary,
-            size: AppButtonSize.sm,
-            onPressed: _addDocuments,
-          ),
-          AppButton(
-            label: strings.t(L.exportPdf),
-            icon: Icons.picture_as_pdf_outlined,
-            variant: AppButtonVariant.secondary,
-            size: AppButtonSize.sm,
-            onPressed: _exportSummary,
-          ),
-        ],
         child: ListView.builder(
           // One scroll for the whole screen: the controls and the rows move
           // together. A fixed header over a scrolling list needed a height it
@@ -398,6 +365,37 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // The three actions, one row of equal buttons: in the header
+                  // they wrapped two-and-one and each was a different width.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _DocAction(
+                          icon: Icons.document_scanner_outlined,
+                          label: strings.t(L.scanOpen),
+                          primary: true,
+                          onPressed: () => ScannerPage.open(context),
+                        ),
+                      ),
+                      const SizedBox(width: Space.s),
+                      Expanded(
+                        child: _DocAction(
+                          icon: Icons.note_add_outlined,
+                          label: strings.t(L.addDocuments),
+                          onPressed: _addDocuments,
+                        ),
+                      ),
+                      const SizedBox(width: Space.s),
+                      Expanded(
+                        child: _DocAction(
+                          icon: Icons.picture_as_pdf_outlined,
+                          label: strings.t(L.exportPdf),
+                          onPressed: _exportSummary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.m),
                   TextField(
                     controller: _search,
                     decoration: InputDecoration(
@@ -408,11 +406,15 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                       // not reach it and it drew as a white patch on the cream page.
                       enabledBorder: OutlineInputBorder(
                         borderRadius: Radii.fieldBorder,
-                        borderSide: BorderSide(color: context.colors.controlStroke),
+                        borderSide: BorderSide(
+                          color: context.colors.controlStroke,
+                        ),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: Radii.fieldBorder,
-                        borderSide: BorderSide(color: context.colors.controlStroke),
+                        borderSide: BorderSide(
+                          color: context.colors.controlStroke,
+                        ),
                       ),
                     ),
                     onChanged: (value) => setState(() => _query = value),
@@ -530,134 +532,182 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s),
       child: Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: Radii.cardBorder,
-      child: InkWell(
+        color: theme.colorScheme.surfaceContainerLow,
         borderRadius: Radii.cardBorder,
-        onTap: () => _open(item),
-        child: Padding(
-          padding: const EdgeInsets.all(Space.m),
-          child: Row(
-            children: [
-              Icon(
-                _icon(item.kind),
-                color: theme.colorScheme.secondary,
-              ),
-              const SizedBox(width: Space.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      // A Latin file name in an Arabic row
-                      // else loses its start to the ellipsis.
-                      textDirection:
-      item.title.isNotEmpty &&
-          item.title.codeUnitAt(0) <
-              0x600
-      ? TextDirection.ltr
-      : null,
-                      style: theme.textTheme.bodyMedium
-      ?.copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+        child: InkWell(
+          borderRadius: Radii.cardBorder,
+          onTap: () => _open(item),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.m),
+            child: Row(
+              children: [
+                Icon(_icon(item.kind), color: theme.colorScheme.secondary),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        // A Latin file name in an Arabic row
+                        // else loses its start to the ellipsis.
+                        textDirection:
+                            item.title.isNotEmpty &&
+                                item.title.codeUnitAt(0) < 0x600
+                            ? TextDirection.ltr
+                            : null,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          if (_size(item.sizeBytes).isNotEmpty)
+                            _size(item.sizeBytes),
+                          item.kind.name.toUpperCase(),
+                        ].join(' · '),
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.strings.t(L.favorites),
+                  onPressed: () => ref
+                      .read(documentRepositoryProvider)
+                      .toggleFavourite(item.id),
+                  icon: Icon(
+                    item.favourite ? Icons.star : Icons.star_outline,
+                    size: 20,
+                    color: item.favourite
+                        ? theme.colorScheme.secondary
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                IconButton(
+                  tooltip: strings.t(L.openDocument),
+                  onPressed: () => _open(item),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: strings.t(L.fileActions),
+                  onSelected: (action) {
+                    switch (action) {
+                      case 'rename':
+                        _rename(item);
+                      case 'share':
+                        _share(item);
+                      case 'copy':
+                        _copyTo(item, move: false);
+                      case 'move':
+                        _copyTo(item, move: true);
+                      case 'delete':
+                        _confirmDelete(item);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'rename',
+                      child: Text(strings.t(L.fileRename)),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      [
-                        if (_size(item.sizeBytes)
-        .isNotEmpty)
-      _size(item.sizeBytes),
-                        item.kind.name.toUpperCase(),
-                      ].join(' · '),
-                      textDirection: TextDirection.ltr,
-                      style: theme.textTheme.bodySmall
-      ?.copyWith(
-        fontSize: 11,
-        color: theme
-            .colorScheme
-            .onSurfaceVariant,
-      ),
+                    PopupMenuItem(
+                      value: 'share',
+                      child: Text(strings.t(L.fileShare)),
                     ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: context.strings.t(L.favorites),
-                onPressed: () => ref
-                    .read(documentRepositoryProvider)
-                    .toggleFavourite(item.id),
-                icon: Icon(
-                  item.favourite
-                      ? Icons.star
-                      : Icons.star_outline,
-                  size: 20,
-                  color: item.favourite
-                      ? theme.colorScheme.secondary
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              IconButton(
-                tooltip: strings.t(L.openDocument),
-                onPressed: () => _open(item),
-                icon: const Icon(
-                  Icons.open_in_new,
-                  size: 18,
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: strings.t(L.fileActions),
-                onSelected: (action) {
-                  switch (action) {
-                    case 'rename':
-                      _rename(item);
-                    case 'share':
-                      _share(item);
-                    case 'copy':
-                      _copyTo(item, move: false);
-                    case 'move':
-                      _copyTo(item, move: true);
-                    case 'delete':
-                      _confirmDelete(item);
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'rename',
-                    child: Text(strings.t(L.fileRename)),
-                  ),
-                  PopupMenuItem(
-                    value: 'share',
-                    child: Text(strings.t(L.fileShare)),
-                  ),
-                  PopupMenuItem(
-                    value: 'copy',
-                    child: Text(strings.t(L.fileCopy)),
-                  ),
-                  PopupMenuItem(
-                    value: 'move',
-                    child: Text(strings.t(L.fileMove)),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(
-                      strings.t(L.fileDelete),
-                      style: TextStyle(
-                        color: destructiveTextColor(context),
+                    PopupMenuItem(
+                      value: 'copy',
+                      child: Text(strings.t(L.fileCopy)),
+                    ),
+                    PopupMenuItem(
+                      value: 'move',
+                      child: Text(strings.t(L.fileMove)),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(
+                        strings.t(L.fileDelete),
+                        style: TextStyle(color: destructiveTextColor(context)),
                       ),
                     ),
-                  ),
-                ],
-                icon: const Icon(Icons.more_vert, size: 18),
+                  ],
+                  icon: const Icon(Icons.more_vert, size: 18),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the documents screen's three actions, the same size as its
+/// neighbours: three buttons that disagree read as three different weights.
+class _DocAction extends StatelessWidget {
+  const _DocAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.primary = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = context.colors;
+    return Material(
+      color: primary ? theme.colorScheme.primary : theme.colorScheme.surface,
+      borderRadius: Radii.fieldBorder,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: Radii.fieldBorder,
+        child: Container(
+          height: 58,
+          padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+          decoration: BoxDecoration(
+            borderRadius: Radii.fieldBorder,
+            border: Border.all(
+              color: primary ? Colors.transparent : c.controlStroke,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: primary
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.onSurface,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: primary
+                      ? theme.colorScheme.onPrimary
+                      : theme.colorScheme.onSurface,
+                ),
               ),
             ],
           ),
         ),
-      ),
       ),
     );
   }

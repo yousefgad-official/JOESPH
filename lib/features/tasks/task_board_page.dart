@@ -6,10 +6,11 @@ import '../../core/format/dates.dart';
 import '../../core/format/numerals.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
+import '../../design/app_chip.dart';
 import '../../domain/models/task_item.dart';
 import 'task_editor_page.dart';
-
 
 /// The tasks as a board: one column per status, drag a card to move it.
 class TaskBoardPage extends ConsumerWidget {
@@ -28,11 +29,25 @@ class TaskBoardPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(strings.t(L.taskBoard))),
       body: SafeArea(
-        child: TaskBoard(
-          tasks: all,
-          onMove: (task, status) =>
-              ref.read(taskRepositoryProvider).setStatus(task.id, status),
-          onOpen: (task) => openTaskEditor(context, task: task),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            void move(TaskItem task, TaskStatus status) =>
+                ref.read(taskRepositoryProvider).setStatus(task.id, status);
+            void open(TaskItem task) => openTaskEditor(context, task: task);
+            // A phone cannot hold three columns: it showed one and a slice of
+            // the next, with a card stretched down the screen. On a phone the
+            // board is a list with its numbers on top; the columns stay for a
+            // screen wide enough to show them side by side.
+            if (constraints.maxWidth < 620) {
+              return PhoneTaskBoard(
+                tasks: all,
+                onMove: move,
+                onOpen: open,
+                today: ref.watch(todayProvider),
+              );
+            }
+            return TaskBoard(tasks: all, onMove: move, onOpen: open);
+          },
         ),
       ),
     );
@@ -52,7 +67,11 @@ class TaskBoard extends StatelessWidget {
   final void Function(TaskItem task, TaskStatus status) onMove;
   final void Function(TaskItem task) onOpen;
 
-  static const columns = [TaskStatus.open, TaskStatus.done, TaskStatus.canceled];
+  static const columns = [
+    TaskStatus.open,
+    TaskStatus.done,
+    TaskStatus.canceled,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -155,11 +174,12 @@ class TaskBoard extends StatelessWidget {
     );
   }
 
-  String _statusLabel(AppStrings strings, TaskStatus status) => switch (status) {
-    TaskStatus.open => strings.t(L.taskStatusOpen),
-    TaskStatus.done => strings.t(L.taskStatusDone),
-    TaskStatus.canceled => strings.t(L.taskStatusCanceled),
-  };
+  String _statusLabel(AppStrings strings, TaskStatus status) =>
+      switch (status) {
+        TaskStatus.open => strings.t(L.taskStatusOpen),
+        TaskStatus.done => strings.t(L.taskStatusDone),
+        TaskStatus.canceled => strings.t(L.taskStatusCanceled),
+      };
 }
 
 class _Card extends StatelessWidget {
@@ -201,6 +221,170 @@ class _Card extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The board on a phone: the three counts in one row, then the tasks of the
+/// status picked below them.
+class PhoneTaskBoard extends StatefulWidget {
+  const PhoneTaskBoard({
+    super.key,
+    required this.tasks,
+    required this.onMove,
+    required this.onOpen,
+    required this.today,
+  });
+
+  final List<TaskItem> tasks;
+  final void Function(TaskItem task, TaskStatus status) onMove;
+  final void Function(TaskItem task) onOpen;
+  final DateTime today;
+
+  @override
+  State<PhoneTaskBoard> createState() => _PhoneTaskBoardState();
+}
+
+class _PhoneTaskBoardState extends State<PhoneTaskBoard> {
+  TaskStatus _shown = TaskStatus.open;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final theme = Theme.of(context);
+    final startOfToday = Dates.startOfDay(widget.today);
+    int countOf(TaskStatus status) =>
+        widget.tasks.where((task) => task.status == status).length;
+    final overdue = widget.tasks
+        .where(
+          (task) =>
+              task.status == TaskStatus.open &&
+              task.dueAt != null &&
+              task.dueAt!.isBefore(startOfToday),
+        )
+        .length;
+    final shown = [
+      for (final task in widget.tasks)
+        if (task.status == _shown) task,
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(Space.m),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _Count(
+                label: strings.t(L.taskStatusOpen),
+                value: countOf(TaskStatus.open),
+                tone: theme.colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: Space.s),
+            Expanded(
+              child: _Count(
+                label: strings.t(L.taskStatusDone),
+                value: countOf(TaskStatus.done),
+                tone: context.colors.success,
+              ),
+            ),
+            const SizedBox(width: Space.s),
+            Expanded(
+              child: _Count(
+                label: strings.t(L.overdue),
+                value: overdue,
+                tone: context.colors.danger,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.m),
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.xs,
+          children: [
+            for (final status in TaskBoard.columns)
+              AppChip(
+                label: switch (status) {
+                  TaskStatus.open => strings.t(L.taskStatusOpen),
+                  TaskStatus.done => strings.t(L.taskStatusDone),
+                  TaskStatus.canceled => strings.t(L.taskStatusCanceled),
+                },
+                selected: _shown == status,
+                onTap: () => setState(() => _shown = status),
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.m),
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.xl),
+            child: Center(
+              child: Text(
+                strings.t(L.dashNothingYet),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          )
+        else
+          for (final task in shown) ...[
+            InkWell(
+              onTap: () => widget.onOpen(task),
+              borderRadius: Radii.cardBorder,
+              child: _Card(task: task),
+            ),
+            const SizedBox(height: Space.s),
+          ],
+      ],
+    );
+  }
+}
+
+/// One of the three numbers at the top of the board.
+class _Count extends StatelessWidget {
+  const _Count({required this.label, required this.value, required this.tone});
+
+  final String label;
+  final int value;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = context.strings;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.s,
+        vertical: Space.m,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: Radii.cardBorder,
+        border: Border.all(color: context.colors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            Numerals.count(value, isArabic: strings.isArabic),
+            maxLines: 1,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: tone,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

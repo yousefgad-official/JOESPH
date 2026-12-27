@@ -44,7 +44,9 @@ class AppChip extends StatelessWidget {
           // 48 is the smallest a control a thumb aims at should be; 38 was
           // under it on every filter row in the app.
           height: compact ? 38 : 48,
-          padding: EdgeInsets.symmetric(horizontal: compact ? Space.m : Space.l),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? Space.m : Space.l,
+          ),
           decoration: BoxDecoration(
             color: selected ? c.primary : c.surface,
             borderRadius: Radii.chipBorder,
@@ -57,11 +59,21 @@ class AppChip extends StatelessWidget {
                 Icon(icon, size: 15, color: fg),
                 const SizedBox(width: 5),
               ],
-              Text(
-                label,
-                style: text.labelMedium?.copyWith(
-                  fontSize: compact ? 12 : 13,
-                  color: fg,
+              // Flexible and unbroken: a label that does not fit is shortened
+              // with an ellipsis instead of being sliced by the pill's edge,
+              // and the tracking the Latin label style carries is dropped for
+              // Arabic, where it only widens the word.
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.labelMedium?.copyWith(
+                    fontSize: compact ? 12 : 13,
+                    letterSpacing: context.strings.isArabic ? 0 : null,
+                    color: fg,
+                  ),
                 ),
               ),
               if (count != null) ...[
