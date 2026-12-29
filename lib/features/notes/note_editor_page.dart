@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ import '../../domain/models/note_attachment.dart';
 import '../common/dialog_utils.dart';
 import '../common/toast.dart';
 import 'note_export.dart';
+import 'note_sketch_page.dart';
 import 'notes_page.dart';
 
 /// The note editor autosaves half a second after typing stops, and again when
@@ -807,6 +809,15 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ],
                     ),
                     const SizedBox(height: Space.s),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _addSketch,
+                        icon: const Icon(Icons.draw_outlined, size: 18),
+                        label: Text(strings.t('sketch')),
+                      ),
+                    ),
+                    const SizedBox(height: Space.s),
                     // A note that turns out to be something to do, in one
                     // press: the task carries the note's words and stays
                     // linked to it, so neither copy goes missing.
@@ -996,6 +1007,38 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
               noteId: _id,
               path: target,
               name: picked.name,
+              addedAt: DateTime.now(),
+            ),
+          );
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(S.actionFailed));
+    }
+  }
+
+  /// Draws on a page of paper and keeps the drawing as a file on the note.
+  Future<void> _addSketch() async {
+    final strings = context.strings;
+    final bytes = await Navigator.of(context).push<Uint8List>(
+      MaterialPageRoute<Uint8List>(builder: (_) => const NoteSketchPage()),
+    );
+    if (bytes == null || !mounted) return;
+    try {
+      await _save();
+      final directory = await ref.read(documentsDirectoryProvider)();
+      final folder = Directory('${directory.path}/note-files');
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+      final id = const Uuid().v4();
+      final target = '${folder.path}/$id.png';
+      await File(target).writeAsBytes(bytes, flush: true);
+      await ref
+          .read(noteRepositoryProvider)
+          .addAttachment(
+            NoteAttachment(
+              id: id,
+              noteId: _id,
+              path: target,
+              name: 'sketch.png',
               addedAt: DateTime.now(),
             ),
           );
