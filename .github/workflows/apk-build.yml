@@ -72,10 +72,26 @@ jobs:
           "$apksigner" verify --print-certs JOESPH-0.3.0-arm64.apk | grep -i 'SHA-256' | tee apk-cert.txt
 
       - name: Build the arm64-only APK
-        # The universal file carries one architecture too, but at 84 MB it is
-        # larger than the messenger that delivers it will accept. The split
-        # build is the same app for the same phone, and it fits.
+        # The split build is the same app for a 64-bit phone, and it is the
+        # file most people install: smaller, and every phone from the last
+        # several years takes it.
         run: flutter build apk --release --split-per-abi --target-platform android-arm64
+
+      - name: Build the universal APK
+        # A phone that reports "package invalid" for the arm64 file is usually
+        # a 32-bit device: the universal file carries armeabi-v7a as well, so it
+        # installs there too. It is much larger, which is why it is the second
+        # choice rather than the first.
+        run: flutter build apk --release
+
+      - name: Hash the universal APK
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          ls -l "$apk"
+          cp "$apk" JOESPH-0.3.0-universal.apk
+          sha256sum JOESPH-0.3.0-universal.apk | tee universal.sha256
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs JOESPH-0.3.0-universal.apk | grep -i 'SHA-256' | tee universal-cert.txt
 
       - name: Hash the arm64-only APK
         run: |
@@ -96,4 +112,7 @@ jobs:
             JOESPH-0.3.0-arm64-only.apk
             arm64.sha256
             arm64-cert.txt
+            JOESPH-0.3.0-universal.apk
+            universal.sha256
+            universal-cert.txt
           if-no-files-found: error

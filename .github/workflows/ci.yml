@@ -511,9 +511,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
+          # Only the files this build made, named after this version. A glob of
+          # every APK in the artefacts put an old app-release.apk (version 0.2.3,
+          # versionCode 5) on the release page, where it was the first file a
+          # reader picked and the installer refused it as a downgrade.
           files: |
-            artifacts/**/*.apk
-            artifacts/**/*.exe
+            artifacts/**/JOESPH-*-arm64.apk
+            artifacts/**/JOESPH-*-arm64-only.apk
+            artifacts/**/JOESPH-*-universal.apk
+            artifacts/**/JOESPH-Setup-*.exe
           body: |
             JOESPH - Personal Life Management
             Built from the tagged commit. Android APK and Windows installer.
