@@ -82,7 +82,16 @@ jobs:
         # a 32-bit device: the universal file carries armeabi-v7a as well, so it
         # installs there too. It is much larger, which is why it is the second
         # choice rather than the first.
-        run: flutter build apk --release
+        #
+        # The build number is raised on purpose: a split build carries
+        # 2000 + build number (2025 for 0.3.19) and a universal build carries
+        # the bare number (25), so the universal file would read as a downgrade
+        # on every phone that already has the split one, and the installer
+        # would refuse it as an invalid package. 3000 + the number is above
+        # every split build of the same version and of every version before it.
+        run: |
+          build=$(grep '^version:' pubspec.yaml | sed 's/.*+//')
+          flutter build apk --release --build-number $((3000 + build))
 
       - name: Hash the universal APK
         run: |
