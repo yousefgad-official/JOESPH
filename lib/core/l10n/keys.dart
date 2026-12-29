@@ -220,6 +220,12 @@ class L {
   static const sketch = 'sketch';
   static const undo = 'undo';
   static const clearAll = 'clearAll';
+  static const voiceNote = 'voiceNote';
+  static const voiceNoteHint = 'voiceNoteHint';
+  static const startRecording = 'startRecording';
+  static const stopRecording = 'stopRecording';
+  static const micDenied = 'micDenied';
+  static const recordFailed = 'recordFailed';
   static const findReplace = 'findReplace';
   static const find = 'find';
   static const replace = 'replace';

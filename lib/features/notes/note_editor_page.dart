@@ -28,6 +28,7 @@ import '../../domain/models/note_attachment.dart';
 import '../common/dialog_utils.dart';
 import '../common/toast.dart';
 import 'note_export.dart';
+import 'note_recorder_page.dart';
 import 'note_sketch_page.dart';
 import 'notes_page.dart';
 
@@ -809,13 +810,24 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ],
                     ),
                     const SizedBox(height: Space.s),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _addSketch,
-                        icon: const Icon(Icons.draw_outlined, size: 18),
-                        label: Text(strings.t('sketch')),
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _addSketch,
+                            icon: const Icon(Icons.draw_outlined, size: 18),
+                            label: Text(strings.t('sketch')),
+                          ),
+                        ),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _addVoiceNote,
+                            icon: const Icon(Icons.mic_none, size: 18),
+                            label: Text(strings.t('voiceNote')),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: Space.s),
                     // A note that turns out to be something to do, in one
@@ -1007,6 +1019,38 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
               noteId: _id,
               path: target,
               name: picked.name,
+              addedAt: DateTime.now(),
+            ),
+          );
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(S.actionFailed));
+    }
+  }
+
+  /// Records a voice note and keeps it with the note's files.
+  Future<void> _addVoiceNote() async {
+    final strings = context.strings;
+    try {
+      await _save();
+      final directory = await ref.read(documentsDirectoryProvider)();
+      final folder = Directory('${directory.path}/note-files');
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+      if (!mounted) return;
+      final path = await Navigator.of(context).push<String>(
+        MaterialPageRoute<String>(
+          builder: (_) => NoteRecorderPage(directory: folder),
+        ),
+      );
+      if (path == null || !mounted) return;
+      await ref
+          .read(noteRepositoryProvider)
+          .addAttachment(
+            NoteAttachment(
+              id: const Uuid().v4(),
+              noteId: _id,
+              path: path,
+              name: path.split('/').last,
               addedAt: DateTime.now(),
             ),
           );

@@ -3,7 +3,7 @@ description: "JOESPH - Personal Life Management. Offline-first personal life man
 publish_to: 'none'
 
 # Version is kept in one place and mirrored by the release workflow.
-version: 0.3.18+24
+version: 0.3.19+25
 
 environment:
   sdk: ^3.14.3
@@ -60,6 +60,7 @@ dependencies:
   url_launcher: ^6.3.3
   pdfrx: ^3.9.1
   flutter_quill: ^11.6.0
+  record: ^7.2.0
 
 dev_dependencies:
   flutter_test:
