@@ -36,6 +36,7 @@ import '../finance/budget_editor_page.dart';
 import '../finance/extras_tabs.dart';
 import '../finance/transaction_editor_page.dart';
 import '../finance/widgets/category_pie_chart.dart';
+import '../notes/note_editor_page.dart';
 
 /// The home screen: a greeting, the quick actions, and then whatever cards the
 /// user kept and put in their own order.
@@ -153,6 +154,19 @@ class DashboardPage extends ConsumerWidget {
           // Search moved off the bottom bar and onto the screen it searches
           // from: the field is the way in, and it opens the same search.
           _SearchBar(onTap: () => onNavigate(AppSection.search)),
+          const SizedBox(height: Space.s),
+          // One press from the home screen to a blank note: the thought is
+          // written where it happened, not three taps away.
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const NoteEditorPage()),
+              ),
+              icon: const Icon(Icons.edit_note_rounded, size: 18),
+              label: Text(strings.t(L.quickNote)),
+            ),
+          ),
           const SizedBox(height: Space.m),
           _ProgressCard(
             progress: progress,

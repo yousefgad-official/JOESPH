@@ -64,6 +64,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
   DateTime? _reminderAt;
   String? _lockHash;
   String? _lockSalt;
+  String? _coverPath;
   String? _lastSavedDelta;
   bool _finding = false;
   final TextEditingController _findController = TextEditingController();
@@ -243,6 +244,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             bodyDelta: chosen.bodyDelta,
             colorHex: _colorHex,
             reminderAt: _reminderAt,
+            coverPath: _coverPath,
             lockHash: _lockHash,
             lockSalt: _lockSalt,
             folderId: _folderId,
@@ -413,6 +415,7 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
     _tags = List<String>.from(note?.tags ?? const <String>[]);
     _colorHex = note?.colorHex;
     _reminderAt = note?.reminderAt;
+    _coverPath = note?.coverPath;
     _lockHash = note?.lockHash;
     _lockSalt = note?.lockSalt;
     _lastSavedBody = note?.body.trim() ?? '';
@@ -830,6 +833,24 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ],
                     ),
                     const SizedBox(height: Space.s),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _pickCover,
+                        icon: Icon(
+                          _coverPath == null
+                              ? Icons.image_outlined
+                              : Icons.hide_image_outlined,
+                          size: 18,
+                        ),
+                        label: Text(
+                          strings.t(
+                            _coverPath == null ? 'noteCover' : 'removeCover',
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: Space.s),
                     // A note that turns out to be something to do, in one
                     // press: the task carries the note's words and stays
                     // linked to it, so neither copy goes missing.
@@ -1023,6 +1044,36 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
             ),
           );
       if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) showToast(context, strings.t(S.actionFailed));
+    }
+  }
+
+  /// Chooses the picture that sits at the top of the note in the list, or takes
+  /// it away when the note already has one.
+  Future<void> _pickCover() async {
+    final strings = context.strings;
+    if (_coverPath != null) {
+      setState(() => _coverPath = null);
+      await _save();
+      return;
+    }
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        imageQuality: 82,
+      );
+      if (picked == null) return;
+      final directory = await ref.read(documentsDirectoryProvider)();
+      final folder = Directory('${directory.path}/note-files');
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+      final id = const Uuid().v4();
+      final target = '${folder.path}/cover-$id.${picked.path.split('.').last}';
+      await File(picked.path).copy(target);
+      if (!mounted) return;
+      setState(() => _coverPath = target);
+      await _save();
     } catch (_) {
       if (mounted) showToast(context, strings.t(S.actionFailed));
     }

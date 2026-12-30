@@ -2801,6 +2801,17 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _coverPathMeta = const VerificationMeta(
+    'coverPath',
+  );
+  @override
+  late final GeneratedColumn<String> coverPath = GeneratedColumn<String>(
+    'cover_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _colorHexMeta = const VerificationMeta(
     'colorHex',
   );
@@ -2921,6 +2932,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     lockHash,
     lockSalt,
     reminderAt,
+    coverPath,
     colorHex,
     bodyDelta,
     folderId,
@@ -2976,6 +2988,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
       context.handle(
         _reminderAtMeta,
         reminderAt.isAcceptableOrUnknown(data['reminder_at']!, _reminderAtMeta),
+      );
+    }
+    if (data.containsKey('cover_path')) {
+      context.handle(
+        _coverPathMeta,
+        coverPath.isAcceptableOrUnknown(data['cover_path']!, _coverPathMeta),
       );
     }
     if (data.containsKey('color_hex')) {
@@ -3069,6 +3087,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}reminder_at'],
       ),
+      coverPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cover_path'],
+      ),
       colorHex: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color_hex'],
@@ -3128,6 +3150,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   /// calendar rather than copied there, so there is one source of truth.
   final DateTime? reminderAt;
 
+  /// A picture the user chose as the note's cover, kept in the app's files.
+  final String? coverPath;
+
   /// The note's own colour, as a hex string. Empty means the page's own.
   final String? colorHex;
 
@@ -3149,6 +3174,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     this.lockHash,
     this.lockSalt,
     this.reminderAt,
+    this.coverPath,
     this.colorHex,
     this.bodyDelta,
     this.folderId,
@@ -3173,6 +3199,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     }
     if (!nullToAbsent || reminderAt != null) {
       map['reminder_at'] = Variable<DateTime>(reminderAt);
+    }
+    if (!nullToAbsent || coverPath != null) {
+      map['cover_path'] = Variable<String>(coverPath);
     }
     if (!nullToAbsent || colorHex != null) {
       map['color_hex'] = Variable<String>(colorHex);
@@ -3208,6 +3237,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       reminderAt: reminderAt == null && nullToAbsent
           ? const Value.absent()
           : Value(reminderAt),
+      coverPath: coverPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverPath),
       colorHex: colorHex == null && nullToAbsent
           ? const Value.absent()
           : Value(colorHex),
@@ -3240,6 +3272,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       lockHash: serializer.fromJson<String?>(json['lockHash']),
       lockSalt: serializer.fromJson<String?>(json['lockSalt']),
       reminderAt: serializer.fromJson<DateTime?>(json['reminderAt']),
+      coverPath: serializer.fromJson<String?>(json['coverPath']),
       colorHex: serializer.fromJson<String?>(json['colorHex']),
       bodyDelta: serializer.fromJson<String?>(json['bodyDelta']),
       folderId: serializer.fromJson<String?>(json['folderId']),
@@ -3261,6 +3294,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       'lockHash': serializer.toJson<String?>(lockHash),
       'lockSalt': serializer.toJson<String?>(lockSalt),
       'reminderAt': serializer.toJson<DateTime?>(reminderAt),
+      'coverPath': serializer.toJson<String?>(coverPath),
       'colorHex': serializer.toJson<String?>(colorHex),
       'bodyDelta': serializer.toJson<String?>(bodyDelta),
       'folderId': serializer.toJson<String?>(folderId),
@@ -3280,6 +3314,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     Value<String?> lockHash = const Value.absent(),
     Value<String?> lockSalt = const Value.absent(),
     Value<DateTime?> reminderAt = const Value.absent(),
+    Value<String?> coverPath = const Value.absent(),
     Value<String?> colorHex = const Value.absent(),
     Value<String?> bodyDelta = const Value.absent(),
     Value<String?> folderId = const Value.absent(),
@@ -3296,6 +3331,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     lockHash: lockHash.present ? lockHash.value : this.lockHash,
     lockSalt: lockSalt.present ? lockSalt.value : this.lockSalt,
     reminderAt: reminderAt.present ? reminderAt.value : this.reminderAt,
+    coverPath: coverPath.present ? coverPath.value : this.coverPath,
     colorHex: colorHex.present ? colorHex.value : this.colorHex,
     bodyDelta: bodyDelta.present ? bodyDelta.value : this.bodyDelta,
     folderId: folderId.present ? folderId.value : this.folderId,
@@ -3316,6 +3352,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       reminderAt: data.reminderAt.present
           ? data.reminderAt.value
           : this.reminderAt,
+      coverPath: data.coverPath.present ? data.coverPath.value : this.coverPath,
       colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
       bodyDelta: data.bodyDelta.present ? data.bodyDelta.value : this.bodyDelta,
       folderId: data.folderId.present ? data.folderId.value : this.folderId,
@@ -3337,6 +3374,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           ..write('lockHash: $lockHash, ')
           ..write('lockSalt: $lockSalt, ')
           ..write('reminderAt: $reminderAt, ')
+          ..write('coverPath: $coverPath, ')
           ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
@@ -3358,6 +3396,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     lockHash,
     lockSalt,
     reminderAt,
+    coverPath,
     colorHex,
     bodyDelta,
     folderId,
@@ -3378,6 +3417,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           other.lockHash == this.lockHash &&
           other.lockSalt == this.lockSalt &&
           other.reminderAt == this.reminderAt &&
+          other.coverPath == this.coverPath &&
           other.colorHex == this.colorHex &&
           other.bodyDelta == this.bodyDelta &&
           other.folderId == this.folderId &&
@@ -3396,6 +3436,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   final Value<String?> lockHash;
   final Value<String?> lockSalt;
   final Value<DateTime?> reminderAt;
+  final Value<String?> coverPath;
   final Value<String?> colorHex;
   final Value<String?> bodyDelta;
   final Value<String?> folderId;
@@ -3413,6 +3454,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.lockHash = const Value.absent(),
     this.lockSalt = const Value.absent(),
     this.reminderAt = const Value.absent(),
+    this.coverPath = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
@@ -3431,6 +3473,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.lockHash = const Value.absent(),
     this.lockSalt = const Value.absent(),
     this.reminderAt = const Value.absent(),
+    this.coverPath = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.bodyDelta = const Value.absent(),
     this.folderId = const Value.absent(),
@@ -3451,6 +3494,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Expression<String>? lockHash,
     Expression<String>? lockSalt,
     Expression<DateTime>? reminderAt,
+    Expression<String>? coverPath,
     Expression<String>? colorHex,
     Expression<String>? bodyDelta,
     Expression<String>? folderId,
@@ -3469,6 +3513,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       if (lockHash != null) 'lock_hash': lockHash,
       if (lockSalt != null) 'lock_salt': lockSalt,
       if (reminderAt != null) 'reminder_at': reminderAt,
+      if (coverPath != null) 'cover_path': coverPath,
       if (colorHex != null) 'color_hex': colorHex,
       if (bodyDelta != null) 'body_delta': bodyDelta,
       if (folderId != null) 'folder_id': folderId,
@@ -3489,6 +3534,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Value<String?>? lockHash,
     Value<String?>? lockSalt,
     Value<DateTime?>? reminderAt,
+    Value<String?>? coverPath,
     Value<String?>? colorHex,
     Value<String?>? bodyDelta,
     Value<String?>? folderId,
@@ -3507,6 +3553,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       lockHash: lockHash ?? this.lockHash,
       lockSalt: lockSalt ?? this.lockSalt,
       reminderAt: reminderAt ?? this.reminderAt,
+      coverPath: coverPath ?? this.coverPath,
       colorHex: colorHex ?? this.colorHex,
       bodyDelta: bodyDelta ?? this.bodyDelta,
       folderId: folderId ?? this.folderId,
@@ -3540,6 +3587,9 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     }
     if (reminderAt.present) {
       map['reminder_at'] = Variable<DateTime>(reminderAt.value);
+    }
+    if (coverPath.present) {
+      map['cover_path'] = Variable<String>(coverPath.value);
     }
     if (colorHex.present) {
       map['color_hex'] = Variable<String>(colorHex.value);
@@ -3583,6 +3633,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
           ..write('lockHash: $lockHash, ')
           ..write('lockSalt: $lockSalt, ')
           ..write('reminderAt: $reminderAt, ')
+          ..write('coverPath: $coverPath, ')
           ..write('colorHex: $colorHex, ')
           ..write('bodyDelta: $bodyDelta, ')
           ..write('folderId: $folderId, ')
@@ -19099,6 +19150,7 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   Value<String?> lockHash,
   Value<String?> lockSalt,
   Value<DateTime?> reminderAt,
+  Value<String?> coverPath,
   Value<String?> colorHex,
   Value<String?> bodyDelta,
   Value<String?> folderId,
@@ -19117,6 +19169,7 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<String?> lockHash,
   Value<String?> lockSalt,
   Value<DateTime?> reminderAt,
+  Value<String?> coverPath,
   Value<String?> colorHex,
   Value<String?> bodyDelta,
   Value<String?> folderId,
@@ -19260,6 +19313,11 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<DateTime> get reminderAt => $composableBuilder(
     column: $table.reminderAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coverPath => $composableBuilder(
+    column: $table.coverPath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19466,6 +19524,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get coverPath => $composableBuilder(
+    column: $table.coverPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get colorHex => $composableBuilder(
     column: $table.colorHex,
     builder: (column) => ColumnOrderings(column),
@@ -19558,6 +19621,9 @@ class $$NotesTableAnnotationComposer
     column: $table.reminderAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get coverPath =>
+      $composableBuilder(column: $table.coverPath, builder: (column) => column);
 
   GeneratedColumn<String> get colorHex =>
       $composableBuilder(column: $table.colorHex, builder: (column) => column);
@@ -19747,6 +19813,7 @@ class $$NotesTableTableManager
                 Value<String?> lockHash = const Value.absent(),
                 Value<String?> lockSalt = const Value.absent(),
                 Value<DateTime?> reminderAt = const Value.absent(),
+                Value<String?> coverPath = const Value.absent(),
                 Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
@@ -19764,6 +19831,7 @@ class $$NotesTableTableManager
                 lockHash: lockHash,
                 lockSalt: lockSalt,
                 reminderAt: reminderAt,
+                coverPath: coverPath,
                 colorHex: colorHex,
                 bodyDelta: bodyDelta,
                 folderId: folderId,
@@ -19783,6 +19851,7 @@ class $$NotesTableTableManager
                 Value<String?> lockHash = const Value.absent(),
                 Value<String?> lockSalt = const Value.absent(),
                 Value<DateTime?> reminderAt = const Value.absent(),
+                Value<String?> coverPath = const Value.absent(),
                 Value<String?> colorHex = const Value.absent(),
                 Value<String?> bodyDelta = const Value.absent(),
                 Value<String?> folderId = const Value.absent(),
@@ -19800,6 +19869,7 @@ class $$NotesTableTableManager
                 lockHash: lockHash,
                 lockSalt: lockSalt,
                 reminderAt: reminderAt,
+                coverPath: coverPath,
                 colorHex: colorHex,
                 bodyDelta: bodyDelta,
                 folderId: folderId,

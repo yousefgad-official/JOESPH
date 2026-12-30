@@ -226,6 +226,9 @@ class L {
   static const stopRecording = 'stopRecording';
   static const micDenied = 'micDenied';
   static const recordFailed = 'recordFailed';
+  static const quickNote = 'quickNote';
+  static const noteCover = 'noteCover';
+  static const removeCover = 'removeCover';
   static const findReplace = 'findReplace';
   static const find = 'find';
   static const replace = 'replace';

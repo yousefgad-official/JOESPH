@@ -78,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.file() : super(driftDatabase(name: 'joesph'));
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -179,6 +179,7 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnIfMissing(m, notes, notes.lockHash);
           await _addColumnIfMissing(m, notes, notes.lockSalt);
         }
+        if (from < 23) await _addColumnIfMissing(m, notes, notes.coverPath);
       }
     },
     beforeOpen: (details) async {

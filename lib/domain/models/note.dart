@@ -21,6 +21,7 @@ class Note {
     this.bodyDelta,
     this.colorHex,
     this.reminderAt,
+    this.coverPath,
     this.lockHash,
     this.lockSalt,
     this.folderId,
@@ -46,6 +47,9 @@ class Note {
 
   /// When the user asked to be reminded of this note, if they did.
   final DateTime? reminderAt;
+
+  /// The picture the user chose as this note's cover, if they chose one.
+  final String? coverPath;
 
   /// The salted hash of the note's PIN, when the note is locked.
   final String? lockHash;
@@ -81,6 +85,8 @@ class Note {
     bool clearColor = false,
     DateTime? reminderAt,
     bool clearReminder = false,
+    String? coverPath,
+    bool clearCover = false,
     String? lockHash,
     String? lockSalt,
     bool clearLock = false,
@@ -101,6 +107,7 @@ class Note {
       bodyDelta: bodyDelta ?? this.bodyDelta,
       colorHex: clearColor ? null : (colorHex ?? this.colorHex),
       reminderAt: clearReminder ? null : (reminderAt ?? this.reminderAt),
+      coverPath: clearCover ? null : (coverPath ?? this.coverPath),
       lockHash: clearLock ? null : (lockHash ?? this.lockHash),
       lockSalt: clearLock ? null : (lockSalt ?? this.lockSalt),
       folderId: clearFolder ? null : (folderId ?? this.folderId),

@@ -118,6 +118,8 @@ class Notes extends Table {
   /// When the note should remind the user. It is projected into the app's
   /// calendar rather than copied there, so there is one source of truth.
   DateTimeColumn get reminderAt => dateTime().nullable()();
+  /// A picture the user chose as the note's cover, kept in the app's files.
+  TextColumn get coverPath => text().nullable()();
   /// The note's own colour, as a hex string. Empty means the page's own.
   TextColumn get colorHex => text().nullable()();
   /// The rich text, as a Quill delta in JSON. [body] stays the plain text of

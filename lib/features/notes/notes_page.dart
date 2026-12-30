@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../core/format/dates.dart';
+import '../../core/lock/biometric.dart';
 import '../../core/lock/pin_lock.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
@@ -218,6 +221,20 @@ class NotesPageState extends ConsumerState<NotesPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if ((note.coverPath ?? '').isNotEmpty) ...[
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.file(
+                              File(note.coverPath!),
+                              height: 96,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                          const SizedBox(height: Space.s),
+                        ],
                         Row(
                           children: [
                             if (note.pinned)
@@ -411,25 +428,39 @@ Future<void> openNote(BuildContext context, Note note) async {
   );
 }
 
-/// The screen a locked note opens: its own PIN, then the note.
-class _NoteLockPage extends StatelessWidget {
+/// The screen a locked note opens: its own PIN, then the note. The fingerprint
+/// is the second door, and the PIN is always the way back in.
+class _NoteLockPage extends StatefulWidget {
   const _NoteLockPage({required this.note, required this.lock});
 
   final Note note;
   final PinLock lock;
 
   @override
+  State<_NoteLockPage> createState() => _NoteLockPageState();
+}
+
+class _NoteLockPageState extends State<_NoteLockPage> {
+  late final Future<bool> _biometric = Biometric.isAvailable();
+
+  @override
   Widget build(BuildContext context) {
+    final note = widget.note;
     return Scaffold(
       appBar: AppBar(
         title: Text(
           note.title.trim().isEmpty ? context.strings.t('newNote') : note.title,
         ),
       ),
-      body: LockScreen(
-        lock: lock,
-        onUnlocked: () => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => NoteEditorPage(note: note)),
+      body: FutureBuilder<bool>(
+        future: _biometric,
+        builder: (context, snapshot) => LockScreen(
+          lock: widget.lock,
+          biometricEnabled: snapshot.data ?? false,
+          authenticate: (reason) => Biometric.authenticate(reason),
+          onUnlocked: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => NoteEditorPage(note: note)),
+          ),
         ),
       ),
     );
