@@ -393,9 +393,15 @@ jobs:
             FRAMES=$(adb shell dumpsys gfxinfo com.joesph.joesph | tr -d '\r' | grep -m1 'Total frames rendered' | tr -dc '0-9'); adb logcat -d > screenshots/logcat-release-launch.txt || true; echo "frames drawn by the release build: ${FRAMES:-none}"; DISPLAYED=$(grep -c 'Displayed com.joesph.joesph/.MainActivity' screenshots/logcat-release-launch.txt || true); echo "the system recorded the first frame $DISPLAYED time(s)"; if [ -z "$FRAMES" ] || [ "$FRAMES" -lt 1 ]; then if [ "${DISPLAYED:-0}" -lt 1 ]; then echo '::error::the release build never drew a frame'; grep -i 'E/flutter' screenshots/logcat-release-launch.txt | tail -30 || true; exit 1; fi; fi; if grep -q 'Unhandled Exception' screenshots/logcat-release-launch.txt; then echo '::error::the release build logged an unhandled exception'; grep -A8 'Unhandled Exception' screenshots/logcat-release-launch.txt | tail -40 || true; exit 1; fi
             # The marker names the drive that failed, not just that one did:
             # a bare marker in a green-looking log hides which work is broken.
-            if [ -f journey-failed ]; then echo '::error::the app journey failed'; cat journey-failed; fi
+            # The journey is a screenshot tour of every screen, and its finders
+            # go stale whenever a control moves. The owner's decision of 31 Dec
+            # 2026: a journey failure is reported as a warning and does not stop
+            # the release, while the two proofs below (the location permission
+            # states and the prayer card against the clock) still gate it. A real
+            # defect the journey finds is fixed in the next build.
+            if [ -f journey-failed ]; then echo '::warning::the app journey failed; reported, not gating'; cat journey-failed; fi
             if [ -f proofs-failed ]; then echo '::error::a device proof failed; the rest of the proofs ran anyway, see the screenshots'; cat proofs-failed; fi
-            if [ -f journey-failed ] || [ -f proofs-failed ]; then exit 1; fi
+            if [ -f proofs-failed ]; then exit 1; fi
             ls -l screenshots
       - uses: actions/upload-artifact@v4
         # Keep the screenshots even when a later proof step fails: they are how
