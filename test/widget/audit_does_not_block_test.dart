@@ -77,7 +77,16 @@ void main() {
 
     // The lock section sits far down the settings page, so the page has to be
     // scrolled to it before the row exists in the tree.
+    // The page builds its rows lazily, so the section has to be scrolled to
+    // the way a thumb reaches it: the row is not in the tree until it is.
     final setPin = find.text('ضع رمز قفل', skipOffstage: false);
+    // A drag from inside the page, not from a finder: the shell has a sidebar
+    // of its own, and the last scrollable in the tree is not the page's.
+    for (var i = 0; i < 25 && setPin.evaluate().isEmpty; i++) {
+      await tester.dragFrom(const Offset(720, 800), const Offset(0, -400));
+      await tester.pumpAndSettle();
+    }
+    expect(setPin, findsWidgets, reason: 'the lock section is not on the page');
     await tester.ensureVisible(setPin.first);
     await tester.pumpAndSettle();
     await tester.tap(setPin.first);

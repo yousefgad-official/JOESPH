@@ -27,10 +27,11 @@ void main() {
 
   // The tabs the bar carries, with the bar's own labels. Everything else opens
   // from the tools sheet, whose label is the bar's last item.
+  // The three destinations the bar carries. Search is not one of them: it
+  // moved onto the home screen, where the field is the way in.
   const bottomBar = <AppSection, String>{
     AppSection.home: L.navHome,
     AppSection.assistant: L.navAssistant,
-    AppSection.search: S.searchTitle,
   };
 
   // An asset load is real file IO, which a widget test does not run: the
@@ -85,6 +86,14 @@ void main() {
     AppStrings strings,
     AppSection section,
   ) async {
+    if (section == AppSection.search) {
+      // Search opens from the field on the home screen now, not from the bar.
+      await tester.tap(find.text(strings.t(L.navHome)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.t(S.searchTitle)).last);
+      await tester.pumpAndSettle();
+      return;
+    }
     final bottomLabel = bottomBar[section];
     if (bottomLabel != null) {
       // The bar sits after the page in the tree, so its label is the last one.
@@ -130,7 +139,7 @@ void main() {
     expect(find.text(strings.t(S.agentTitle)), findsNothing);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    for (final kept in [L.navHome, L.navAssistant, S.searchTitle, S.navTools]) {
+    for (final kept in [L.navHome, L.adhkar, L.navAssistant, S.navTools]) {
       expect(
         find.descendant(of: bar, matching: find.text(strings.t(kept))),
         findsOneWidget,

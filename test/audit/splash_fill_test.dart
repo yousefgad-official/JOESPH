@@ -59,7 +59,7 @@ void main() {
 
   tearDown(() async => db.close());
 
-  testWidgets('the splash gradient reaches the right edge of the window', (
+  testWidgets('the splash surface reaches the right edge of the window', (
     tester,
   ) async {
     tester.view.physicalSize = Size(size.width * 3, size.height * 3);
@@ -138,12 +138,21 @@ void main() {
       );
     }
 
-    // And the last column is still the gradient, not a flat strip.
-    final lastColumn = <int>{};
+    // The splash is the owner's lock-up on one flat cream surface now, so the
+    // right-hand column is that surface all the way down: the background is
+    // the window's, not the drawing's.
+    const cream = 0xF3EFE6;
+    final offColour = <int>[];
     for (var y = 0; y < height; y += 8) {
-      lastColumn.add(rgbAt(width - 1, y));
+      if (rgbAt(width - 1, y) != cream) offColour.add(y);
     }
-    expect(lastColumn.length, greaterThan(5));
+    expect(
+      offColour,
+      isEmpty,
+      reason:
+          'the last column is not the splash surface at y='
+          '${offColour.isEmpty ? 0 : offColour.first} of $height',
+    );
 
     // Let the splash hand over, so its timer is spent before the tree goes.
     await tester.pump(const Duration(seconds: 6));

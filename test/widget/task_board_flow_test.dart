@@ -64,18 +64,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('الملاحظات والمهام').first);
+    // The tasks section of its own, not the tab inside notes: the board button
+    // is drawn only where the screen is the tasks screen.
+    await tester.tap(find.text('المهام').first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('كل المهام').first);
+    // The board has its own button in the tasks header now; the "all tasks"
+    // filter it used to hide behind is gone.
+    final boardButton = find.byTooltip('لوحة المهام').first;
+    await tester.tap(boardButton);
     await tester.pumpAndSettle();
-
-    final board = find.text('لوحة المهام');
-    expect(board, findsOneWidget, reason: 'the tasks tab opens the board');
-    await tester.ensureVisible(board);
-    await tester.pumpAndSettle();
-    await tester.tap(board);
-    await tester.pumpAndSettle();
+    expect(
+      find.text('لوحة المهام'),
+      findsOneWidget,
+      reason: 'the board button opens the board',
+    );
 
     expect(find.text('مراجعة الحسابات'), findsOneWidget);
     expect(

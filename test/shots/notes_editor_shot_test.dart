@@ -33,16 +33,19 @@ Future<void> _loadFont(String family, List<String> paths) async {
 }
 
 void main() {
-  const fonts = '/workspace/joesph-build/identity-assets';
-
+  // The fonts the app ships with, from the repo: an absolute path outside the
+  // checkout works on one machine and fails on the runner.
   setUpAll(() async {
     await _loadFont('Tajawal', [
-      '$fonts/Tajawal-Regular.ttf',
-      '$fonts/Tajawal-Medium.ttf',
-      '$fonts/Tajawal-Bold.ttf',
-      '$fonts/Tajawal-ExtraBold.ttf',
+      'assets/fonts/Tajawal-Regular.ttf',
+      'assets/fonts/Tajawal-Medium.ttf',
+      'assets/fonts/Tajawal-Bold.ttf',
+      'assets/fonts/Tajawal-ExtraBold.ttf',
     ]);
-    await _loadFont('Montserrat', ['$fonts/Montserrat[wght].ttf']);
+    await _loadFont('Montserrat', [
+      'assets/fonts/Montserrat-400.ttf',
+      'assets/fonts/Montserrat-700.ttf',
+    ]);
     // The icon font ships with the SDK, not with the app: a widget test has to
     // load it or every icon renders as an empty box.
     final iconFont = File(

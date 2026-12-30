@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:joesph/app/app.dart';
@@ -81,10 +82,10 @@ void main() {
       Directionality.of(tester.element(find.byType(Scaffold).first)),
       TextDirection.rtl,
     );
-    // The redesigned dashboard names the balance and the month's two sides
-    // with its own labels, and the shell draws its own bar and rail.
+    // The redesigned dashboard names what it holds with its own labels, and
+    // the shell draws its own bar and rail. The two sides it shows are the
+    // balance and what the month has spent; income is not a card of its own.
     expect(find.text('الرصيد'), findsOneWidget);
-    expect(find.text('دخل الشهر'), findsOneWidget);
     expect(find.text('مصروف الشهر'), findsOneWidget);
     expect(find.byType(AppBottomBar), findsOneWidget);
     expect(find.byType(AppSidebar), findsNothing);
@@ -197,10 +198,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'خطة الأسبوع');
-    await tester.enterText(
-      find.byType(TextField).at(1),
-      'مراجعة الميزانية يوم الأحد',
-    );
+    // The body is the rich editor now, not a plain field. The platform input
+    // cannot drive an empty Quill document from a test, so the line is written
+    // the way the editor writes one: into its own document.
+    final body = tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+    body.document.insert(0, 'مراجعة الميزانية يوم الأحد');
+    await tester.pumpAndSettle();
     // The editor autosaves half a second after typing stops.
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();

@@ -200,7 +200,7 @@ void main() {
     await openApp(tester);
     await tester.tap(find.text('الملاحظات والمهام').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('سلة المهملات').first);
+    await tester.tap(find.text('السلة').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('كلمات سر قديمة').first);
     await tester.pumpAndSettle();
