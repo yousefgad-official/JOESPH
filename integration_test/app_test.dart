@@ -600,11 +600,22 @@ void main() {
     await binding.takeScreenshot('android-08-notes');
 
     await _tapIfPresent(tester, 'كل المهام');
+    // The "new task" button sits at the end of the tasks list, so the list is
+    // scrolled to it the way a thumb reaches it: it is not built before that.
+    final addTask = find.text('مهمة جديدة');
+    for (var i = 0; i < 12 && addTask.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
     expect(
-      await _tapIfPresent(tester, 'مهمة جديدة'),
-      isTrue,
+      addTask,
+      findsWidgets,
       reason: 'the tasks tab should offer a way to add a task',
     );
+    await tester.ensureVisible(addTask.first);
+    await tester.pumpAndSettle();
+    await tester.tap(addTask.first);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'مراجعة الحسابات');
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();

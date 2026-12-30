@@ -679,7 +679,8 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
               constraints: const BoxConstraints(maxWidth: 760),
               child: Padding(
                 padding: const EdgeInsets.all(Space.l),
-                child: Column(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TextField(
@@ -719,6 +720,20 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                       ),
                     ),
                     const SizedBox(height: Space.xs),
+                    // Everything under the editor scrolls in a band of its own.
+                    // With the keyboard up the screen loses about a fifth of
+                    // its height, and a Column that keeps the editor and these
+                    // controls both fixed overflowed by 121 pixels: the note
+                    // could not be coloured, reminded or turned into a task
+                    // without closing the keyboard first.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight * 0.5,
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                     Row(
                       children: [
                         Text(
@@ -905,7 +920,12 @@ class _NoteEditorPageState extends ConsumerState<NoteEditorPage> {
                     ],
                     _NoteFiles(noteId: _id, onRemove: _removeAttachment),
                     _LinkedTasks(noteId: _id),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
+                  ),
                 ),
               ),
             ),
