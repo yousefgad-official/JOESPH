@@ -599,12 +599,14 @@ void main() {
     );
     await binding.takeScreenshot('android-08-notes');
 
-    await _tapIfPresent(tester, 'كل المهام');
+    // The tasks screen is a section of its own: the notes section holds the
+    // notes and the habits, not the task list.
+    await _openSection(tester, AppSection.tasks);
     // The "new task" button sits at the end of the tasks list, so the list is
     // scrolled to it the way a thumb reaches it: it is not built before that.
     final addTask = find.text('مهمة جديدة');
     for (var i = 0; i < 12 && addTask.evaluate().isEmpty; i++) {
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+      await tester.dragFrom(const Offset(180, 520), const Offset(0, -300));
       await tester.pumpAndSettle();
     }
     expect(

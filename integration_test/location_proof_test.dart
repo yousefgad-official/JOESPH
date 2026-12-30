@@ -56,10 +56,21 @@ void main() {
       await tester.tap(more.first);
       await tester.pumpAndSettle();
     }
-    // The row is the last one in the sheet and sits under the bottom bar
-    // until it is scrolled into view; a tap on a point below the screen lands
-    // on nothing and the section never opens.
-    final adhkarRow = find.byIcon(AppSection.adhkar.icon).last;
+    // The row belongs to the sheet, not to the bar behind it: the same icon is
+    // in both, and the bar's copy sits at a point the sheet covers. The sheet's
+    // own list is what scrolls, and the last row is below the fold until it
+    // does.
+    final sheet = find.byType(BottomSheet).last;
+    final adhkarRow = find
+        .descendant(of: sheet, matching: find.byIcon(AppSection.adhkar.icon))
+        .last;
+    final sheetList = find
+        .descendant(of: sheet, matching: find.byType(Scrollable))
+        .last;
+    for (var i = 0; i < 20 && adhkarRow.evaluate().isEmpty; i++) {
+      await tester.drag(sheetList, const Offset(0, -120));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(adhkarRow);
     await tester.pumpAndSettle();
     await tester.tap(adhkarRow);
