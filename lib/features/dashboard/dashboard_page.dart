@@ -1525,9 +1525,11 @@ Future<void> showCustomizeHome(BuildContext context) {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(
-                  left: Space.m,
-                  right: Space.m,
+                // Directional, not left and right: in Arabic the hint starts
+                // on the right side of the sheet.
+                padding: const EdgeInsetsDirectional.only(
+                  start: Space.m,
+                  end: Space.m,
                   top: Space.xs,
                 ),
                 child: Text(

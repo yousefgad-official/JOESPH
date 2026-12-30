@@ -90,68 +90,70 @@ class _NoteRecorderPageState extends ConsumerState<NoteRecorderPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.t('voiceNote'))),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.colorScheme.surfaceContainerLow,
-                border: Border.all(
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colorScheme.surfaceContainerLow,
+                  border: Border.all(
+                    color: _recording
+                        ? theme.colorScheme.error
+                        : context.colors.brand,
+                    width: 2,
+                  ),
+                ),
+                child: Icon(
+                  _recording ? Icons.mic : Icons.mic_none,
+                  size: 64,
                   color: _recording
                       ? theme.colorScheme.error
                       : context.colors.brand,
-                  width: 2,
                 ),
               ),
-              child: Icon(
-                _recording ? Icons.mic : Icons.mic_none,
-                size: 64,
-                color: _recording
-                    ? theme.colorScheme.error
-                    : context.colors.brand,
-              ),
-            ),
-            const SizedBox(height: Space.l),
-            Text(
-              Numerals.of(_elapsed, isArabic: strings.isArabic),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: Space.l),
-            if (!_recording && !_started)
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.fiber_manual_record, size: 18),
-                label: Text(strings.t('startRecording')),
-              )
-            else if (_recording)
-              FilledButton.icon(
-                onPressed: _stop,
-                style: FilledButton.styleFrom(
-                  backgroundColor: theme.colorScheme.error,
+              const SizedBox(height: Space.l),
+              Text(
+                Numerals.of(_elapsed, isArabic: strings.isArabic),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-                icon: const Icon(Icons.stop, size: 18),
-                label: Text(strings.t('stopRecording')),
-              )
-            else
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.fiber_manual_record, size: 18),
-                label: Text(strings.t('startRecording')),
               ),
-            const SizedBox(height: Space.s),
-            Text(
-              strings.t('voiceNoteHint'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              const SizedBox(height: Space.l),
+              if (!_recording && !_started)
+                FilledButton.icon(
+                  onPressed: _start,
+                  icon: const Icon(Icons.fiber_manual_record, size: 18),
+                  label: Text(strings.t('startRecording')),
+                )
+              else if (_recording)
+                FilledButton.icon(
+                  onPressed: _stop,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.error,
+                  ),
+                  icon: const Icon(Icons.stop, size: 18),
+                  label: Text(strings.t('stopRecording')),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: _start,
+                  icon: const Icon(Icons.fiber_manual_record, size: 18),
+                  label: Text(strings.t('startRecording')),
+                ),
+              const SizedBox(height: Space.s),
+              Text(
+                strings.t('voiceNoteHint'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

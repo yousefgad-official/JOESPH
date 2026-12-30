@@ -123,7 +123,9 @@ class NoteExport {
               textDirection: direction,
               style: pw.TextStyle(
                 font: font,
-                fontSize: 22,
+                // The title sits on the same scale as the app's headings: 22 is
+                // a size no screen uses, and the export is a screen on paper.
+                fontSize: 24,
                 fontWeight: pw.FontWeight.bold,
               ),
             ),

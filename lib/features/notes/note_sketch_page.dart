@@ -86,76 +86,78 @@ class _NoteSketchPageState extends State<NoteSketchPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.all(Space.m),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: theme.dividerColor),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: RepaintBoundary(
-                  key: _key,
-                  child: GestureDetector(
-                    onPanStart: (details) => _start(details.localPosition),
-                    onPanUpdate: (details) => _extend(details.localPosition),
-                    child: CustomPaint(
-                      painter: _SketchPainter(_strokes),
-                      size: Size.infinite,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.all(Space.m),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: theme.dividerColor),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: RepaintBoundary(
+                    key: _key,
+                    child: GestureDetector(
+                      onPanStart: (details) => _start(details.localPosition),
+                      onPanUpdate: (details) => _extend(details.localPosition),
+                      child: CustomPaint(
+                        painter: _SketchPainter(_strokes),
+                        size: Size.infinite,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Row(
-              children: [
-                for (final color in _palette)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.xs),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => setState(() => _color = color),
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _color == color
-                                ? context.colors.brand
-                                : Colors.transparent,
-                            width: 2.5,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              child: Row(
+                children: [
+                  for (final color in _palette)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: Space.xs),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => setState(() => _color = color),
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _color == color
+                                  ? context.colors.brand
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                const Spacer(),
-                for (final width in const [2.0, 4.0, 8.0])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: Space.xs),
-                    child: ChoiceChip(
-                      label: Text(
-                        width.toInt().toString(),
-                        style: const TextStyle(fontSize: 11),
+                  const Spacer(),
+                  for (final width in const [2.0, 4.0, 8.0])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: Space.xs),
+                      child: ChoiceChip(
+                        label: Text(
+                          width.toInt().toString(),
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        selected: _width == width,
+                        onSelected: (_) => setState(() => _width = width),
                       ),
-                      selected: _width == width,
-                      onSelected: (_) => setState(() => _width = width),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: Space.m),
-        ],
+            const SizedBox(height: Space.m),
+          ],
+        ),
       ),
     );
   }
