@@ -6,6 +6,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'quick_add_shortcut.dart';
+
 /// What the device currently allows. Shown in the reminder reliability panel so
 /// the user can see why an alert might not ring, instead of guessing.
 class ReminderPermissions {
@@ -67,6 +69,11 @@ enum NotificationKind {
     channelId: 'joesph_finance',
     channelName: 'تنبيهات المال',
     channelDescription: 'تنبيه بتجاوز ميزانية أو بفاتورة مستحقة',
+  ),
+  quickAdd(
+    channelId: 'joesph_quick_add',
+    channelName: 'اختصار الملاحظة',
+    channelDescription: 'اختصار ثابت لكتابة ملاحظة من شريط الإشعارات',
   );
 
   const NotificationKind({
@@ -125,6 +132,9 @@ class NotificationService {
           android: android,
           windows: windows,
         ),
+        // The quick-add shortcut's action button answers here: the platform
+        // brings the app forward and hands back the press.
+        onDidReceiveNotificationResponse: QuickAddShortcut.handle,
       );
       _initialized = true;
       initializationError = null;
@@ -288,6 +298,73 @@ class NotificationService {
         windows: const WindowsNotificationDetails(),
       ),
     );
+  }
+
+  /// Puts the "new note" shortcut in the notification shade, or refreshes the
+  /// one already there. Android only: Windows has no shade to keep something in.
+  ///
+  /// The channel is low importance and silent on purpose. A permanent entry
+  /// that buzzes on every launch is an entry the user switches off, and this
+  /// one has to stay quiet enough to leave alone.
+  static Future<bool> showQuickAddShortcut({
+    required String title,
+    required String body,
+    required String actionLabel,
+  }) async {
+    if (!Platform.isAndroid) return false;
+    await initialize();
+    if (!_initialized) return false;
+    try {
+      await _plugin.show(
+        id: QuickAddShortcut.notificationId,
+        title: title,
+        body: body,
+        payload: QuickAddShortcut.payload,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            NotificationKind.quickAdd.channelId,
+            NotificationKind.quickAdd.channelName,
+            channelDescription: NotificationKind.quickAdd.channelDescription,
+            icon: '@drawable/ic_notification',
+            importance: Importance.low,
+            priority: Priority.low,
+            playSound: false,
+            enableVibration: false,
+            showWhen: false,
+            ongoing: true,
+            autoCancel: false,
+            onlyAlertOnce: true,
+            actions: <AndroidNotificationAction>[
+              AndroidNotificationAction(
+                QuickAddShortcut.actionId,
+                actionLabel,
+                showsUserInterface: true,
+                // The shortcut stays after it is pressed: it is a way in, not a
+                // one-off alert that has been dealt with.
+                cancelNotification: false,
+              ),
+            ],
+          ),
+        ),
+      );
+      return true;
+    } catch (error) {
+      // A shortcut that cannot be posted costs the shortcut, never the launch.
+      debugPrint('JOESPH quick add shortcut: $error');
+      return false;
+    }
+  }
+
+  /// Takes the shortcut out of the shade.
+  static Future<void> hideQuickAddShortcut() async {
+    if (!Platform.isAndroid) return;
+    await initialize();
+    if (!_initialized) return;
+    try {
+      await _plugin.cancel(id: QuickAddShortcut.notificationId);
+    } catch (error) {
+      debugPrint('JOESPH quick add shortcut: $error');
+    }
   }
 
   /// How many reminders the operating system is currently holding for us.

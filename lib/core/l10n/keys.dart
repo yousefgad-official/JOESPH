@@ -227,6 +227,11 @@ class L {
   static const micDenied = 'micDenied';
   static const recordFailed = 'recordFailed';
   static const quickNote = 'quickNote';
+  static const quickAddNotification = 'quickAddNotification';
+  static const quickAddNotificationNote = 'quickAddNotificationNote';
+  static const quickAddNotificationTitle = 'quickAddNotificationTitle';
+  static const quickAddNotificationBody = 'quickAddNotificationBody';
+  static const quickAddNotificationAction = 'quickAddNotificationAction';
   static const noteCover = 'noteCover';
   static const removeCover = 'removeCover';
   static const findReplace = 'findReplace';

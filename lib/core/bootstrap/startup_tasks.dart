@@ -12,6 +12,7 @@ import '../../data/repositories/drift_settings_repository.dart';
 import '../backup/auto_backup_folder.dart';
 import '../brand/brand.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/keys.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/reminder_resync.dart';
 import '../notifications/reminder_scheduler.dart';
@@ -69,6 +70,30 @@ Future<void> runStartupTasks(AppDatabase database) async {
       strings: AppStrings(Locale(settings.languageCode)),
     );
   });
+
+  // The shortcut is put back last: it is the only step whose failure is a
+  // missing convenience rather than a missing reminder.
+  await _guard('quick add shortcut', () => _syncQuickAddShortcut(database));
+}
+
+/// Puts the quick-add shortcut back in the notification shade.
+///
+/// The shade keeps nothing across a reinstall, and a user can clear it, so the
+/// shortcut is posted again on every launch while the switch is on. The settings
+/// switch does the same thing the moment it is touched, so the two never
+/// disagree.
+Future<void> _syncQuickAddShortcut(AppDatabase database) async {
+  final settings = await DriftSettingsRepository(database).read();
+  if (!settings.quickAddNotification) {
+    await NotificationService.hideQuickAddShortcut();
+    return;
+  }
+  final strings = AppStrings(Locale(settings.languageCode));
+  await NotificationService.showQuickAddShortcut(
+    title: strings.t(L.quickAddNotificationTitle),
+    body: strings.t(L.quickAddNotificationBody),
+    actionLabel: strings.t(L.quickAddNotificationAction),
+  );
 }
 
 Future<void> _guard(String label, Future<void> Function() step) async {

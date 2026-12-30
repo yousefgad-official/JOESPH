@@ -585,6 +585,27 @@ class _ReminderSection extends ConsumerWidget {
     }
   }
 
+  /// The shortcut switch does what it says at once: the entry is put in the
+  /// shade, or taken out of it, before the switch is drawn again. The next
+  /// launch repeats it, because the shade keeps nothing across a reinstall.
+  Future<void> _applyQuickAdd(
+    WidgetRef ref,
+    AppSettings next,
+    AppStrings strings,
+  ) async {
+    await ref.read(settingsRepositoryProvider).write(next);
+    if (!next.quickAddNotification) {
+      await NotificationService.hideQuickAddShortcut();
+      return;
+    }
+    unawaited(NotificationService.request());
+    await NotificationService.showQuickAddShortcut(
+      title: strings.t(L.quickAddNotificationTitle),
+      body: strings.t(L.quickAddNotificationBody),
+      actionLabel: strings.t(L.quickAddNotificationAction),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
@@ -617,6 +638,18 @@ class _ReminderSection extends ConsumerWidget {
                 _apply(ref, settings.copyWith(adhkarReminders: value), strings),
             title: Text(strings.t(L.adhkarReminders)),
             subtitle: Text(strings.t(L.adhkarRemindersNote), style: note),
+          ),
+          const Divider(height: Space.l),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: settings.quickAddNotification,
+            onChanged: (value) => _applyQuickAdd(
+              ref,
+              settings.copyWith(quickAddNotification: value),
+              strings,
+            ),
+            title: Text(strings.t(L.quickAddNotification)),
+            subtitle: Text(strings.t(L.quickAddNotificationNote), style: note),
           ),
         ],
       ),

@@ -33,8 +33,8 @@ void main() {
     }
   });
 
-  test('the six kinds the app needs are all there', () {
-    expect(NotificationKind.values, hasLength(6));
+  test('the seven kinds the app needs are all there', () {
+    expect(NotificationKind.values, hasLength(7));
     expect(
       NotificationKind.values,
       containsAll(<NotificationKind>[
@@ -44,6 +44,7 @@ void main() {
         NotificationKind.habit,
         NotificationKind.event,
         NotificationKind.finance,
+        NotificationKind.quickAdd,
       ]),
     );
   });

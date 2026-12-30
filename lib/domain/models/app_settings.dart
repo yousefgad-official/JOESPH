@@ -31,6 +31,7 @@ class AppSettings {
     this.lastAutoBackupAt,
     this.autoBackupPath,
     this.notificationPermissionPrompted = false,
+    this.quickAddNotification = true,
   });
 
   /// The name the greeting uses. Empty until the user types one, and the
@@ -74,6 +75,11 @@ class AppSettings {
   /// has already been shown. A declined system prompt is then surfaced by the
   /// persistent settings/banner state instead of being nagged on each launch.
   final bool notificationPermissionPrompted;
+
+  /// Keeps a "new note" shortcut in the notification shade. On by default:
+  /// the owner asked for a note to start from the notification, and a
+  /// shortcut that has to be found in the settings first is not a shortcut.
+  final bool quickAddNotification;
 
   /// Lets the device's fingerprint unlock the app as well as the PIN.
   final bool biometricEnabled;
@@ -120,6 +126,7 @@ class AppSettings {
     DateTime? lastAutoBackupAt,
     String? autoBackupPath,
     bool? notificationPermissionPrompted,
+    bool? quickAddNotification,
   }) {
     return AppSettings(
       userName: userName ?? this.userName,
@@ -145,6 +152,7 @@ class AppSettings {
       autoBackupPath: autoBackupPath ?? this.autoBackupPath,
       notificationPermissionPrompted:
           notificationPermissionPrompted ?? this.notificationPermissionPrompted,
+      quickAddNotification: quickAddNotification ?? this.quickAddNotification,
     );
   }
 }

@@ -43,6 +43,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const _keyAutoBackupPath = 'auto_backup_path';
   static const _keyNotificationPermissionPrompted =
       'notification_permission_prompted';
+  static const _keyQuickAdd = 'quick_add_notification';
 
   @override
   Stream<AppSettings> watch() {
@@ -135,6 +136,10 @@ class DriftSettingsRepository implements SettingsRepository {
         SettingsEntriesCompanion.insert(
           key: _keyNotificationPermissionPrompted,
           value: settings.notificationPermissionPrompted ? '1' : '0',
+        ),
+        SettingsEntriesCompanion.insert(
+          key: _keyQuickAdd,
+          value: settings.quickAddNotification ? '1' : '0',
         ),
         if (settings.pinHash != null && settings.pinSalt != null) ...[
           SettingsEntriesCompanion.insert(
@@ -260,6 +265,9 @@ class DriftSettingsRepository implements SettingsRepository {
           : map[_keyAutoBackupPath],
       notificationPermissionPrompted:
           map[_keyNotificationPermissionPrompted] == '1',
+      // Absent means the user never chose, and the shortcut is the default the
+      // owner asked for; only an explicit '0' turns it off.
+      quickAddNotification: map[_keyQuickAdd] != '0',
     );
   }
 }

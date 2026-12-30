@@ -11,6 +11,7 @@ import '../../core/l10n/app_strings.dart';
 import '../../core/l10n/keys.dart';
 import '../../core/l10n/screens_strings.dart';
 import '../../core/notifications/notification_service.dart';
+import '../../core/notifications/quick_add_shortcut.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../design/app_card.dart';
@@ -60,6 +61,29 @@ class _AppShellState extends ConsumerState<AppShell> {
       StorageMigration(ref.read(databaseProvider)).runOnce();
       unawaited(_maybeRequestNotificationsOnce());
     });
+    // A press on the quick-add shortcut in the notification shade opens a blank
+    // note. It is handled here rather than in the app widget because the shell
+    // sits inside the lock gate: a press while the app is locked waits for the
+    // PIN instead of drawing an editor over the lock screen.
+    QuickAddShortcut.requests.addListener(_onQuickAddRequest);
+  }
+
+  int _answeredQuickAdds = 0;
+
+  void _onQuickAddRequest() {
+    final requests = QuickAddShortcut.requests.value;
+    if (requests == _answeredQuickAdds) return;
+    _answeredQuickAdds = requests;
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NoteEditorPage()),
+    );
+  }
+
+  @override
+  void dispose() {
+    QuickAddShortcut.requests.removeListener(_onQuickAddRequest);
+    super.dispose();
   }
 
   Future<void> _maybeRequestNotificationsOnce() async {
