@@ -68,9 +68,10 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
       );
     }
     final sheet = sheets.last;
-    // The row is the one inside the sheet, not the same icon on the screen
-    // underneath it: the home app bar carries the settings icon too.
-    final row = find.descendant(of: sheet, matching: find.byIcon(section.icon));
+    // The row is found by its own label inside the sheet. The icon was the
+    // finder before, but the same icon is on the bar behind the sheet, and a
+    // label inside the sheet can only be the row.
+    final row = find.descendant(of: sheet, matching: find.text(name));
     // The sheet builds its rows lazily, so the last sections do not exist until
     // the list is scrolled to them.
     final scroller = find

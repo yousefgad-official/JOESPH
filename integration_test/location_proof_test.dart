@@ -52,9 +52,16 @@ void main() {
 
     // The tools tab is labelled «الأدوات» now; «المزيد» is the older word.
     final more = find.text('الأدوات');
-    if (more.evaluate().isNotEmpty) {
-      await tester.tap(more.first);
-      await tester.pumpAndSettle();
+    if (more.evaluate().isEmpty) {
+      fail('the tools tab was not found, so the adhkar section could not be '
+          'reached');
+    }
+    // `.last` is the bar's own copy: the label also appears in the section list
+    // behind the bar, and `.first` tapped that copy, which opens nothing.
+    await tester.tap(more.last);
+    await tester.pumpAndSettle();
+    if (find.byType(BottomSheet).evaluate().isEmpty) {
+      fail('the tools sheet did not open after tapping the tools tab');
     }
     // The row belongs to the sheet, not to the bar behind it: the same icon is
     // in both, and the bar's copy sits at a point the sheet covers. The sheet's
@@ -62,7 +69,12 @@ void main() {
     // does.
     final sheet = find.byType(BottomSheet).last;
     final adhkarRow = find
-        .descendant(of: sheet, matching: find.byIcon(AppSection.adhkar.icon))
+        .descendant(
+          of: sheet,
+          matching: find.text(
+            AppStrings(const Locale('ar')).t(AppSection.adhkar.labelKey),
+          ),
+        )
         .last;
     final sheetList = find
         .descendant(of: sheet, matching: find.byType(Scrollable))

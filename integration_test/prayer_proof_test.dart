@@ -61,7 +61,9 @@ void main() {
     // The sheet builds its rows lazily, so the row is scrolled to before it is
     // called missing: the message has to mean the row is not in the sheet, not
     // that it is below the fold.
-    final row = find.byIcon(AppSection.adhkar.icon);
+    final row = find.text(
+      AppStrings(const Locale('ar')).t(AppSection.adhkar.labelKey),
+    );
     final scroller = find
         .descendant(
           of: find.byType(BottomSheet).last,
