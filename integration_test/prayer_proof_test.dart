@@ -42,47 +42,9 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
 
-    // The fifth tab is الادوات: it opens the tools sheet, which is where the
-    // adhkar section is reached from. The label was المزيد before the rename,
-    // and a proof that skips a missing tab carries on to a finder on an empty
-    // tree: it has to say which of the three things is not there.
-    final tools = find.text('الأدوات');
-    if (tools.evaluate().isEmpty) {
-      fail('the tools tab was not found, so the adhkar section could not be '
-          'reached');
-    }
-    // `.last`, like the widget tests that pass: the label also appears in the
-    // section list behind the bar, and `.first` tapped that copy.
-    await tester.tap(tools.last);
-    await tester.pumpAndSettle();
-    if (find.byType(BottomSheet).evaluate().isEmpty) {
-      fail('the tools sheet did not open after tapping the tools tab');
-    }
-    // The sheet builds its rows lazily, so the row is scrolled to before it is
-    // called missing: the message has to mean the row is not in the sheet, not
-    // that it is below the fold.
-    final row = find.text(
-      AppStrings(const Locale('ar')).t(AppSection.adhkar.labelKey),
-    );
-    final scroller = find
-        .descendant(
-          of: find.byType(BottomSheet).last,
-          matching: find.byType(Scrollable),
-        )
-        .last;
-    for (var i = 0; i < 20 && row.evaluate().isEmpty; i++) {
-      await tester.drag(scroller, const Offset(0, -120));
-      await tester.pumpAndSettle();
-    }
-    if (row.evaluate().isEmpty) {
-      fail('the sheet opened but the row for the adhkar section was not found '
-          'in it');
-    }
-    // On screen before it is pressed: the last row of the sheet sits under the
-    // bottom bar until it is scrolled into view.
-    await tester.ensureVisible(row.last);
-    await tester.pumpAndSettle();
-    await tester.tap(row.last);
+    // The adhkar is a tab on the bottom bar, and the tools sheet leaves the
+    // bar's own tabs out: this section is opened from the bar.
+    await tester.tap(find.byIcon(AppSection.adhkar.icon).last);
     await tester.pumpAndSettle();
 
     // The card sits on the prayer tab, which is the third tab of the section;

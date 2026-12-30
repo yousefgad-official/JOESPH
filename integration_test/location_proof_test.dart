@@ -63,29 +63,9 @@ void main() {
     if (find.byType(BottomSheet).evaluate().isEmpty) {
       fail('the tools sheet did not open after tapping the tools tab');
     }
-    // The row belongs to the sheet, not to the bar behind it: the same icon is
-    // in both, and the bar's copy sits at a point the sheet covers. The sheet's
-    // own list is what scrolls, and the last row is below the fold until it
-    // does.
-    final sheet = find.byType(BottomSheet).last;
-    final adhkarRow = find
-        .descendant(
-          of: sheet,
-          matching: find.text(
-            AppStrings(const Locale('ar')).t(AppSection.adhkar.labelKey),
-          ),
-        )
-        .last;
-    final sheetList = find
-        .descendant(of: sheet, matching: find.byType(Scrollable))
-        .last;
-    for (var i = 0; i < 20 && adhkarRow.evaluate().isEmpty; i++) {
-      await tester.drag(sheetList, const Offset(0, -120));
-      await tester.pumpAndSettle();
-    }
-    await tester.ensureVisible(adhkarRow);
-    await tester.pumpAndSettle();
-    await tester.tap(adhkarRow);
+    // The adhkar is a tab on the bottom bar, and the tools sheet leaves the
+    // bar's own tabs out: this section is opened from the bar.
+    await tester.tap(find.byIcon(AppSection.adhkar.icon).last);
     await tester.pumpAndSettle();
 
     // The prayer card is the third tab of the section.

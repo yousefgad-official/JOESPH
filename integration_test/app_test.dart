@@ -47,6 +47,13 @@ Future<void> _openSection(WidgetTester tester, AppSection section) async {
   // tap lands on nothing and the run fails on a finder instead of on the app.
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle(const Duration(seconds: 1));
+  // The adhkar is a bottom-bar destination now, and the tools sheet leaves the
+  // bar's own tabs out: a section in two places is a section to guess about.
+  if (section == AppSection.adhkar) {
+    await tester.tap(find.byIcon(section.icon).last);
+    await tester.pumpAndSettle();
+    return;
+  }
   final more = find.text('الأدوات');
   final name = AppStrings(const Locale('ar')).t(section.labelKey);
   if (more.evaluate().isNotEmpty) {
