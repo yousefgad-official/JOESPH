@@ -76,6 +76,10 @@ void main() {
       fail('the sheet opened but the row for the adhkar section was not found '
           'in it');
     }
+    // On screen before it is pressed: the last row of the sheet sits under the
+    // bottom bar until it is scrolled into view.
+    await tester.ensureVisible(row.last);
+    await tester.pumpAndSettle();
     await tester.tap(row.last);
     await tester.pumpAndSettle();
 

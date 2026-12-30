@@ -56,7 +56,13 @@ void main() {
       await tester.tap(more.first);
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(AppSection.adhkar.icon).last);
+    // The row is the last one in the sheet and sits under the bottom bar
+    // until it is scrolled into view; a tap on a point below the screen lands
+    // on nothing and the section never opens.
+    final adhkarRow = find.byIcon(AppSection.adhkar.icon).last;
+    await tester.ensureVisible(adhkarRow);
+    await tester.pumpAndSettle();
+    await tester.tap(adhkarRow);
     await tester.pumpAndSettle();
 
     // The prayer card is the third tab of the section.

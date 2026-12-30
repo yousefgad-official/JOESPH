@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:joesph/app/providers.dart';
@@ -247,59 +248,44 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
     greetingKey = 'greetingEvening';
   }
   final greeting = find.text(strings.t(greetingKey));
-  // The app shell can also show a notification-permission banner with its own
-  // settings shortcut. Count only controls inside the dashboard PageScaffold,
-  // so this assertion tests the header, not another valid settings action.
+  // The header carries the greeting, the date and the scanner, and nothing
+  // else. The gear and the grid that used to sit beside the scanner repeated
+  // what the bottom bar already offers, and they are gone from this screen.
   final page = find.ancestor(of: greeting, matching: find.byType(PageScaffold));
-  final settings = find.descendant(
+  final scanner = find.descendant(
     of: page,
-    matching: find.byIcon(Icons.settings_outlined),
-  );
-  final customize = find.descendant(
-    of: page,
-    matching: find.byIcon(Icons.dashboard_customize_outlined),
+    matching: find.byIcon(Icons.qr_code_scanner_outlined),
   );
   final subtitle = find.textContaining(strings.t('homeSubtitle'));
 
   expect(greeting, findsOneWidget);
-  expect(settings, findsOneWidget);
-  expect(customize, findsOneWidget);
+  expect(scanner, findsOneWidget);
   expect(subtitle, findsOneWidget);
 
   final greetingRect = tester.getRect(greeting);
-  final settingsRect = tester.getRect(settings);
-  final customizeRect = tester.getRect(customize);
+  final scannerRect = tester.getRect(scanner);
   final subtitleRect = tester.getRect(subtitle);
 
-  // In Arabic RTL, settings is the leftmost action, followed by the home
-  // customizer; both stay left of the greeting and share its vertical center.
+  // In Arabic RTL the scanner is the leftmost thing in the header: it stays
+  // left of the greeting, shares its vertical centre, and keeps the 16 px of
+  // air the title needs before it.
   expect(
-    settingsRect.left,
-    lessThan(customizeRect.left),
-    reason: 'the settings gear stays to the left of the grid action',
+    scannerRect.right,
+    lessThan(greetingRect.left),
+    reason: 'the scanner stays to the left of the greeting in Arabic',
   );
-  // Keep the minimum 16 px gap at the title boundary.
-  final rightmostIcon = settingsRect.right > customizeRect.right
-      ? settingsRect.right
-      : customizeRect.right;
   expect(
-    greetingRect.left - rightmostIcon,
+    greetingRect.left - scannerRect.right,
     greaterThanOrEqualTo(16),
     reason: 'dashboard actions need at least 16 px before the greeting',
   );
   expect(
-    (settingsRect.center.dy - greetingRect.center.dy).abs(),
+    (scannerRect.center.dy - greetingRect.center.dy).abs(),
     lessThanOrEqualTo(1),
+    reason: 'the scanner sits on the greeting\'s line',
   );
   expect(
-    (customizeRect.center.dy - greetingRect.center.dy).abs(),
-    lessThanOrEqualTo(1),
-  );
-  final iconBottom = settingsRect.bottom > customizeRect.bottom
-      ? settingsRect.bottom
-      : customizeRect.bottom;
-  expect(
-    subtitleRect.top - iconBottom,
+    subtitleRect.top - scannerRect.bottom,
     greaterThanOrEqualTo(16),
     reason: 'dashboard icons need at least 16 px above the date subtitle',
   );
@@ -584,8 +570,14 @@ void main() {
       reason: 'the notes section should offer a way to write a note',
     );
     await tester.enterText(find.byType(TextField).first, 'خطة الأسبوع');
-    await tester.enterText(
-      find.byType(TextField).at(1),
+    // The body is the rich editor now, not a plain field: the platform input
+    // cannot drive an empty Quill document from a test, so the line is written
+    // the way the editor writes one.
+    final noteBody = tester
+        .widget<QuillEditor>(find.byType(QuillEditor))
+        .controller;
+    noteBody.document.insert(
+      0,
       'مراجعة الميزانية يوم الأحد، وتجديد الاشتراكات.',
     );
     await tester.pump(const Duration(seconds: 1));
