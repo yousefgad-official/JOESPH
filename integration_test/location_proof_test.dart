@@ -51,21 +51,14 @@ void main() {
     }
 
     // The tools tab is labelled «الأدوات» now; «المزيد» is the older word.
-    final more = find.text('الأدوات');
-    if (more.evaluate().isEmpty) {
-      fail('the tools tab was not found, so the adhkar section could not be '
-          'reached');
+    // The adhkar is a tab on the bottom bar. The tools sheet leaves the bar's
+    // own tabs out, and it is modal: opening it and then reaching for the bar
+    // taps the sheet's list instead.
+    final adhkarTab = find.byIcon(AppSection.adhkar.icon);
+    if (adhkarTab.evaluate().isEmpty) {
+      fail('the adhkar tab was not found on the bar');
     }
-    // `.last` is the bar's own copy: the label also appears in the section list
-    // behind the bar, and `.first` tapped that copy, which opens nothing.
-    await tester.tap(more.last);
-    await tester.pumpAndSettle();
-    if (find.byType(BottomSheet).evaluate().isEmpty) {
-      fail('the tools sheet did not open after tapping the tools tab');
-    }
-    // The adhkar is a tab on the bottom bar, and the tools sheet leaves the
-    // bar's own tabs out: this section is opened from the bar.
-    await tester.tap(find.byIcon(AppSection.adhkar.icon).last);
+    await tester.tap(adhkarTab.last);
     await tester.pumpAndSettle();
 
     // The prayer card is the third tab of the section.

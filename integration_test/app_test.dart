@@ -696,7 +696,11 @@ void main() {
       if (await _tapIfPresent(tester, 'تصفير')) {
         await tester.pumpAndSettle();
         await binding.takeScreenshot('android-12b2-tasbeeh-confirm');
-        if (await _tapIfPresent(tester, 'تصفير')) {
+        // The question is a dialog over the page, and the page's own copy of
+        // the word is behind its barrier: the dialog's is the last one.
+        final confirm = find.text('تصفير');
+        if (confirm.evaluate().isNotEmpty) {
+          await tester.tap(confirm.last);
           await tester.pumpAndSettle();
           await _settle(tester);
           await binding.takeScreenshot('android-12b3-tasbeeh-after-reset');
