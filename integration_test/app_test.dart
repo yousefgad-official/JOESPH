@@ -255,7 +255,9 @@ void _assertDashboardHeaderLayout(WidgetTester tester) {
   } else {
     greetingKey = 'greetingEvening';
   }
-  final greeting = find.text(strings.t(greetingKey));
+  // The greeting carries the owner's name once he has given one, so it is
+  // matched by the words it starts with, not by the whole line.
+  final greeting = find.textContaining(strings.t(greetingKey));
   // The header carries the greeting, the date and the scanner, and nothing
   // else. The gear and the grid that used to sit beside the scanner repeated
   // what the bottom bar already offers, and they are gone from this screen.
